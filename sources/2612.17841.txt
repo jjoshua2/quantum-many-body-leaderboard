@@ -1,0 +1,1857 @@
+=== PAGE 1 ===
+                                              Logical Encoding, Error Mitigation, and Optimization in Variational Eigensolvers:
+                                                A Two-Qubit H2 Case Study of the NISQ-to-Early-Fault-Tolerant Transition
+                                                                    Yu Gan,1, ∗ Yuqing Li,1, ∗ Yue Yu,2, 3, 4, ∗ Jinglei Cheng,1 Guangyi Li,1, 5
+                                                                   Zeguan Wu,1 Zoltán Zimborás,6, † Victor S. Batista,4, 7, ‡ and Junyu Liu1, §
+                                                               1
+                                                               Department of Computer Science, University of Pittsburgh, Pittsburgh, PA 15261, USA
+                                                              2
+                                                              School of Engineering & Applied Sciences, Yale University, New Haven, CT 06511, USA
+                                                 3
+                                                   Integrated Graduate Program in Physical and Engineering Biology, Yale University, New Haven, CT 06511, USA
+                                                                     4
+                                                                       Department of Chemistry, Yale University, New Haven, CT 06511, USA
+                                                                             5
+                                                                               Department of Electrical Engineering and Computer Science,
+                                                                                  University of Michigan, Ann Arbor, MI 48109, USA
+                                                                          6
+                                                                            University of Helsinki, Yliopistonkatu 4, 00100 Helsinki, Finland
+                                                                      7
+                                                                        Yale Quantum Institute, Yale University, New Haven, CT 06511, USA
+                                                                                               (Dated: December 14, 2026)
+arXiv:2612.17841v1 [quant-ph] 11 Dec 2026
+
+
+
+
+                                                             Moving variational quantum algorithms from noisy intermediate-scale quantum (NISQ) hardware
+                                                          to early fault-tolerant devices changes both how a circuit executes and how its parameters are
+                                                          optimized. We separate these two effects for the variational quantum eigensolver (VQE) on H2 in a
+                                                          minimal basis, an exact two-qubit problem, protected by the [[5, 1, 3]] code using paired training and
+                                                          frozen-parameter evaluation. Under ideal syndrome extraction and single-fault recovery, protected
+                                                          Clifford errors in the energy and exact gradient fall from first to second order in the physical Clifford
+                                                          noise strength λC , while pre-encoding noise on injected rotation states stays first order. In an exact
+                                                          logical-level simulation of the 19-qubit encoded protocol, encoding lowers the final energy error up
+                                                          to λC = 0.15, cutting it by 195 mHa at λC = 0.05 (176 mHa from execution bias and 19 mHa
+                                                          from a better learned state that proves sensitive to optimizer tuning), before reversing near the
+                                                          decoder fixed point λC ≃ 0.19. At a fixed qubit-shot budget, a second concatenation level helps
+                                                          only above a break-even shot count, located within a factor of two to four by a two-parameter
+                                                          semi-empirical rule. With hardware-rate molecular noise, full protection under ideal recovery leaves
+                                                          a second-order bias (0.24 mHa at 20× nominal rates) roughly four times below the 800-sample
+                                                          standard error of probabilistic error cancellation (PEC) despite a squared one-norm overhead of
+                                                          1.002, showing that estimator variance, not one-norm overhead, decides whether mitigation after
+                                                          correction is worthwhile. Conversely, pre-encoding rotation noise or first-order recovery faults restore
+                                                          a first-order residual where PEC pays off at 103 –104 accepted samples.
+
+
+                                                              I.   INTRODUCTION                                    Early fault-tolerant proposals occupy the intermediate
+                                                                                                                regime between unencoded NISQ hardware and large-
+                                               Variational quantum algorithms (VQAs) [1], and in                scale fault-tolerant quantum computing [12, 13]. Al-
+                                            particular the variational quantum eigensolver (VQE) [2],           though stabilizer codes suppress logical Clifford error
+                                            remain leading candidates for near-term quantum                     rates below a scheme-dependent physical threshold [7, 8],
+                                            demonstrations on noisy intermediate-scale quantum                  universal variational circuits also rely on continuous non-
+                                            (NISQ) processors [3, 4], with molecular ground-state               Clifford rotations. Implementing those rotations via
+                                            calculations already realized on trapped-ion and super-             Clifford+T synthesis with magic-state distillation [14, 15]
+                                            conducting devices [5, 6]. However, because VQAs oper-              or via analog state injection [16] introduces very differ-
+                                            ate through an iterative hybrid quantum–classical feed-             ent gate counts, residual noise profiles, acceptance prob-
+                                            back loop, physical noise affects not only a final expec-           abilities, and sampling overheads. Recent studies reduce
+                                            tation value, but also finite-shot energy estimates, pa-            these non-Clifford costs through partially protected ar-
+                                            rameter gradients, update trajectories, and the varia-              chitectures [16, 17], mitigated magic dilution [18], error-
+                                            tional state ultimately selected within a finite measure-           structure-tailored rotations [19], partial QEC tailored to
+                                            ment budget. Understanding the transition from NISQ                 VQAs [20], adaptive in-situ encoding [21], and combined
+                                            devices toward early fault-tolerant quantum computers               circuit division and error mitigation [22]. Complement-
+                                            therefore requires evaluating quantum error correction              ing these architecture-level proposals, compilation-level
+                                            (QEC) [7, 8], compilation, and quantum error mitigation             break-even analyses [23] and synthesis-oriented studies
+                                            (QEM) [9–11] as coupled components of the entire vari-              of fault-tolerant VQE [24] quantify logical resource re-
+                                            ational loop rather than at the level of isolated gates.            quirements and circuit accuracy. Encouraging as these
+                                                                                                                advances are, prior work primarily evaluates resource
+                                                                                                                overheads, compiled circuit fidelity, or isolated final en-
+                                            ∗ These authors contributed equally to this work.                   ergies. What remains unclear is how noise propagates
+                                            † zoltan.zimboras@helsinki.fi                                       through the optimization loop itself, separating execution
+                                            ‡ victor.batista@yale.edu
+                                                                                                                bias from learned-state quality, and how the residual log-
+                                            § junyuliu@pitt.edu
+                                                                                                                ical bias surviving each level of protection compares with
+
+=== PAGE 2 ===
+                                                                                                                          2
+
+the sampling variance of the mitigation estimator used         II.   MODELS AND EVALUATION PROTOCOL
+to cancel it.
+   In this paper, we investigate these coupled mechanisms                   A.    Hamiltonian and ansatz
+in a controlled, exactly solvable molecular test bed (Sec-
+tion II): H2 in the minimal STO-3G basis, which reduces          We study molecular hydrogen (H2 ) in the minimal
+exactly to a two-qubit ground-state problem, encoded in       STO-3G basis. Here, the two spatial orbitals σg and σu
+the five-qubit [[5, 1, 3]] code [25] with continuous rota-    form the (2e, 2o) active space, which coincides with the
+tions compiled via postselected rotation-state injection      full configuration space of the basis. Because the singlet
+(Figure 1). Protecting both molecular qubits alongside        single excitation carries u symmetry and does not cou-
+a reusable resource block and four syndrome ancillas          ple to either the g-symmetric Hartree–Fock determinant
+defines a 19-qubit encoded protocol whose conditional         |10⟩ or the double excitation |01⟩, the ground-state prob-
+output distribution admits an exact logical-level reduc-      lem lives strictly inside the odd-parity sector spanned by
+tion. To isolate the underlying optimization and mitiga-      {|01⟩ , |10⟩}. Expressing this block in Pauli form (with
+tion mechanisms cleanly before incorporating hardware-        the even-parity sector set degenerate at the singly ex-
+specific gadget overheads, our baseline analysis treats       cited diagonal energy) yields the two-qubit Hamiltonian
+encoding, syndrome extraction, decoding, and (in the
+optimization-loop sweep) the logical entangling gate as              H(R) = g0 I + g1 ZI + g2 IZ + g3 ZZ
+ideal. Importantly, instead of leaving those idealizations
+                                                                            + g4 (XX + Y Y ) ,       g2 = −g1 ,         (1)
+unexamined, we also quantify how the baseline conclu-
+sions shift under pre-encoding rotation noise, first-order    whose bond-length-dependent coefficients are listed in
+faulty recovery rounds, and mismatched mitigation mod-        Table I. This two-qubit representation is exact within
+els, and we summarize the exact role and limits of each       STO-3G: at every geometry in Table I, its ground-
+assumption in Section VII.                                    state energy Eexact reproduces both full-space FCI and
+   Specifically, we combine an analytic low-noise mecha-      CASCI to machine precision (both |CASCI − model| and
+nism with three complementary numerical studies. First,       |FCI − model| lie below 10−6 mHa). All molecular in-
+we show analytically that ideal single-fault recovery sup-    tegrals are generated with PySCF using qubit ordering
+presses protected Clifford contributions to the energy,       q0 ⊗q1 with |10⟩ denoting the Hartree–Fock determinant.
+exact gradient, and gradient-descent parameter updates        Note that the correlation energy Ec = Eexact − ERHF
+from first to second order in the physical Clifford noise     grows from −20.5 mHa at equilibrium (R = 0.74 Å) to
+strength, while pre-encoding noise on injected rotation       −233.1 mHa at R = 2.5 Å; thus, Hartree–Fock already
+states remains first order (Section III). Second, we intro-   misses chemical accuracy (1.6 mHa) by a factor of 13
+duce a paired train–freeze–cross-evaluate protocol that       at equilibrium, and stretched geometries probe strongly
+cleanly splits the final energy error into execution bias     correlated regimes.
+and learned-state error, and we apply it to the 19-qubit         To prepare trial states for Eq. (1), we use the four-
+encoded protocol to locate where encoding improves ac-        parameter hardware-efficient ansatz
+curacy, where its advantage reverses, and which error
+component remains robust under optimizer tuning (Sec-          U (θ) = [Ry (θ2 ) ⊗ Ry (θ3 )] CX01 [Ry (θ0 ) ⊗ Ry (θ1 )]X0 ,
+tion IV). Third, we compare one, two, and three concate-                                                                 (2)
+nation levels at a fixed qubit-shot budget, together with
+a repeat-until-success time-budget accounting, deriving       which spans every real odd-parity state and attains the
+and testing a semi-empirical break-even rule for opti-        exact ground state at all eight bond lengths (verified nu-
+mal code depth (Section V). Fourth, we construct exact        merically to 10−6 Ha across all R and to 10−12 mHa at
+population-moment recursions for rare-branch trajectory       R = 0.74 Å). In fact, setting θ1 = π and θ2 = θ3 = 0
+and probabilistic error cancellation (PEC) estimators         yields
+along an unencoded-to-partial-to-full protection ladder,
+demonstrating that estimator variance, rather than the           U (θ0 , π, 0, 0) |00⟩ = − sin
+                                                                                                 θ0           θ0
+                                                                                                    |01⟩ + cos |10⟩ ,   (3)
+squared one-norm sampling overhead, determines when                                              2            2
+post-correction mitigation pays off, and quantifying how
+pre-encoding noise, noisy recovery, and channel mismatch      which directly parameterizes the exact ground-state man-
+alter that threshold (Section VI). Finally, Section VII       ifold. Because the exact optimum lies on this reachable
+synthesizes the resulting design principles, limitations,     manifold, Eq. (2) serves as a controlled test bed for iso-
+and outlook.                                                  lating noise and optimization effects rather than ansatz
+                                                              expressibility. Both the bare circuit and its encoded com-
+                                                              pilation are illustrated in Figure 2.
+
+=== PAGE 3 ===
+                                                                                                                                                                                                          3
+
+(a) Variational loop
+                                                                                                                                                                         Classical optimizer (SPSA)
+                                   Ansatz             (two qubits)
+      Parameters
+                                        q0 :                                                                                                    H     H
+                                                                                                                 Measure
+                                        q1 :                                                                                bases
+                                                                                                                                              Ê(θ) of H2
+
+
+
+                                                                                            until the termination criterion
+
+                                                                                Same circuit, three execution modes
+
+
+
+                         Unencoded                                                      Partial protection                                                       Full protection
+                  physical noise on both qubits                                      q0 in a [[5,1,3]] block, q1 physical                                   both qubits in [[5,1,3]] blocks
+
+
+      q0                                                                       q0               [[5,1,3]]                                       q0                   [[5,1,3]]
+
+
+
+       q1                                                                      q1                                                               q1                   [[5,1,3]]
+
+
+                       first-order bias                                                first-order bias through q1                                            second-order bias
+
+      physical noise             residual logical noise after ideal recovery                                                                                   PEC inverts what survives at each level
+
+
+(b) Fixed qubit × shot budget                                                                               (c) Paired train-freeze-evaluate protocol
+                                                                                                                     same seed and start
+   Level 1: 5 data qubits               Uenc              More logical noise
+     per logical qubit                                  More shots per estimate                                        Train unencoded
+                                                                                                                                                     execution
+                                                                                        trade-off                                                      step
+                                               Uenc                                                                    Train encoded
+                                               Uenc
+   Level 2: 25 data qubits                                 Less logical noise                                     freeze, then evaluate each
+                                 Uenc          Uenc                                                                                                                              learned-state step
+      per logical qubit                                  Five times fewer shots                                parameter vector in both modes
+                                               Uenc
+                                               Uenc
+                                                                                                                                       orange: native results compared in the paper
+
+
+
+FIG. 1. Overview of the study. (a) Variational loop: the two-qubit ansatz U (θ), shot-based estimation of the H2 energy in
+the Z, X, Y bases, and the SPSA parameter update. The same circuit is executed unencoded, with q0 in a [[5, 1, 3]] block
+(partial protection), or with both qubits protected (full protection); open circles mark the logical noise that survives ideal
+recovery, and PEC inverts the noise surviving at each level. (b) Fixed qubit×shot budget: a second concatenation level lowers
+the logical noise but leaves five times fewer shots per energy estimate. (c) Paired train-freeze-evaluate protocol: the unencoded-
+and encoded-trained parameters θU , θQ are frozen and evaluated under both execution modes, separating the execution step
+(bias bm ) from the learned-state step (Dideal ).
+
+
+                                                                                                                                         B.     Noise conventions
+TABLE I. Hamiltonian coefficients of Eq. (1) (Hartree), ex-
+act ground-state energy Eexact , and correlation energy Ec =
+Eexact − ERHF (mHa).                                                                                          Throughout this paper, we model n-qubit depolarizing
+                                                                                                            noise by the standard channel [26]
+R (Å)         g0              g1            g3              g4          Eexact           Ec
+                                                                                                                                               I
+ 0.50        0.1106         0.5831        −0.0125         0.0844       −1.0552         −12.2                           Dλ (ρ) = (1 − λ)ρ + λ Tr(ρ)
+                                                                                                                                                 ,      d = 2n , (4)
+ 0.60       −0.1252         0.4940        −0.0121         0.0869       −1.1163         −15.2                                                   d
+ 0.74       −0.3383         0.3948        −0.0112         0.0906       −1.1373         −20.5                which is equivalent to applying a uniformly drawn non-
+ 0.90       −0.4823         0.3098        −0.0100         0.0953       −1.1206         −28.6                identity Pauli error with total probability
+ 1.20       −0.6117         0.2002        −0.0070         0.1049       −1.0567         −51.6
+                                                                                                                                               p = (1 − 4−n )λ ,                                         (5)
+ 1.50       −0.6569         0.1291        −0.0042         0.1148       −0.9981         −87.3
+ 2.00       −0.6640         0.0606        −0.0014         0.1296       −0.9486        −164.8                where n counts the physical qubits acted on by the chan-
+ 2.50       −0.6491         0.0271        −0.0004         0.1411       −0.9361        −233.1                nel (so that p = 3λ/4 for n = 1 and p = 15λ/16 for
+                                                                                                            n = 2). We reserve λ for depolarizing strengths and p
+                                                                                                            for total nonidentity Pauli error probabilities, converting
+                                                                                                            explicitly whenever ambiguity could arise. Here, λC de-
+                                                                                                            notes the physical depolarizing strength per data qubit
+                                                                                                            after each protected Clifford operation, whereas λNC de-
+                                                                                                            notes the depolarizing strength acting on each unencoded
+                                                                                                            Rz resource state prior to encoding.
+
+=== PAGE 4 ===
+                                                                                                                                                                    4
+
+(a) Four-parameter ansatz                                                  (b) Compilation of each logical
+                                                                             time
+                                                                                            pre-encoding
+                                                                                              noise
+   q0 :                                                                                                              Encode
+                                                                                                                                      Resource block
+                                                                                                                     [[5,1,3]]
+
+
+                                                                                                                           postselected injection, acc. 1/2
+   q1 :
+
+           reference                                                            Noise +            Noise +          Noise +           Noise +           Noise +
+                             layer 1      entangler      layer 2
+                (HF)                                                            recovery           recovery         recovery          recovery          recovery
+
+
+
+                    at                 the ansatz prepares                                                              (rightmost factor acts first)
+                              , the odd-parity ground-state family of H2                   four rotations     four injections, acceptance
+
+
+
+
+FIG. 2. Ansatz and compilation. (a) The four-parameter hardware-efficient ansatz of Eq. (2): an X gate prepares the Hartree–
+Fock state |10⟩, followed by two layers of Ry rotations separated by a CNOT. (b) Each logical Ry (θ) = SHRz (θ)HS † is compiled
+into Clifford gates, each followed by noise and ideal recovery, and an Rz rotation implemented by postselected rotation-state
+injection (acceptance 1/2 per injection, 1/16 for the four rotations); pre-encoding noise λNC acts on the injected resource state.
+
+
+               C.        Two simulation frameworks                            19-qubit register. Each logical Ry gate compiles as
+                                                                              Ry (θ) = SHRz (θ)HS † with postselected Rz injection
+   Because optimizing a variational circuit under strong                      (total acceptance 2−4 = 1/16 across the four rotations),
+physical noise and canceling small residual logical biases                    while the logical CX uses the pieceable construction of
+at hardware error rates probe distinct physical regimes,                      Ref. [29] with bare-ancilla syndrome extraction [30]. Un-
+our numerical study employs two complementary simu-                           der the stated noise assumptions, this 19-qubit circuit
+lation frameworks, summarized side by side in Table II.                       reduces exactly to a 4 × 4 logical density matrix (Ap-
+Both frameworks share the H2 Hamiltonian of Eq. (1)                           pendix C), collapsing the four Clifford gates around each
+and the ansatz of Eq. (2). The first framework (Sec-                          injection into one logical depolarizing channel and map-
+tions IV and V) sweeps a broad range of physical Clifford                     ping pre-encoding noise to an uncorrected logical Y error.
+noise strengths λC ∈ [0.005, 0.25] with fixed pre-encoding                    Sections IV and V evaluate the protocol through this ex-
+resource-state noise λNC = 0.002 and simultaneous per-                        act reduction, which we independently verify against a
+turbation stochastic approximation (SPSA) training [27],                      gate-level 19-qubit simulation in Appendix C.
+enabling us to trace how logical encoding reshapes the op-                       To separate final execution bias from optimization
+timization trajectory, locate the high-noise crossover, and                   quality, we train unencoded (m = U ) and encoded
+quantify fixed-budget concatenation trade-offs. On the                        (m = Q) circuits with SPSA using 20 paired seeds, freeze
+other hand, the second framework (Section VI) calibrates                      θU and θQ , and re-evaluate both under native and cross
+physical gate error rates to Quantinuum H2-1 hardware                         modes with fresh shots. Our primary endpoint is the
+metrics (p1 = 7.05 × 10−5 , p2 = 1.5 × 10−3 ) scaled by                       paired absolute-error contrast
+r ∈ [1, 200], includes a gate-level two-qubit fault on the
+logical CX, and pairs COBYLA optimization [28] with                                 ∆abs = |EQ (θQ ) − Eexact | − |EU (θU ) − Eexact | ,                           (6)
+gate-wise PEC to test how the residual bias surviving
+                                                                              where negative values favor encoding, accompanied by
+each level of protection competes with mitigation vari-
+                                                                              hierarchical bootstrap and seed-level Student-t intervals
+ance. Note that the two frameworks differ in where rota-
+                                                                              (Appendix B). All reported numbers are generated with
+tion noise enters (before encoding versus inside the code
+                                                                              the reproducible notebook (Data and code availability),
+block, as summarized in Table II); we bridge this differ-
+                                                                              which includes built-in analytic self-checks.
+ence explicitly in Section VI and discuss its implications
+in Section VII.
+                                                                                III.       SINGLE-FAULT CORRECTION AND THE
+                                                                                                OPTIMIZATION LOOP
+          D.    Encoded execution and evaluation
+
+                                                                                 We now connect single-fault error correction in the
+  In the encoded protocol, each molecular qubit occu-                         [[5, 1, 3]] code directly to the mean energy, its exact pa-
+pies a [[5, 1, 3]] block; together with one reusable re-                      rameter gradient, and multi-step parameter updates. In
+source block and four syndrome ancillas, this forms a                         doing so, we establish why ideal recovery suppresses pro-
+
+=== PAGE 5 ===
+                                                                                                                                      5
+
+
+TABLE II. Comparison of the two simulation frameworks used in this paper. Both share Eqs. (1) and (2), but probe comple-
+mentary noise regimes and differ in where rotation noise enters, which sets the leading order of the full-protection residual bias.
+Feature            19-qubit protocol, logical reduction (Sections IV–V)       Effective molecular model (Section VI)
+
+Rotation noise     λNC = 0.002 on the resource state before encoding:         prot = p1 inside the block: corrected at single-fault
+                   O(λNC )                                                    order
+Clifford noise     λC ∈ [0.005, 0.25] per data qubit                          p1 = 7.05 × 10−5 per substep, scaled by r ∈ [1, 200]
+
+Two-qubit gate     Ideal pieceable logical CX                                 Gate-level fault, weight ≤ 1 per block, probability
+                                                                              p2 = 1.5 × 10−3 r
+Optimizer          SPSA, 20 paired seeds, plateau stop (plus fixed-budget     COBYLA, ≤ 300 evaluations
+                   controls)
+Mitigation         None                                                       PEC with gate-wise sampled inverses
+
+Question           Does encoding improve the trained result, and through      What survives each protection level, and is canceling it
+                   which channel?                                             worth the samples?
+
+
+
+tected Clifford errors to second order while leaving pre-            that the noisy update θm  +
+                                                                                                 = θ − η∇Em (θ) deviates from
+encoding injection noise at first order, and why local de-           the ideal update by −ηbm (θ), suppressing the protected
+polarizing noise not only shifts the energy upward, but              Clifford deviation from O(ηλC ) to O(ηλ2C ) while leaving
+also deforms the variational landscape.                              the resource-state floor at O(ηλNC ). Moreover, the finite-
+   Leading-order bias suppression. Because the                       time trajectory bound of Appendix A 3 shows that this
+distance-3 [[5, 1, 3]] decoder corrects every single-qubit           noise-order suppression persists over any fixed number of
+physical Pauli fault on a five-qubit block, ideal recov-             gradient-descent steps starting from a shared initializa-
+ery after each protected Clifford gate maps independent              tion.
+physical depolarizing noise of strength λC to an isotropic              Landscape shift and scaling check. To see in-
+logical depolarizing channel whose strength begins at sec-           tuitively why noise perturbs the learned variational pa-
+ond order,                                                           rameters rather than merely adding a constant offset to
+                                                                     the energy, consider the analytic output-channel model
+                              15 2
+                 λL (λC ) =     λ + O(λ3C ) ,                (7)     in Appendix A 2, where independent depolarizing chan-
+                               2 C                                   nels Dλ ⊗ Dλ act at the output of the ideal ansatz with
+where the complete degree-5 polynomial λL (λC )                      Pauli attenuation factor s = 1 − λ. Under this channel,
+[Eq. (A4)] and its weight enumerators are derived in                 one-body terms (ZI, IZ) in Eq. (1) attenuate linearly in
+Appendix A 1 and verified by brute-force enumeration                 s, whereas two-body terms (ZZ, XX + Y Y ) attenuate
+over all 45 = 1024 five-qubit Pauli strings. Writing                 quadratically as s2 . This unequal attenuation alters the
+the mean energy                                                      relative weight of one- and two-body operators, rotating
+                ∑︁ under execution mode m ∈ {U, Q} as                the exact gradient and shifting the optimal odd-parity
+Em (θ) = g0 + P hP ⟨P ⟩m (θ), where encoded expecta-
+tions are conditioned on accepted postselections, expand-            state angle even though Eq. (2) reaches the exact ground
+ing at low physical noise for a fixed compiled circuit gives         state. Replacing λ by λL (λ) under ideal single-fault re-
+                                                                     covery suppresses both the gradient bias and the optimal-
+  EU (θ) = Eideal (θ) + λC fU (θ) + λNC rU (θ) + · · · ,             state shift from O(λ)
+                                                                                        √ to O(λ ) throughout 0 < λ < λth ,
+                                                                                                   2
+
+  EQ (θ) = Eideal (θ) + λ2C fQ (θ) + λNC rQ (θ) + · · · , (8)        where λth = 1 − 6/3 ≃ 0.1835 is the single-operation
+                                                                     decoder fixed point [Eq. (A5)].
+where the smooth functions fU , fQ collect the leading                  Evaluating the exact (infinite-shot) energy and gradi-
+Clifford contributions, rU , rQ collect the leading pre-             ent biases of the compiled H2 circuit at the ideal op-
+encoding non-Clifford contributions, and the encoded ex-             timum θ ⋆ confirms these scaling laws numerically (Fig-
+pansion incorporates normalization by the postselection              ure 3). On a log–log scale, the unencoded energy and
+acceptance probability (Appendix A 3).                               gradient biases exhibit slope ≈ 1, whereas the encoded
+  Differentiating Eq. (8) at fixed noise strengths on a              biases exhibit slope ≈ 2 for λC ≲ 0.02 at λNC = 0,
+compact parameter domain where acceptance remains                    flattening onto the first-order non-Clifford floor when
+bounded away from zero preserves the leading noise or-               λNC = 0.002. For a single protected Clifford operation,
+ders. Thus, the exact gradient bias bm (θ) = ∇Em (θ) −               Eq. (A4) yields suppression ratios λL /λC = 0.037, 0.345,
+∇Eideal (θ) obeys                                                    and 0.868 at λC = 0.005, 0.05, and 0.15, respectively,
+                                                                     so the numerical sweeps in Section IV span from strong
+                 bU (θ) = O(λC ) + O(λNC ) ,                         quadratic suppression through the approach to the fixed
+                 bQ (θ) = O(λ2C ) + O(λNC ) .                (9)     point λth ≃ 0.1835.
+                                                                        We emphasize that Eqs. (8)–(9) apply strictly to ex-
+For a single gradient-descent step with learning rate                act gradients under ideal single-fault recovery. In prac-
+η > 0 from a common parameter vector θ, one can see
+
+=== PAGE 6 ===
+                                                                                                                                                  6
+
+
+                                (a) Energy bias at θ ⋆                                                 (b) Gradient bias at θ ⋆
+                                                                                                10−1
+
+
+
+
+                                                                           ∥∇Em − ∇Eideal ∥ (Ha/rad)
+                         10−1
+                                                                                                10−2
+         |Em − Eideal | (Ha)
+
+
+
+                         10−2
+                                                                                                10−3
+
+                         10−3
+                                                                                                10−4
+                                                Unencoded, ∝ λC
+                         10−4                   Encoded, λNC = 0, ∝ λ2C
+                                                Encoded, λNC = 0.002                            10−5
+
+                                10−3              10−2              10−1                               10−3              10−2              10−1
+                                       Clifford noise strength λC                                             Clifford noise strength λC
+
+
+FIG. 3. Exact (infinite-shot) biases at the ideal optimum versus the Clifford noise strength λC at R = 0.74 Å. (a) Energy bias
+                                                                  1
+|Em (θ ⋆ ) − Eideal (θ ⋆ )|; (b) gradient bias ∥∇Em − ∇Eideal ∥. Unencoded execution (dashed), encoded execution with λNC = 0
+(solid) and with λNC = 0.002 (dotted). The unencoded biases scale linearly and the encoded ones quadratically in λC until the
+λNC floor.
+
+
+tice, the training sweeps of Section IV employ finite-                       via Eq. (10) shows that execution bias accounts for
+shot, clipped SPSA updates whose stochastic variance                         roughly 90% of the improvement, dropping from 306.2
+can mask small gradient-bias improvements, and faulty                        to 129.7 mHa (a reduction of 176.5 mHa), while the
+syndrome extraction introduces first-order logical errors                    ideal energy of the trained state improves by 19.3 mHa
+that lower the effective crossover, an effect we quantify                    ([−23.6, −15.0] mHa).        At the lowest tested noise
+directly in Section VI.                                                      strength, λC = 0.005, encoding lowers the mean abso-
+                                                                             lute error from 56.2 to 15.8 mHa primarily through exe-
+                                                                             cution bias (43.1 → 5.3 mHa), whereas the learned-state
+  IV. ENCODED-PROTOCOL SIMULATION:                                           difference Dideal = Eideal (θQ ) − Eideal (θU ) = −2.2 mHa
+ EXECUTION BIAS VERSUS LEARNED STATE                                         ([−5.4, +0.9] mHa) remains statistically unresolved.
+                                                                                Extending this comparison across the full sweep [Fig-
+   To separate the accuracy of circuit execution from                        ure 4(c)], one can see that Dideal stays significantly nega-
+the quality of the optimized parameters, we define at                        tive (seed-level 95% interval excluding zero) throughout
+fixed θ the non-negative learned-state error ϵstate (θ) =                    the intermediate noise window, not only at λC = 0.05,
+Eideal (θ) − Eexact ≥ 0 and the execution bias bm (θ) =                      but also at λC = 0.02 (−8.1 mHa) and λC = 0.10
+Em (θ) − Eideal (θ), so that the total signed energy error                   (−26.1 mHa, [−33.0, −19.2]), before becoming borderline
+is given by                                                                  at λC = 0.15 (−10.3 mHa, [−20.7, 0.0]) and consistent
+                                                                             with zero for λC ≥ 0.20.
+     Em (θm ) − Eexact = ϵstate (θm ) + bm (θm ) .                  (10)        Optimizer-protocol controls. Because the plateau
+                                                                             stopping rule terminates nearly all trajectories at or near
+Here, we apply this decomposition across a Clifford-noise
+                                                                             its 30-update minimum (all 280 runs stop within 50 up-
+sweep of the 19-qubit encoded protocol at R = 0.74 Å
+                                                                             dates and 192 stop at the minimum, with means of 30.0–
+and fixed pre-encoding noise λNC = 0.002, using 20
+                                                                             30.9 unencoded updates versus 31.4–34.2 encoded up-
+paired training seeds at each of seven strengths λC ∈
+                                                                             dates), the learned-state difference Dideal could in princi-
+[0.005, 0.25].
+                                                                             ple reflect the stopping rule rather than encoding itself.
+   Energy accuracy and learned-state quality.
+                                                                             To test this possibility, we repeated the comparison with
+Across the low-to-intermediate noise regime up to λC =
+                                                                             20 fresh paired seeds under two controlled protocols: (i) a
+0.15, logical encoding consistently lowers the final en-
+                                                                             fixed budget of 60 updates for both modes, and (ii) a fixed
+ergy error: at every strength in this range, the hier-
+                                                                             budget with the SPSA step scale tuned separately per
+archical 95% confidence interval of ∆abs excludes zero
+                                                                             mode on independent seeds and random initial param-
+in favor of encoding, with all 20 pairs improving (Fig-
+                                                                             eters. Under protocol (i), the learned-state advantage
+ure 4). For instance, at λC = 0.05, the mean absolute
+                                                                             persists, giving Dideal = −13.4 mHa ([−15.7, −11.0]) at
+errors are 344.6 mHa (unencoded) and 149.6 mHa (en-
+                                                                             λC = 0.05 and −22.2 mHa ([−27.8, −16.6]) at λC = 0.10.
+coded), yielding ∆abs = −195.0 mHa (hierarchical in-
+                                                                             Under protocol (ii), scanning the step scale over a fac-
+terval [−199.3, −190.8] mHa). Decomposing this gain
+
+=== PAGE 7 ===
+                                                                                                                                                                        7
+
+
+                       (a) Final energy                                      (b) Error difference                                      (c) Parameter quality
+                       Fully depolarized, g0                                 ↓ favors encoding                                    60 ↓ favors encoding
+                −0.4                                                     0
+                                                                                                                                  40
+
+                                                                                                                                  20
+
+
+
+
+                                                                                                                  Dideal (mHa)
+                                                         ∆abs (mHa)
+                                                                      −50
+  Energy (Ha)
+
+
+
+
+                −0.6
+                                                                                                                                   0
+                −0.8                                                  −100
+                                                                                                                                 −20
+
+                                           Unencoded                  −150                                                       −40
+                −1.0                       Encoded
+                                                Eexact                                                                           −60
+                                                                      −200
+
+                       0            0.1        0.2                           0            0.1        0.2                               0            0.1        0.2
+                           Clifford noise strength λC                            Clifford noise strength λC                                Clifford noise strength λC
+
+
+FIG. 4. Energy accuracy and learned-parameter quality for H2 at R = 0.74 Å and λNC = 0.002, with 20 paired training
+                                                                 1
+seeds at each λC . (a) Native energies EU (θU ) and EQ (θQ ) (circles/dashed: unencoded; squares/solid: encoded; dotted: Eexact ;
+dash-dotted: fully depolarized energy g0 ). (b) Paired absolute-error difference ∆abs with hierarchical bootstrap 95% intervals.
+(c) Ideal-energy difference Dideal with seed-level Student-t 95% intervals. Negative values in (b,c) favor encoding.
+
+
+tor of 60 (0.1–6.0) selects 1.5 for both modes at both                                     native errors of 717–773 mHa). Note that the observed
+strengths (confirming that the optimum is bracketed) and                                   crossing sits close to the single-operation decoder fixed
+preserves the sign of the difference: Dideal = −16.4 mHa                                   point λth ≃ 0.1835 of Eq. (A5); we emphasize that this
+([−33.6, +0.9]; median −4.1 mHa, Wilcoxon p = 0.01)                                        agreement reflects consistency with ideal single-operation
+at λC = 0.05 and −86.1 mHa ([−166.4, −5.8]; median                                         recovery, instead of an independent prediction of a hard-
+−11.9 mHa, p = 0.02) at λC = 0.10, with the means                                          ware fault-tolerance threshold.
+dominated by heavy tails from random initializations.                                         Finally, because the four-injection acceptance is 1/16
+   However, further testing shows that this step-scale out-                                (verified directly per trajectory in the gate-level 19-qubit
+come is not robust. Because the step scale is chosen from                                  cross-check of Appendix C), equal raw circuit allocations
+a small number of noisy runs, repeating the selection                                      yield 16 times fewer accepted shots per basis when en-
+across eight independent seed sets shifts the unencoded                                    coded, directly motivating the fixed-budget concatena-
+value between 1.5 and 2.5 (and up to 4.0 at λC = 0.10).                                    tion analysis in Section V.
+The advantage remains significant (Wilcoxon p < 0.05)
+in five of eight sets at λC = 0.05 and only one of eight
+at λC = 0.10, with medians across the set medians of                                             V.   CONCATENATION DEPTH AT FIXED
+−4.1 and +3.3 mHa, respectively; since different sets                                                         BUDGET
+often pick the same pair of scales, they yield only five
+(λC = 0.05) and four (λC = 0.10) distinct configurations,                                     In early fault-tolerant architectures, increasing code
+of which two and one show a significant gain. Thus, the                                    distance or concatenation depth suppresses logical noise
+learned-state improvement is sensitive to per-mode opti-                                   further, but consumes additional physical qubits that
+mizer tuning and cannot be claimed as a robust property                                    could otherwise be allocated to parallel sampling. Here,
+of logical encoding, whereas the execution-bias reduction                                  we evaluate this trade-off for nested [[5, 1, 3]] concatena-
+does not depend on the optimizer and remains clearly                                       tion under fixed qubit-shot and time budgets.
+resolved across every tested protocol.                                                        Discovery grid and confirmation. Under ideal
+   High-noise reversal and postselection cost. Be-                                         nested recovery, the logical depolarizing strength after
+tween λC = 0.15 and 0.20, the paired contrast ∆abs                                         L concatenation levels is given by the scalar recursion
+changes sign from −37.9 to +10.7 mHa, with only 4 of
+20 pairs favoring encoding at λC = 0.20 and none at                                                           λ(L) = λL ◦ · · · ◦ λL (λC ) ,                        (11)
+λC = 0.25. Linear interpolation of the means places the                                    whereas pre-encoding injection noise λNC is unaffected
+reversal near λC ≃ 0.19, and the hierarchical bootstrap                                    by concatenation. Charging each raw shot the encoded
+interval excludes zero on the unencoded side at both                                       data-block width cL = 3 × 5L (two data blocks and one
+λC = 0.20 ([5.3, 16.5] mHa) and 0.25 ([14.4, 25.2] mHa).                                   resource block) maps a level-one raw-shot allocation N
+At these noise strengths, both modes approach the fully                                    per basis to N2 = ⌊N/5⌋ at level two. Note that this styl-
+depolarized energy error g0 − Eexact = 799 mHa (with                                       ized cost proxy omits syndrome ancillas, nested recovery
+
+=== PAGE 8 ===
+                                                                                                                                                               8
+
+
+                                             −1.3        −5.9      −23.1      −113.1    −191.8     TABLE III. Fresh-seed confirmation (60 pairs per cell,
+                                    8192       L2         L2        L2          L2         L2      Bonferroni-adjusted 99% intervals): paired mean difference of
+ Level-one raw shots per basis, N
+
+                                                                                                   native absolute error (level two minus level one, mHa), split
+                                                                                                   into learned-state and execution-bias terms via Eq. (10).
+                                             −1.5        −6.5      −23.4      −112.3    −190.4
+                                    4096       L2         L2        L2          L2         L2
+                                                                                                    λC        N         ∆     adjusted 99%      ∆ϵstate      ∆b
+                                                                                                   0.005     1024    +3.10    [+0.95, +5.58]     +4.67     −1.57
+                                             −0.6        −5.3      −22.6      −112.0    −192.1
+                                    2048 Unresolved                                                0.005     8192    −0.99    [−1.50, −0.41]     +0.53     −1.52
+                                                          L2        L2          L2         L2
+                                                                                                   0.01      1024    −1.44    [−3.46, +0.89]     +4.60     −6.04
+                                                                                                   0.01      8192    −5.50    [−6.21, −4.77]     +0.49     −5.99
+                                             +0.4        −4.3      −20.9      −112.2    −182.6
+                                    1024 Unresolved       L2        L2          L2         L2      0.02      1024   −19.32   [−21.31, −17.12]    +3.60    −22.92
+
+
+                                             +12.8       +9.0      −5.9       −100.5    −154.7
+                                     512       L1         L1     Unresolved     L2         L2      optimum as b(L) ≃ bres + Aλ(L) and the learned-state
+                                                                                                   error as ϵstate (K) ≃ e0 + C/K in terms of the expected
+                                             0.005       0.01       0.02       0.05        0.1
+                                                                                                   accepted shots per basis K = NL /16 yields fitted con-
+                                                         Clifford noise strength λC
+                                                                                                   stants bres = 3.52 mHa, A = 7.61 Ha, e0 = 0.18 mHa,
+                                             L2 better                                 L1 better   and C = 107 mHa (Appendix C 3). Combining both
+                                                                                                   terms gives the level-selection rule and break-even shot
+                                           −200        −100            0         100       200     budget
+                                                  Absolute-error difference, L2 − L1 (mHa)
+                                                                                                                               16 C 5L−1
+                                                                                                           Err(L) ≃ e0 + bres +          + Aλ(L) ,          (12)
+FIG. 5. Paired mean difference in native absolute energy er-                                                                       N
+ror (level two minus level one,1 mHa) over the discovery grid                                                         64 · 5L−1 C
+of Clifford strengths λC and level-one raw-shot anchors N                                                     NL⋆ =                   .                     (13)
+                                                                                                                    A[λ(L) − λ(L+1) ]
+(λNC = 0.002, 30 training pairs per cell). Positive values
+favor one level of concatenation, negative values two. La-                                            Equation (13) predicts break-even raw-shot anchors
+bels L1/L2 mark the preferred level when the pointwise 95%
+                                                                                                   N1⋆ ≃ 4900, 1200, and 320 per basis at λC = 0.005, 0.01,
+whole-seed bootstrap interval excludes zero (otherwise “Un-
+resolved”); outlined cells were re-run with 60 fresh pairs (Ta-
+                                                                                                   and 0.02, respectively, and N2⋆ ≃ 2100 at λC = 0.05.
+ble III).                                                                                          Without refitting, Eq. (12) falls inside the confirmation
+                                                                                                   intervals for two of the five level-one/level-two cells and
+                                                                                                   misses the remaining three by ≲ 2.3 mHa (Table VII),
+depth, and gate durations; any larger per-level overhead                                           while matching the observed sign in four of five cells (the
+would penalize deeper concatenation further.                                                       sole exception being the unresolved cell (0.01, 1024)).
+   On a 5 × 5 discovery grid spanning λC ∈                                                            Extrapolating to level three (N3 = ⌊N/25⌋) is less
+{0.005, . . . , 0.1} and N ∈ {512, . . . , 8192} with 30 paired                                    quantitatively accurate: paired L = 3 versus L = 2
+seeds per cell (Figure 5), level two outperforms level                                             runs confirm no level-three advantage at λC = 0.02 up
+one at every tested budget for λC ≥ 0.05 (by 100–                                                  to N = 8192 and show a sign change between N = 1024
+192 mHa) and for N ≥ 1024 at λC = 0.02. On the                                                     (where K < 5 lies outside the fit range) and N = 2048
+other hand, at the two lowest noise strengths the pre-                                             at λC = 0.05 against the predicted 2100, but Eq. (12)
+ferred depth reverses with budget: level one wins at                                               misses the observed difference by up to 11 mHa (for in-
+N = 512 (+12.8 mHa at λC = 0.005 and +9.0 mHa                                                      stance, +0.55 predicted versus −10.45 mHa observed at
+at λC = 0.01), whereas level two wins at N = 8192.                                                 N = 2048). Overall, Eq. (13) locates the observed break-
+Re-running five predeclared cells with 60 fresh paired                                             even within roughly a factor of two at λC = 0.01 and 0.05
+seeds and Bonferroni-adjusted 99% intervals (Table III)                                            (and for L = 2 versus L = 3 at 0.05) and overestimates
+confirms level-one preference at (λC , N ) = (0.005, 1024)                                         it by about a factor of four at λC = 0.005, where the net
+(+3.10 mHa, [+0.95, +5.58]) and level-two preference                                               difference stays below 1.5 mHa on either side of the cross-
+at (0.01, 8192), (0.02, 1024), and, with a smaller ef-                                             ing. Thus, we view Eqs. (12)–(13) as a semi-empirical
+fect, (0.005, 8192) (−0.99 mHa, [−1.50, −0.41]), while                                             rule for identifying the preferred depth and locating the
+(0.01, 1024) remains unresolved.                                                                   break-even within a factor of two to four, instead of a
+   Break-even rule and level-three test. Table III                                                 quantitative predictor of individual cell differences.
+reveals a clean structural separation in the signed de-                                               We emphasize three limits of this scaling rule. First,
+composition of Eq. (10): the execution-bias difference                                             the observed level-one/level-two reversal occurs at K ≈
+∆b depends on λC but not on N , whereas the learned-                                               13–64 accepted shots per basis; at the 104 –106 shots typi-
+state difference ∆ϵstate stays at +3.6 to +4.7 mHa at                                              cal of experimental VQE, the rule favors deeper encoding
+N = 1024 and ≃ +0.5 mHa at N = 8192 across all tested                                              across all tested λC ≥ 0.01. Second, the ϵstate (K) fit is
+noise strengths. Modeling the execution bias at the ideal                                          specific to this SPSA schedule and only approximately
+                                                                                                   1/K: its RMS residual is 1.75 mHa over the ten distinct
+
+=== PAGE 9 ===
+                                                                                                                           9
+
+values of K, and a free-exponent fit e0 + C/K α yields
+α = 2.65 ± 0.42, indicating that learned-state error de-         TABLE IV. Energy estimates at R = 0.74 Å and 20× nom-
+                                                                 inal rates at the ideal-VQE parameters (800 trajectories or
+cays faster than 1/K over the tested range and explain-
+                                                                 samples in Group A, 2000 in Group B). All errors and stan-
+ing why Eq. (12) overstates the small-budget penalty in          dard errors in mHa, relative to Eexact = −1.137284 Ha. SE:
+Table III. Third, treating physical qubits and shots as ex-      empirical / exact population standard error; “Pop. mean” is
+changeable is a stylized accounting; in particular, repeat-      the exact population-mean error.
+until-success (RUS) injection [16] converts the 1/16 post-
+selection loss into circuit time, as quantified next. The        Protocol                Error    SE (emp./pop.)   Pop. mean
+robust qualitative conclusion is that optimal concatena-         A. Fixed parameters
+tion depth is set jointly by physical noise and measure-         Unencoded              +38.33      6.45 / 6.94       +41.77
+ment budget, with Eq. (10) identifying whether ∆b or             Partial QEC (q0 )      +19.36      3.77 / 4.07       +20.99
+∆ϵstate dominates.                                               Partial QEC + PEC       −7.18      8.09 / 8.75            0
+   Time budget under RUS injection. Under RUS                    Full QEC                0.000       0 / 0.490        +0.238
+injection, failed rotation attempts are corrected sequen-        Full QEC + PEC         −0.634       0 / 0.890             0
+tially rather than discarded, so every circuit run is ac-        B. Optimization (2000 samples)
+cepted and the postselection penalty becomes time over-          Indep. full-QEC opt.   +1.140     0.806 / 0.361      +0.260
+head. If each injection attempt lasts a fraction f of a          Two-phase, QEC          0.000       0 / 0.363        +0.261
+bare circuit run, an accepted run takes ρ = 1 + 4f run           Two-phase, PEC         +0.166     0.760 / 0.592           0
+slots on average (two attempts per rotation), replacing
+KL = NL /16 with KL = NL /ρ at equal qubit×time
+budget. Thus, the break-even of Eq. (13) becomes                    Nominal rates. Across all eight bond lengths in Ta-
+NL⋆ = 4ρ 5L−1 C/{A[λ(L) − λ(L+1) ]}, smaller by a fac-           ble I, unencoded noisy VQE at nominal rates (r = 1) sits
+tor of 16/ρ. For f = 0.05–0.25 (ρ = 1.2–2.0), N1⋆ drops          +0.54 to +2.14 mHa above Eexact (mean absolute er-
+from 4.9 × 103 to (0.4–0.6) × 103 run slots at λC = 0.005        ror 1.14 mHa), exceeding the 1.6 mHa chemical-accuracy
+and from 1.2 × 103 to 90–150 at λC = 0.01, while for             threshold at the two shortest geometries (2.14 mHa at
+λC ≥ 0.02 it falls below the validity range K ≥ 5 so that        R = 0.50 Å). Because ideal COBYLA reaches Eexact to
+level two is preferred at any budget. Note that RUS also         within 10−4 mHa from the same initializations, this shift
+doubles the pre-encoding noise per rotation, because each        is pure execution bias.
+rotation consumes two resource states on average with-              Applying unencoded PEC cancels execution bias ex-
+out discarding failed attempts (λNC → 2λNC /(1 + λNC ));         actly, leaving accuracy governed entirely by learned-state
+this raises bres uniformly across levels without moving the      quality at sampling budget M per evaluation (Figure 6).
+break-even.                                                      Across 50 random initializations, the median geometry-
+   Direct simulations under RUS accounting (ρ = 1.4,             averaged error drops from 3.49 mHa at M = 400 to 2.55,
+60 pairs per cell) confirm this downward shift: level two        1.26, and 0.78 mHa at M = 103 , 4 × 103 , and 104 , over-
+is already preferred at N = 512 for both λC = 0.005              taking the unmitigated baseline between M = 4 × 103
+(−0.9 mHa) and λC = 0.01 (−5.6 mHa), precisely where             and 104 . At M = 104 , the median PEC error (0.13–
+postselection favored level one (Figure 5), and no tested        1.08 mHa across geometries) beats unmitigated VQE at
+cell favors level one. As before, the modified rule predicts     every bond length, with exact population standard er-
+the preferred depth while overestimating the break-even          rors of 0.08–0.58 mHa. However, sampling noise dur-
+and missing individual cell differences by up to 2.8 mHa         ing optimization produces a heavy upper tail: 4.0% of
+(four of six cells fall outside their intervals). We leave un-   the 400 evaluations exceed 10 mHa, only 87% fall within
+modeled hardware overheads, such as retry latency, idle          ±1.6 mHa, and the 10th–90th percentile spread reaches
+memory noise during retries, and slower nested recovery          ∼ 8 mHa at R = 0.50 Å, reflecting sampled-objective
+at level two, for future work.                                   runs that terminate at poor stationary points.
+                                                                    Partial versus full protection. To compare unen-
+                                                                 coded, partial (q0 encoded, q1 physical), and full (both
+       VI.   RESIDUAL NOISE ALONG THE                            qubits encoded) protection in a regime with substantial
+              PROTECTION LADDER                                  raw bias, Table IV evaluates fixed ideal-VQE parame-
+                                                                 ters at R = 0.74 Å and 20× nominal rates. Unen-
+   We now turn to the effective molecular model of Ta-           coded execution yields a signed error of +38.3 ± 6.5 mHa
+ble II, scaling the Quantinuum H2-1 gate error rates by          (population mean +41.8 mHa), while partial protection
+r ∈ [1, 200] and applying gate-wise PEC [9–11] to invert         roughly halves this shift to +19.4 ± 3.8 mHa (popula-
+the residual channel surviving at each protection level.         tion mean +21.0 mHa) because two of the four rotations
+Because finite trajectory ensembles often draw zero logi-        and 12 of the 15 two-qubit CX Pauli pairs still leave
+cal faults at low residual error rates, we report both the       uncorrected errors on q1 . Under full QEC, all 800 tra-
+empirical standard error of saved samples and the exact          jectories return the exact reference energy (zero empiri-
+population standard error computed via moment recur-             cal error and SE) because the expected number of fail-
+sion in Appendix D 3.                                            ing trajectories is only ≃ 0.3, whereas the exact pop-
+
+=== PAGE 10 ===
+                                                                                                                                                         10
+
+
+                                 (a) Error across bond lengths                                               (b) Error versus budget
+                                                 Noisy VQE                                                                      PEC: median
+                             8
+                                                 PEC, M = 104 : median                                                          10th–90th percentile
+
+
+
+
+                                                                           Mean absolute error (mHa)
+                                                 10th–90th percentile                                                           Eideal (θPEC ): median
+                             6                                                                         101
+         E − Eexact (mHa)
+
+                                                                                                                                Noisy VQE
+
+                             4
+
+                             2                                                                                                1.6 mHa
+                                                                                                       100
+                             0
+                                                                ±1.6 mHa
+                            −2
+                                 0.5    1.0      1.5      2.0        2.5                                      400        103          4 × 103    104
+                                          Bond length R (Å)                                                         PEC samples per evaluation M
+
+
+FIG. 6. Unencoded VQE at nominal error rates across bond lengths. (a) Signed error from Eexact for unencoded noisy VQE
+(circles) and unencoded PEC trained with M = 104 samples per1 evaluation and freshly evaluated with 104 samples: median
+(squares) and central 80% band over 50 random initializations, with the ±1.6 mHa band shaded. (b) Eight-geometry mean
+absolute error versus M : median and 10th–90th percentile of fresh PEC evaluations alongside the median ideal-energy error
+of the PEC-optimized parameters (diamonds), which coincide because PEC execution bias vanishes; the horizontal line marks
+noisy VQE.
+
+
+ulation mean is +0.238 mHa with population standard                           despite its finite population uncertainty. More broadly,
+error 0.490 mHa. Across r ∈ [1, 200] (Figures 7 and 8),                       full-QEC+PEC carries a population variance 3.3 times
+population-mean biases grow linearly as r0.99 under par-                      larger than full QEC alone even though Γ2Q = 1.0016.
+tial protection (1.06 mHa at 1× to 194 mHa at 200×) and                       Thus, whether mitigation after correction is worthwhile
+quadratically as r1.99 under full protection (6.0 × 10−4 to                   is governed not by how close Γ2 lies to unity, but by
+22.8 mHa).                                                                    whether the residual logical bias exceeds the estimator
+   Mitigation after correction. Naively, the squared                          standard error within an affordable sample budget.
+PEC one-norm overhead suggests that post-correction                              Pre-encoding rotation noise. Because the base-
+mitigation is nearly free: at 1×, 20×, and 100×, we ob-                       line ladder above assumes in-block rotation noise, ideal
+tain Γ2P = 1.0077, 1.166, and 2.231 under partial pro-                        recovery, and an exact PEC inverse, we next test each
+tection and Γ2Q = 1.000004, 1.0016, and 1.040 under full                      idealization directly. When rotation noise acts on the
+protection. In fact, Γ2 does not predict whether miti-                        injected resource state prior to encoding, each encoded
+gation pays off. At 20×, the 0.238 mHa full-protection                        rotation acquires an uncorrected logical Y error of proba-
+bias lies 3.7 times below the 0.890 mHa population stan-                      bility 32 κp1 r (κ = 1 matching a nominal one-qubit gate),
+dard error of 800 PEC samples (and roughly half the                           restoring a first-order scaling in r (Figure 9). Specifically,
+unmitigated QEC standard error), so resolving it at 2 SE                      the fitted bias exponent drops from 1.99 (in-block) to 1.39
+requires ≈ 4.5 × 104 samples, whereas partial protection                      (κ = 0.1) and 1.09 (κ = 1), lifting the 20× full-protection
+(+21.0 mHa bias, 8.7 mHa SE at 800 samples) needs                             bias from 0.24 mHa to 0.57 and 3.5 mHa, respectively (ex-
+only ≈ 6 × 102 samples. Because full-QEC bias scales                          ceeding chemical accuracy at κ = 1). Simultaneously, the
+as r2 while PEC standard error scales roughly linearly                        800-sample PEC standard error rises to 1.2 and 2.7 mHa,
+in r, the required sample count falls from 1.8 × 107 at                       lowering the 2 SE sample count from 4.5 × 104 (in-block)
+1× to 5.0 × 102 at 200× under full protection, compared                       to ≈ 1.4 × 104 (κ = 0.1) and ≈ 1.8 × 103 (κ = 1) accepted
+with 1.0 × 104 down to 1.4 × 102 under partial protection                     samples (postselection across four injections multiplies
+[Figure 8(b)].                                                                raw runs by 16, to ≈ 2.9 × 104 for κ = 1). Through-
+   Group B of Table IV illustrates this rare-branch behav-                    out, Γ2 remains near unity (1.0031 and 1.017) while PEC
+ior directly during 2000-sample optimization and evalu-                       population variance stays 2.3 and 1.8 times that of full
+ation: the independent full-QEC run drew a logical fault                      protection alone. Thus, the finding that residual bias sits
+(empirical SE 0.81 mHa versus population 0.36 mHa;                            below PEC noise at affordable budgets is specific to in-
+event probability ≈ 55%) and the two-phase PEC evalu-                         block rotation noise; under pre-encoding noise, post-QEC
+ation drew an inverse branch (empirical 0.76 versus pop-                      mitigation pays off at 103 –104 accepted samples.
+ulation 0.59 mHa), whereas the two-phase QEC evalua-                             Noisy recovery. Similarly, adding a first-order logical
+tion drew no faults and thus returned zero empirical SE                       fault of probability εp1 r per encoded qubit and substep
+
+=== PAGE 11 ===
+                                                                                                                                                                                                11
+
+
+                             1× nominal rates                                     20× nominal rates                                                        100× nominal rates
+                   0                                                 Only q0                                                                    Only q0                                  Only q0
+                                                                   protected                                                                  protected                                protected
+  Energy (Ha)
+
+
+
+                −0.5
+
+
+                −1.0                                 Eexact
+
+
+                   0                                             Both qubits                                                                 Both qubits                              Both qubits
+                                                                   protected                                                                   protected                                protected
+  Energy (Ha)
+
+
+
+
+                −0.5
+
+
+                −1.0
+
+
+                         −π                   −π/2       0       π/2        π     −π       −π/2       0                                      π/2       π   −π    −π/2          0      π/2       π
+                                                     θ0 (rad)                                     θ0 (rad)                                                                 θ0 (rad)
+
+                                        Ideal execution                QEC only (band: SE)                                             QEC + PEC (bar: SE)              Sampled, QEC only
+
+
+FIG. 7. Energy versus θ0 at R = 0.74 Å with θ1,2,3 frozen at the ideal-VQE values, for 1×, 20× and 100× the nominal
+                                                              1
+rates (columns) with only q0 protected (top) and both qubits protected    (bottom). Black: ideal execution; dashed with circles:
+QEC-only trajectory means with their population standard errors (bands); solid with squares: QEC+PEC with population
+standard errors (bars); crosses: sampled estimates. Dotted line: Eexact .
+
+
+                                              (a) QEC-only estimator bias                                                                    (b) PEC samples to resolve it
+                                                                                                                                       108                            Partial protection
+                                                                                                  Samples to resolve the bias (2 SE)
+
+
+
+
+                                        102                                                                                                                           Full protection
+                                                                                                                                       107
+                   ⟨E⟩ − Eideal (mHa)
+
+
+
+
+                                        101
+                                                                                                                                       106
+
+                                        100                                            1.6 mHa
+                                                                                                                                       105
+
+                                  10−1
+                                                                                                                                       104
+                                                                                                                                              2000
+                                  10−2
+                                                                                                                                       103    400
+                                                                       Partial protection, ∝ r
+                                        −3
+                                  10
+                                                                       Full protection, ∝ r2                                           102
+
+                                               100               101                 102                                                     100            101                 102
+                                                                Noise scale r                                                                              Noise scale r
+
+
+FIG. 8. Noise scaling at the minimum of the ideal θ0 slice with the other parameters frozen at the ideal-VQE values. (a) Exact
+                                                               1
+population mean of the QEC-only estimators minus the ideal energy,    growing as the first power of the noise scale under partial
+protection and as the second power under full protection (the exact mean of either QEC+PEC estimator equals the ideal energy
+at every scale; shaded band: ±1.6 mHa). (b) Number of PEC samples at which the bias in (a) equals two population standard
+errors; dotted and dash-dotted lines mark 400 and 2000 samples.
+
+
+(and εp2 r at the logical CX) restores a first-order bias in                                          racy, and by ε ≃ 1 (one failing fault location per round)
+r and lowers the crossover where encoding stops helping                                               the encoding advantage vanishes, with break-even vulner-
+(Figure 10). At 20×, the full-protection bias climbs from                                             ability ε⋆ = 1.00, 0.99, and 0.98 at r = 1, 20, and 100.
+0.24 mHa (ε = 0) to 0.66, 4.5, and 42 mHa for ε = 0.01,                                               Thus, the 2 SE PEC sample count drops from 4.5 × 104
+0.1, and 1, against 42 mHa unencoded: ε = 0.01 already                                                to 1.4 × 104 , 2.0 × 103 , and 2.3 × 102 while Γ2 rises from
+triples the residual, ε = 0.1 pushes it past chemical accu-                                           1.0016 to 1.0039, 1.025, and 1.26. In the noise-sweep
+
+=== PAGE 12 ===
+                                                                                                                                                                                12
+
+
+                                             (a) Residual bias                                                                       (b) Cost of resolving it
+                                                                                                                            108
+
+
+
+
+                                                                                             Accepted PEC samples (2 SE)
+         Population-mean bias (mHa)    102                                                                                  107
+                                       101                                                                                  106
+                                       100                                      1.6 mHa
+                                                                                                                            105
+                                      10−1                                                                                  104
+                                                                                                                                     2000
+                                      10−2                                                                                  103      400
+                                      10−3                                                                                  10   2
+
+
+                                             100           101                 102                                                   100          101            102
+                                                          Noise scale r                                                                          Noise scale r
+                                                   Full protection, in-block noise (κ = 0)                                 Full protection, pre-encoding κ = 1
+                                                   Full protection, pre-encoding κ = 0.1                                   Partial protection, in-block noise
+
+
+FIG. 9. Sensitivity to where rotation noise enters. (a) Population-mean bias of the full-protection estimator against the noise
+                                                               1 injection noise with κ = 0.1 and 1, with partial protection
+scale r for in-block rotation noise (κ = 0) and for pre-encoding
+(in-block) as a reference; the shaded band is ±1.6 mHa. (b) Accepted PEC samples needed to resolve the bias at two population
+standard errors (dotted and dash-dotted lines: 400 and 2000 samples). Pre-encoding noise makes the full-protection bias first
+order in r.
+
+
+model, adding a logical depolarizing strength εx λC per                                                                    1. Execution bias drives the robust gain of logical en-
+recovery round lowers the ideal-optimum crossover from                                                                        coding. Encoding improves variational accuracy
+λth = 0.1835 to 0.180, 0.162, and 0.080 at εx = 0.02,                                                                         through two distinct channels, execution bias (dom-
+0.1, and 0.5 [Figure 10(c)]. We emphasize that these                                                                          inant, ≈ 90% of the gain at λC = 0.05) and
+curves quantify sensitivities to first-order recovery faults                                                                  learned-state quality, whose relative weights vary
+instead of simulating a specific fault-tolerant gadget, and                                                                   with physical noise. At very low noise both modes
+the trained parameters are not re-optimized under these                                                                       hit the same finite-shot floor, near the single-
+faults.                                                                                                                       operation fixed point the advantage reverses, and
+   PEC model mismatch. Finally, if the PEC inverse                                                                            only the execution-bias reduction remains robust
+misestimates every channel strength by a systematic rel-                                                                      across optimizer-tuning protocols.
+ative error δ, the residual bias is −δ times the raw bias to
+first order, reducing bias by 1/|δ| (20×, 50×, and 100×                                                                    2. Optimal concatenation depth is jointly set by noise
+at |δ| = 5%, 2%, and 1%, verified to within 4%; Fig-                                                                          and budget. Deeper encoding is not automatically
+ure 11). At δ = 5%, the residual bias is 0.072 mHa for                                                                        preferable under fixed hardware resources: at low
+nominal unencoded VQE, 2.2 and 1.1 mHa for unencoded                                                                          noise and small measurement budgets, the per-
+and partially protected circuits at 20×, and 0.012 mHa                                                                        evaluation shot reduction outweighs the logical bias
+for full protection (0.18 mHa with pre-encoding noise at                                                                      suppression. Equations (12)–(13) locate the break-
+κ = 1); independent random errors of ±5% per gate re-                                                                         even budget within a factor of two to four and iden-
+duce these residuals by a further factor of two to four. At                                                                   tify which error component dominates, while RUS
+800 samples, every residual stays below 0.2 population                                                                        injection shifts the break-even downward by trad-
+standard errors, so channel mismatch remains subdom-                                                                          ing postselection loss for time.
+inant to sampling variance except in the high-raw-bias                                                                     3. Estimator variance, instead of one-norm over-
+20× cases above, where a 5% mismatch leaves a residual                                                                        head, governs post-QEC mitigation. A near-unity
+near or above chemical accuracy.                                                                                              squared one-norm Γ2 does not imply that PEC af-
+                                                                                                                              ter QEC is worthwhile. Exact population moments
+                                                                                                                              are required whenever finite ensembles draw few or
+     VII.                             DISCUSSION, LIMITATIONS, AND
+                                                                                                                              no rare fault branches, and mitigation after correc-
+                                             OUTLOOK
+                                                                                                                              tion pays off only when residual logical bias exceeds
+                                                                                                                              the estimator standard error within an affordable
+  Design principles. Taken together, our analytic and                                                                         sample budget.
+numerical results point to three practical design princi-
+ples for early fault-tolerant variational algorithms:                                             Scope and limitations. Because our controlled two-
+                                                                                                qubit test bed isolates mechanisms at the expense of
+
+=== PAGE 13 ===
+                                                                                                                                                                                                                                                                                                      13
+
+
+                                                                    (a) Residual bias                                                               (b) Cost of resolving it                                                                                       (c) Noise sweep
+
+
+
+
+                                                                                                                                                                                                                          Bias ratio, encoded / unencoded
+                                     3                                                                                                          8
+                                10                                                                                                         10
+
+
+
+
+                                                                                                             Accepted PEC samples (2 SE)
+  Full-protection bias (mHa)
+
+
+                                     2
+                                10                                                                                                         107
+                                                                                                                                                                                                                                                             100
+                                101                                                                                                        106
+
+                                100                                                                                                        105
+                                                                                         1.6 mHa
+                               10−1                                                                                                        104
+                                                                                                                                                                                                               2000
+                               10−2                                                                                                        103
+
+                               10−3                                                                                                        102                                                                                                              10−1                     λth
+                                                                     0           1             2                                                         0                       1                         2
+                                                            10               10           10                                                        10            10           10                                                                                  0        0.1    0.2    0.3    0.4
+                                                                            Noise scale r                                                                        Noise scale r                                                                                         Clifford noise strength λC
+                                                                               Ideal recovery (ε = 0)                                      ε = 0.1                  Unencoded                                                                                            εx = 0                εx = 0.1
+                                                                               ε = 0.01                                                    ε=1                                                                                                                           εx = 0.02             εx = 0.5
+
+
+FIG. 10. Sensitivity to noisy recovery. (a) Population-mean bias of the full-protection estimator against the noise scale for
+ideal recovery and for first-order logical faults of vulnerability 1ε per recovery round (and per logical CX), with the unencoded
+bias (dotted); shaded: ±1.6 mHa. (b) Accepted PEC samples needed to resolve the bias at two population standard errors
+(dash-dotted: 2000 samples). (c) Noise-sweep model: ratio of the encoded to the unencoded energy bias at the ideal optimum
+against λC when each recovery round adds a logical depolarizing strength εx λC (dotted: decoder fixed point).
+
+
+                                                                            (a) Residual bias                                                                                                             (b) In units of SE
+                                                                                                                                                                                                                                                                                               2
+                                     Absolute residual bias (mHa)
+
+
+
+
+                                                                                                                                                                    Residual / SE at 800 samples
+
+
+
+
+                                                                      100                          1.6 mHa                                                                                          100
+
+
+                                                                    10−1                                                                                                                           10−1
+
+
+                                                                    10−2                                                                                                                           10−2
+
+
+                                                                    10−3                                                                                                                           10−3
+                                                                       0                                                                                                                              0
+                                                                            −5           −2      0      2                                                    5                                            −5              −2      0      2                                                 5
+                                                                                     Systematic mismatch δ (%)                                                                                                        Systematic mismatch δ (%)
+                                                                              Unencoded, gate level, 1×                                             Partial protection, 20×                                           Full, pre-encoding κ = 1, 20×
+                                                                              Unencoded, 20×                                                        Full protection, 20×
+
+
+FIG. 11. Sensitivity of PEC to a mismatched noise model. (a) Absolute residual bias against a systematic relative error of
+the channel strengths assumed by the PEC inverse (shaded: ±1.61 mHa). (b) Residual bias relative to the population standard
+error at 800 samples (dashed: 2). Five circuits at the ideal-VQE parameters of the equilibrium geometry; the exact zeros at
+δ = 0 are drawn below the axis break.
+
+
+hardware realism, we summarize explicitly what each                                                                                                                                                  the benefit of full protection vanishes near one fail-
+modeling assumption controls:                                                                                                                                                                        ing fault location per round).
+                          • Ideal recovery and ideal logical CX (Sections III                                                                                                                      • Placement of rotation noise. Sections IV–V place
+                            and IV). Both the O(λC ) → O(λ2C ) suppression                                                                                                                           injection noise before encoding (bres = 3.52 mHa
+                            and the λC ≃ 0.19 reversal follow from noiseless                                                                                                                         at λNC = 0.002), whereas the baseline ladder of
+                            syndrome extraction and ideal logical CX. Faulty                                                                                                                         Section VI applies rotation faults inside the block
+                            recovery introduces first-order logical faults per                                                                                                                       so they are suppressed at single-fault order. Be-
+                            round and lowers the crossover (Section VI, where                                                                                                                        cause pre-encoding noise sets a first-order residual
+
+=== PAGE 14 ===
+                                                                                                                  14
+
+     floor (Section VI), the 0.24 mHa full-protection bias   tion in Appendix C, including the 19-qubit statevector
+     represents the optimistic in-block case.                simulation and the 84-cell comparison with the reduced
+                                                             model (roughly 20 minutes at its full profile). The data
+   • System size and ansatz. Execution bias grows with       files used to generate the figures are also archived at
+     circuit depth, so larger active spaces and deeper       10.5281/zenodo.24983892.
+     ansätze would amplify both the benefit of encoding
+     and the residual bias after full protection. More-
+     over, while our logical-level reduction (Appendix C)                  ACKNOWLEDGMENTS
+     removes the five-physical-qubit block factor and re-
+     duces the simulated state from 25n+9 to 2n ampli-          We thank Fred Chong for helpful early discussions.
+     tudes for n logical qubits, its classical simulation    YG, YL, JC, GL, ZW and JL are supported in part by
+     cost remains exponential in n.                          the University of Pittsburgh, School of Computing and
+   • Channel knowledge for PEC. In practice, PEC             Information, Department of Computer Science, Pitt Cy-
+     is limited by noise-characterization error, so the      ber, Pitt Momentum fund, PQI Community Collabora-
+     exact-inverse results give an optimistic limit for      tion Awards, John C. Mascaro Faculty Scholar in Sus-
+     mitigation; Section VI shows that a few-percent in-     tainability, Switzerland NSF award 2000-1-243053, NSF
+     verse mismatch leaves that same fraction of the raw     award 2535915, 2610010, DOE Genesis Program, ONR
+     bias as a residual.                                     N00014-27-1-2053, Thinking Machines Lab and Cisco Re-
+                                                             search. This research used resources of the Oak Ridge
+   • Optimizer specificity. The learned-state behavior       Leadership Computing Facility, which is a DOE Office
+     (Section IV) and approximate 1/K scaling (Sec-          of Science User Facility supported under Contract DE-
+     tion V) are specific to SPSA, and although fixed-       AC05-00OR22725. ZZ acknowledges support from the
+     budget controls remove the 30-update plateau ar-        Horizon Europe programme under grant agreements No.
+     tifact, the learned-state gain remains sensitive to     101113946 (OpenSuperQPlus100) and No. 101135699
+     per-mode step-size tuning.                              (SPINUS), and from the RCF through the Finnish Quan-
+                                                             tum Flagship (project No. 358878). VSB acknowledges
+   Outlook. The paired error decomposition of Eq. (10),      funding from the National Science Foundation under
+the exact population-moment recursion of Appendix D 3,       Award # 2552449, the NSF Quantum Leap Challenge
+and the fixed-budget level-selection framework apply di-     Institute for Physics and Engineering of Practical Quan-
+rectly to any logical-level variational model. Three ex-     tum Error Correction (NSF PRACTIQAL).
+tensions are natural next steps, which we leave for future
+work: simulating explicit fault-tolerant recovery gadgets,
+incorporating full spacetime-volume resource accounting,
+and scaling to larger molecular active spaces. In partic-
+ular, a compelling next benchmark is LiH in a (2e, 3o)
+active space under parity mapping with two-qubit reduc-
+tion, corresponding to four logical qubits (5 · 4 + 9 = 29
+physical qubits at L = 1), provided its correlation en-
+ergy causes Hartree–Fock to miss chemical accuracy as
+in H2 ; because literal 29-qubit statevector simulation is
+out of reach, verification at that scale would rely on the
+Pauli-frame formulation cross-checked here at 19 qubits
+alongside a fresh ansatz-reachability check. We hope that
+the paired evaluation protocol and variance-based miti-
+gation criteria developed in this paper provide a practi-
+cal template for benchmarking variational algorithms as
+hardware enters the early fault-tolerant regime.
+   Data and code availability. Every figure and table
+can be regenerated with a self-contained, reproducible
+notebook ( open notebook ) simulating VQE for a two-
+qubit molecular Hamiltonian (H2 /STO-3G by default;
+LiH or a user-supplied Hamiltonian as options) under un-
+encoded, [[5, 1, 3]]-encoded, and mitigated execution. All
+seeds (513+1000k) and settings are fixed in the notebook
+and expensive blocks are checkpointed, so all reported
+numbers are reproduced without further input. A second,
+independent notebook ( open cross-check notebook ) re-
+produces the gate-level cross-check of the logical reduc-
+
+=== PAGE 15 ===
+                                                                                                                          15
+
+                 Appendix A: Logical channel, objective deformation, and optimization bounds
+
+                         1.   Ideal five-qubit decoder and logical depolarizing polynomial
+
+   Modulo phases, the stabilizer group of the [[5, 1, 3]] code generated by XZZXI, IXZZX, XIXZZ, and ZXIXZ
+contains 16 elements. A standard syndrome decoder assigns the identity operation to the trivial syndrome and one
+single-qubit Pauli correction to each of the 15 nonzero syndromes. A physical Pauli fault is logically corrected if and
+only if its product with the assigned recovery operator belongs to the stabilizer group. Across the 45 = 1024 five-qubit
+Pauli strings, the 16 recovery representatives select 16 stabilizer cosets of 16 strings each, giving 256 correctable strings
+with weight enumerator
+                                       Wcorr (z) = 1 + 15z + 60z 3 + 135z 4 + 45z 5 .                                   (A1)
+Note that no weight-two string is correctable under this distance-3 recovery. Under independent single-qubit depo-
+larizing noise with total nonidentity Pauli probability p per physical qubit, a weight-w string occurs with probability
+(p/3)w (1 − p)5−w , so the total probability of a correctable fault is
+                  Pcorr (p) = (1 − p)5 + 5p(1 − p)4 + 60(p/3)3 (1 − p)2 + 135(p/3)4 (1 − p) + 45(p/3)5 .                (A2)
+The logical Pauli-error probability is pL (p) = 1 − Pcorr (p). Direct Pauli-string enumeration verifies Eq. (A1) and gives
+the same weight enumerator 30z 2 +70z 3 +90z 4 +66z 5 for each residual logical Pauli XL , YL , and ZL . Their probabilities
+are therefore equal at every p, establishing that the recovered logical channel is again isotropic depolarizing. Expanding
+1 − Pcorr (p) explicitly gives
+                                                          200 3 160 4 128 5
+                                        pL (p) = 10p2 −      p +   p −    p .                                           (A3)
+                                                           9     9     27
+Converting between Pauli error probability p and depolarizing strength λ via p = 3λ/4 and λL = 4pL /3 [Eq. (5)]
+yields the logical depolarizing polynomial
+                                                    15 2 25 3 15 4 3 5
+                                         λL (λ) =      λ − λ + λ − λ ,                                                  (A4)
+                                                     2    2   2    2
+whose leading term gives Eq. (7) in the main text. The nontrivial fixed point λL (λth ) = λth connected to the low-noise
+regime is
+                                         √                               √
+                                     3− 6                                  6
+                              pth =          ≃ 0.13763 ,     λth = 1 −       ≃ 0.18350 ,                           (A5)
+                                        4                                 3
+which expresses the single-operation break-even point in the two noise conventions of Section II B.
+
+
+                   2.   Output-channel model of objective deformation and optimal-state shift
+
+   To illustrate the leading-order suppression mechanism of Section III in closed form, we consider an analytic toy
+model in which independent depolarizing channels Dλ0 ⊗ Dλ1 act at the output of the ideal two-qubit ansatz ρ(θ) =
+U (θ) |00⟩ ⟨00| U † (θ). Writing sj = 1−λj for the Pauli attenuation factor on qubit qj , we obtain the following deformed
+objective for the two-qubit H2 Hamiltonian in Eq. (1).
+Proposition 1 (Local depolarizing objective) For independent output channels Dλ0 ⊗ Dλ1 ,
+                                                                                                                        (A6)
+                                                                    [︁                       ]︁
+                  Es0 ,s1 (θ) = g0 + s0 g1 ⟨ZI⟩ + s1 g2 ⟨IZ⟩ + s0 s1 g3 ⟨ZZ⟩ + g4 ⟨XX + Y Y ⟩ ,
+where the expectations on the right-hand side are evaluated in the ideal state ρ(θ).
+Proof. Transferring Dλ0 ⊗ Dλ1 from the state to the observable via the self-adjoint channel map leaves I invariant
+and multiplies any nonidentity Pauli operator on qubit j by sj . One-body terms ZI and IZ therefore acquire factors
+s0 and s1 , whereas every two-body term acquires s0 s1 . Linearity then yields Eq. (A6).                         □
+  Applying the density-matrix channel directly to 100 random two-qubit states reproduces Eq. (A6) to within 3 ×
+10−16 Ha. For symmetric output noise λ0 = λ1 = λ (s = 1 − λ), we group the one- and two-body terms as
+                                            A(θ) = g1 ⟨ZI⟩ + g2 ⟨IZ⟩ ,
+                                            B(θ) = g3 ⟨ZZ⟩ + g4 ⟨XX + Y Y ⟩ ,                                           (A7)
+
+=== PAGE 16 ===
+                                                                                                                                                                        16
+
+
+                                          (a) Noise strength                                                             (b) Optimal-angle shift
+                                    0.3        Unencoded, λ                                                                   Unencoded, s = 1 − λ
+         Effective noise strength              Encoded, λL (λ)                                                   0.06         Encoded, sL = 1 − λL
+
+
+
+
+                                                                                              |ϕs − ϕ1 | (rad)
+                                    0.2
+                                                                                                                 0.04
+
+
+
+                                    0.1
+                                                                                                                 0.02
+
+
+
+                                     0                                  λth                                          0                                 λth
+
+                                          0    0.05    0.1     0.15      0.2      0.25                                   0    0.05    0.1     0.15      0.2   0.25
+                                                  Physical output noise λ                                                        Physical output noise λ
+
+
+FIG. 12. Analytic output-channel model. (a) Physical strength λ and ideal-recovery logical strength λL (λ) from Eq. (A4). The
+                                                               1 Shift of the optimal-state angle, |ϕs − ϕ1 |, at R = 0.74 Å for
+dotted line marks the single-operation crossing λth ≃ 0.1835. (b)
+s = 1 − λ (unencoded) and sL = 1 − λL (encoded). The trained VQE crossover near λC ≃ 0.19 in Section IV is consistent with
+this fixed point.
+
+
+so that the noisy energy and its exact parameter gradient take the form
+
+                                                                     Es (θ) = g0 + sA(θ) + s2 B(θ) ,                                                                 (A8)
+                                                                   ∇Es (θ) = s∇A(θ) + s ∇B(θ) .                  2
+                                                                                                                                                                     (A9)
+
+Because one-body and two-body terms attenuate as s and s2 , respectively, depolarizing noise changes their relative
+weight, rotating the gradient and shifting the variational minimum.
+  More precisely, Eq. (A6) is equivalent to evaluating an effective parity-preserving Hamiltonian on the ideal ansatz.
+In the ordered odd-parity basis (|01⟩ , |10⟩), where ZI, IZ, ZZ, and XX +Y Y act as Z, −Z, −I, and 2X, respectively,
+the symmetric effective Hamiltonian reduces to
+
+                                                           Hsodd = (g0 − s2 g3 )I + s(g1 − g2 )Z + 2s2 g4 X ,                                                        (A10)
+
+with lower eigenvalue
+                                                                                         √︂
+                                                           eodd           2
+                                                            − (s) = g0 − s g3 −               s2 (g1 − g2 )2 + 4s4 g42 .                                             (A11)
+
+The even-parity eigenvalues are g0 + s2 g3 ± s(g1 + g2 ), and throughout the noise range in Figure 12 the odd-sector
+state remains the global minimum at R = 0.74 Å (by at least 588 mHa). For s > 0, the odd-sector effective field
+points at angle
+
+                                                                                                              (A12)
+                                                          (︁          )︁
+                                             ϕs = atan2 2sg4 , g1 − g2 ,
+
+and minimizing Es (θ) selects the state
+
+                                                                                  ϕs            ϕs
+                                                                  |ψs ⟩ = − sin      |01⟩ + cos    |10⟩ ,                                                            (A13)
+                                                                                  2             2
+which Eq. (3) realizes at (θ0 , θ1 , θ2 , θ3 ) = (ϕs , π, 0, 0). At R = 0.74 Å, ϕ1 ≃ 0.22557 rad whereas ϕ0.95 ≃ 0.21464 rad.
+Thus, local depolarizing noise shifts the optimal variational parameters even when the ansatz is expressive enough to
+reach the exact ground state.
+  From Eq. (A9), the exact gradient bias at fixed parameters θ is
+
+                                                        bλ ≡ ∇E1−λ − ∇Eideal = −λ∇A + (−2λ + λ2 )∇B ,                                                                (A14)
+
+=== PAGE 17 ===
+                                                                                                                      17
+
+which on a domain with ∥∇A∥ ≤ MA and ∥∇B∥ ≤ MB (0 ≤ λ ≤ 1) satisfies
+
+                                            ∥bλ ∥ ≤ λMA + (2λ − λ2 )MB .                                           (A15)
+
+When both output registers are encoded in [[5, 1, 3]] blocks with ideal recovery, replacing λ by λL (λ) = 15  2     3
+                                                                                                           2 λ + O(λ )
+from Eq. (A4) suppresses both the gradient-bias bound in Eq. (A15) and the optimal-angle shift |ϕsL − ϕ1 | from O(λ)
+to O(λ2 ) in the low-noise limit; ideal recovery reduces both throughout 0 < λ < λth [Figure 12(b)]. On the other
+hand, if only q0 is protected (partial QEC), Eq. (A6) has s0 = 1 − λL but s1 = 1 − λ, so the IZ and two-body
+terms retain O(λ) errors through the unprotected register q1 , directly motivating the protection-ladder comparison in
+Section VI.
+
+
+                   3.   Postselected energy expansion, trajectory bound, and SPSA variance
+
+  We now connect the gate-level expansion in Section III to postselected state injection, multi-step gradient descent,
+and finite-shot SPSA updates.
+  a. Conditional energy and residual noise. Let Mθ denote the trace-decreasing completely positive map associated
+with accepted rotation-state injections acting on input ρin . With acceptance probability Aacc (θ) = Tr Mθ (ρin ) > 0
+and unnormalized expectation F (θ) = Tr[HMθ (ρin )], the conditional energy is Eacc (θ) = F (θ)/Aacc (θ), with exact
+derivative
+                                                         ∂i F − Eacc ∂i Aacc
+                                             ∂i Eacc =                       .                                     (A16)
+                                                                Aacc
+At zero noise, the four-injection circuit has parameter-independent acceptance A0 = 1/16 and F0 = A0 Eideal (θ).
+Under single-fault correction for all protected Clifford gates and pre-encoding noise λNC on the resource states, the
+numerator and denominator expand at low noise as
+
+                                         F = A0 Eideal + λ2C FC + λNC FNC + · · · ,
+                                      Aacc = A0 + λ2C AC + λNC ANC + · · · ,                                       (A17)
+
+where FC , FNC , AC , ANC are smooth functions of θ. Expanding F/Aacc yields Eq. (8) of the main text with coefficient
+functions
+                                                    FC − Eideal AC
+                                               fQ =                ,
+                                                         A0
+                                                    FNC − Eideal ANC
+                                               rQ =                  .                                             (A18)
+                                                          A0
+On a compact parameter domain where acceptance remains bounded away from zero, the smooth gate dependence
+and constant A0 = 1/16 > 0 allow the expansion to be differentiated without changing its noise orders. Thus, the
+conditional encoded gradient bias satisfies
+
+                                                bQ = O(λ2C ) + O(λNC ) ,                                           (A19)
+
+whereas the unencoded protocol (with A0 = 1 and uncorrected single Clifford faults) obeys bU = O(λC ) + O(λNC ).
+  b. Finite-time trajectory bound. For exact gradient descent with fixed learning rate η > 0, let θt evolve under the
+ideal objective f = Eideal and θ˜︁t under the perturbed objective f + δf , starting from θ˜︁0 = θ0 . If ∇f is L-Lipschitz
+and ∥∇δf ∥ ≤ b on a domain containing both trajectories, the parameter deviation dt = ∥θ˜︁t − θt ∥ obeys
+
+                                               dt+1 ≤ (1 + ηL)dt + ηb ,
+                                                       b [︁
+                                                           (1 + ηL)t − 1 ,                                         (A20)
+                                                                        ]︁
+                                                 dt ≤
+                                                      L
+with limit dt ≤ ηtb as L → 0. For a fixed number of steps, the bound is proportional to b and has leading form
+ηtb when ηLt ≪ 1. Its protected-Clifford contribution therefore inherits the O(λC ) → O(λ2C ) suppression, while the
+resource-state contribution remains O(λNC ).
+
+=== PAGE 18 ===
+                                                                                                                     18
+
+  c. SPSA bias and variance. In the encoded-protocol simulations, exact gradients are replaced by the two-point
+SPSA estimator in Eq. (B1) with Rademacher perturbation ∆k ∈ {−1, 1}4 and step scale ck . For a smooth objective
+E(θ) with bounded third derivatives and energy estimates unbiased for E, Taylor expansion of the unclipped estimator
+gives [27]
+
+                                                      gi | θ] = ∂i E(θ) + O(c2 ) ,
+                                             E∆,meas [ˆ︁                                                          (A21)
+
+while independent measurement batches at θ ± c∆ with estimator variances σ±
+                                                                          2
+                                                                            contribute conditional variance
+                                                                           2     2
+                                                                          σ+  + σ−
+                                                           gi | θ, ∆) =
+                                                  Varmeas (ˆ︁                  2
+                                                                                   .                              (A22)
+                                                                             4c
+Conditioned on Nacc accepted shots per basis, σ±    2
+                                                      = O(1/Nacc ), so the measurement contribution to the unclipped
+gradient variance scales as O(1/(Nacc c2 )). This inverse-shot scaling motivates the empirical learned-state error model
+tested in Section V and Appendix C 3.
+
+
+      Appendix B: Encoded-protocol SPSA runs, statistical contrasts, and state-quality decomposition
+
+                              1.    SPSA optimization settings and stopping criterion
+
+  At optimization step k = 0, 1, . . ., we draw a four-component Rademacher perturbation vector ∆k ∈ {−1, 1}4 and
+form the simultaneous perturbation gradient estimate
+                                                  ˆ︁ k + ck ∆k ) − E(θ
+                                                  E(θ               ˆ︁ k − ck ∆k )
+                                       gˆ︁k,i =                                    ∆k,i ,                          (B1)
+                                                                2ck
+
+where each energy evaluation E
+                             ˆ︁ uses measurements in the Z, X, and Y bases with 8192 raw shots per basis. Both
+unencoded and encoded runs share the standard schedules
+                                                      0.3                        0.15
+                                        ak =                   ,      ck =                ,                        (B2)
+                                                  (k + 3)0.602               (k + 1)0.101
+
+with componentwise gradient clipping to [−1, 1] and parameter update
+
+                                                   g˜︁k,i = min{1, max{−1, gˆ︁k,i }} ,
+                                                  θk+1 = θk − ak g˜︁k ,                                            (B3)
+
+followed by 2π-periodic wrapping into [−π, π]. All runs start from θ0 = (1.2, −1.2, 1.2, 1.2) with 20 paired optimizer
+seeds (513 + 1000k for k = 0, . . . , 19) across λC ∈ {0.005, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25} at fixed λNC = 0.002.
+   To terminate training consistently across noise regimes, we monitor the five-update rolling mean of the midpoint
+of the two perturbed energy estimates after an initial burn-in of 20 updates. A trajectory stops once ten consecutive
+rolling windows fail to improve upon the best recorded monitor value by at least 5 mHa, making 30 updates the
+earliest possible termination. All 280 trajectories satisfied this plateau criterion within at most 50 updates; none ran
+beyond 50 updates and 192 terminated at the 30-update minimum (mean 31.4 updates). The plateau rule therefore
+acts largely as a fixed 30-update budget for this Hamiltonian, which is why Sec. IV also reports fixed-budget controls.
+
+
+                            2.     Three-basis energy estimator and statistical contrasts
+
+  Each frozen parameter vector θm (m ∈ {U, Q}) is independently evaluated under both execution modes. Each
+execution–parameter combination uses eight replicate runs of 8192 raw shots per measurement basis (Z, X, and Y ),
+totaling 65 536 raw shots per basis. In the computational (Z) basis, ZI, IZ, and ZZ are estimated jointly from the
+same bitstrings via the per-shot random variable
+
+                                      YZ = g1 z0 + g2 z1 + g3 z0 z1 ,         zj ∈ {−1, 1} ,                       (B4)
+
+and combined with the separate X- and Y -basis measurements into the total energy estimator
+                                              ˆ︁ = g0 + Y Z + g4 x0 x1 + g4 y0 y1 ,
+                                              E                                                                    (B5)
+
+=== PAGE 19 ===
+                                                                                                                                            19
+
+
+                                (a) Execution contrast                                              (b) Parameter contrast
+                                ↓ lower energy                                                 20   ↓ lower energy
+
+                            0                                                                  10
+
+
+
+
+                                                                             Dparam|Q (mHa)
+         Dexec|U (mHa)
+
+
+                                                                                                0
+                         −50
+                                                                                              −10
+                         −100
+                                                                                              −20
+
+                         −150                                                                 −30
+
+                                                                                              −40
+
+                                0               0.1              0.2                                0               0.1              0.2
+                                         Clifford noise strength λC                                          Clifford noise strength λC
+
+
+FIG. 13. Pathwise cross-execution comparison for the H2 benchmark at R = 0.74 Å and λNC = 0.002. (a) Execution contrast
+                                                             1
+Dexec|U = EQ (θU ) − EU (θU ) at fixed unencoded-trained parameters. (b) Parameter contrast Dparam|Q = EQ (θQ ) − EQ (θU )
+under encoded evaluation. Large symbols show means over 20 training pairs, and smaller symbols show the individual paired
+contrasts. Error bars show hierarchical bootstrap 95% intervals. Negative values indicate a lower energy after changing
+execution mode in (a) or parameter vector in (b).
+
+
+where replicate means are weighted by their accepted-shot counts.
+  To preserve within-basis covariance among ZI, IZ, and ZZ, bootstrap resampling draws whole 8192-shot replicate
+records (eight draws with replacement per basis and cell) together with whole-seed resampling across the 20 paired
+optimizer trajectories at each sampled noise strength. The 2.5th and 97.5th percentiles of 10 000 hierarchical draws
+define our primary pointwise 95% confidence intervals. As a complementary check on seed-to-seed variability across
+the 20 paired contrasts D1 , . . . , D20 , we also compute the Student-t interval with 19 degrees of freedom
+                                                                                 sD
+                                                                   D ± t0.975,19 √ ,                                                       (B6)
+                                                                                  20
+with t0.975,19 ≃ 2.093, and report the sign agreement of the individual pairs alongside the intervals.
+
+
+                                                     3.   Pathwise cross-execution comparison
+
+  Whereas Eq. (10) in the main text decomposes the signed error Em (θm )−Eexact = ϵstate (θm )+bm (θm ) at each fixed
+parameter vector, one can also connect the two native endpoints EU (θU ) and EQ (θQ ) along a two-step cross-execution
+path through the intermediate hybrid evaluation EQ (θU ). Defining
+
+                                             Dexec|U = EQ (θU ) − EU (θU ) = bQ (θU ) − bU (θU ) ,
+                                           Dparam|Q = EQ (θQ ) − EQ (θU ) = Dideal + bQ (θQ ) − bQ (θU ) ,                                 (B7)
+
+gives the exact signed-energy identity
+
+                                                      EQ (θQ ) − EU (θU ) = Dexec|U + Dparam|Q .                                           (B8)
+
+Here, Dexec|U isolates the effect of switching from unencoded to encoded execution at fixed parameters θU , while
+Dparam|Q measures the subsequent change from replacing θU by θQ under encoded evaluation (which combines the
+ideal-state improvement Dideal with the parameter dependence of bQ ).
+  Figure 13 plots both steps across λC . At λC = 0.05, the path through EQ (θU ) partitions the −195.8 mHa native
+contrast (exact conditional means, mean over 20 seeds) into Dexec|U = −181.3 mHa and Dparam|Q = −14.4 mHa,
+whereas the alternative path through EU (θQ ) gives an execution step of −187.6 mHa at θQ and a parameter step of
+−8.2 mHa under EU . The difference between the two paths reflects the variation of execution bias across parameter
+space, which is why the main text uses the path-independent decomposition of Eq. (10) as its primary split.
+
+=== PAGE 20 ===
+                                                                                                                         20
+
+                               4.    Spectral decomposition of ideal-state energy error
+
+  Because the H2 Hamiltonian in Eq. (1) commutes with parity ZZ and satisfies g2 = −g1 , the two even-parity
+basis states |00⟩ and |11⟩ are degenerate with energy Eeven = g0 + g3 . In the odd-parity basis (|01⟩ , |10⟩), the ideal
+Hamiltonian block is
+
+                                        H odd = (g0 − g3 )I + (g1 − g2 )Z + 2g4 X ,                                    (B9)
+
+with eigenvalues
+                                                             √︂
+                                           E± = g0 − g3 ±      (g1 − g2 )2 + 4g42 ,                                  (B10)
+
+where E− = Eexact is the exact ground-state energy and |ψ+ ⟩ is the odd-sector excited eigenstate. Defining the
+leakage weight into the even-parity sector and the odd-sector excited population of the ideal ansatz state |ψ(θ)⟩ by
+
+                                          weven (θ) = |⟨00|ψ(θ)⟩|2 + |⟨11|ψ(θ)⟩|2 ,
+                                         wodd,+ (θ) = |⟨ψ+ |ψ(θ)⟩|2 ,                                                (B11)
+
+resolves the non-negative learned-state energy error ϵstate (θ) = Eideal (θ) − Eexact exactly into two spectral contribu-
+tions:
+
+                                       ϵstate (θ) = ∆even weven (θ) + ∆odd wodd,+ (θ) ,                              (B12)
+
+where ∆even = Eeven − Eexact and ∆odd = E+ − Eexact . Reconstructing all 280 ideal ansatz states from the archived
+frozen parameters reproduces their stored ideal energies and Eq. (B12) to within 10−15 Ha.
+
+
+TABLE V. Spectral contributions to the ideal-state energy error ϵstate at λC = 0.05 and λNC = 0.002 (R = 0.74 Å, where
+∆even = 787.72 mHa and ∆odd = 1620.42 mHa). Values are means over the 20 paired seeds, in mHa; rows may not sum exactly
+because of rounding.
+
+Contribution                                      U                                      Q                          Q−U
+Even sector                                    12.77                                   8.16                         −4.62
+Odd excited state                              25.27                                  10.60                        −14.68
+Total                                          38.04                                  18.75                        −19.29
+
+
+  Table V shows that at λC = 0.05, logical encoding reduces the mean odd-sector excited population wodd,+ from
+0.01559 to 0.00654 (lowering the energy error by 14.68 mHa) and the even-sector leakage weight weven from 0.01621 to
+0.01035 (a further −4.62 mHa), yielding the net −19.29 mHa learned-state improvement (−19.3 mHa in Section IV).
+
+
+           Appendix C: Effective-channel model and level-selection rule for concatenated execution
+
+   This appendix specifies the effective-channel model behind Section V, its verification against a gate-level 19-qubit
+simulation at level one, the fixed-budget sampling protocol, and the semi-empirical break-even rule tested through
+level three.
+
+
+                              1.    Nested logical channel and density-matrix reduction
+
+   Because the ideal five-qubit decoder of Appendix A 1 maps independent physical depolarizing noise of strength
+λ to an isotropic logical depolarizing channel of strength λL (λ) [Eq. (A4)], concatenating L ideal levels yields the
+scalar recursion λ(L) = λL ◦ · · · ◦ λL (λC ) of Eq. (11). Table VI lists λ(1) and λ(2) across the discovery grid, evaluated
+using the complete degree-5 polynomial at each level. Note that under ideal nested recovery every level shares the
+single-operation fixed point λth ≃ 0.1835 of Eq. (A5); this is a property of noiseless syndrome extraction rather than
+a physical multilevel threshold.
+   In the compiled H2 circuit of Section II B, single-qubit depolarizing channels commute with single-qubit unitaries,
+so the four protected Clifford operations (S † , H, H, S) surrounding each RZ injection collapse into one logical depo-
+larizing channel of strength 1 − (1 − λ(L) )4 per rotation stage, in addition to one channel of strength λ(L) after the
+
+=== PAGE 21 ===
+                                                                                                                               21
+
+
+TABLE VI. Logical depolarizing strength of one data block after one and two ideal levels of the [[5, 1, 3]] code [Eq. (11)] across
+the Clifford noise strengths of the discovery grid.
+
+                                                  λC       λ(1)         λ(2)
+                                                 0.005 1.86 × 10−4 2.59 × 10−7
+                                                 0.01 7.38 × 10−4 4.08 × 10−6
+                                                 0.02 2.90 × 10−3 6.28 × 10−5
+                                                 0.05 1.72 × 10−2 2.16 × 10−3
+                                                  0.1 6.32 × 10−2 2.70 × 10−2
+
+
+initial logical X. Meanwhile, pre-encoding resource-state noise of strength λNC acts before protection and succeeds
+with postselection probability 1/2; conditioned on acceptance, it applies Rz (θ) followed by a level-independent phase
+flip Z with probability λNC /2, which the subsequent H and S gates conjugate into a Y error after the completed
+Ry (θ) rotation. Consequently, the encoded two-logical-qubit circuit reduces exactly to a 4 × 4 logical density ma-
+trix propagated through one initial depolarization, four rotation stages, and one ideal CX, with total four-injection
+acceptance probability A0 = 1/16.
+
+
+                              2.   Consistency check, sampling protocol, and cost proxy
+
+   At L = 1, the reduced 4 × 4 channel has the same conditional output distribution as the 19-qubit encoded circuit
+under the stated noise assumptions (this is an exact statement about the compiled circuit and does not depend on
+the Hamiltonian); unencoded execution is represented by the separate level-zero branch. Sec. IV therefore evaluates
+the encoded protocol through this reduction. The reduction is verified against a gate-level simulation of the 19-qubit
+protocol (two data blocks, a resource block and four syndrome ancillas; ancilla-based stabilizer measurement and
+table recovery; encoded Cliffords applied as code-space unitaries followed by independent depolarizing noise on the
+five physical qubits of the block; postselected injection of explicit encoded resource states through a logical CNOT
+and a logical-Z̄ measurement; ideal logical CX; level one only). At the trajectory level, for 100 sampled fault patterns
+(1700 recovery rounds, 160 of which left a logical error, and 46 faulty resource states) the final logical state of the
+219 -amplitude statevector simulation equals that of the logical Pauli-frame description to fidelity 1−10−12 , the ancilla-
+measured syndromes equal the classical ones in every round, and the acceptance of the four injections is exactly 1/16
+in every trajectory. At the statistical level, for the 84 frozen-parameter cells (seven values of λC from 0.005 to 0.25,
+two execution modes, two parameter vectors, three seed pairs), 2 × 105 physical-fault trajectories per cell reproduce
+the exact conditional energy of the reduced model with standardized residuals of root mean square 1.04 and mean
+0.00, 79 of 84 cells within ±1.96 standard errors and all within ±3; the largest deviation is 2.7 mHa (median standard
+error 1.1 mHa), against a mean difference of 77 mHa between encoded and unencoded energies in the same cells. This
+tests the collapse of the four Cliffords, the decoder statistics, the treatment of pre-encoding noise and the acceptance
+factor, but not the shared assumptions of ideal extraction and ideal logical CX, and not concatenated blocks.
+   During concatenated SPSA training, each basis batch draws an accepted shot count K ∼ Binomial(NL , 1/16)
+from the raw allocation NL of level L and then samples K outcomes from the exact conditional distribution, using
+the SPSA schedules and clipping of Appendix B 1. Unlike the Sec. IV sweep, every trajectory executes a fixed 100
+scheduled update attempts so that both levels consume identical scheduled budgets; if any of the six basis batches in
+an attempt draws K = 0, the attempt expends its raw shots without moving θk , advances the schedule, and is not
+retried (occurring in < 0.2% of discovery attempts, solely at N = 512 for L = 2). Final native and ideal energies at
+the trained parameters are evaluated from the exact conditional channel means, so the whole-seed bootstrap intervals
+(5000 resamples over 30 paired seeds in the discovery grid and 60 predeclared paired seeds in the confirmation family)
+reflect training randomness alone. Discovery cells use pointwise 95% intervals, whereas the five-cell level-one/level-two
+confirmation family uses Bonferroni-adjusted 99% intervals for nominal 95% family coverage. Figure 14 displays the
+resulting learned-state and execution-bias differences across the three lowest noise strengths.
+   As defined in Section V, each raw shot is weighted by the encoded-block width cL = 3 × 5L , giving N2 = ⌊N/5⌋
+at budget anchor N . Because this proxy omits syndrome ancillas, nested recovery depth, and gate durations (while
+holding λNC = 0.002 fixed), any larger per-level overhead ratio c2 /c1 > 5 would further reduce N2 and widen the
+regime favoring level one.
+
+=== PAGE 22 ===
+                                                                                                                                              22
+
+
+                              (a) Learned-state term                                          (b) Execution-bias term
+                         30                         λC = 0.005
+                                                                                          0
+                                                    λC = 0.01
+                                                                                                                   λC = 0.005
+                                                    λC = 0.02
+                                                                                        −5
+                                                    Confirmation, 60 pairs
+         ∆ϵstate (mHa)
+
+                         20                                                                                         λC = 0.01
+
+
+
+
+                                                                             ∆b (mHa)
+                                                                                        −10
+
+
+                         10                                                             −15
+
+                                                                                        −20
+
+                          0                                                             −25                         λC = 0.02
+
+
+                               512       1024     2048     4096      8192                      512       1024     2048     4096      8192
+                                     Level-one raw shots per basis, N                                Level-one raw shots per basis, N
+
+
+FIG. 14. Paired differences (level two minus level one) of the two signed components of Eq. (10) versus the level-one raw-shot
+                                                                 1 energy error of the learned state, ∆ϵstate : the three strengths
+anchor N at the three lowest Clifford strengths, overlaid. (a) Ideal
+coincide, so the term depends on the budget alone. (b) Execution bias at the learned parameters, ∆b: each strength is flat in
+N , so the term depends on the noise alone. Circles with lines denote 30-pair discovery cells with pointwise 95% intervals; black
+squares denote 60-pair confirmation cells. Points are offset slightly in N for visibility.
+
+
+                                         3.   Semi-empirical level-selection rule and level-three test
+
+  Figure 14 shows that for λC ≤ 0.02 the two signed error components separate cleanly. At the exact ground-state
+parameters θ ⋆ , the execution bias is approximately linear in the logical block error rate,
+
+                                                                b(L) ≃ bres + A λ(L) ,                                                      (C1)
+
+with resource-noise floor bres = 3.52 mHa and slope A = 7.61 Ha. Meanwhile, across the 30 level-one and level-two
+discovery cells with λC ≤ 0.02, the mean ideal-state error ϵstate depends primarily on the expected accepted shots per
+basis K = NL /16 (with no resolved dependence on level or λC at equal K). Motivated by Eq. (A22), we fit
+
+                                                                                        C
+                                                                ϵstate (K) ≃ e0 +         ,                                                 (C2)
+                                                                                        K
+obtaining e0 = 0.18 ± 0.79 mHa and C = 107 ± 14 mHa (RMS residual 1.75 mHa over the ten distinct values of K;
+free-exponent fit α = 2.65 ± 0.42, so the 1/K form is only an approximation: the learned-state error falls faster than
+1/K over the tested range).
+   Combining Eqs. (C1) and (C2) with K = NL /16 (NL = N 51−L ) yields Eqs. (12)–(13) of Section V, valid for
+λ (L)
+      ≲ 10−2 and K ≥ 5. Table VII compares these zero-refit predictions against the seven fresh-seed confirmation
+cells. Two of the seven predictions fall inside their intervals and the signs agree in five; the two sign disagreements
+are (λC , N ) = (0.01, 1024), where the observed difference is unresolved, and (0.05, 2048). Extrapolating to L = 3
+(N3 = ⌊N/25⌋, c3 = 375) predicts N2⋆ ≃ 2.1 × 103 at λC = 0.05. In an L = 2 versus L = 3 discovery grid
+(λC ∈ {0.02, 0.05, 0.1}, N ∈ {1024, 2048, 4096, 8192}, 30 pairs per cell) the predicted sign matches the observed one in
+11 of 12 cells, the exception being (0.05, 2048); log-linear interpolation places the crossing at λC = 0.05 near 1.8 × 103 ,
+between the N = 1024 cell (K = 2.6 accepted shots, outside the validity range K ≥ 5) and the N = 2048 cell. Level
+three is never preferred at λC = 0.02 up to N = 8192 and always preferred at λC = 0.1 for N ≥ 1024.
+
+=== PAGE 23 ===
+                                                                                                                            23
+
+
+TABLE VII. Signed final-energy error difference between adjacent concatenation levels predicted by Eq. (12) with the constants
+of Eqs. (C1)–(C2) (fixed without refitting), compared against fresh-seed confirmation cells (in mHa). Brackets give Bonferroni-
+adjusted 99% intervals for the five level-one/level-two cells (60 pairs each) and 95% bootstrap intervals for the two level-
+two/level-three cells (30 pairs each).
+                                      λC      N     Levels Predicted          Observed
+
+                                     0.005   1024   2−1     +5.29       +3.10 [+1.11, +5.62]
+                                     0.005   8192   2−1     −0.58       −0.99 [−1.52, −0.40]
+                                      0.01   1024   2−1     +1.12       −1.44 [−3.36, +0.93]
+                                      0.01   8192   2−1     −4.75       −5.50 [−6.20, −4.80]
+                                      0.02   1024   2−1     −14.90     −19.32 [−21.29, −17.19]
+                                      0.05   2048   3−2     +0.55      −10.45 [−13.12, −7.69]
+                                      0.05   4096   3−2     −7.83      −11.45 [−13.64, −9.07]
+
+
+
+     Appendix D: Molecular protection-ladder model, quasiprobability inverses, and population moments
+
+                     1.   Noise placement, trajectory protocol, and finite-sample fault counts
+
+   The nominal rates use the H2-1 gate-error metrics in Quantinuum’s Machine Specification table, accessed on
+December 7, 2026: r1 = 4.7 × 10−5 (uncertainty 1.2 × 10−5 ) for one-qubit gates and r2 = 1.2 × 10−3 (uncertainty
+7.4 × 10−5 ) for two-qubit gates [31]. These reported metrics are total infidelities, the randomized-benchmarking
+infidelity plus the leakage error per gate; here we use their values as average-infidelity targets for effective trace-
+preserving depolarizing channels. The relation r = pd/(d + 1) in dimension d then gives the nominal total nonidentity
+Pauli probabilities
+
+                                  p1 = 32 r1 = 7.05 × 10−5 ,           p2 = 45 r2 = 1.5 × 10−3 ,                         (D1)
+
+which are scaled by a common multiplier r ∈ [1, 200] across the protection-ladder experiments. The one-qubit value
+carries a relative uncertainty of 26% and the two-qubit value of 6%; since the full-protection bias scales as p21 , the
+quoted 20× biases carry an uncertainty of roughly 50% from this source alone, and the conclusions rest on the bias
+lying below the PEC standard error, not on its exact value. Fixed-parameter evaluations use one ideal-VQE parameter
+vector, a point of the three-parameter family of vectors that reach the exact ground state; over twelve other points of
+this family the 20× biases and standard errors vary by ±3% (unencoded), ±8% (partial), ±7% (full) and ±4% (PEC
+standard error), which does not affect any conclusion. State preparation (including the initial gate X0 ), measurement,
+and memory operations are ideal throughout.
+   Ideal and unencoded noisy VQE use density-matrix propagation and COBYLA optimization [28] (at most 300
+evaluations), placing a one-qubit depolarizing channel of probability p1 after each of the four Ry gates and a two-qubit
+channel of probability p2 after the CX gate. Unencoded PEC propagates each forward noise channel deterministically
+on the density matrix and samples the gate-wise inverse quasiprobability representation derived in Appendix D 2 below.
+The estimator adds the identity term g0 analytically and sign-weights only the traceless part of the Hamiltonian:
+                                                              N
+                                           ˆ︁PEC = g0 + 1
+                                                             ∑︂
+                                                                                                                         (D2)
+                                                                     [︁            ]︁
+                                           E                       wk Tr(Hσk ) − g0 ,
+                                                        N
+                                                             k=1
+
+where σk and wk are the normalized output density matrix and signed weight of sample k. In the trajectory samplers
+below, σk = |ψk ⟩ ⟨ψk | is pure. Unencoded PEC trains with M ∈ {400, 103 , 4 × 103 , 104 } samples per energy evaluation
+and the same 300-evaluation COBYLA budget from 50 shared random initial parameter sets, then evaluates each
+frozen optimized parameter set with 104 fresh samples. Section VI reports medians and the 10th to 90th percentiles
+over the 50 sets because a small fraction of trajectories stops at a suboptimal stationary point of the sampled objective
+(4.0% of evaluations at M = 104 exceed 10 mHa), whereas ideal COBYLA, starting from the same 50 sets, reaches
+Eexact to within 3 × 10−5 mHa at every geometry.
+   Partial QEC encodes q0 in a [[5, 1, 3]] block while leaving q1 physical; full QEC encodes both qubits in separate
+blocks. Both are simulated via pure-state Monte Carlo trajectories. Each rotation Ry = SHRz HS † comprises five
+substeps, with independent physical Pauli errors of probability p1 (and prot = p1 at the rotation substep) applied to
+every physical qubit of the register after each substep, followed by ideal syndrome recovery on encoded blocks. Thus,
+unlike the explicit 19-qubit circuit where λNC acts before encoding, rotation faults here occur inside the code block
+and are correctable at single-fault order. After the ideal logical CX, a random nonidentity two-qubit Pauli fault occurs
+
+=== PAGE 24 ===
+                                                                                                                           24
+
+with probability p2 on one physical qubit in each register, followed by ideal recovery on encoded blocks. Under full
+QEC, every such fault has weight at most one per block and is corrected exactly (verified across all 375 Pauli-pair and
+location combinations). Under partial QEC, the q0 fault is corrected while 12 of the 15 nonidentity Pauli pairs leave a
+uniform Pauli error on the physical qubit q1 , inducing an effective one-qubit depolarizing channel of total probability
+4p2 /5 on q1 .
+   In the full-QEC trajectory model, a logical failure requires at least two physical errors within the same five-qubit
+block during a single substep. At 20× the nominal rates (p1 = 1.41 × 10−3 ), Eq. (A3) gives pL ≃ 2.0 × 10−5 per
+substep, or 1 − (1 − pL )20 ≃ 4.0 × 10−4 across the 20 rotation substeps of the circuit. The expected number of failing
+trajectories is therefore ≃ 0.3 in an 800-trajectory run and ≃ 0.8 in a 2000-trajectory run (rising to ≃ 3.9 and ≃ 15
+in 400 trajectories at 100× and 200×). Consequently, finite full-QEC runs at 20× often sample zero logical faults
+(with probability ≈ 73% in 800 trajectories) and then return an empirical standard error of zero, motivating the exact
+population-moment calculation below.
+   In Table IV, Group A uses 800 trajectories or quasiprobability samples per estimate, while each energy-slice point
+in Figure 7 uses 400; Figure 8 shows the exact population means of the same estimators at θ∗ and the sample counts
+implied by their population standard errors. In Group B, the independent full-QEC optimization trains with 300
+trajectories per objective evaluation (at most 60 COBYLA evaluations) and evaluates the resulting parameters with
+2000 fresh trajectories; the two-phase calculation trains with 500 trajectories per evaluation (at most 120 COBYLA
+evaluations) and evaluates the frozen phase-1 parameters with 2000 fresh QEC trajectories in phase 1 and 2000 PEC
+samples in phase 2. Empirical uncertainties reported in Section VI are standard errors of the saved trajectory or
+signed-sample means.
+
+
+                        2.   Depolarizing inverses and nominal PEC sampling multipliers
+
+  For an n-qubit depolarizing channel Dλ (ρ) = (1 − λ)ρ + λT (ρ) with T (ρ) = Tr(ρ)I/d = d−2          P P ρP (d = 2
+                                                                                                                      n
+                                                                                                                          and
+                                                                                                 ∑︁
+0 ≤ λ < 1), the linear inverse map is
+
+                                                         1      λ
+                                               Dλ−1 =       I−     T ,                                                (D3)
+                                                        1−λ    1−λ
+which expands in the d2 -element Pauli basis with quasiprobability coefficients
+
+                                             1 − λ/d2                        λ
+                                      qI =            ,        qP ̸=I = − 2        ,                                  (D4)
+                                               1−λ                       d (1 − λ)
+
+and one-norm γn (λ) = P |qP | = [1 + (1 − 2/d2 )λ]/(1 − λ). Expressing γn in terms of the total nonidentity Pauli
+                       ∑︁
+probability p = (1 − d−2 )λ [Eq. (5)] for n = 1, 2 gives
+                                                  3 + 2p                    15 + 14p
+                                       γ1 (p) =          ,       γ2 (p) =            .                                (D5)
+                                                  3 − 4p                    15 − 16p
+
+For the unencoded circuit (four Ry gates and one CX), the product of gate one-norms is
+
+                                                   ΓU = γ1 (p1 )4 γ2 (p2 ) .                                          (D6)
+
+  Because single-qubit depolarizing channels commute with single-qubit unitaries and compose by multiplying their
+Pauli attenuation factors 1− 43 pj , a sequence of independent one-qubit channels has a combined Pauli error probability
+                                                        ⎡                    ⎤
+                                                      3⎣    ∏︂ (︃    4
+                                                                          )︃
+                                             pcomb =     1−       1 − pj ⎦ .                                      (D7)
+                                                      4      j
+                                                                     3
+
+Applying Eq. (D7) to the five recovered substeps of an encoded Ry rotation yields the exact composite logical rotation
+error rate
+                                     R    3 [︂               )︁4 (︁            )︁]︂
+                                   pL y = 1 − 1 − 43 pL (p1 ) 1 − 43 pL (prot ) ,                                (D8)
+                                                 (︁
+                                          4
+                                                                                         R
+with pL (p) given by Eq. (A3), whereas an unprotected rotation has error rate pphys
+                                                                                y
+                                                                                    , obtained by replacing pL (p) with
+p. Encoded PEC inverts this composite channel after each rotation and, under partial protection, also inverts the
+
+=== PAGE 25 ===
+                                                                                                                       25
+
+residual 4p2 /5 channel on q1 after the CX, yielding the circuit one-norms
+                                                  (︁ R )︁4
+                                         ΓQ = γ1 pL y ,                                                              (D9)
+                                                  (︁ R )︁2 (︁ Ry )︁2 (︁ 4 )︁
+                                         ΓP = γ1 pL y γ1 pphys      γ1 5 p 2 ,                                     (D10)
+which evaluate to the nominal multipliers quoted in Section VI.
+   Pre-encoding rotation noise. The sensitivity analysis of Section VI adds, after each rotation of an encoded qubit, a
+logical Y error of probability qY = 23 κ p1 r (a physical Pauli error of probability κp1 r on the injected resource state,
+converted with the depolarizing-to-phase-flip rule of Appendix C) that no code distance suppresses. The composite
+single-qubit channel after a rotation is then a Pauli channel with transfer eigenvalues λI = 1, λX = λZ = a(1 − 2qY )
+                                R
+and λY = a, where a = 1 − 34 pL y , and its inverse has quasiprobabilities qQ = 14 P s(P, Q)/λP , with s(P, Q) = +1
+                                                                                     ∑︁
+if the Paulis P and Q commute and −1 otherwise. PEC with this inverse leaves the exact population mean equal to
+the ideal energy (verified to 10−9 Ha), and the moment recursion of Appendix D3 supplies the population variance.
+   Noisy recovery and PEC mismatch. The noisy-recovery sensitivity adds to every substep of an encoded qubit
+an isotropic logical Pauli error of probability εp1 r (combined with pL (p1 r) as independent errors, which enters the
+composite rotation channel of Eq. (D8) through the per-substep probability), and, under full protection, a uniform
+two-qubit logical Pauli error of probability εp2 r after the logical CX. In the noise-sweep model each recovery round
+adds a logical depolarizing strength εx λC to λ(1) (level one only). PEC with the exact composite channel stays
+unbiased (verified to 10−9 Ha). For the mismatch study the PEC inverse is built for channel strengths multiplied by
+1 + δ (systematically, or by an independent factor 1 + δu, u ∼ U (−1, 1), per PEC step) while the forward noise is
+unchanged; to first order the composite of the forward channel and the mismatched inverse is a depolarizing channel
+of strength −δ times the forward strength, so the residual bias is −δ times the raw bias, as the exact moments confirm
+to within 4%.
+
+
+                      3.   Exact population moments of the trajectory and PEC estimators
+
+  At the logical two-qubit level, each sampled branch occurs with probability Π, carries signed weight w (w = 1 for
+QEC-only trajectories, or the product of sign[q(P )] γ across inverse steps for PEC), and prepares a normalized state
+σ. It contributes X = w[Tr(Hσ) − g0 ] to Eq. (D2). The state is pure for the trajectory samplers and generally mixed
+for unencoded PEC, which averages its forward noise deterministically. To obtain the exact population mean and
+variance of X without enumerating branches, we propagate the first- and second-moment operators
+                                         ∑︂                        ∑︂
+                                   ρ1 =       Πwσ ,        ρ2 =          Π w2 σ ⊗ σ ,                          (D11)
+                                        branches                  branches
+
+through the circuit step by step:
+   1. An ideal unitary U maps ρ1 → U ρ1 U † and ρ2 → (U ⊗ U )ρ2 (U ⊗ U )† .
+   2. A sampled forward Pauli channel in a trajectory maps ρ1 → P π(P )P ρ1 P and ρ2 → P π(P )(P ⊗P )ρ2 (P ⊗P )
+                                                               ∑︁                     ∑︁
+      because both copies share the same sampled fault.
+   3. A deterministic forward channel E in the unencoded      density-matrix sampler maps ρ1 → E(ρ1 ) and ρ2 →
+      (E ⊗ E)(ρ2 ). For a Pauli channel, the latter is P,Q π(P )π(Q)(P ⊗ Q)ρ2 (P ⊗ Q).
+                                                      ∑︁
+
+   4. A PEC∑︁inverse step with quasiprobabilities q(P ) and one-norm γ = P |q(P )| maps ρ1 → P q(P )P ρ1 P and
+                                                                          ∑︁                  ∑︁
+      ρ2 → P |q(P )|γ (P ⊗ P )ρ2 (P ⊗ P ).
+Note that the five forward substep channels of each rotation must be propagated at their actual substeps: although
+collapsing them after the rotation via Eq. (D8) leaves the first moment ρ1 unchanged, a Pauli flip before versus after
+the non-Clifford Rz (θ) gate produces different pure states and alters the second moment ρ2 .
+  With h = H − g0 I, the exact single-sample mean and variance are
+                                                     Var(X) = Tr (h ⊗ h)ρ2 − E[X]2 ,                            (D12)
+                                                                  [︁         ]︁
+                               E[X] = Tr(hρ1 ) ,
+
+and the exact population standard error of an N -sample average is Var(X)/N . When the PEC inverse channels
+                                                                       √︁
+
+match the forward composition, E[X] + g0 equals Eideal (θ) to within 10−12 Ha. For unencoded PEC, independent
+enumeration of all 4096 inverse-Pauli branches reproduces the moment calculation and gives a population standard
+error of 0.38 mHa for the 104 -sample equilibrium evaluation at the ideal-VQE parameters; for full-QEC+PEC, these
+moments supply the population standard errors reported in Table IV whenever zero fault or inverse branches are
+drawn.
+
+=== PAGE 26 ===
+                                                                                                                              26
+
+
+
+
+ [1] M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin,              and K. Fujii, Phys. Rev. X 15, 021057 (2025).
+     S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan,       [18] S. Luthra, A. E. Moylett, D. E. Browne, and E. T. Camp-
+     L. Cincio, and P. J. Coles, Nat. Rev. Phys. 3, 625 (2021).        bell, Quantum Sci. Technol. 10, 045066 (2025).
+ [2] A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q.       [19] P. Zeng, G. Zheng, Q. Xu, and L. Jiang, Error-structure-
+     Zhou, P. J. Love, A. Aspuru-Guzik, and J. L. O’Brien,             tailored early fault-tolerant quantum computing (2025),
+     Nat. Commun. 5, 4213 (2014).                                      arXiv:2511.19983 [quant-ph].
+ [3] J. Preskill, Quantum 2, 79 (2018).                           [20] S. Dangwal, S. Vittal, L. M. Seifert, F. T. Chong, and
+ [4] K. Bharti, A. Cervera-Lierta, T. H. Kyaw, T. Haug,                G. S. Ravi, in Proceedings of the 52nd Annual Interna-
+     S. Alperin-Lea, A. Anand, M. Degroote, H. Heimonen,               tional Symposium on Computer Architecture (Associa-
+     J. S. Kottmann, T. Menke, W.-K. Mok, S. Sim, L.-                  tion for Computing Machinery, 2025).
+     C. Kwek, and A. Aspuru-Guzik, Rev. Mod. Phys. 94,            [21] K. Yin, X. Fang, Z. Chen, A. Li, D. Hayes, E. Kaur,
+     015004 (2022).                                                    R. Nejabati, H. Haeffner, W. Campbell, E. Hudson,
+ [5] C. Hempel, C. Maier, J. Romero, J. McClean, T. Monz,              J. Palsberg, T. Humble, and Y. Ding, Flexion: Adaptive
+     H. Shen, P. Jurcevic, B. P. Lanyon, P. Love, R. Babbush,          in-situ encoding for on-demand QEC in ion trap systems
+     A. Aspuru-Guzik, R. Blatt, and C. F. Roos, Phys. Rev.             (2025), arXiv:2504.16303 [quant-ph].
+     X 8, 031022 (2018).                                          [22] A. Dutkiewicz, S. Polla, M. Scheurer, C. Gogolin, W. J.
+ [6] A. Kandala, A. Mezzacapo, K. Temme, M. Takita,                    Huggins, and T. E. O’Brien, PRX Quantum 6, 040318
+     M. Brink, J. M. Chow, and J. M. Gambetta, Nature 549,             (2025).
+     242 (2017).                                                  [23] T. Hao, J. Sullivan, S. Omanakuttan, M. A. Perlin, and
+ [7] D. Gottesman, Stabilizer Codes and Quantum Error Cor-             R. Shaydulin, Compilation pipeline for predicting algo-
+     rection, Ph.D. thesis, California Institute of Technology         rithmic break-even in an early-fault-tolerant surface code
+     (1997), arXiv:quant-ph/9705052.                                   architecture (2025), arXiv:2511.20947 [quant-ph].
+ [8] M. A. Nielsen and I. L. Chuang, Quantum Computation          [24] H. Sayginel, F. Jamet, A. Agarwal, D. E. Browne, and
+     and Quantum Information: 10th Anniversary Edition                 I. Rungger, Quantum Sci. Technol. 9, 015015 (2024).
+     (Cambridge University Press, 2010).                          [25] R. Laflamme, C. Miquel, J. P. Paz, and W. H. Zurek,
+ [9] K. Temme, S. Bravyi, and J. M. Gambetta, Phys. Rev.               Phys. Rev. Lett. 77, 198 (1996).
+     Lett. 119, 180509 (2017).                                    [26] Qiskit Aer contributors, Qiskit Aer: depolarizing_error,
+[10] S. Endo, S. C. Benjamin, and Y. Li, Phys. Rev. X 8,               accessed 4 September 2026.
+     031027 (2018).                                               [27] J. C. Spall, IEEE Trans. Autom. Control 37, 332 (1992).
+[11] Z. Cai, R. Babbush, S. C. Benjamin, S. Endo, W. J.           [28] M. J. D. Powell, in Advances in Optimization and Nu-
+     Huggins, Y. Li, J. R. McClean, and T. E. O’Brien, Rev.            merical Analysis, edited by S. Gomez and J.-P. Hennart
+     Mod. Phys. 95, 045005 (2023).                                     (Kluwer Academic, Dordrecht, 1994) pp. 51–67.
+[12] A. Katabarwa, K. Gratsea, A. Caesura, and P. D. John-        [29] T. J. Yoder, R. Takagi, and I. L. Chuang, Phys. Rev. X
+     son, PRX Quantum 5, 020101 (2024).                                6, 031039 (2016).
+[13] Q. Liang, Y. Zhou, A. Dalal, and P. Johnson, Phys. Rev.      [30] C. Ryan-Anderson, N. C. Brown, M. S. Allman, et al.,
+     Res. 6, 023118 (2024).                                            Implementing fault-tolerant entangling gates on the five-
+[14] C. M. Dawson and M. A. Nielsen, The Solovay–Kitaev                qubit code and the color code (2022), arXiv:2208.01863
+     algorithm (2005), arXiv:quant-ph/0505030 [quant-ph].              [quant-ph].
+[15] S. Bravyi and A. Kitaev, Phys. Rev. A 71, 022316 (2005).     [31] Quantinuum, “Performance Validation,” Machine Spec-
+[16] Y. Akahoshi, K. Maruyama, H. Oshima, S. Sato, and                 ification,     https://docs.quantinuum.com/systems/
+     K. Fujii, PRX Quantum 5, 010337 (2024).                           user_guide/hardware_user_guide/performance_
+[17] R. Toshio, Y. Akahoshi, J. Fujisaki, H. Oshima, S. Sato,          validation.html.
+
+=== PAGE 27 ===

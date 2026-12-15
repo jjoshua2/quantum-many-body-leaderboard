@@ -41,6 +41,31 @@
 // to:    the corrected value in the stored convention (RULES.md 5); `conversion` shows the arithmetic.
 // source_entry: the verification proposal behind the entry.
 export const CORRECTIONS = [
+  // New instances of the qmbl-watch review of 2026-12-15 (sweep-rows-2026-12-15-watchinstances.json).
+  {
+    "match": { "instance": "Heisenberg/star-2x2_24_P", "method": "Gutzwiller-projected Z000000(1) parton state (π flux), exact enumeration", "energy": -44.352 },
+    "field": "sampled",
+    "to": false,
+    "reported_as": "−0.46200",
+    "location": "arXiv:2610.29278 Sec. X C, p. 25",
+    "version_read": "arXiv text (sources/)",
+    "conversion": "none",
+    "checked_on": "2026-12-15",
+    "reason": "Not a Monte Carlo estimate: the source evaluates the optimized projected states on the 24-site torus 'by exact enumeration'. The method string matches no deterministic marker, so the fallback in units.mjs would read it as sampled.",
+    "source_entry": "qmbl-watch new instances 2026-12-15"
+  },
+  {
+    "match": { "instance": "Heisenberg/star-2x2_24_P", "method": "Gutzwiller-projected Z100001(1) parton state (zero flux), exact enumeration", "energy": -44.35968 },
+    "field": "sampled",
+    "to": false,
+    "reported_as": "−0.46208",
+    "location": "arXiv:2610.29278 Sec. X C, p. 25",
+    "version_read": "arXiv text (sources/)",
+    "conversion": "none",
+    "checked_on": "2026-12-15",
+    "reason": "Not a Monte Carlo estimate: the source evaluates the optimized projected states on the 24-site torus 'by exact enumeration'. The method string matches no deterministic marker, so the fallback in units.mjs would read it as sampled.",
+    "source_entry": "qmbl-watch new instances 2026-12-15"
+  },
   // Ruled 2026-11-26: the ten `reference` and `baseline` corrections of ruling 3a (2026-09-17) on VarBench's
   // Hubbard 4x4 exact diagonalization rows are withdrawn. They rested on QMBL's own ED, which put the
   // energies at the grid U; the rows now sit on the U VarBench's scripts set and keep VarBench's

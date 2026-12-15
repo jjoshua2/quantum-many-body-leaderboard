@@ -1,0 +1,847 @@
+=== PAGE 1 ===
+                                                                        Exact natural orbitals and occupations of He, H2 and HeH+
+                                                                                    from Hylleraas-like wave functions
+                                                                                             Valerio Olevano1, 2 and Paolo E. Trevisanutto3, 2
+                                                                                                 1
+                                                                                             CNRS, Institut Néel, 38000 Grenoble, France.
+                                                                                             2
+                                                                                           European Theoretical Spectroscopy Facility (ETSF)
+                                                                             3
+                                                                               Scientific Computing Department, Science & Technology Facilities Council,
+                                                                                    Daresbury Laboratory, Warrington, WA4 4AD, United Kingdom
+                                                                                                     (Dated: December 11, 2026)
+                                                                    The density matrix provides a compact description of correlated systems as an alternative to the
+                                                                 complex many-body wave function. It admits an exact representation in terms of single-particle
+arXiv:2612.17078v1 [cond-mat.other] 10 Dec 2026
+
+
+
+
+                                                                 natural orbitals and occupations. Starting from Hylleraas-like wave functions, we obtain numeri-
+                                                                 cally exact natural orbitals and occupations for the He atom and the H2 and HeH+ dimers. We
+                                                                 show that the natural representation has superior convergence. Natural orbitals are very different
+                                                                 from independent-particle wave functions, i.e. hydrogenoid orbitals. Our findings may foster new
+                                                                 developments, in particular within reduced density-matrix functional theory (RDMFT).
+
+
+                                                     The many-body problem is one of the fundamental                       with all nk ≥ 0 because the DM is positive-semidefini-
+                                                  challenges of physics and chemistry [1–3]. The exact so-                 te. Departure from integer nk = 0, 1 quantifies corre-
+                                                  lution of the Schrödinger equation is in general unvailable              lations. This representation is exact and allows to re-
+                                                  for systems of many interacting particles. Hartree-Fock                  cover, out of the complex many-body problem, a sim-
+                                                  (HF) mean-field theory provides an approximated solu-                    pler single-particle picture yet with physical meaning,
+                                                  tion, accounting classical Hartree interaction and fermion               unlike unphysical DFT Kohn-Sham [8] or approximated
+                                                  exchange, but missing particle correlation. This correla-                HF orbitals, or even phenomenological Landau quasipar-
+                                                  tion is at the heart of many key phenomena. Its accurate                 ticles. Correlations reshape independent-particle (IP) or
+                                                  treatment remains an outstanding challenge.                              HF into natural orbitals, which therefore are the most
+                                                     Several complementary strategies have been developed                  physical single-particle representation of many-body cor-
+                                                  to describe correlations. Quantum Monte Carlo (QMC)                      relations. NOs not only provide the most compact rep-
+                                                  [4] and quantum chemistry [3] approaches directly deal                   resentation of the DM,∑︁ and so of all one-particle observ-
+                                                  with the many-body wave function Ψ(r1 , . . . , rN ). Dy-                ables ō = tr[nô] =    k nk ⟨χk |ô|χk ⟩, but also represent
+                                                  namical mean-field theory (DMFT) [5] or the GW ap-                       the most rapidly converging basis set [15], which makes
+                                                  proximation [6] to the self-energy, rely on more com-                    them attractive both conceptually and computationally.
+                                                  pact Green’s functions G(rt, r′ t′ ) rather than on Ψ. By                   While highly accurate calculations and experimental
+                                                  far the most widely used approach, however, is density-                  measurements of the electron density are available for
+                                                  functional theory (DFT) [7, 8] which relies on the sim-                  several real systems, this is not the case for the DM,
+                                                  plest density n(r). Despite its success, DFT has limits.                 nor for natural χk (r) and nk . The purpose of this work
+                                                  It is in principle exact for ground state observables, but               is to bridge this gap and provide exact natural orbitals
+                                                  excitations and spectroscopy are outside its scope.                      and occupations for non-trivial and real systems beyond
+                                                     Reduced density-matrix functional theory (RDMFT)                      simple toy models. This is possible for two-electron
+                                                  [9–11] offers a promising alternative.                   It relies on    atoms and molecules where a numerically exact solution
+                                                  the∫︁ one-particle density matrix (DM) n(r, r′ ) =                       of the Schrödinger equation is available by the Hyller-
+                                                  N dr2 . . . drN Ψ(r, r2 , . . . , rN )Ψ∗ (r′ , r2 , . . . , rN ) [12],   aas method [16]. By writing the wave function on well
+                                                  simpler than the Green’s function and yet allowing                       suited coordinates, in 1929 Hylleraas was able to achieve
+                                                  access to observables unavailable to DFT. For instance,                  a 0.02% accuracy on the He atom ground state energy.
+                                                  its Fourier∫︁ transform    is′ the momentum distribution                 Today this result was improved up to 40 [17] and even
+                                                  n(p) =       drdr′ e−ip(r−r ) n(r, r′ ), whose jump at the               45 [18, 19] decimal digits. With the same approach [20],
+                                                  Fermi level provides the quasiparticle renormalization                   an accuracy of 15 digits [21] has been achieved on the H2
+                                                  factor ZF [13], a many-body quantity far away from                       molecule.
+                                                  the scope of DFT. The cost to pay is dealing with a                         Starting from Hylleraas-like exact solutions for the
+                                                  quantity less simple and intuitive than ordinary density.                non-relativistic ground state wave function, we calcu-
+                                                  Nevertheless, since n(r1 , r2 ) = n∗ (r2 , r1 ) is Hermitian,            late by diagonalization the natural orbitals and occu-
+                                                  it can be diagonalized and represented in terms of its                   pations of the He atom [22, 23] and of the H2 [24]
+                                                  orthonormal eigenvectors χk (r) (dubbed natural orbitals,                and HeH+ dimers. For He we use a 125 terms Hyller-
+                                                  NOs) and eigenvalues nk (the occupations) [12, 14],                      aas wave function, providing a ground state energy of
+                                                                                 ∑︂                                        E0 = −2.903 724 344 Ha, exact up to 3.3e-8 Ha [17, 18];
+                                                                 n(r1 , r2 ) =        nk χk (r1 )χ∗k (r2 ),         (1)    for H2 a 138 terms James–Coolidge (JC) function [20],
+                                                                                 k                                         providing at R = 1.4 bohr E0 = −1.174 475 52 Ha, ex-
+
+=== PAGE 2 ===
+                                                                                                                                                                                                                                                                                                  2
+
+                                       1s n = 1.98e+00 S = 0.984                                                        2s n = 7.56e-03 S = 0.727                                        2p n = 2.54e-03 S = 0.636                                             3s n = 1.24e-04 S = 0.063
+                                                         natural orbital                                    1.00                                                                   1.0
+                                 1.0                     hydrogenic, Z = 2
+                                                                                                            0.75                                                                   0.8                                                                   0.5
+                                 0.8
+                                                                                                            0.50
+             r R(r) (bohr 1/2)
+
+
+
+
+                                                                                 r R(r) (bohr 1/2)
+
+
+
+
+                                                                                                                                                               r R(r) (bohr 1/2)
+
+
+
+
+                                                                                                                                                                                                                              r R(r) (bohr 1/2)
+                                 0.6                                                                                                                                               0.6                                                                   0.0
+                                                                                                            0.25
+                                 0.4                                                                        0.00                                                                   0.4
+                                                                                                                                                                                                                                                         0.5
+                                                                                                            0.25                                                                   0.2
+                                 0.2
+                                                                                                            0.50                                                                                                                                         1.0
+                                 0.0                                                                                                                                               0.0
+                                       0      2        4      6              8                                          0      2        4      6    8                                    0      2        4      6        8                                     0      2         4     6       8
+                                                   r (bohr)                                                                         r (bohr)                                                         r (bohr)                                                               r (bohr)
+                                       3p n = 8.13e-05 S = 0.125                                                        3d n = 6.41e-05 S = 0.142                                        4d n = 6.29e-06 S = 0.122                                             4f n = 5.76e-06 S = 0.016
+                           0.75
+                                                                                                                  1.0                                                                                                                                    1.0
+                           0.50                                                                                                                                                    0.5
+                           0.25                                                                                   0.8                                                                                                                                    0.8
+r R(r) (bohr 1/2)
+
+
+
+
+                                                                                              r R(r) (bohr 1/2)
+
+
+
+
+                                                                                                                                                        r R(r) (bohr 1/2)
+
+
+
+
+                                                                                                                                                                                                                                     r R(r) (bohr 1/2)
+                           0.00                                                                                   0.6                                                              0.0
+                                                                                                                                                                                                                                                         0.6
+                           0.25
+                           0.50                                                                                   0.4                                                              0.5                                                                   0.4
+                           0.75                                                                                   0.2                                                                                                                                    0.2
+                           1.00                                                                                                                                                    1.0
+                                                                                                                  0.0                                                                                                                                    0.0
+                                       0      2        4        6            8                                          0      2        4      6    8                                    0      2        4        6      8                                     0      2        4      6       8
+                                                   r (bohr)                                                                         r (bohr)                                                         r (bohr)                                                              r (bohr)
+
+
+FIG. 1. Radial functions rR(r) of the natural orbitals of He (R̃nl black) and of the hydrogenic orbitals with Z = 2 and the
+            Z=2
+same n, l (Rnl  red). The range stops at 8 bohr, which cuts the tails of the hydrogenic orbitals with n ≥ 3.
+
+
+act up to 2.0e-7 Ha [21]; again a JC function with 671                                                                                                          l)!]1/2 e−ρ/2 ρl L2l+1
+                                                                                                                                                                                  n−l−1 (ρ), with ρ = 2Zr/n and L general-
+terms for HeH+ , providing E0 = −2.978 708 10 Ha at                                                                                                             ized Laguerre polynomials. In Fig. 1 we compare the NO
+                                                                                                                                                                                         Z=2
+R = 1.4632 bohr, exact up to 2.1e-7 Ha [25]. For a two-                                                                                                         R̃nl (r) with the AO Rnl     (r) at Z = 2. To correctly label
+electron singlet, the spatial wavefunction, which is sym-                                                                                                       NOs, n is identified by the number of radial nodes n =
+metric and can be taken real, admits the diagonalized                                                                                                           nodes + l + 1. The natural occupations nk are reported
+Löwdin–Shull form [15]                                                                                                                                          in Table I with k = {nl} (each nl subshell is (2l + 1)-fold
+                  ∑︂                                                                                                                                            degenerate on m in the non-relativistic      case). The miss-
+    Ψ(r1 , r2 ) =    dk χk (r1 )χk (r2 ), nk = 2d2k ,  (2)                                                                                                      ing occupation is only ∆n = 2 − k nk = 6.2 · 10−7 . As
+                                                                                                                                                                                                      ∑︁
+                                                    k                                                                                                           for the sign of dk , only the first d1s0 > 0 is positive, while
+that is, both Ψ and the DM have the same (real in this                                                                                                          all other dnl0 < 0 are negative, as anticipated by Löwdin
+case) eigenfunctions, the NOs χk (r) (cf Eq. (1)), while                                                                                                        and Shull [15]. To quantify NO/AO differences, in Table I
+the eigenvalues dk ∈ [−1, +1] are related to the spin-                                                                                                          we report the ratio of their mean radii  ∫︁ ⟨r⟩, and we 2also
+summed occupations nk . Therefore we can calculate                                                                                                              evaluate their overlap defined Snl = R̃nl (r)Rnl (r) r dr.
+natural orbitals and occupations by direct diagonaliza-                                                                                                         Since the sign of R̃nl is arbitrary, we have chosen it so
+tion of the wave function, without passing by the DM.                                                                                                           that S > 0, although for orbitals with a very small over-
+The most intuitive way would be to express Ψ(r1 , r2 ) =
+∑︁
+   ij cij ϕi (r1 )ϕj (r2 ) on a basis of single-particle orbitals
+ϕi (r), e.g. for He the Z = 2 hydrogen-like Rydberg se-                                                                                                                            NO nk                        S(Z = 2) ⟨r⟩NO /⟨r⟩Z=2 Zopt S(Zopt )
+                        Z=2
+ries ϕnlm (r) = Rnl          (r)Ylm (θ, ϕ) atomic orbitals (AO)
+                                                                                                                                                                                   1s        1.984 000                0.984                                        1.237 1.62         0.999
+(independent-particle wave functions of He+ ), and diag-
+                                                                                                                                                                                   2s        7.560 · 10−3             0.727                                        0.439 2.92         0.873
+onalize the matrix of the coefficients cij . This way cannot                                                                                                                       2p        2.538 · 10−3             0.636                                        0.422 4.74         0.999
+provide NOs at the same accuracy of the original Hyller-                                                                                                                           3s        1.239 · 10−4             0.063                                        0.187 5.07         0.762
+aas wave function. The latter has important correlation-                                                                                                                           3p        8.13 · 10−5              0.126                                        0.178 7.06         0.877
+induced contributions from the continuum [26], of more                                                                                                                             3d        6.41 · 10−5              0.142                                        0.205 9.74         0.999
+than 1% [27],∑︁which we found to reflect in a missing occu-                                                                                                                        4s        7.85 · 10−6              0.044                                        0.102 8.18         0.708
+pation of 2− k nk ∼ 3·10−2 . Therefore, to provide exact                                                                                                                           4p        6.52 · 10−6              0.005                                        0.098 10.73        0.814
+(up to 10−6 ) nk and χk , we continue keeping the original                                                                                                                         4d        6.29 · 10−6              0.122                                        0.105 12.97        0.905
+Hylleraas-like coordinates and diagonalize on quadrature                                                                                                                           4f        5.76 · 10−6              0.016                                        0.121 16.57        0.999
+grids by the Nyström method [28, 29] (see Appendix).
+   In Helium and any other atom, the NOs can be fac-                                                                                                            TABLE I. Natural orbitals of He compared with hydrogenic
+torized χnlm (r) = R̃nl (r) Ylm (θ, φ) on spherical harmon-                                                                                                     orbitals with the same nl: occupation nk , radial overlap S
+ics Ylm and a radial part R̃nl (r) which is different from                                                                                                      at Z = 2, ratio of the mean radii, and the charge Zopt that
+the hydrogenic Rnl      Z
+                           (r) = [(2Z/n)3 (n − l − 1)!/2n (n +                                                                                                  maximizes |S| with the resulting overlap.
+
+=== PAGE 3 ===
+                                                                                                                         3
+
+
+
+
+FIG. 2. x–z plane difference between the H2 natural orbitals and LCAO combinations of Z = 1 hydrogenic orbitals on the two
+protons R = 1.4 bohr distant. In each panel the color scale is normalized separately up to the indicated maximum |∆|.
+
+
+lap this sign carries little meaning. Finally, we let free     the NO-LCAO difference χk (r) − ϕLCAO
+                                                                                                  k    (r), with LCAOs
+the charge Z of the hydrogenic orbitals to find the Zopt       built with Z = 1 hydrogen orbitals. Their overlap S
+that, for each NO, maximizes the overlap |S(Z)| (both          and the NO occupation nk are reported ∑︁ in Table II. The
+in Table I).                                                   missing occupation is only ∆n = 2 − k nk = 8 · 10−7 .
+   Several points emerge from Table I and Fig. 1. The             We again remark that the strongest occupation n1σg
+first “strong” NO occupation n1s is three orders of magni-     is two orders of magnitude larger than the second n1σu
+tude larger than the n2l , and the expansion of Ψ on NOs       NO, with the rest of the series converging quickly. Only
+Eq. (2) has very fast convergence, proving the validity
+of the NO representation. Fig. 1 shows large differences
+between NOs and AOs. Only the first 1s looks close, but          K NO    nk           AO       S     ∆ELS (K) ∆EFCI (K)
+the NO is more diffuse, as shown by their mean radii, and
+                                                                 1 1σg 1.964 439    1s      0.989 41.0         41.0
+also by Zopt = 1.62 < 2 which quantifies the screening           2 1σu 1.978 · 10−2 1s      0.981 22.5         22.4
+by the other electron. All other “weak” NOs are much             3 2σg 5.996 · 10−3 2s      0.406 15.1         15.0
+more compact than AOs and occupy the region of the               5 1πu 4.238 · 10−3 2px     0.415 4.56         4.46
+1s: ⟨r⟩ falls to about one tenth of the hydrogenic value         6 3σg 1.966 · 10−4 2pz     0.301 4.03         3.95
+for n = 4. At Z = 2 the overlap is almost zero from              7 2σu 1.899 · 10−4 2pz     0.387 3.50         3.45
+3s onwards, so He+ independent-particle orbitals do not          9 1πg 1.428 · 10−4 2px     0.370 2.75         2.71
+describe them. Nodeless 1s, 2p, 3d and 4f NOs can be            11 1δg 8.80 · 10−5 3dx2 −y2 0.059 2.26         2.23
+very well approximated by hydrogenic Zopt ̸= 2 effective        13 2πu 8.58 · 10−5                1.70         1.68
+AOs (S = 0.999), less well (S ≃ 0.7 ∼ 0.8) the rest.            14 4σg 8.56 · 10−5                1.40         1.39
+   In H2 the NOs have only axial symmetry and the ra-           43 2δu 1.45 · 10−6                0.429        0.426
+dial comparison is not possible. Instead of comparing           98 10πu 1.28 · 10−7               0.182        0.181
+with the IP molecular orbitals of the H+                       256 16πg 7.72 · 10−9               0.102        0.100
+                                           2 ion, we will
+better (as explained later) compare NOs with two-center
+linear combinations of AOs (LCAO) on the two A and B           TABLE II. Natural orbitals of H2 (R = 1.4 bohr). NO index
+protons [30],                                                  K (including degeneracy = 2 for λ > 0), label and occupation
+                                                               nk (1st, 2nd and 3rd columns); NO overlap S with the LCAO
+     ϕLCAO
+      k     (r) = c[ϕZ                 Z
+                     nlm (r − RA ) ± ϕnlm (r − RB )],
+                                                               of Z = 1 hydrogenic orbitals (4th and 5th columns); total
+              √︁                                               energy accuracy (mHa) of the Löwdin-Shull series wrt the
+where c = 1/ 2(1 + IAB ) is a normalization constant,          exact, ∆ELS (K) = ELS (K)−Eex , and of a FCI reoptimization
+ϕZ                                                             of the nk on NO basis, ∆EFCI (K) = EFCI (K) − Eexact (6th
+ nlm is a hydrogenic orbital, and the sign ± is associated
+to the g/u parity. In Fig. 2 we plot on the x–z plane          and 7th columns).
+
+=== PAGE 4 ===
+                                                                                                                            4
+
+
+
+
+FIG. 3. First eight natural orbitals of HeH+ in the x–z plane (He at z = −R/2, H at z = +R/2, R = 1.4632 bohr). For λ > 0,
+the cos(λφ) component is shown. The color scale is normalized separately in each panel. On the panel titles we also report the
+occupation numbers nk .
+
+
+these two first 1σg and 1σu NOs resemble LCAO true                  HeH+ has no inversion symmetry, so the NOs carry
+Z = 1 hydrogenic orbitals with an overlap of S ≃ 1.              no g/u label. We directly plot the χk (r) NOs in Fig. 3
+This has a deep explanation. Indeed, while like in He            without striving for any little-meaning comparison with
+the IP orbitals of the H+
+                        2 ion may have little to do with         single-particle orbitals. The strong orbital 1σ is cen-
+the NOs, this is not the case for the first two g and u          tered on He, with a tail towards H. If we measure
+LCAO orbitals which in fact are the NOs of the approx-           the weight   in ∫︁the z < 0 half-space on the He side,
+                                                                                    0
+                                                                 wkHe = dxdy −∞ dz χ2k (x, y, z) (plain division of space
+                                                                         ∫︁
+imated Heitler-London wave function (see Appendix). A
+comparison with LCAO is meaningful, beyond intuitive.            not to be confused with an atomic population), we find
+Nevertheless, the rest of NOs sensibly differ. They are            He
+                                                                 w1σ  = 0.79. The 2σ NO changes sign between the two
+more compact than LCAO orbitals and occupy the re-                                         He
+                                                                 nuclei, with a weight of w2σ = 0.45 on the He side. It has
+gion of 1σg . However, here better approximations can            the largest weak occupation, n2σ = 1.24 · 10−2 . The 3σ,
+be found within LCAO by playing on both Z and the                1π and 1δ NOs are localized on the He side, with weights
+atomic nlm character.                                            0.88, 0.86 and 0.90.
+   We also studied the ground state total energy on the
+NO expansion, ELS (K). In Table II we can see that it               In conclusion, we have calculated numerically exact
+converges less quickly than nk to the exact value (see           (better than 10−6 ) natural orbitals (NO) and occupa-
+∆ELS (K) = ELS  √︁(K) − Eex ) because it depends lin-            tions nk of the He atom and of the H2 and HeH+ dimers.
+early on dk =      nk /2 in the many-body term. The              The expansion of the wave function on the NO basis is the
+Löwdin-Shull dk are already almost optimal: reoptimiz-           most rapid convergent. NOs have little resemblance with
+ing them as by a full configuration interaction (FCI) on         independent-particle atomic orbitals (AO). Nevertheless,
+the same NO basis (∆EFCI (K) = EFCI (K) − Eex ) low-             by optimizing the charge Z to maximize the NO-AO over-
+ers the energy by at most 0.16 mHa (K = 2), and by               lap, it is possible to provide effective approximations of
+less than 2 µHa from K = 72 on. With only one or-                NOs. On the other hand, the first two 1σg and 1σu ex-
+bital, E(K = 1) = −1.133491 Ha is 0.14 mHa above                 act NOs of H2 are very close to the gerade and ungerade
+the HF limit [31]: the 1σg is a NO, not the HF orbital.          LCAO orbitals since the latter are in fact the NOs of
+Nevertheless, the series on NOs is the most rapidly con-         the Heitler-London wave function. Our exact NOs and
+vergent: with K = 98 NOs the error is already only               nk provide highly accurate reference data for the develop-
+0.18 mHa, which would require 210 HF orbitals with a             ment and assessment of approximate methods, e.g. QMC
+standard FCI on the d-aug-cc-pV5Z Gaussian basis [24].           [32], and most notably RDMFT, where exact natural or-
+With K = 256 NOs it is only 0.10 mHa.                            bitals and occupation numbers are essential benchmarks.
+
+=== PAGE 5 ===
+                                                                                                                                5
+
+               ACKNOWLEDGMENTS                                solution [37, 38], allowing unlimited accuracy, would re-
+                                                              quire to include also negative powers, towards Kinoshita
+  Calculation time has been provided by CIGRID. We            coordinates [39], or also to switch to Fock coordinates
+thank Markus H. for useful discussions.                       [38].
+
+
+     Appendix A: Methods and calculation details                                b.   H2 and HeH+ dimers
+
+
+1.   Exact ground state wave function calculation on             For H2 and the HeH+ dimers we assume the notation
+              Hylleraas-like coordinates                      by which riI = |ri − RI | is the distance of the electron
+                                                              i = 1, 2 from the nuclei I = A, B. In the Hylleraas-
+                                                              like James-Coolidge method [20], we introduce elliptic
+   The first step of our work is a calculation of the (sin-
+                                                              confocal coordinates ξ1 = (r1A + r1B )/R , ξ2 = (r2A +
+glet) ground state total energy and wave function of the
+                                                              r2B )/R, η1 = (r1A −r1B )/R, η2 = (r2A −r2B )/R, defined
+helium atom, the H2 hydrogen molecule and the HeH+
+                                                              in the range ξ ∈ [1, ∞) and η ∈ [−1, 1], plus again the
+dimer using an Hylleraas-like numerically exact method.
+                                                              electron distance ρ = 2r12 /R in the range ρ ∈ [0, ∞),
+   In numerical analysis, a numerically exact solution is
+                                                              the most important for correlations. The James-Coolidge
+defined as a procedure capable of producing 1) a com-
+                                                              exact solution has an orbital wave function of the form,
+puted value, together with 2) a rigorous error bound such
+that the exact result is guaranteed with 100% certitude                                    ∑︂
+to lie within the corresponding interval, and 3) such that             Ψ = e−α(ξ1 +ξ2 )           ψmjnkp ξ1m η1j ξ2n η2k ρp .
+                                                                                          mjnkp
+this error bound can, in principle, be reduced arbitrarily
+by increasing the computational effort. This coincides
+                                                              where again the coefficients ψmjnkp must obey relations
+also with the notion of rigorously validated computation,
+                                                              implied by the symmetry of the state, e.g. j +k even/odd
+as developed, for instance, in the framework of validated
+                                                              for gerade/ungerade parity, etc. The level of accuracy is
+numerics and interval analysis [33, 34]. The Hylleraas
+                                                              determined by the order of the polynomial, the maxi-
+method conforms to such a definition, as it can be checked
+                                                              mum power ω ≥ m + j + n + k + p on James-Coolidge
+[17–19].
+                                                              (JC) coordinates. For H2 we used a JC wave function at
+   The description of the Hylleraas-like method to calcu-
+                                                              ω = 6 with 138 terms, providing at R = 1.4 bohr proton
+late the numerically exact wave function can be found
+                                                              distance a ground state energy of E0 = −1.17447552 Ha,
+in the literature [16, 20, 27, 35]. Here we only report
+                                                              exact up to 2.0 · 10−7 Ha [21] (1.7 · 10−7 relative error).
+the parameters and the coordinate scheme chosen for the
+                                                              For HeH+ we used a JC wave function at ω = 8 with
+systems we have studied.
+                                                              671 terms, providing at nuclei distance R = 1.4632 bohr
+                                                              E0 = −2.97870810 Ha, exact up to 2.1·10−7 Ha [25], bet-
+                                                              ter than the first HeH+ calculations [40–42], but without
+                     a.   Helium atom                         any ambition to improve more recent and accurate results
+                                                              [25, 43].
+  Since our purpose was not to break accuracy records,
+for the helium atom we use the standard method [16]
+with a wave function in the form of a power series on the         2.    Natural orbitals by Nyström quadrature
+Hylleraas coordinates s = r1 + r2 , t = r1 − r2 , and (the
+most important to get the exact result correctly catching
+                                                                 The singlet (symmetric) spatial wave function of a two
+correlations) u = r12 = |r1 − r2 |,
+                                                              electron system can be written in the diagonal Löwdin-
+                                  ∑︂                          Shull form
+            Ψ(s, u, t) = e−ks/2         ψabc sa ub tc ,                                  ∑︂
+                                  abc                                      Ψ(r1 , r2 ) =    dk χk (r1 )χk (r2 )
+                                                                                            k
+singling out just only the nuclear exponential cusp e−ks/2
+but without more refined factors such as the electron co-     where the χk (r) are the natural orbitals which also diago-
+alescence logarithmic factor [36]. The coefficients ψabc      nalize the density matrix n(r, r′ ), while the spin-summed
+must obey relations implied by the symmetry of the            natural occupations can be calculated as nk = 2d2k . The
+state, e.g. for a symmetric singlet c must be even, ψabc =    natural orbitals can then be calculated by diagonalizing
+0, ∀c odd. Our series is up to the order a + b + c ≤ ω, and   of the wave function.
+we have taken ω = 9 equivalent to 125 terms, providing           Our first attempt was to express the Hylleraas like
+a ground state total energy of E0 = −2.903 724 344 Ha         wave function
+with an absolute error of 3.3 · 10−8 Ha [17–19] (relative
+error 10−8 ). Notice that we restricted to a, b, c ≥ 0 pos-
+                                                                                         ∑︂
+                                                                           Ψ(r1 , r2 ) =    cij ϕi (r1 )ϕj (r2 )
+itive powers of Hylleraas coordinates. A formal exact                                       ij
+
+=== PAGE 6 ===
+                                                                                                                                              6
+
+                 n ≤ 2 ∑︁                n ≤ 3 ∑︁                 n ≤ 4 ∑︁                       n ≤ 5 ∑︁                       n ≤ 6 ∑︁
+ M nl nk            2 − k nk nk             2 − k nk nk              2 − k nk nk                    2 − k nk nk                    2 − k nk
+  0 1s 1.943       5.75 · 10−2 1.953       4.69 · 10−2 1.957        4.35 · 10−2 1.958        4.19 · 10−2 1.959        4.11 · 10−2
+                −3          −2          −3          −2          −3           −2          −3           −2          −3
+  1 2s 2.83 · 10   5.47 · 10   3.71 · 10   4.32 · 10   4.03 · 10    3.95 · 10   4.19 · 10    3.78 · 10   4.28 · 10    3.68 · 10−2
+  2 2p 6.77 · 10−4 5.26 · 10−2 9.37 · 10−4 4.04 · 10−2 1.04 · 10−3 3.63 · 10−2 1.09 · 10−3 3.45 · 10−2 1.12 · 10−3 3.35 · 10−2
+  3 3s                         5.82 · 10−8 4.04 · 10−2 1.27 · 10−7 3.63 · 10−2 1.74 · 10−7 3.45 · 10−2 2.06 · 10−7 3.35 · 10−2
+  4 3p                         1.47 · 10−8 4.04 · 10−2 3.41 · 10−8 3.63 · 10−2 4.81 · 10−8 3.45 · 10−2 5.77 · 10−8 3.35 · 10−2
+  5 3d                         4.56 · 10−9 4.04 · 10−2 1.08 · 10−8 3.63 · 10−2 1.55 · 10−8 3.45 · 10−2 1.88 · 10−8 3.35 · 10−2
+  6 4s                                                 3.96 · 10−12 3.63 · 10−2 1.24 · 10−11 3.45 · 10−2 2.08 · 10−11 3.35 · 10−2
+  7 4p                                                 7.49 · 10−14 3.63 · 10−2 1.63 · 10−13 3.45 · 10−2 2.66 · 10−13 3.35 · 10−2
+  8 4d                                                 2.26 · 10−15 3.63 · 10−2 9.26 · 10−15 3.45 · 10−2 1.89 · 10−14 3.35 · 10−2
+  9 4f                                                 1.81 · 10−15 3.63 · 10−2 7.50 · 10−15 3.45 · 10−2 1.42 · 10−14 3.35 · 10−2
+ 10 5s                                                                          2.33 · 10−15 3.45 · 10−2 3.92 · 10−15 3.35 · 10−2
+ 11 5p                                                                          1.39 · 10−16 3.45 · 10−2 5.84 · 10−16 3.35 · 10−2
+ 12 5d                                                                          3.32 · 10−18 3.45 · 10−2 4.25 · 10−17 3.35 · 10−2
+ 13 5f                                                                          3.81 · 10−19 3.45 · 10−2 5.62 · 10−18 3.35 · 10−2
+ 14 5g                                                                          1.86 · 10−20 3.45 · 10−2 1.74 · 10−18 3.35 · 10−2
+ 15 6s                                                                                                   5.24 · 10−21 3.35 · 10−2
+ 16 6p                                                                                                   2.59 · 10−21 3.35 · 10−2
+ 17 6d                                                                                                   1.32 · 10−21 3.35 · 10−2
+ 18 6f                                                                                                   2.40 · 10−22 3.35 · 10−2
+ 19 6g                                                                                                   1.24 · 10−24 3.35 · 10−2
+ 20 6h                                                                                                   9.80 · 10−28 3.35 · 10−2
+
+                                                                            ∆n = 2 − M
+                                                                                       ∑︁
+TABLE III. Helium atom natural occupations nk and missing occupation∑︁                     nl (2l + 1)nnl calculated diagonalizing the
+matrix of the coefficients cij of the Hylleraas wave function Ψ(r1 , r2 ) = ij cij ϕi (r1 )ϕj (r2 ) projected on Z = 2 hydrogen-like
+                                      Z=2
+single particle orbitals ϕnlm (r) = Rnl   (r)Ylm (θ, ϕ). The occupations nk quickly converge, but to a biased result, as indicated
+by the large missing occupation, at best ∆n = 3.35 · 10−2 . The missing ∆n > 3% occupation is associated to the contribution
+of the continuum states which is missed by the expansion over the discrete hydrogen-like states ϕnlm (r). Within this method
+for the first strong occupation number we get n1s = 1.959 against the exact n1s = 1.984, with an error of 1.3%.
+
+
+on a basis of the single-particle orbitals ϕi (r), e.g. for          by discretizing this integral on grids and performing gaus-
+He the Z = 2 hydrogen-like Rydberg series ϕnlm (r) =                 sian quadratures (Nyström method [28, 29]). The de-
+  Z=2
+Rnl   (r)Ylm (θ, ϕ) atomic orbitals (AO), coincident with            velopment is different for central symmetry atoms and
+the independent-particle wave functions of He+ ), and                cylindrical symmetry molecules.
+diagonalize the matrix of the coefficients cij . Though
+not wrong, this way cannot provide NOs at the same
+level of accuracy of the original Hylleraas wave function.                         a.   Spherical symmetry (e.g. He)
+The latter has important correlation-induced contribu-
+tions from the continuum [26], evaluated to more than                 For the spherical symmetry in the helium atom, the
+1% [27], which would be lost using such representations.             Hylleraas wavefunction can be expanded in spherical har-
+On the natural orbitals, this loss can  ∑︁ be evaluated from         monics
+the missing occupation ∆n = 2 − k nk which we have
+checked to be not lower than 3% using this scheme (see
+                                                                                         ∑︂               ∑︂
+                                                                                                                         ∗
+                                                                           Ψ(r1 , r2 ) =    Kl (r1 , r2 )    Ylm (r̂1 )Ylm (r̂2 ),
+Table III). The discrete hydrogenic orbitals do not con-                                     l                       m
+stitute a complete basis set. The continuum part of the
+eigenvector spectrum is missing and the error done ne-               which constitute a partial split into the angular parts
+glecting it cannot be lower than 1%. Including the full              of the natural orbitals. The wave function is diagonal
+spectrum of continuum states into the present diagonal-              by blocks, each block indexed by the angular momen-
+ization problem is not at all easy.                                  tum quantum number l. To get the Löwdin-Shull dk
+   Since the purpose of this work is to provide numerically          eigenvalues, it is then sufficient to diagonalize each block
+exact natural orbitals, like the Hylleraas method did for            Kl (r1 , r2 ) in its eigenvalues dnl , each one 2l + 1-fold de-
+energies and wave functions, we decided to stay as much              generate in the magnetic quantum number m.
+as possible on Hylleraas-like coordinates, and diagonalize              The spherical harmonics Ylm can be rewritten in terms
+the wave function Ψ, seen as the kernel of an integral               of Legendre polynomials Pl (x),
+operator
+              ∫︂                                                                             ∑︂                      2l + 1
+                 dr′ Ψ(r, r′ )χk (r′ ) = dk χk (r),                          Ψ(r1 , r2 ) =           Kl (r1 , r2 )          Pl (cos θ12 ),
+                                                                                                                       4π
+                                                                                                 l
+
+=== PAGE 7 ===
+                                                                                                                                             7
+
+where θ12 = arccos(r̂1 · r̂2 ) is the angle made by the elec-         expansion of the wave function on the first K natural
+tron coordinates with the origin/nuclei. Since Legendre               orbitals,
+polynomials are orthogonal,                                                      K                          K
+                                                                                ∑︂                         ∑︂
+             ∫︂
+                                         2                            E(K) =          (2lk +1)2d2k hkk +            dj dk (2lj +1)(2lk +1)vjjkk
+                dxPl (x)Pl′ (x) =            δll′ ,                             k=1                        jk
+                                      2l + 1
+                                                                      where hjk are the matrix elements on the natural orbitals
+we can calculate the expansion coefficients Kl by the in-             χk (r) of the zero-order non-interacting Hamiltonian of
+tegral                                                                the helium atom, kinetic plus external potential due to
+                         ∫︂ 1                                         the nuclei; whereas vijkl are the Coulomb many-body
+    Kl (r1 , r2 ) = 2π          d cos θ12 Ψ(r1 , r2 )Pl (cos θ12 ).   interaction v(r, r′ ) matrix elements on natural orbitals.
+                          −1                                             The quoted results are obtained for a Hylleraas wave
+                                                                      function at ω = 9 of 125 terms providing a total energy of
+With a change of variable u2 = r12              2
+                                                     = r12 + r22 −    E0 = −2.903724344 Ha exact up to 3.3·10−8 Ha absolute
+                                    2      2       2
+2r1 r2 cos θ12 , cos θ12 = (r1 + r2 − u )/(2r1 r2 ) and               error [17, 18] or 1.1 · 10−8 relative error (for comparison
+d cos θ12 = −udu/(r1 r2 ), the integral is rather calcu-              the wave functions at ω = 8 and 10, with 95 and 161
+lated on the Hylleraas coordinate u where the integrand               terms respectively, have an accuracy of 7.2 · 10−8 and
+is polynomial and smooth. We use a quadrature Gauss-                  1.1 · 10−8 Ha, respectively). The overall accuracy on the
+Legendre grid of nu nodes.                                            occupations can be evaluated by the missing occupation
+   The next step is to diagonalize Kl on a grid on r for                                               ∑︂
+each l up to an lmax . Each eigenfunction R̃nl (r) of Kl                                    ∆n = 2 −      nk ,
+with eigenvalue dnl ,                                                                                           k
+
+                                                                      which however mostly depends on   ∑︁ lmax . At lmax = 5,
+             ∫︂
+                dr′ Kl (r, r′ )R̃nl (r′ ) = dnl R̃nl (r),    (A1)     we have checked that ∆n = 2 − k nk = 2.4 · 10−6 for
+                                                                      all wave functions with 95, 125 and 161 terms.∑︁On the
+will provide a natural orbital χnlm (r) = R̃nl (r)Ylm (r̂)            other hand lmax = 7 will provide ∆n = 2 − k nk =
+with occupation n = 2d2 (each nnl is 2l + 1 degenerate).              6.2 · 10−7 . Anyway, at lmax = 5 the digits we quote for
+So the full 6D problem (or 3D in Hylleraas coordinates)               the occupation numbers nk are all significative. We have
+is reduced to a problem of lmax diagonalizations in a 1D              used a grid of nr × nu = 60 × 48 which introduces an
+space. Since the Hylleraas function decays as e−kr/2 on               error that can be first evaluated on the normalization of
+both electron radii r1 , r2 (nuclear cusp), it is convenient          the wave function,
+to use a Gauss-Laguerre quadrature grid of nr nodes                                 ∆grid = 1 − ⟨Ψ|Ψ⟩grid = 9 · 10−7 ,
+ri = 1 + ti /k as the i-th root of the Laguerre polyno-
+mial Lnr rescaled by k, and weights wi = wiL eti /k. The              and we have also checked that a grid of 80 × 64 gives
+eigensystem problem Eq. (A1) on the discretized grid be-              total energies equal within 10−6 Ha. In any case we use
+       ∑︁
+comes j K(ri , rj )wj R̃j = dR̃i . Since the matrix Kw is
+                                            √
+not symmetric, we change variable vi = wi R̃i towards                     n NO                                      M    ∆n(M ) ∆E(M )
+the symmetric matrix                                                                                                             (mHa)
+                         √            √                                   1   1s                                 1      1.6 · 10−2    42.1
+                Mij = wi K(ri , rj ) wj ,                                 2   2s, 2p                             3      8.2 · 10−4    6.29
+                                                                          3   3s, 3p, 3d                         6      1.4 · 10−4    2.02
+so to solve the simpler symmetric eigenvalue problem                      4   4s, 4p, 4d, 4f                    10      3.7 · 10−5    0.89
+M v = dv. The eigenvalues are directly the Löwdin-Shull                   5   5s, 5f, 5d, 5g, 5p                15      1.3 · 10−5    0.47
+coefficients dk . The natural orbitals on the nodes are                   6   6g, 6f, 6h, 6d, 6s, 6p            21      5.7 · 10−6    0.28
+           √
+R̃i =∑︁vi / wi and the orthonormality of the eigenvec-                    7   7h, 7g, 7i, 7f, 7d, 7p, 7s        28      2.8 · 10−6    0.18
+tors i vi2 = 1 is equivalent to the normalization of the                  8   8i, 8h, 8k, 8g, 8f, 8d, 8p, 8s    36      1.5 · 10−6    0.12
+orbitals on the quadrature grid i wi R̃i2 = 1. The dis-
+                                   ∑︁
+                                                                          60 9s . . . 60k                       480 6.2 · 10−7
+cretization allows to recast Eq. (A1) in a matrix-based
+form, and the Nyström interpolation [28, 29] allows to ex-            TABLE IV. Helium atom natural orbital contribution to the
+press the natural orbitals on a finer grid from the Gauss-            total occupation and energy for the calculation at nr = 60,
+Laguerre nodes,                                                       lmax = 7. 1st column: shell n; 2nd: implied nl natural or-
+                                                                      bitals; 3rd: total number of nl implied
+                                                                                                            ∑︁ natural orbitals; 4th:
+                                                                      missing occupation ∆n(M ) = 2 − M
+                          ∑︂
+           R̃nl (r) = d−1
+                       nl    Kl (r, rj )wj R̃nl (rj ),                                                        nl (2l + 1)nnl up to M
+                                 j                                    subshells nl; 5th: total energy error ∆E(M ) = E(M )−Eexact
+                                                                      with respect to the wave function reference energy (coincident
+which is very convenient for any further post-processing,             with the error wrt the exact total energy value for He). After
+e.g. for comparison and overlap with hydrogenic radial                the n = 8 shell the total number of nl subshells is M = 36
+wave functions, or for recalculating the energy on the                (K = 204 orbitals counting also the m = 2l + 1 degeneracy).
+
+=== PAGE 8 ===
+                                                                                                                             8
+
+the wave function normalization on the grid to renormal-          trast to the helium atom where we can split the full an-
+ize the occupation numbers in order to compensate grid            gular parts Ylm (θ, φ). As in He, the kernel is diagonal by
+errors at numerator and denominator.                              blocks, here indexed by the λ quantum number, associ-
+   In Table IV we report the truncation errors with re-           ated to the absolute value |ml | of the angular momentum
+spect to the number of considered natural orbitals on the         projection lz along the z molecular nuclear axis. Every
+                            ∑︁M
+occupations ∆n(M ) = 2− nl (2l+1)nnl and on the total             2D eigenfunction g(x) of Kλ with eigenvalue d,
+energy ∆E(M ) = E(M ) − Eexact . The occupations con-                           ∫︂
+verge much more quickly than the total energy which con-                            dx′ K(x, x′ )g(x′ ) = dg(x),        (A3)
+verges as around n−2.5 –n−3 with the shell number. With
+only the first χ1s (r) natural orbital, the total energy is
+−2.8616540 Ha, that is 26 µHa above the Hartree–Fock              will provide a natural orbital χ(x, φ) = g(x)f (φ) with oc-
+limit of −2.8616800: natural orbitals are not Hartree-            cupation n = 2d2 . The 6D problem is therefore reduced
+Fock orbitals. Hartree-Fock optimizes the single ϕHF              to a set λ = 0, . . . λmax of eigensystems, in this case in
+                                                     1s (r)
+orbital at the basis of the helium atom Slater determi-           2D, x = {ξ, η}.
+nant such as to reduce at minimum the energy. This                   To calculate the Kλ (x1 , x2 ), the integral Eq. (A2) on
+does not coincide with the definition of the first natu-          φ12 is performed by a standard trapezoidal rule, exponen-
+ral orbital. Nevertheless, the series on NO orbitals has          tially convergent for periodic smooth functions. Since Ψ
+the most rapid convergence: at the n = 5 shell, that is           is even in φ12 , we sum over a grid of nφ points between
+M = 15 subshells (K = 55 orbitals including the 2l + 1            [0, π] and take the double.
+degeneracy), the error is already at 0.47 mHa, lower than            For the grid in x = {ξ, η}, since the James-Coolidge
+the 0.5 mHa error [23] one can get by a full configura-           wave function decays as e−αξ for both electrons (nuclear
+tion interaction (FCI) using the d-aug-cc-pV5Z Gaussian           cusp), like for helium we use a Gauss-Laguerre quadra-
+basis set for a total of 105 HF orbitals.                         ture grid of nξ nodes ξi rescaled by 2α, and weights wiξ ,
+
+                                                                                           ti                wiL eti
+                                                                                ξi = 1 +      ,      wiξ =           .
+       b.   Cylindrical symmetry (e.g. H2 and HeH+ )                                       2α                 2α
+                                                                  For η we use a standard Gauss-Legendre quadrature grid
+   The case of H2 molecule and HeH+ dimers is more                with nη nodes ηi and weights wiη . Since the volume ele-
+complicated. Here we will explain how to extend the               ment is dτ = (R/2)3 (ξ 2 −η 2 )dξdηdφ, the full total weight
+procedure on the helium atom and spherical symmetry               of each node i = {iξ , iη } including the Jacobian is
+to cylindrical symmetry. We rewrite the James-Coolidge
+wave function of the X 1 Σ+g ground state in terms of the                       Wi = wiξξ wiηη (R/2)3 (ξi2ξ − ηi2η ).
+compact coordinate x = {ξ, η}, and the azimuthal an-
+gle φ for each electron, Ψ(x1 , x2 , φ1 , φ2 ). For cylindrical
+                                                                    The eigensystem problem Eq.  ∑︁ (A3) on the discretized
+symmetry, Ψ depends on angles only from φ12 = φ1 − φ2
+                                                                  grid becomes also in this case j Kλ (xi , xj )Wj gj = dgi ,
+(directly associated to the ρ or r12 coordinate), over
+                                                                  and we again symmetrize
+                                                                               √            the KW matrix by a change of
+which the function is even. We can then expand it on
+                                                                  variable ui = Wi gi , to get the symmetric matrix,
+a Fourier series (the choice of the constants and of labels
+will appear clear in the next)                                                         √︁              √︁
+                                                                                K̃ij = Wi Kλ (xi , xj ) Wj ,
+                           1
+    Ψ(x1 , x2 , φ12 ) =       K0 (x1 , x2 ) +                     so to solve the simpler symmetric eigenvalue problem
+                          2π
+                             1 ∑︂                                 K̃u = du.  √      The natural orbitals on the nodes are
+                          +        Kλ (x1 , x2 ) cos(λφ12 ),      gi =∑︁ui / Wi and the orthonormality of the eigenvec-
+                            π
+                              λ≥1                                 tors i u2i = 1 is equivalent to ∑︁  the normalization of the
+with Fourier coefficients                                         orbitals on the quadrature grid i Wi gi2 = 1. The eigen-
+                 ∫︂ 2π                                            values are directly the Löwdin-Shull coefficients dk .
+                                                                     After diagonalization, the natural orbitals are classified
+ Kλ (x1 , x2 ) =       dφ12 cos(λφ12 )Ψ(x1 , x2 , φ12 ). (A2)
+                    0
+                                                                  according to the following rules: λ = σ, π, δ, φ, γ, . . . is
+                                                                  fixed by the block λ = 0, 1, 2, 3, 4. The g/u parity is
+Introducing the Fourier orthonormal
+                               √          angular functions
+                                                        √         associated to the symmetry of the eigenvector for η → −η
+basis set fcλ (φ) = cos(λφ)/
+                          √      π, f sλ (φ) = sin(λφ)/ π                            λ
+for λ ≥ 1, and fc0 = 1/ 2π, fs0 = 0, the wave function
+                                                                  by a factor
+                                                                           λ
+                                                                             ∑︁(−1) . In practice it is determined by the sign
+                                                                  of (−1)        g(ξ, η)g(ξ, −η) summed on the grid. Once
+becomes                                                           determined the (λ, g/u) character, the principal quantum
+        Ψ=
+             ∑︂
+                 Kλ (x1 , x2 )
+                               ∑︂
+                                  fνλ (φ1 )fνλ (φ2 ).             number n is determined by decreasing occupation.
+                               ν=c,s
+                                                                     Our convergence parameters are λmax = 5, nφ = 49,
+              λ≥0
+                                                                  nξ × nη = 48 × 36 = 1728 (for the symmetry Ψ(r1 , r2 ) =
+We succeeded in splitting the wave function in at least           Ψ(r2 , r1 ) it is sufficient to evaluate the upper triangle
+the azimuthal fνλ (φ) parts of its natural orbitals, in con-      1728 · 1729/2 = 1 493 856 couples of nodes). The grid
+
+=== PAGE 9 ===
+                                                                                                                                     9
+
+      NO nk                         grid |∆n| wfn |∆n|                          K NO      ∆n(K) ∆ELS (K) ∆EFCI (K) (mHa)
+                            nx = 1200 → 1728 ω = 5 → 6
+                                                                                 1 1σg 3.6 · 10−2      41.0           41.0
+                                              −7           −7
+      1σg 1.964 439                     8 · 10       7 · 10                      2 1σu 1.6 · 10−2      22.5           22.4
+      1σu 1.97758 · 10−2                2 · 10−7     7 · 10−7                    3 2σg 9.8 · 10−3      15.1           15.0
+      2σg 5.9959 · 10−3                 7 · 10−8     2 · 10−7                    5 1πu 1.3 · 10−3      4.56           4.46
+      1πu 4.2381 · 10−3                 1 · 10−7     1 · 10−7                    7 2σu 9.3 · 10−4      3.50           3.45
+      3σg 1.966 · 10−4                  2 · 10−8     8 · 10−7                   11 1δg 4.7 · 10−4      2.26           2.23
+      2σu 1.899 · 10−4                  1 · 10−8     6 · 10−7                   13 2πu 2.9 · 10−4      1.70           1.68
+      1πg 1.428 · 10−4                  2 · 10−8     1 · 10−7                   14 4σg 2.1 · 10−4      1.40           1.39
+      1δg 8.80 · 10−5                   1 · 10−8     1 · 10−7                   22 1δu 1.1 · 10−4     0.922           0.913
+      2πu 8.58 · 10−5                   1 · 10−8     3 · 10−7                   30 6σg 5.6 · 10−5     0.610           0.605
+      4σg 8.56 · 10−5                   1 · 10−8     5 · 10−8                   43 2δu 3.2 · 10−5     0.429           0.426
+                                                                                56 7σu 1.9 · 10−5     0.315           0.314
+TABLE V. H2 spin summed natural occupations nk conver-                          72 1γu 1.3 · 10−5     0.245           0.244
+gence. The nk calculated with the James-Coolidge wavefunc-                      98 10πu 7.5 · 10−6    0.182           0.181
+tion at ω = 6 (138 terms), nξ × nη × nφ = 48 × 36 × 49                         122 15σg 5.2 · 10−6    0.147           0.147
+grids, and λmax = 5, are converged at least within 10−6 . The                  150 13πu 3.7 · 10−6    0.128           0.128
+grid error is primarily evaluated by the wave function nor-                    200 10δu 2.5 · 10−6    0.111           0.110
+malization 1 − ⟨ψ|ψ⟩grid = 1 · 10−6 . The 3rd column “grid                     256 16πg 1.8 · 10−6    0.102           0.100
+|∆n|” reports the variation of nk upon increase of the grid
+from nξ × nη = 40 × 30 to 48 × 36; from 32 × 24 to 40 × 30                  19008 rest 8.0 · 10−7
+the variation is about twice as large. The last column “wfn
+|∆n|” reports the variation of nk under increase of the JC              TABLE VI. H2 (at R = 1.4 bohr) natural orbital contribution
+wave function accuracy from ω = 5 to 6 (78 to 138 terms).               to the total occupation and energy for the calculation with the
+The convergence with respect to ∑︁λmax = 5 can be estimated             James-Coolidge wave function at ω = 6 and 138 terms, grids
+from the missing occupation 2 − k nk = 8 · 10−7 .                       of nx = nξ × nη = 48 × 36 = 1728 (and nφ = 49) and λmax =
+                                                                        5. 1st column: total number K of implied NO (including
+                                                                        also degenerate partners); 2nd: last implied natural orbital
+                                                                        (in order of decreasing occupation); 3rd: missing occupation
+                                                                        ∆n(K) = 2− K
+                                                                                       ∑︁
+error evaluated on the normalization of the wave func-                                    k nk ; 4th: error ∆ELS (K) = ELS (K)−Eexact
+tion is ∆grid = 1 − ⟨Ψ|Ψ⟩grid = 1 · 10−6 , again used to                of the Löwdin-Shull NO expansion truncated to K orbitals,
+renormalize the occupations for numerator/denominator                   with respect to the exact energy (mHa); 5th: energy error
+                                                                        ∆EFCI (K) = EFCI (K)−Eexact (mHa) of the full configuration
+compensation of grid errors. We have also checked the
+                                                                        interaction (FCI) reoptimization built on Slater determinants
+convergence against grids at nξ × nη × nφ = 32 × 24 × 33                of the same K NO; Eexact = −1.1744757142 Ha [21]. The
+and 40 × 30 × 41: the occupations change by at most                     numerical uncertainty of E(K) is ≤ 1 µHa. The last line is
+8 · 10−7 (1σg ) from the 40 × 30 to the 48 × 36 grid, about             the overall total up to K = 1728 · (1 + 2 · 5) = 19008 orbitals
+half the change from 32 × 24 to 40 × 30. The trunca-                    with their partners.
+tion∑︁at λmax = 5 is evaluated by the missing occupation
+2 − k nk = 8.0 · 10−7 , which includes also the residual
+grid error. In Table V it is possible to appreciate the
+convergence error associated both to grid sizes and also
+to the James-Coolidge wave function accuracy. In Ta-
+ble VI we report the missing occupation with respect to                    In the same table we report also the missing energy
+the number K of included natural orbitals which gives                   for a full configuration interaction (FCI) calculation on
+an evaluation of the truncation error. In the same ta-                  top of Slater determinants built with the same natural
+ble we also report the missing total energy measured                    orbitals. The natural orbital expansion converges to the
+with respect to the exact energy (the 0.2 µHa error of                  exact value of the energy (or in this case to the accurate
+our 138 terms ω = 6 James-Coolidge wave function does                   value of the underlying James-Coolidge wave function):
+not change the table values) as a function of the natural               at K = 72 it misses 0.245 mHa, at K = 256 0.102 mHa,
+orbitals K included in the expansion. The energy of the                 decreasing roughly as 1/K up to K ≃ 150 and then more
+truncated expansion requires the one- and two-electron                  slowly, the trace of the electron-electron cusp. But at a
+integrals of the natural orbitals, which are known only on              finite number K of natural orbitals, a FCI reoptimization
+the nodes: each NO is projected by least squares on an                  should provide a better (lower) energy, closer to the exact
+elliptic Slater basis e−αξ ξ a η b [(ξ 2 − 1)(1 − η 2 )]|λ|/2 fνλ (φ)   result. This is indeed the case. But it can be clearly
+(a, b ≤ 9, 1100 functions), the projected orbitals are or-              seen that, when built on NO instead of HF orbitals, a
+thonormalized by Gram-Schmidt in order of decreasing                    FCI has very limited possibility of improvement: at most
+occupation, and the integrals are computed on a grid                    0.16 mHa (K = 2), and less than 1.2 µHa from K = 72
+from the orbital values, with the Neumann expansion of                  up to K = 256. The expansion on natural orbitals and
+1/r12 . The numerical uncertainty of E(K) is ≤ 1 µHa                    occupations is already very close to the best optimization
+(checked against a, b ≤ 10 and the coarser grids).                      even at finite K.
+
+=== PAGE 10 ===
+                                                                                                                          10
+
+
+
+
+FIG. 4. Most relevant natural orbitals of He in the x–z plane. For l > 0 the m = 0 component is shown. The color scale is
+normalized separately in each panel, and the sign is chosen so that R̃ > 0 near the nucleus.
+
+
+     Appendix B: Helium atom natural orbitals                   they are very different.
+                                                                   On the other hand, some similarity can be found with
+   In Fig. 4 we plot the first eight most interesting nat-      the linear combination of atomic orbitals (LCAO) of the
+ural orbitals χk (r) on the x–z plane. We report also           Z = 1 hydrogen atom single-particle wave functions.
+the corresponding occupation nk . They look similar to          This results evident from the overlap S (Table VII) of
+hydrogenic orbitals ϕnlm (r) = Rnl (r)Ylm (θ, ϕ) for their      the first two 1σg and 1σu NOs compared to the ϕLCAO  1s,g
+angular part, the spherical harmonics, are the same. In         and ϕLCAO
+                                                                       1s,u . The reason of this exceptional large overlap
+reality this is not the case since their radial part are very   will be explained in the next section where it will be ev-
+different.                                                      ident also why for the other weak NOs, Z = 1 hydrogen
+   In the main part of this article we preferred to plot        LCAO combinations have less resemblance.
+the comparison of the natural orbital R̃nl (r) and the La-         Comparison of other weak NO with LCAO orbitals can
+guerre hydrogenic Rnl (r) radial parts only.                    be done relaxing the contraint on Z, that is letting again
+   In the present non-relativistic case, each nl subshell is    it free to adjust to an optimal Zopt which maximizes the
+(2l + 1)-fold degenerate: the occupation numbers nnlm           NO-LCAO overlap |S(Zopt |, both reported in Table VII.
+and the absolute values of the wave function eigenvalues
+|dnlm | are independent of m. As for their sign, only the
+first d100 > 0 is positive, while all other dnl0 < 0 are neg-                            Z=1            optimal Z
+ative, as anticipated by Löwdin and Shull [15]. However,            NO nk           AO     S       AO       Z     S
+for each subshell nl, half l + 1 m eigenvalues dnlm are
+negative and the remaining l are positive.                          1σg 1.964       1s       0.989 1s       1.195 0.999
+                                                                    1σu 1.98 · 10−2 1s       0.981 1s       1.242 0.998
+                                                                    2σg 6.00 · 10−3 2s       0.406 3s       5.347 0.825
+                                                                    1πu 4.24 · 10−3 2px      0.415 2px      3.449 0.991
+      Appendix C: H2 molecule natural orbitals                      3σg 1.97 · 10−4 2pz      0.301 2pz      4.661 0.718
+                                                                    2σu 1.90 · 10−4 2pz      0.387 2s       3.071 0.977
+  In Fig. 5, we report the first eight natural orbitals of H2       1πg 1.43 · 10−4 2px      0.370 2px      3.744 0.997
+at R = 1.4 bohr in the x–z plane. Each panel is labeled             1δg 8.80 · 10−5 3dx2 −y2 0.059 3dx2 −y2 7.025 0.980
+by its orbital symmetry and we also report the corre-
+sponding occupation numbers. They look very much like           TABLE VII. Overlap S between the natural orbitals of H2
+independent-particle molecular orbitals, e.g. the single-       (R = 1.4 bohr) and normalized combinations of hydrogenic
+particle orbitals of the H+2 ion which can be calculated
+                                                                orbitals on the two protons, at Z = 1 and at the charge that
+exactly [30]. In reality, like for the helium atom case,        maximizes the overlap.
+
+=== PAGE 11 ===
+                                                                                                                                     11
+
+
+
+
+                       FIG. 5. First eight natural orbitals of H2 at R = 1.4 bohr in the x–z plane.
+
+
+Notice that the choice of the AO to be paired with the NO      malized to 1 are
+is more ambiguous in this case. Going through the NOs
+                                                                                     1
+by decreasing occupation, each one is paired with the            ϕLCAO
+                                                                  g    (r) = √︁                 [ϕ1s (r − RA ) + ϕ1s (r − RB )]
+unused atomic orbital (n ≤ 3) of its symmetry that has                             2(1 + I)
+the largest overlap. This pairing is a choice, and it can                            1
+differ between the two values of Z: for instance 2σg goes        ϕLCAO
+                                                                  u    (r) = √︁                 [ϕ1s (r − RA ) − ϕ1s (r − RB )]
+                                                                                   2(1 − I)
+from 2s to 3s. However, with respect to the case of the
+helium atom, here we have much more freedom to find an         where here with I we define the overlap between the two
+LCAO with very close resemblance to a given NO. And            atomic orbitals on the A and B protons,
+this is indeed the case. Letting Z free, we can find LCAO                       ∫︂
+orbitals which present large, even S > 0.9 overlaps with
+NOs, except the nσg with n > 1 cases where a single                    I(R) = dr ϕ1s (r − RA )ϕ1s (r − RB ).
+AO with a single Zopt is unable to describe the NOs.
+The corresponding effective charges Zopt situate between       Since they are identified by their g/u parity, let’s drop
+3 and 7, showing, like in He, that all the weak NOs are        the LCAO label which is understood. And since in this
+much more compact than LCAO orbitals and occupy the            section we are just only considering the 1s hydrogen atom
+region of 1σg .                                                orbitals, let’s simplify the notation by dropping also the
+                                                               1s label ϕ(r) = ϕ1s (r). The Heitler-London two-body
+                                                               symmetric wave function for the ground state singlet is
+                                                                                          1
+1.   LCAO as natural orbitals of the Heitler-London
+                                                                   ΨHL (r1 , r2 ) = √︁          ·
+                                                                                    2(1 + I 2 )
+                  wave function
+                                                                    ·[ϕ(r1 − RA )ϕ(r2 − RB ) + ϕ(r2 − RA )ϕ(r1 − RB )],
+
+  In this section, we will review LCAO and the Heitler-        which is also normalized to 1. Now the Heitler-London
+London (HL) approach, and show that the gerade and             wave function can also be written in terms of the LCAO
+ungerade LCAO orbitals out of the hydrogen atom 1s             orbitals as
+orbitals, are in fact the natural orbitals of the HL ap-
+proximated wave function for the hydrogen molecule. So                                           1+I
+                                                                     ΨHL (r1 , r2 ) = + √︁                    ϕg (r1 )ϕg (r2 ) +
+that it is absolutely meaningful to compare the exact                                           2(1 + I 2 )
+natural orbitals of H2 with the HL natural orbitals.                                             1−I
+                                                                                         − √︁                 ϕu (r1 )ϕu (r2 ),    (C1)
+  The gerade (g) and ungerade (u) LCAO orbitals nor-                                            2(1 + I 2 )
+
+=== PAGE 12 ===
+                                                                                                                            12
+
+which can be checked by replacing in ϕg (r) and ϕu (r)           The AB overlap integral can be evaluated to be (see
+their LCAO definitions. From the expression Eq. (C1) we          Eq. (9.52) and App. 9 of Ref. [30])
+can see that the LCAO orbitals are the natural orbitals of
+the Heitler-London wave function. The HL NO, that is,                           I(R) ≃ e−R (1 + R + R2 /3),
+these LCAO orbitals are very close to the exact NO and
+their shape is almost correct: indeed the overlap with the       which at R = 1.4 a.u. is I ≃ 0.753 and therefore
+exact NO is S = 0.989 and 0.981 (see Table VII). The
+corresponding coefficients dk are
+                                                                                        nHL
+                                                                                         u ≃ 0.039,
+                                1+I
+                   dg = + √︁                 ,          (C2)     against the exact
+                               2(1 + I 2 )
+                                1−I
+                   du = − √︁                 ,          (C3)                           n1σu = 0.0198,
+                               2(1 + I 2 )
+
+which shows that also the Heitler-London wave func-              which shows that the Heitler-London wave function over-
+tion respects the Löwdin-Shull sign rule. The occupation         estimates the left-right correlation by a factor 2.
+numbers nk = 2d2k for the Heitler-London wave function              The HL wave function has only these two natural or-
+are                                                              bitals ϕLCAO
+                                                                         g    and ϕLCAO
+                                                                                     u     , corresponding to the exact 1σg
+                                                                 and 1σu NO. All others, e.g. 2σg , 1πu represent the cor-
+                          (1 + I)2                               relation beyond the first Slater determinant (called dy-
+                      ng =           ,                  (C4)
+                          (1 + I 2 )                             namical correlation in quantum chemistry) which the HL
+                          (1 − I)2                               does not take into account. For this reason the LCAO
+                     nu =            .                  (C5)     with Z = 1 fails for them.
+                          (1 + I 2 )
+
+
+
+ [1] P. Ring and P. Schuck, The Nuclear Many-Body Problem        [21] K. Pachucki, Phys. Rev. A 82, 032509 (2010).
+     (Springer, New York, 1980).                                 [22] J. Li, M. Holzmann, I. Duchemin, X. Blase, and V. Ole-
+ [2] R. Martin, L. Reining, and D. M. Ceperley, Interacting           vano, Phys. Rev. Lett. 118, 163001 (2017).
+     Electrons (University Press, Cambridge, England, 2016).     [23] J. Li, N. D. Drummond, P. Schuck, and V. Olevano, Sci-
+ [3] T. Helgaker, P. Jorgensen, and J. Olsen, Molecular               Post Phys. 6, 040 (2019).
+     Electronic-structure Theory (Wiley, 2008).                  [24] J. Li, M. Holzmann, I. Duchemin, X. Blase, and V. Ole-
+ [4] R. J. Needs, M. D. Towler, N. D. Drummond, and                   vano, Phys. Rev. Lett. 118, 163001 (2017).
+     P. López Ríos, J. of Phys.: Cond. Matter 22, 023201         [25] K. Pachucki, Phys. Rev. A 85, 042511 (2012).
+     (2010).                                                     [26] H. Shull and P.-O. Löwdin, J. Chem. Phys. 23, 1362
+ [5] A. Georges, G. Kotliar, W. Krauth, and M. J. Rozenberg,          (1955).
+     Rev. Mod. Phys. 68, 13 (1996).                              [27] J. Hutchinson, M. Baker, and F. Marsiglio, Eur. J. Phys.
+ [6] L. Hedin, Phys. Rev. 139, A796 (1965).                           34, 111 (2013).
+ [7] P. Hohenberg and W. Kohn, Phys. Rev. 136, B864              [28] E. J. Nyström, Acta Math. 54, 185 (1930).
+     (1964).                                                     [29] K. E. Atkinson, The Numerical Solution of Integral Equa-
+ [8] W. Kohn and L. J. Sham, Phys. Rev. 140, A1133 (1965).            tions of the Second Kind, Cambridge Monographs on Ap-
+ [9] T. L. Gilbert, Phys. Rev. B 12, 2111 (1975).                     plied and Computational Mathematics (Cambridge Uni-
+[10] A. M. K. Müller, Phys. Lett. A 105, 446 (1984).                  versity Press, 1997).
+[11] K. Pernal and K. J. H. Giesbertz, in Many-Electron Ap-      [30] B. H. Bransden and C. J. Joachain, Physics of atoms and
+     proaches in Physics, Chemistry and Mathematics, Topics           molecules (Longman, London, 1983) pages 399-405.
+     in Current Chemistry, Vol. 368 (Springer, 2016) p. 125.     [31] L. Laaksonen, P. Pyykkö, and D. Sundholm, Int. J. of
+[12] P.-O. Löwdin, Phys. Rev. 97, 1474 (1955).                        Quantum Chem. 23, 319 (1983).
+[13] S. Huotari, J. A. Soininen, T. Pylkkanen, K. Hamalainen,    [32] C. R. Perez, V. Olevano, F. Sottile, and V. Gorelov,
+     A. Issolah, A. Titov, J. McMinis, J. Kim, K. Esler, D. M.        arXiv:2607.22273 (2026).
+     Ceperley, M. Holzmann, and V. Olevano, Phys. Rev.           [33] W. Tucker, Validated Numerics: A Short Introduction
+     Lett. 105, 086403 (2010).                                        to Rigorous Computations (University Press, Princeton,
+[14] A. J. Coleman, Rev. Mod. Phys. 35, 668 (1963).                   2011).
+[15] P.-O. Löwdin and H. Shull, Phys. Rev. 101, 1730 (1956).     [34] K. Weihrauch, Computable Analysis (Springer, Berlin,
+[16] E. A. Hylleraas, Z. Phys. 54, 347 (1929).                        2000).
+[17] H. Nakashima and H. Nakatsuji, J. Chem. Phys. 127,          [35] F. S. Carvalho and J. P. Braga, Quim. Nova 40, 1259
+     224104 (2007).                                                   (2017).
+[18] C. Schwartz, Int. J. Mod. Phys. E 15, 877 (2006).           [36] K. Frankowski and C. L. Pekeris, Phys. Rev. 146, 46
+[19] C. Schwartz, arXiv:math-ph/0605018 (2006).                       (1966).
+[20] H. M. James and A. S. Coolidge, J. Chem. Phys. 1, 825       [37] J. H. Bartlett, J. J. Gibbons, and C. G. Dunn, Phys. Rev.
+     (1933).                                                          47, 679 (1935).
+
+=== PAGE 13 ===
+                                                                                                                   13
+
+[38] C. S. Withers, Phys. Rev. A 30, 1506 (1984).           [42] D. M. Bishop and L. M. Cheung, J. Mol. Spectrosc. 75,
+[39] T. Kinoshita, Phys. Rev. 105, 1490 (1957).                  462 (1979).
+[40] L. Wolniewicz, J. Chem. Phys. 43, 1087 (1965).         [43] W. Cencek, J. Komasa, and J. Rychlewski, Chem. Phys.
+[41] W. Kołos and J. M. Peek, Chem. Phys. 12, 381 (1976).        Lett. 246, 417 (1995).
+
+=== PAGE 14 ===

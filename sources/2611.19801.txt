@@ -1,0 +1,871 @@
+=== PAGE 1 ===
+                                                            Exact environment checkpointing for memory-limited DMRG and TDVP
+
+                                                                                       Nihal Krishna Shrivastava   1, ∗
+                                                                                                                          and Rudranil Basu    1, †
+                                                                  1
+                                                                      Birla Institute of Technology and Science, Pilani, K K Birla Goa Campus, Goa 403726, India
+                                                                    Finite matrix-product-state sweep algorithms, such as the density-matrix renormalization group
+                                                                 (DMRG) and the time-dependent variational principle (TDVP), store one environment tensor per
+                                                                 site. At the bond dimensions needed for frustrated and two-dimensional systems this stack, rather
+                                                                 than the state itself, exhausts the memory √ of the device. We adapt checkpointing to these sweeps:
+                                                                 every k-th environment is kept, with k ≈ N for N sites, and the blocks in between are rebuilt
+                                                                 when the sweep returns to them. The rebuild repeats the original contractions, so energies and
+                                                                 states are reproduced bit for bit when the contractions are deterministic. Environment memory
+arXiv:2611.19801v1 [cond-mat.str-el] 15 Nov 2026
+
+
+
+
+                                                                 falls by 4.6–10× on cylinders of 96–384 sites. Bond-dimension searches with an implementation
+                                                                 that rebuilds checkpoints at each half-sweep give gains of 1.77 for one level and 2.07 for two levels
+                                                                 with eight contraction chunks on a single 141 GB GPU, using a 144-site triangular J1 -J2 cylinder
+                                                                 and stored baselines with matching chunking. Separate timings with checkpoints retained across
+                                                                 half-sweeps give a one-level overhead of 6–15%, depending on the local eigensolver. At D = 1536 the
+                                                                 two-level schedule with eight chunks takes 1.42 times the sweep time of the equally chunked stored
+                                                                 baseline, or 1.79 times that of the unchunked stored baseline. Simple models of the memory and
+                                                                 the run time reproduce the measurements to within a few per cent. Unlike offloading, the method
+                                                                 needs no host memory or disk, and the two can be combined. Implementations are provided for
+                                                                 ITensorMPS.jl, TeNPy, MPSKit.jl and quimb.
+
+
+                                                                       I.   INTRODUCTION                                At these bond dimensions the dominant memory cost
+                                                                                                                     is not the MPS but the environment tensors. A left or
+                                                      The      density-matrix       renormalization     group        right environment is the contraction of the Hamiltonian
+                                                   (DMRG) [1–4] and its time-dependent extensions                    with the part of the state that lies outside the sites being
+                                                   are central tools for strongly correlated quantum                 updated. For a matrix product operator (MPO) of bond
+                                                   systems.      Matrix-product-state (MPS) methods for              dimension W , a dense environment holds D2 W numbers,
+                                                   time evolution include time-evolving block decimation             against D2 d for an MPS tensor with local dimension d. A
+                                                   and adaptive time-dependent DMRG [5–7], as well as                two-dimensional Hamiltonian wrapped onto a chain has
+                                                   the time-dependent variational principle (TDVP) [8–               W of several tens, so the stack of N environments out-
+                                                   10]. These methods address one-dimensional systems,               weighs the state by an order of magnitude. For a 144-site
+                                                   two-dimensional cylinders [11] and strongly correlated            triangular J1 -J2 cylinder with W = 38 at D = 2048 the
+                                                   molecules [12]. They also provide classical benchmarks            stack occupies about 158 GB in double precision, more
+                                                   for quantum algorithms and starting states for quantum            than a single NVIDIA H200 provides. The established
+                                                   state preparation and phase estimation [13, 14].                  remedies move environments to host memory or disk,
+                                                      The bond dimension D sets how much entanglement                or distribute the calculation over several devices [17–21].
+                                                   an MPS can carry across a cut: at most D Schmidt coeffi-          Recomputing environments on demand has been noted
+                                                   cients are kept, so the entanglement entropy is bounded           as a further option when device and host memory are
+                                                   by log D. Ground states of gapped local Hamiltonians              both exhausted [22].
+                                                   obey an area law [15, 16], which in one dimension means              Trading storage for recomputation is standard practice
+                                                   a bounded entropy and explains the success of DMRG                in reverse-mode automatic differentiation. Checkpoint-
+                                                   there. On a cylinder the cut runs around the circumfer-           ing schedules [23, 24] reduce the memory of a backward
+                                                   ence, the entropy grows in proportion to the width, and           pass from linear to sublinear in the number of steps; they
+                                                   the bond dimension needed for a given accuracy grows              are used in training large neural networks [25] and in dif-
+                                                   roughly exponentially with it [11]. The open questions            ferentiable tensor-network programming [26]. A DMRG
+                                                   of frustrated magnetism, such as whether a candidate              or TDVP sweep has the same structure: one half-sweep
+                                                   spin liquid survives as the cylinder is widened, are there-       produces a sequence of environments and the next con-
+                                                   fore decided at bond dimensions in the thousands, and             sumes them in reverse order. Here we carry the idea over
+                                                   every factor gained in D is spent on the next width or on         to these sweeps. The schedules themselves are standard.
+                                                   a tighter extrapolation. Out of equilibrium the demand            What is specific to a sweep is that checkpoints released on
+                                                   is steeper still, because the entanglement generated by a         one side are replaced by new ones on the other, and that
+                                                   quench keeps growing with time [10].                              the cost of a rebuild is weighed against a local eigensolver
+                                                                                                                     instead of a gradient step.
+                                                                                                                        We show that keeping a sparse set of environments and
+                                                                                                                     rebuilding the rest leaves the local update, and hence the
+                                                   ∗ f20230986@goa.bits-pilani.ac.in
+                                                                                                                     result, unchanged. Earlier searches with checkpoints re-
+                                                   † rudranilb@goa.bits-pilani.ac.in
+                                                                                                                     built at each half-sweep increased the largest bond di-
+
+=== PAGE 2 ===
+                                                                                                                                      2
+
+mension that fits on one GPU by factors of 1.77 for                (a) Store every environment
+one level and 2.07 for two levels, relative to stored base-
+lines with matching chunking. We distinguish these lim-            L1 , . . . , LN : memory ∼ N B
+its from the fixed-D measurements with retained check-
+points in Sec. IV C. We give models for the memory and             (b) Keep checkpoints and rebuild one segment
+the run time of the one-level schedule; they agree with                          k sites
+measurements to within 2% near the optimal spacing and
+to within 1%, respectively. We measure both quantities
+on GPUs with 24 to 141 GB of usable memory and com-                Illustration: k = 3; dashed blocks are not stored.
+pare recomputation with offloading to host memory and                 Lc       Lc+1        ···      Lj−1   rebuild
+disk. Implementations in four libraries show how the                                                       consume
+same schedule behaves with block-sparse tensors and un-
+                                                                   Memory ∼ B(N/k + k); same local update.
+der different memory managers.
+                                                              FIG. 1. Environment storage and reconstruction. (a) A full
+                                                              stack retains a block at every position. (b) Checkpoints are
+   II.    ENVIRONMENT CHECKPOINTING IN
+                                                              spaced by k sites. On a right-to-left half-sweep, the tempo-
+                 MPS SWEEPS
+                                                              rary blocks between a retained Lc and the required Lj−1 are
+                                                              rebuilt from left to right and then consumed in the oppo-
+   An environment summarises the rest of the lattice          site order. Blue boxes denote checkpoints and orange boxes
+as it appears to the sites being updated; it descends         the active rebuilt segment. Used left blocks are released while
+from the environment block of the original formulation        right checkpoints are produced for the next half-sweep. Boxes
+of DMRG [1, 2]. It is a function of the MPS and MPO           represent environment blocks, not physical sites or MPS ten-
+tensors on one side of the active sites and of nothing        sors.
+else. If those tensors have not changed, contracting them
+again returns the same environment, so nothing about
+                                                                    Algorithm 1. Checkpointed right-to-left half-sweep
+the quantum state is lost by discarding it. A sweep guar-
+antees exactly this condition: the tensors ahead of the ac-      Input: left checkpoints from the previous half-sweep, the left
+tive sites are not modified until the sweep reaches them.        boundary L0 , and the right boundary RN +1 .
+                                                               1 for j = N − 1, . . . , 1:
+                                                               2   if Lj−1 is absent:
+                                                               3      choose the nearest stored Lc with c < j − 1;
+ A.      Reconstructing environments during a sweep            4      build and store Li = Ei (Li−1 ) for i = c + 1, . . . , j − 1.
+                                                               5   solve with Lj−1 , Wj , Wj+1 , Rj+2 and split the updated
+                                                                 two-site tensor;
+   Consider a finite MPS on N sites with local Hilbert-        6   build Rj+1 from Rj+2 and the updated tensor at site j +1;
+space dimension d, and a Hamiltonian MPO of bond               7   release the consumed Lj−1 , except L0 ;
+dimension W . The MPS bond dimension D limits the              8   release Rj+2 unless it is a checkpoint or a boundary block.
+variational state, whereas W describes the operator rep-
+resentation [27, 28]. A sweep consists of two half-sweeps,
+from left to right and back. In a two-site DMRG step
+at (j, j + 1), the effective Hamiltonian is obtained from     points constructed on the opposite side are retained for
+the left environment Lj−1 , the two local MPO tensors         the following half-sweep.
+Wj , Wj+1 and the right environment Rj+2 [2, 4, 29].
+A dense environment, which we also call a block, has             The checkpoints are a by-product of the ordinary
+three indices of dimensions D × W × D. Moving the             sweep. A left-to-right half-sweep builds the left environ-
+update one site to the right extends the left environ-        ments and the return half-sweep builds the right ones,
+ment by one contraction, Lj = Ej (Lj−1 ), at cost cenv =      and retaining every k-th block adds no contraction to
+O(D3 W d+D2 W 2 d2 ). Here Ej contracts the previous en-      either. The extra work is the rebuild of the dropped
+vironment with the local MPS tensor, its conjugate and        environments when they are needed in reverse order. Al-
+the MPO tensor. The next half-sweep consumes these            gorithm 1 gives a right-to-left half-sweep; the left-to-right
+environments in reverse order, which is why codes nor-        version is its mirror image.
+mally keep the whole stack.                                      Because the rebuild repeats the same floating-point
+   Instead, we keep every k-th environment as a check-        contractions, energies and states are reproduced bit for
+point. During the return half-sweep, a missing block is       bit whenever the contractions, the local solver and the
+rebuilt from the nearest checkpoint on the unvisited side,    remaining numerical settings are deterministic. No ad-
+and the segment in between is retained until its blocks       ditional truncation of the MPS is introduced. The same
+have been consumed (Fig. 1). The tensors on the unvis-        holds for TDVP, including the backward evolution of the
+ited side have not yet been updated in that half-sweep, so    bond tensor, which uses the same environments [9, 10];
+the rebuild uses the same inputs as the original contrac-     its time-step and projection errors remain those of the
+tion. Consumed checkpoints are released, and the check-       underlying integrator.
+
+=== PAGE 3 ===
+                                                                                                                        3
+
+        B.    Memory and recomputation cost                   count explains why a more expensive local solve reduces
+                                                              the relative runtime overhead. At fixed W , d and solver
+   Let B = D2 W be the number of entries of one dense         settings, their leading multiplication counts scale as D3 ,
+environment in the bulk. We express environment mem-          so the estimate has little dependence on D. In a single-
+ory in these units; conversion to bytes multiplies by the     site update the two contraction counts are equal and the
+storage per number. During a right-to-left half-sweep the     factor d is absent, which increases the estimated rela-
+left checkpoints ahead of the active sites are consumed       tive arithmetic overhead. Runtime comparisons below
+one by one, while every k-th right environment built be-      use measured sweep times.
+hind them is kept for the return. The two sets together          The reversal problem of automatic differentiation tra-
+number about N/k at every moment. To these is added           verses a sequence of steps backwards with a fixed num-
+one active segment of at most k rebuilt blocks, so that,      ber of snapshots, and binomial schedules, implemented
+apart from boundary blocks and those in current use,          by revolve, minimise the recomputation in that set-
+                                                              ting [23, 24]. They gain by placing new snapshots in
+                                                              the slots that are freed as the reversal proceeds. In a
+                                       
+                                 N
+                 Menv (k) ≈ B       +k .                (1)   sweep with retained checkpoints (Algorithm 1) this free-
+                                  k
+                          √                      √            dom is absent. The preceding half-sweep supplies the
+This is minimal at k = N , where it equals 2 N B in-          checkpoints at no cost, and every slot freed on one side
+stead of N B. Increasing k leaves fewer checkpoints but       is taken up at once by a checkpoint laid down on the
+lengthens the temporary segment, and the optimum bal-         other, so the number of checkpoints stays at about N/k
+ances
+√      the two.
+             √ The minimum is shallow: any k between          throughout. Uniform spacing is therefore the natural
+  N /2 and 2 N is within 25% of it, so k needs no tuning.     choice, and it needs only a few dozen lines in each li-
+Equation (1) treats all blocks as equal, whereas near open    brary. Only if the checkpoints are rebuilt at the start of
+ends the bond dimension, and with it the block, is smaller    every half-sweep, at the cost of a further N environment
+than in the bulk; we return to this point in Sec. IV B.       updates, do the freed slots stay free; gaps that widen
+   All but one environment in each segment is rebuilt once    as the checkpoints
+                                                                               √ are consumed  √ would then lower the
+per half-sweep, about N (1 − 1/k) contractions, so the        memory from 2 N B to about 2N B.
+time for a full sweep is
+
+                                     1
+                                      
+                                                                              C.    Two-level schedule
+               t(k) = t0 + 2N 1 −        cenv ,         (2)
+                                     k
+                                                                If one level does not save enough memory, a second can
+where t0 is the time with all environments stored. For        be added [24]. Every k1 -th environment is kept globally,
+large k this is one extra environment update per site         as before. When a segment of k1 blocks is rebuilt, only
+and half-sweep. How much that matters depends on              every k2 -th block in it is kept, and each of the remain-
+the local eigensolver, which applies the effective Hamil-     ing blocks is rebuilt from the nearest kept block when
+tonian repeatedly, by Davidson [30] or Lanczos iteration.     the sweep reaches it and released after use. The active
+To estimate the additional arithmetic work, we count          segment then holds k1 /k2 blocks instead of k1 , so that
+multiplications in the dense contractions. One appli-
+cation to a two-site tensor requires Cmv = 2D3 W d2 +
+                                                                                                         
+                                                                                                  N    k1
+2D2 W 2 d3 multiplications and one environment update                       Menv (k1 , k2 ) ≈ B      +      ,        (4)
+                                                                                                  k1   k2
+Cenv = 2D3 W d + D2 W 2 d2 . Their ratio is d(1 + ϵ), where
+ϵ = W d/(2D + W d) is about 4% at D = 1024, W = 38            plus the block
+                                                                        √      in current use. For fixed
+                                                                                                    p k2 this is minimal
+and d = 2. For a step with nmv applications, let σop ≥ 0      at k1 = N k2 , where it equals 2 N/k2 B: the second
+denote the multiplication count of the decomposition and      level acts as a one-level schedule on a chain coarse-grained
+remaining work in units of Cenv . The regular environ-        by k2 . The price is paid in recomputation. A block at
+ment update contributes one further unit. Within this         distance m from the nearest kept block needs m updates,
+count, the relative increase in arithmetic work is            so a group of k2 blocks costs 1 + 2 + · · · + (k2 − 1) =
+                                                              k2 (k2 − 1)/2 updates, or (k2 − 1)/2 per site, in addition
+                     1 − 1/k           1 − 1/k                to the one update per site of the first pass through the
+      δop ≈                         ≤           .      (3)
+              d(1 + ϵ)nmv + 1 + σop   d nmv + 1               segment. The sweep time becomes
+For spin-1/2 sites and k = 12, the right-hand side is                      t(k1 , k2 ) ≈ t0 + N (k2 + 1) cenv .       (5)
+about 10% with four applications per solve and 18%
+with two. With fifty applications it is below 1%. These       For N = 144 the one-level optimum holds about 24
+are operation-count estimates, not rigorous bounds on         blocks. The choice k1 = 36, k2 = 6 used below holds
+wall time. The contractions and the decomposition can         about 10, with 3.3 extra updates per site and half-sweep
+achieve different throughputs, and data movement and          on an exact count, against 0.9 for one level. Keeping
+allocation also contribute to the measured time. If the       the whole group of k2 blocks instead would reduce this
+dominant contractions have comparable throughput, the         to about two updates per site at the price of k2 further
+
+=== PAGE 4 ===
+                                                                                                                      4
+
+blocks. We use the leaner variant because the second            • MPSKit.jl [35]: an environment type that uses MP-
+level is needed only when memory is the binding con-              SKit’s own dependency tracking;
+straint.
+                                                                • quimb [36]: a checkpointed moving environment for
+                                                                  open boundary conditions.
+            D.   Where the saving applies                    None requires changes to user code beyond selecting the
+                                                             environment type. The code is released under the MIT
+  The peak memory is Mother +Menv , where Mother com-        License [37]. The GPU code was built with CUDA 12.1
+prises the MPS, the intermediates of the effective Hamil-    and cuTENSOR 2; the library benchmarks used ITen-
+tonian and the basis vectors of the eigensolver. Check-      sorMPS.jl 0.4.2 with Julia 1.10, MPSKit.jl 0.13.13,
+pointing reduces only the second term, so it helps most      TeNPy 1.1.1 with NumPy 2.4.6 (OpenBLAS 0.3.31) and
+where that term dominates: long systems, wide MPOs           quimb 1.15.0.
+and large bond dimensions. Where working memory                For the GPU benchmarks we use the spin-1/2 J1 -J2
+dominates, it has to be reduced by other means. A            Heisenberg Hamiltonian,
+more compact MPO [28, 31] or the use of symmetry sec-
+tors [29, 32] acts on other terms of this balance and com-
+                                                                               X               X
+                                                                        H = J1    Si · Sj + J2    Si · S j ,
+bines with checkpointing. Since every term scales as D2                         ⟨i,j⟩           ⟨⟨i,j⟩⟩
+in the bulk, the largest bond dimension that fits a given
+device scales as the inverse square root of the memory       where Si is the spin operator at site i and the sums run
+needed at fixed D. A reduction of the peak by a factor r     over nearest and next-nearest neighbours; we set J1 = 1.
+therefore
+√          raises the attainable bond dimension by about     On the square lattice we take J2 /J1 = 0.5, in the non-
+  r.                                                         magnetic window between Néel and stripe order [38], and
+                                                             on the triangular lattice J2 /J1 = 0.12, inside the pro-
+                                                             posed spin-liquid phase [39]. In both regimes competing
+III.   IMPLEMENTATIONS AND CORRECTNESS                       states lie close in energy, and the conclusions drawn from
+                 CHECKS                                      cylinders rest on the largest bond dimensions available,
+                                                             which makes these models natural test cases. Cylinders
+   The implementations cover two situations: a code with     are open along their length and periodic around the cir-
+explicit control of device memory, and existing tensor-      cumference. They are labelled by the number of sites
+network libraries with their own allocation behaviour.       around the circumference and by the orientation of the
+Our main measurements use a standalone CUDA code             lattice, with a nearest-neighbour bond direction along
+for two-site DMRG (double precision, contractions with       the circumference (YC) or along the axis (XC). We use
+cuBLAS and cuTENSOR, no quantum-number symme-                square YC6, YC8 and YC10 cylinders (W = 20, 26 and
+tries). Two changes besides checkpointing were needed        32) and triangular XC6 and XC8 cylinders (W = 38
+before the environment saving became visible in the peak.    and 50), with up to 384 sites. The spin-1 and quantum-
+The Davidson basis is sized to the actual number of          chemistry benchmarks are specified where they appear.
+matrix-vector products, and the intermediate of the ef-         The numerical checks run the same initial state, lo-
+fective Hamiltonian can be split into chunks that are        cal solver and truncation settings with the two stor-
+contracted one after another, which we call chunking.        age schemes. Checkpointing alters neither the varia-
+Device memory is managed with the stream-ordered al-         tional optimisation nor the basis enrichment used by a
+locator (cudaMallocAsync/cudaFreeAsync), so that re-         library [40, 41], so agreement between the two runs tests
+leased environments return to the pool at once. Memory       the reconstruction itself, whether or not the chosen bond
+is quoted in decimal gigabytes (109 bytes). In these units   dimension has converged the physics.
+the NVIDIA H100 and H200 cards used here report 85.0            In the GPU code, energies are identical to the last bit
+and 150.1 GB; we refer to them by their nominal sizes of     between stored and checkpointed runs for every k from 4
+80 and 141 GB.                                               to 72, for the two-level schedule, for three models and two
+   We also implemented the scheme as drop-in compo-          eigensolvers. Over a 20-sweep run at D = 1536 the max-
+nents for four libraries:                                    imum difference is exactly zero. Chunking the effective
+                                                             Hamiltonian changes the order of summation and hence
+   • ITensorMPS.jl [33]: CheckpointedProjMPO, an             the last two to three digits, an agreement to ∼ 10−9 . In
+     AbstractProjMPO usable with dmrg and tdvp, with         eight runs at D = 1024 that varied k, the Davidson basis
+     an optional two-level schedule and offload of check-    size and the chunking, checkpointing changed no digit of
+     points to host memory or disk;                          the energy, the truncation error or the residual.
+                                                                In the libraries, DMRG energies agree exactly (dif-
+   • TeNPy [34]: a checkpointed MPO environment,             ference 0.0) with those of the native environments in
+     now part of the library as the DMRG option              ITensorMPS.jl (dense and U(1)), TeNPy (including mix-
+     env_checkpoint_every and available as a plugin          ers and disk caching), MPSKit.jl (dense and U(1)) and
+     for earlier versions;                                   quimb, and TDVP states agree to 1 − |⟨a|b⟩| ∼ 10−15 .
+
+=== PAGE 5 ===
+                                                                                                                             5
+
+In ITensorMPS.jl, one-site TDVP agrees to 1 − |⟨a|b⟩| =
+                                                                 TABLE I. Overhead in time of checkpointing (k = 12) relative
+7 × 10−16 and the two-level schedule (k1 = 7, k2 = 3) re-
+                                                                 to storing all environments, GPU code on one H200; energies
+produces the energy exactly. For infinite MPS in TeNPy           are identical in every pair. Davidson-4: at most four matrix-
+the option is inactive. In the longer CPU benchmarks             vector products per local solve and truncation through the
+of Sec. IV E (real-time TDVP over 13 steps, ab initio            reduced density matrix. Davidson-2: two products and warm-
+DMRG with W = 578, MPSKit.jl DMRG up to D = 768)                 started truncation. In the first two rows, stored runs keep
+all printed energies agree to 12 digits.                         their environments and checkpointed runs their checkpoints
+                                                                 across half-sweeps; in the last three, both are rebuilt at the
+                                                                 start of each half-sweep. IQR: interquartile range.
+         IV. MEMORY SAVINGS AND
+                                                                 model, D              solver       median        IQR (runs)
+       COMPUTATIONAL PERFORMANCE
+                                                                 tri. XC6, 1024      Davidson-4      6.0%      5.98–6.00% (3)
+                                                                 tri. XC6, 1024      Davidson-2     13.7%      13.5–13.7% (3)
+  We separate three questions: what recomputation
+costs in time at fixed numerical settings, how much mem-         tri. XC6, 1024      Davidson-4      6.2%       4.8–8.4% (10)
+ory it saves, and how much further in bond dimension a           square YC8, 2048    Davidson-4      6.4%        6.2–6.5% (5)
+given device can then go.                                        tri. XC6, 1024      Davidson-2     14.5%     12.1–21.6% (10)
+
+
+                 A.   Runtime overhead                           TABLE II. Square YC6 cylinder, D = 1024, GPU code: mem-
+                                                                 ory with all environments stored and with checkpointing at
+   Two local solvers are used throughout. Davidson-4 lim-        the measured optimal k.
+its the Davidson iteration to four matrix-vector products                       √
+                                                                  N     best k ( N )     peak (GB)     env. (GB)     saving
+per local solve and truncates by diagonalising the reduced
+                                                                  96      10 (9.8)      21.3 → 11.3    12.7 → 2.8     1.9×
+density matrix ρ of the two-site tensor [1]. Davidson-2
+uses two products and a warm-started truncation: the             192      14 (13.9)     38.6 → 14.4    28.4 → 4.2     2.7×
+kept basis X is not obtained from a diagonalisation but is       384      20 (19.6)     73.2 → 19.4    59.8 → 6.0     3.8×
+initialised with the MPS tensor that is being replaced and
+improved by one step of subspace iteration, X ← qr(ρX).
+The full diagonalisation is used only where the bond di-         reproduces every measured t(k) to within 1%.
+mension changes. Local solves are thus not converged               The extra work cannot be overlapped with the solver.
+within a step, as is common in production runs, where            Profiling shows the GPU 98–99% busy during a sweep,
+the sweeping itself converges the state. Stored and check-       so the rebuild competes for a device that is already sat-
+pointed runs always share the same setting.                      urated.
+   Table I lists the overhead of the one-level schedule with
+k = 12. The cleanest comparison is with a stored run
+that keeps its environments from one half-sweep to the
+                                                                                        B.   Memory
+next, the checkpointed run keeping its checkpoints in the
+same way. For the triangular XC6 cylinder at D = 1024
+the overhead is then 6.0% with Davidson-4 and 13.7%                 Table II shows peak and environment memory for
+with Davidson-2, with a spread of at most 0.2% over three        square YC6 cylinders of increasing length at D = 1024.
+runs. The larger overhead for the cheaper solver follows         The spacing that minimises memory in a scan√over k is
+the trend of the operation-count estimate in Eq. (3). En-        10, 14 and 20 for N = 96, 192 and 384, against N = 9.8,
+ergies agree to the last printed digit in all twelve runs, and   13.9 and 19.6. Environment   √ memory falls by factors of
+the peak memory is 19.3 against 52.1 GB. At D = 1536             4.6, 6.7 and 10, close to the N /2 of Eq. (1), and the sav-
+the Davidson-2 overhead is 15% (Sec. IV C), consistent           ing in peak memory grows from 1.9 to 3.8. Figure 2 shows
+with an overhead that does not depend on D. With local           the full scans. With B and the non-environment memory
+solves converged fully it falls to 0.5% (693 against 690 s       taken from the stored run, Eq. (1) predicts the√peak of
+per sweep).                                                      all 15 checkpointed runs to within 2% for k ≤ 2 N . For
+   An earlier set of runs used a stored baseline that re-        larger k it underestimates the peak by up to 7% (k = 40,
+builds all environments at the start of each half-sweep,         N = 96). The block size inferred from the stored run is
+with the checkpoints rebuilt likewise. Both variants then        an average that includes the small blocks near the open
+carry the same additional rebuild, and the extra work of         ends, whereas a long active segment in the bulk consists
+checkpointing is unchanged at N (1 − 1/k) environment            of full-size blocks.
+updates per half-sweep. These runs give median over-                The saving also depends on the model, through the
+heads of 6.2% (triangular XC6, D = 1024) and 6.4%                length N and the MPO bond dimension W , whose prod-
+(square YC8, D = 2048) with Davidson-4, and 14.5%                uct sets the size of the stack. At D = 1024 the peak falls
+with Davidson-2, with a larger scatter between runs (Ta-         by a factor of 1.5 for square YC10 (N = 80, W = 32),
+ble I). Equation (2), with t0 and cenv measured once,            1.8 for square YC8 (N = 128, W = 26), 2.7 for triangu-
+
+=== PAGE 6 ===
+                                                                                                                                                             6
+
+
+                                         dashed: Eq. (1); vertical: k = √ N                                                        112
+                                                                                                                                              MPS
+                          20                            N = 96                                             100                                environments
+
+
+
+
+                                                                                    peak GPU memory (GB)
+                                                                                                                                              working
+environment memory (GB)
+
+                                                        N = 192                                             80
+                                                        N = 384                                                                                      67
+                          10                                                                                60    52
+                                                                                                            40                               39
+                           5                                                                                20             19
+
+                           3                                                                                 0
+                                                                                                                 1024    1024     1536      1536    2048
+                                               10                             100                                store   ckpt     store     ckpt    ckpt
+                                             checkpoint spacing k
+                                                                                    FIG. 3. Peak GPU memory split into MPS, environments
+                                                                                    and working memory for the triangular XC6 cylinder, with
+FIG. 2. Environment memory against checkpoint spacing                               all environments stored (store) and checkpointed with k = 12
+k for square YC6 cylinders at D = 1024 (points), with                               (ckpt). Storing all environments at D = 2048 does not fit on
+Eq. (1) for B taken from the run that
+                                  √ stores all environments                         the device.
+(dashed). Vertical lines mark k = N .
+
+                                                                                    TABLE III. Triangular XC6 cylinder (N = 144) on one
+lar XC6 (N = 144, W = 38) and 3.4 for triangular XC8                                H200, Davidson-2. The rebuilding-build columns report ear-
+                                                                                    lier searches for the largest D completing two full sweeps, on a
+(N = 192, W = 50; 86.1 GB → 25.1 GB). The ordering
+                                                                                    grid of 128. Their ratios compare runs with the same chunk-
+follows N W . The YC10 cylinder has a wider MPO than                                ing. The retaining-build columns report time per sweep t and
+YC8 but is shorter, and gains less.                                                 peak memory M at D = 1536, averaged over the second and
+   Two settings unrelated to checkpointing also change                              third sweeps with environments or checkpoints kept across
+the peak, and we varied them separately (triangular XC6,                            half-sweeps.
+D = 1024, Davidson-4). With a Davidson basis of eight
+vectors and no chunking, checkpointing with k = 12                                                                       Rebuilding build    Retaining build
+lowers the peak from 52.0 to 19.2 GB and raises the                                 configuration                        Dmax     ratio     t (s)   M (GB)
+sweep time from 32.3 to 34.0 s. A basis of 160 vectors                              stored                               1664        –      42.6     111.9
+adds 10 GB, and four chunks save 1.9 GB for 14% more                                stored, 8 chunks                     1792        –      53.7     106.9
+time, with or without checkpointing. Chunking becomes                               one-level, k = 12                    2944      1.77     49.0      39.1
+cheaper relative to the sweep as D grows. At D = 2048                               two-level, 8 chunks                  3712      2.07     76.3      25.4
+(Davidson-2, k = 12), two, four, eight and sixteen chunks
+save 5.1, 7.5, 8.9 and 9.4 GB of a 66.0 GB peak for 1%,
+3%, 13% and 25% more time, so four chunks capture
+most of the saving at little cost. Figure 3 shows how the                           of 1.77. With eight chunks the stored limit was 1792
+peak divides between MPS, environments and working                                  and the two-level schedule (k1 = 36, k2 = 6) reached
+memory.                                                                             3712, a factor of 2.07. On a grid of 128 these ratios
+                                                                                    are defined to about ±0.1. For the retaining build, the
+                                                                                    measuredp peaks at D = 1536 give  p the square-root esti-
+                                                                                    mates 111.9/39.1 = 1.69 and 106.9/25.4 = 2.05 from
+                               C.   Largest attainable bond dimension               Sec. II D, close to the ratios measured with the rebuilding
+                                                                                    build.
+  The practical question is how far a given device can go.                             The fixed-D timings distinguish the two runtime base-
+We define the limit as the largest D for which two full                             lines. At D = 1536 the retaining build gives 49.0/42.6 ≈
+sweeps complete, located on a grid of 64 or 128. Table III                          1.15 times the stored sweep time for one level without
+separates two sets of measurements for the triangular                               chunking. Eight chunks alone raise the stored time by
+XC6 cylinder on one H200. The bond-dimension searches                               26%. The two-level schedule with eight chunks takes
+use a build that rebuilds environments or checkpoints at                            76.3/53.7 ≈ 1.42 times the time of the equally chun-
+the start of each half-sweep. The fixed-D timings and                               ked stored run, or 76.3/42.6 ≈ 1.79 times that of the
+memory measurements use a build with environments or                                unchunked stored run. The 2.07 reach ratio is measured
+checkpoints retained across half-sweeps.                                            with the rebuilding build and the 1.42 runtime ratio with
+  In the earlier searches, without chunking, the one-level                          the retaining build, each relative to an equally chunked
+schedule raised the limit from 1664 to 2944, a factor                               stored baseline. The count of Sec. II C accounts for the
+
+=== PAGE 7 ===
+                                                                                                                             7
+
+additional time at matched chunking. The one-level run
+                                                                 TABLE IV. Largest bond dimension completing two full
+gives cenv ≈ 24 ms, and the two-level schedule performs
+                                                                 sweeps on one GPU, GPU code. Stored runs use no chunking;
+about 475 environment updates per half-sweep against             checkpointed runs use the two-level schedule with chunking
+132. This predicts 23 s per sweep on top of the stored           (see text). These earlier rebuilding-build limits are located
+run with the same chunking, and the measured differ-             on a grid of 64 or 128. In the last three rows the usable mem-
+ence is 22.6 s. In memory, the two-level run holds 7.2 GB        ory of an H200 is capped by a ballast allocation. Table III
+of environments, ten blocks of 0.72 GB as expected from          resolves the H200 triangular case by configuration.
+Eq. (4), against 15.8 GB (22 blocks) for one level and
+88.8 GB with all environments stored.                            GPU                  model        stored       ckpt.    ratio
+                                                                 H100 80 GB           tri. XC6      1280        2816      2.2
+  At the two-level limit measured with the earlier re-           H100 80 GB           sq. YC8       1664       ≥ 3328    ≥ 2.0
+building build, the environments are no longer the largest       H200 141 GB          tri. XC6      1664        3712      2.2
+term. Of the 138 GB in use at D = 3712, the MPS takes
+                                                                 H200 141 GB          sq. YC8       2176       ≥ 4096    ≥ 1.9
+27 GB, the environments 38 GB and the working mem-
+ory 74 GB. Further gains must come from the working              H200, 24 GB cap      tri. XC6       640        1408      2.2
+memory of the local update.                                      H200, 40 GB cap      tri. XC6       768        1920      2.5
+                                                                 H200, 48 GB cap      tri. XC6       896        2048      2.3
+   Table IV lists the earlier rebuilding-build searches on
+the other devices and memory budgets. Here the stored
+runs use no chunking and the checkpointed runs the two-
+                                                                 TABLE V. Time per sweep (s) for the triangular XC6 cylin-
+level schedule with eight chunks (triangular; k1 = 36,
+                                                                 der: recomputation (k = 12) against asynchronous offload
+k2 = 6) or sixteen (square; k1 = 32, k2 = 6), so the             with prefetching through a file system, GPU code on one
+ratios include the effect of chunking. On the H200 that          H200, Davidson-2, environments rebuilt at the start of each
+effect is one grid step in the stored limit: the ratio is 2.23   half-sweep.
+with the chunking unmatched and 2.07 with it matched.
+On an 80 GB H100 the triangular limit rises from 1280            method                         D = 1024          D = 2048
+to 2816. For the square YC8 cylinder the search was              recomputation                     18.2               128
+stopped at 3328 on the H100, where the run filled the            host memory (/dev/shm)         24.6–25.1       out of memory
+card, and at 4096 on the H200 with 124.6 GB in use, so           node-local disk              24.9, then 208    130, then 1291
+those values are lower bounds.                                   parallel file system             34–37            188–221
+   To emulate cards with less memory we reserve a fixed          same, synchronous                75–85                –
+ballast allocation on the H200 before the run and repeat         all environments stored        16.2–16.3              –
+the search for the triangular cylinder. With 24 GB usable
+the limit rises from 640 to 1408, with 40 GB from 768 to
+1920, and with 48 GB from 896 to 2048. These are ratios              D.    Comparison with host-memory and disk
+of 2.2 to 2.5, with an uncertainty of about ±0.3 from the                             offloading
+grid of 128. At the 24 GB limit the environments occupy
+15.7 GB stored at D = 640 but 5.4 GB checkpointed at
+D = 1408. At D = 768 a checkpointed sweep takes 14.1 s             Moving environments off the device exchanges GPU
+against 7.6 s stored. The stored runs start from a ran-          memory for host storage and data transfer, and asyn-
+dom state and the checkpointed runs from a converged             chronous transfer and distributed storage are central
+D = 1280 state; a checkpointed run from a random state           to several large-scale implementations [17, 19–21]. We
+completes at 24 GB and D = 1408 with the same 5.4 GB             compared recomputation with asynchronous offload and
+of environments.                                                 prefetching in the same code, on the triangular XC6
+                                                                 cylinder.
+  In ITensorMPS.jl with U(1) symmetry on an 80 GB                  We first routed the offload through a file system (Ta-
+H100 (square YC8), the native ProjMPO reaches D =                ble V). At D = 1024 recomputation takes 18.2 s per
+3584 and CheckpointedProjMPO reaches D = 4608 on                 sweep. Offload to host memory through a RAM disk
+a coarse grid, a factor of 1.29, with comparable sweep           takes 25 s. A node-local disk matches this only while the
+times. With dense tensors checkpointing does not extend          page cache of the operating system absorbs the writes
+the reach: every variant, including two-level schedules,         (25 s in the first sweep, 208 s afterwards). The parallel file
+host offload of checkpoints, k = 2 and chunked effective         system takes 34–37 s and synchronous offload 75–85 s. At
+Hamiltonians, fails at D = 2048 or 2560. The allocation          D = 2048 the RAM-disk run exceeded the 200 GB mem-
+that fails is a single environment-sized temporary inside        ory limit of its job in the first sweep, while recomputation
+the two-site update. The limit is thus set by the working        ran at 128 s per sweep.
+memory of the library and not by the stored environ-               A direct implementation does better (Table VI). Envi-
+ments, the situation described in Sec. II D. DiskProjMPO         ronments are copied with cudaMemcpyAsync to and from
+reaches 2560 but is slower: 614 s per sweep at D = 1536,         page-locked (pinned) host buffers on a separate stream,
+against 357 s checkpointed and 376 s for ProjMPO.                with two blocks fetched ahead of the sweep. After a
+
+=== PAGE 8 ===
+                                                                                                                         8
+
+                                                                                   E.   CPU libraries
+TABLE VI. Pinned asynchronous offload compared with
+stored and checkpointed (k = 12) environments: time per
+sweep t and peak GPU memory M for the triangular XC6               CPU implementations test how the schedule interacts
+cylinder on one H200, Davidson-2, three runs per setting from   with block-sparse tensors and with the memory manage-
+the same initial state, other settings as in Table V.           ment of each library.
+                       D = 1024                 D = 1536           In TeNPy, on square YC6 cylinders with S z conser-
+                   t (s)     M (GB)         t (s)   M (GB)      vation, the peak resident memory falls by 2.9× (24 × 6,
+stored           16.2–16.3     51.8         49.2      111.9
+                                                                D = 512), 3.3× (24 × 6, D = 1024), 4.0× (48 × 6, D =
+                                                                1024) and 4.3× (48 × 6, D = 2048; 49.7 GB → 11.6 GB),
+checkpointed        18.1       19.1         55.4       39.0
+                                                                with identical energies. No run took longer with check-
+pinned offload   16.3–16.4     13.6        49–62      26.4      pointing, and in three repeated pairs at D = 1024 the
+                                                                checkpointed runs were 6–15% faster, an effect examined
+                                                                in Sec. IV F.
+                                                                   Time evolution is a natural application. After a quench
+                                                                the entanglement entropy typically grows linearly in
+                                                                time, so the bond dimension needed for a faithful state
+first sweep of 25 s that allocates the buffers, a sweep at      grows exponentially [5, 6, 10] and a simulation ends when
+D = 1024 takes 16.3–16.4 s. This equals the time with           the state no longer fits. A fixed factor gained in D then
+every environment stored and is 10% less than with re-          buys a fixed increment in the reachable time. Check-
+computation, at a peak GPU memory of 13.6 GB against            pointing moves this storage limit and leaves the growth of
+19.1 GB checkpointed. At D = 1536 the sweep time                entanglement and the errors of the integrator untouched.
+varies between 49 and 62 s. At D = 2048 the pinned
+                                                                   Table VII lists three further comparisons, each with
+run was terminated in its second sweep on exceeding the
+                                                                one storage scheme per process. The first is real-time
+290 GB memory limit of the job, while the checkpointed
+                                                                two-site TDVP in ITensorMPS.jl: a quench from a Néel
+run completed at a peak of 66.6 GB and 110–128 s per
+                                                                state on a square Heisenberg YC6 cylinder (12 × 6, U(1),
+sweep. Energies are identical in every run.
+                                                                δt = 0.05, D ≤ 768). Energies agree at every step and the
+                                                                peak memory falls from 6.38 to 4.82 GB. Figure 4 shows
+   The host requirement of both offload routes, as imple-       two runs of each scheme on a dedicated node (64-core
+mented here, is twice the stack. Each keeps one host            AMD EPYC 7542, one thread per Julia process, eight
+buffer, or one file, for every left and every right block       BLAS threads). Up to D = 589 the checkpointed steps
+and reuses it in the next sweep without releasing it in         are slower, by 10% summed over steps 2–11, as expected
+between, so the left and the right stack reside on the          from the extra environment updates. At D = 758 the or-
+host together. At D = 2048 one stack is 158 GB and the          der reverses: the stored step takes 3716 s in one run and
+two amount to about 315 GB. An implementation that              did not finish within the remaining 3870 s of the other,
+released the buffers of consumed blocks would need half         while the checkpointed step takes 1581 and 1606 s. In
+of this and would have fitted within the 290 GB limit.          a first run with four threads the corresponding step, at
+                                                                D = 768, took 3969 s stored against 1369–1440 s check-
+                                                                pointed, so that within the same 2.5 h the checkpointed
+   The two methods thus draw on different resources.
+                                                                run completed 16 steps and the stored run 13.
+One block at D = 1024, W = 38 is 0.32 GB; moving it
+over PCIe 5 at about 25 GB/s takes 13 ms, against 8.3 ms           The second comparison is DMRG in MPSKit.jl on a
+to rebuild it. The transfer, however, runs on the copy          spin-1 Heisenberg YC6 cylinder (24 × 6, U(1)). The
+engines while the solver computes, so a well-overlapped         checkpointed run is 1.22× faster overall and uses 7.63
+offload costs almost no time, whereas a rebuild competes        instead of 9.35 GB at D = 768; two repeated pairs with
+for the saturated GPU. The scaling favours offload fur-         D ≤ 512 on the dedicated node give 1.14× at equal peak
+ther as D grows, since the transfer time grows as D2 and        memory. The third is ab initio DMRG [12, 31] of an
+the rebuild as D3 . What offload requires instead is host       H16 chain (STO-6G) in ITensorMPS.jl. Here the MPO
+memory for the whole stack, of order N W D2 , which be-         is wide (W = 578) and the chain short, so the effective
+comes the binding limit at large D and on shared nodes          Hamiltonian dominates the memory and checkpointing
+with per-job memory limits. Recomputation needs no              changes little: 6.70 → 6.23 GB, with the checkpointed
+host                                                            run 2–9% slower.
+   √ memory, and its footprint on the device grows only
+as N . Where host memory is plentiful, pinned offload is           Codes that already keep their environments on disk,
+the faster choice; where it is not, checkpointing remains       such as block2 [42], are in a different position: there the
+available. The two combine naturally: if only the N/k           same schedule would save disk space and input/output
+checkpoints leave the device, the host requirement falls        instead of memory. For an H50 chain (STO-6G, 50 or-
+by a factor of k and the device holds a single segment.         bitals, D = 1000, SU(2)) the environment files of block2
+The ITensorMPS.jl implementation offers this combina-           occupy about 40 GB, and disk input/output accounts for
+tion.                                                           16–29% of the run.
+
+=== PAGE 9 ===
+                                                                                                                                          9
+
+
+                    104       stored, run 1                                      TABLE VIII. TeNPy two-site DMRG, square J1 -J2 YC6, 48×
+                              stored, run 2                                      6, D = 1024, S z conserved, 64 BLAS threads (OpenBLAS),
+                              checkpointed, run 1                                stored against checkpointed (k = 17) environments, energies
+                    103       checkpointed, run 2                                identical: wall time, system CPU time, minor page faults
+time per step (s)
+
+
+                                                                                 and peak RAM. R: Rome, AMD EPYC 7542, whole node,
+                                                                                 pairs alternated. G: Genoa, AMD EPYC 9654, 128 of 192
+                    102                                                          cores allocated, two stored runs and one checkpointed run;
+                                                                                 the node was not reserved exclusively.
+                    101                                                          run           wall (s)     sys. (s)    faults (106 )   GB
+                                                                                 R1, stored     12798        23383          836         13.5
+                    100                                                          R1, ckpt.      11732         4035          216         3.44
+                                       solid: step time; dotted, open: GC time
+                                                                                 R2, stored     12983        25629          890         13.3
+                                10              100                              R2, ckpt.      11381         5999          278         3.56
+                                bond dimension D at that step                    R3, stored     12192        19438          733         13.5
+                                                                                 R3, ckpt.      11684         5845          275         3.56
+FIG. 4. Real-time two-site TDVP in ITensorMPS.jl (square                         G, stored       2111        49256          580         13.3
+Heisenberg YC6, 12 × 6, U(1), δt = 0.05): time per step                          G, stored       2123        49964          578         13.3
+(solid) and garbage-collection time per step (dotted) against                    G, ckpt.       1831         43352          162         3.19
+the bond dimension reached at that step, two runs each on a
+dedicated 64-core node. The first step includes compilation.
+The stored run 2 was stopped by its time limit during the last
+step; the arrow marks the lower bound. Energies agree to all                     ment stored, the live heap at D = 758 is dominated by 72
+printed digits at every step.                                                    environment blocks; with checkpointing (k = 8) it holds
+                                                                                 about 25. In the TDVP runs of Fig. 4 the time spent in
+                                                                                 garbage collection grows smoothly with D in both cases
+TABLE VII. CPU benchmarks, stored → checkpointed en-                             and stays below 6% of the step time with checkpointing.
+vironments (energies identical). TDVP and H16 : ITen-                            At D = 758 the stored run crosses a threshold: 2079 s of
+sorMPS.jl. Rows marked † are medians over repeated pairs                         its 3716 s step are spent in the collector, against 62 and
+on a dedicated node; the others are single runs. GC: garbage
+                                                                                 82 s in the two checkpointed runs. The checkpointed pro-
+collection. TeNPy: see Table VIII.
+                                                                                 jector calls the collector after dropping blocks. With that
+run                                          time (s)              RAM (GB)      call removed, so that both runs follow Julia’s default pol-
+TDVP step, D = 768                         3969 → 1369             6.38 → 4.82   icy, the checkpointed step takes 1724 and 1744 s (54–58 s
+TDVP step, D = 758 †                       ≥3716 → 1594             5.5 → 4.5    in the collector) against 3405 and 3423 s stored (1550–
+                                                                                 1610 s). The forced call thus accounts for about 8% of
+same, no forced GC †                       3414 → 1734              5.6 → 4.6
+                                                                                 the step and not for the difference. The peak resident
+MPSKit, D ≤ 768                            3003 → 2455             9.35 → 7.63
+                                                                                 memory of the stored run is only 20% higher (5.5 against
+MPSKit, D ≤ 512 †                          1753 → 1532              6.4 → 6.5    4.5 GB) and far below the 200 GB available, which rules
+H16 , D ≤ 512                               232 → 253              6.70 → 6.23   out swapping or memory exhaustion: the work of the col-
+H16 , D ≤ 512 †                             412 → 426               6.8 → 6.3    lector scales with the number of live blocks. Whether a
+                                                                                 given run crosses the threshold depends on the collector’s
+                                                                                 heuristics, which explains why the same stored step took
+                                                                                 3716 s in one run and more than 3870 s in the other.
+                    F.    Memory management and CPU timing
+                                                                                    Allocation and page faults in Python. TeNPy allo-
+                                                                                 cates every environment as a fresh NumPy array. Ta-
+   On the GPU, checkpointing always costs time                                   ble VIII shows three alternated pairs on the dedicated
+(Sec. IV A). On CPUs, in libraries written in garbage-                           Rome node and three runs on a second, Genoa, node.
+collected or allocation-heavy languages, we repeatedly                           The user CPU time, which measures the arithmetic, dif-
+found the checkpointed run as fast as the stored one or                          fers little between stored and checkpointed runs. On the
+faster (TeNPy, MPSKit.jl, and TDVP in ITensorMPS.jl),                            Rome node the system time and the number of minor
+although it performs strictly more arithmetic. The extra                         page faults, which measure the kernel’s work in mapping
+arithmetic is visible where it can be isolated, as the 10%                       fresh memory, fall several-fold with checkpointing, and
+in the early TDVP steps of Fig. 4. The gain has a dif-                           the wall time falls by a factor of 1.09 (median of three
+ferent origin: the cost of managing a large live memory                          pairs; range 1.04–1.14). On the Genoa node the page
+footprint.                                                                       faults fall 3.6-fold and the wall time by a factor of 1.15,
+   Garbage collection in Julia. Julia’s collector period-                        while the system time changes by about 12%. The re-
+ically marks all reachable objects, so the cost of a full                        duction in page faults is thus the common feature of the
+collection grows with the live heap. With every environ-                         faster runs. We attribute the gain to memory-mapping
+
+=== PAGE 10 ===
+                                                                                                                                    10
+
+work that grows with the amount of memory a process
+keeps mapped; its size depends on the machine.                                                                               1024
+  These speedups are a side effect of the memory saving
+                                                                          −63.40
+and not a property of the algorithm. In a code that                       −63.41
+
+
+
+
+                                                                 energy
+preallocates its environment storage, as our GPU code                                                     1536
+does through a memory pool, they are absent and only                      −63.42
+the cost of recomputation remains. They are nevertheless                                           2048
+                                                                          −63.43               2560
+                                                                                             3072
+what a user of these libraries will observe: in the CPU
+benchmarks above, the memory saving usually came with                                                     square YC8, / = 0.5
+                                                                                                                      J2 J1
+
+
+no increase in wall time.                                                          0           1             2           3
+
+     V.   CONVERGENCE AT LARGE BOND                                     −73.165                                              1024
+                DIMENSION
+                                                                        −73.170
+
+
+
+
+                                                               energy
+   Completing sweeps at a larger D is a test of mem-                                                  1536
+ory, not of convergence. Whether the additional Schmidt                 −73.175
+states improve the answer has to be checked separately,                                        2048
+through the local optimisation, the truncation and the                  −73.180             2560
+                                                                                          3072      triangular XC6, J /J = 0.12
+                                                                                                                     2   1
+
+
+finite-size effects [11, 43]. As an illustration of calcula-
+tions that checkpointing brings within reach of one de-
+                                                                                   0.0     0.5    1.0     1.5      2.0
+vice, we followed the energies of two cylinders on a single                              summed truncation error (10− )      3
+
+
+
+
+H200 with the Davidson-4 solver up to D = 3072, beyond
+the stored limits of Table IV.                                 FIG. 5. Ground-state energy against summed truncation er-
+   For the square YC8 cylinder (16 × 8, J2 = 0.5) the en-      ror at the last sweep of each bond dimension D ≥ 1024 (la-
+ergy at D = 3072 is −63.428586, changing by 7.7 × 10−8         bels), with a linear fit through the four largest D (dashed)
+per sweep. Two further sweeps with tighter local solves        and its intercept (diamond). All runs use checkpointed envi-
+(up to 24 matrix-vector products per solve; largest resid-     ronments on a single H200.
+ual 2.6 × 10−4 after the first and 2.3 × 10−8 after the
+second) shift the energy by +2.15 × 10−6 , to −63.428584.
+This change is much smaller than the extrapolation un-            Estimating the benefit. The gain follows from the
+certainty quoted below. The tighter local solves therefore     composition of the peak. In our GPU code at D = 1536
+support truncation-dominated error at this D, although         (triangular XC6, N = 144) the stored environments take
+they do not certify convergence to the global ground           88.8 GB, the working memory 18.4 GB and the MPS
+state. A full energy variance was not evaluated at this        4.7 GB. The working memory is equivalent to about 26
+size. We estimate the remaining finite-D bias by extrap-       environment blocks, several times the W D2 d2 of a single
+olating in the truncation error [44]. A linear fit over the    two-site intermediate, and chunking brings it to about
+largest bond dimensions gives E0 = −63.436 ± 0.001,            19. Checkpointing pays once N is well above this num-
+where the uncertainty is the spread of fits starting at        ber, and the saving grows with length, from 1.9× at
+D = 1024, 1536 and 2048 (Fig. 5). This fit spread is not       N = 96 to 3.8× at N = 384 in peak memory (Table II).
+a rigorous error bound. Subtracting an 8 × 8 cylinder to       The same numbers bound what can be gained. With
+remove the open ends gives a bulk energy of −0.4985 per        environments and working memory removed altogether,
+site, consistent within about 10−3 with the DMRG re-           the MPS alone  p would give an estimated gain in bond
+sults of Gong et al. [38]. For the triangular XC6 cylinder     dimension of 111.9/4.7 ≈ 4.9 relative to the unchun-
+the energy converges to −73.179646 at D = 3072, with           ked stored baseline. For comparison, the earlier two-level
+an extrapolated E0 ≈ −73.182.                                  search gave 3712/1664 ≈ 2.23 relative to that baseline,
+                                                               including the saving from chunking. For short chains
+                                                               with wide MPOs, as in ab initio chemistry with tens of
+                VI.   PRACTICAL USE                            orbitals, the gain is small (Sec. IV E). A single calibra-
+                                                               tion sweep of a stored run suffices for an estimate: with
+  Environment checkpointing is a small change with a           B and Mother read from it, Eq. (1) predicts the check-
+predictable cost and no effect on results. It is most use-     pointed peak to within 2% near the optimal spacing, and
+ful where environments dominate memory: long systems,          Eq. (2) the time to within 1%. Extrapolation to a larger
+wide MPOs, large bond dimensions, and a GPU whose              D must allow for the growth of the working memory and,
+memory is the limit. Its overhead, about one environ-          in symmetric codes, of the symmetry blocks.
+ment update per site and half-sweep for one level, cannot         Choosing the schedule. √ The default in all our imple-
+be hidden on a device that is already busy and is largest      mentations is k = round( N ). The minimum of Eq. (1)
+with cheap local solvers.                                      is flat and the measured optimum lies within one site of
+
+=== PAGE 11 ===
+                                                                                                                         11
+√                                                                     √
+   N (Table II); a larger k lengthens the rebuilt segment        to 2 N blocks at the cost of one environment update
+and a smaller one keeps more checkpoints, with no gain           per site and half-sweep, which adds 6–15% to the sweep
+in either direction. The two-level schedule should be re-        time for short local solves and less than 1% for converged
+served for cases in which one level does not fit, since its      ones. Earlier searches with checkpoints rebuilt at each
+recomputation grows linearly with k2 [Eq. (5)]. Chunking         half-sweep increased the attainable bond dimension by
+is best limited to about four chunks, which give most of         factors of 1.77 for one level and 2.07 for two levels with
+its saving for a few per cent in time at large D (Sec. IV B).    eight chunks, relative to stored baselines with matching
+   Combining memory-saving methods. Checkpointing                chunking. With retained checkpoints at D = 1536, the
+combines with symmetry-based block sparsity [29, 32],            two-level schedule takes 1.42 times the sweep time of the
+mixed precision and offloading; bitwise comparisons then         equally chunked stored baseline, or 1.79 times that of the
+require the precision and contraction settings to be held        unchunked stored baseline. At the two-level limit mea-
+fixed. With offload, only the N/k checkpoints need leave         sured with rebuilt checkpoints, the working memory of
+the device, which lowers the host-memory requirement             the local update is the largest contribution to the peak.
+that limited offload in Sec. IV D from order N B to order        The method needs no host memory, complements offload-
+(N/k)B. Symmetric tensors benefit as well: with U(1)             ing, and is available for four widely used libraries. The
+symmetry in ITensorMPS.jl the attainable bond dimen-             bond dimension required on a cylinder grows exponen-
+sion on an H100 rose by a factor of 1.29.                        tially with its width, and after a quench exponentially
+   Scope. The reconstruction argument holds whenever             with time. A factor of two in D therefore translates into
+an algorithm consumes environments built from a part             a tighter extrapolation on the widest accessible cylinder
+of the state that has not changed. Beyond the DMRG               and a fixed gain in reachable time, on unchanged hard-
+and TDVP implementations tested here, this includes              ware.
+excited-state optimisation [11], finite-temperature evolu-
+tion by purification or typical states [45, 46], and vari-
+ational MPS compression in the simulation of quantum                     CODE AND DATA AVAILABILITY
+circuits. What matters is the contraction schedule and
+not the MPS form alone: gate-based evolution and MPO-               The implementations, the GPU code, tests, run scripts
+based propagation update the state differently [5, 10, 47]       and raw benchmark outputs are available at https://
+and need not offer the same saving. In out-of-core codes         github.com/NihalShriv/envcheckpoint. The version
+the schedule would reduce disk use instead of memory.            used for this paper, v0.4.2, is archived at 10.5281/zen-
+   Limitations. The GPU measurements use one dense               odo.24193745 [37]; 10.5281/zenodo.23725022 resolves all
+code without quantum-number symmetries; block spar-              versions.   The data behind the tables and figures
+sity would shift the balance between environments and            and the figure-generation script are in the repository’s
+working memory. Bond-dimension limits are located on a           results/ directory. The TeNPy implementation has
+grid of 64 or 128, and the square-lattice values are lower       been merged into the library (https://github.com/
+bounds. The capped runs reproduce the memory of a                tenpy/tenpy/pull/713). The ITensorMPS.jl contribu-
+smaller card but not its bandwidth or speed. The com-            tion is under review (https://github.com/ITensor/
+bination of checkpointing with offload was not bench-            ITensorMPS.jl/pull/228).
+marked. The CPU speedups depend on the runtime and
+the machine (Sec. IV F). In quimb the moving environ-
+ment is built in full before the first block is dropped, so                     ACKNOWLEDGMENTS
+the steady-state memory is reduced but not the peak at
+start-up. Where the working memory of a library domi-              The calculations were performed on the Sharanga high-
+nates, as in dense ITensorMPS.jl or in quimb’s effective-        performance computing facility of BITS Pilani, Hyder-
+Hamiltonian contraction at large sizes, that memory has          abad Campus.
+to be reduced first.                                               RB thanks support from an intramural grant CDRF
+                                                                 C2/24/282 from BITS Pilani, and from ANRF In-
+                                                                 dia through ANRF/ARG/2025/009241/PS. RB acknowl-
+                 VII.    CONCLUSION                              edges stimulating discussions with Indrakshi Raychowd-
+                                                                 hury on quantum algorithms, which motivated the
+  The environments of a finite MPS sweep can be treated          present work.
+as a cache and not as part of the state: they are deter-           ChatGPT Astra (OpenAI) was used to assist in fram-
+mined by tensors that the sweep has not yet touched,             ing the logical flow of the manuscript, and Claude Code
+and √can be rebuilt exactly when needed. Keeping ev-             was used to develop the analysis code. The authors take
+ery N -th environment reduces their memory from N                responsibility for the final results and conclusions.
+
+
+
+
+ [1] S. R. White, Density matrix formulation for quantum          [2] S. R. White, Density-matrix algorithms for quantum
+     renormalization groups, Phys. Rev. Lett. 69, 2863 (1992).        renormalization groups, Phys. Rev. B 48, 10345 (1993).
+
+=== PAGE 12 ===
+                                                                                                                              12
+
+ [3] U. Schollwöck, The density-matrix renormalization             [20] A. Menczer and Ö. Legeza, Cost optimized ab initio
+     group, Rev. Mod. Phys. 77, 259 (2005).                             tensor network state methods: industrial perspectives
+ [4] U. Schollwöck, The density-matrix renormalization group            (2024), arXiv:2412.04676 [physics.comp-ph].
+     in the age of matrix product states, Ann. Phys. 326, 96       [21] H. Zhai and G. K.-L. Chan, Low communication high
+     (2011).                                                            performance ab initio density matrix renormalization
+ [5] G. Vidal, Efficient Simulation of One-Dimensional Quan-            group algorithms, J. Chem. Phys. 154, 224116 (2021).
+     tum Many-Body Systems, Phys. Rev. Lett. 93, 040502            [22] M. Drescher, L. Vanderstraeten, R. Moessner, and
+     (2004).                                                            F. Pollmann, Spectral Functions of an Extended Antifer-
+ [6] S. R. White and A. E. Feiguin, Real-Time Evolution Us-             romagnetic S = 1/2 Heisenberg Model on the Triangular
+     ing the Density Matrix Renormalization Group, Phys.                Lattice (2025), arXiv:2508.17292 [cond-mat.str-el].
+     Rev. Lett. 93, 076401 (2004).                                 [23] A. Griewank, Achieving logarithmic growth of temporal
+ [7] A. J. Daley, C. Kollath, U. Schollwöck, and G. Vidal,              and spatial complexity in reverse automatic differentia-
+     Time-dependent density-matrix renormalization-group                tion, Optim. Methods Softw. 1, 35 (1992).
+     using adaptive effective Hilbert spaces, J. Stat. Mech.       [24] A. Griewank and A. Walther, Algorithm 799: revolve:
+     2004, P04005 (2004).                                               an implementation of checkpointing for the reverse or ad-
+ [8] J. Haegeman, J. I. Cirac, T. J. Osborne, I. Pižorn, H. Ver-        joint mode of computational differentiation, ACM Trans.
+     schelde, and F. Verstraete, Time-Dependent Variational             Math. Softw. 26, 19 (2000).
+     Principle for Quantum Lattices, Phys. Rev. Lett. 107,         [25] T. Chen, B. Xu, C. Zhang, and C. Guestrin, Train-
+     070601 (2011).                                                     ing Deep Nets with Sublinear Memory Cost (2016),
+ [9] J. Haegeman, C. Lubich, I. Oseledets, B. Vandereycken,             arXiv:1604.06174 [cs.LG].
+     and F. Verstraete, Unifying time evolution and optimiza-      [26] H.-J. Liao, J.-G. Liu, L. Wang, and T. Xiang, Differen-
+     tion with matrix product states, Phys. Rev. B 94, 165116           tiable Programming Tensor Networks, Phys. Rev. X 9,
+     (2016).                                                            031041 (2019).
+[10] S. Paeckel, T. Köhler, A. Swoboda, S. R. Manmana,             [27] G. M. Crosswhite and D. Bacon, Finite automata for
+     U. Schollwöck, and C. Hubig, Time-evolution meth-                  caching in matrix product algorithms, Phys. Rev. A 78,
+     ods for matrix-product states, Ann. Phys. 411, 167998              012356 (2008).
+     (2019).                                                       [28] C. Hubig, I. P. McCulloch, and U. Schollwöck, Generic
+[11] E. M. Stoudenmire and S. R. White, Studying Two-                   construction of efficient matrix product operators, Phys.
+     Dimensional Systems with the Density Matrix Renormal-              Rev. B 95, 035129 (2017).
+     ization Group, Annu. Rev. Condens. Matter Phys. 3, 111        [29] I. P. McCulloch, From density-matrix renormalization
+     (2012).                                                            group to matrix product states, J. Stat. Mech. 2007,
+[12] G. K.-L. Chan and S. Sharma, The Density Matrix                    P10014 (2007).
+     Renormalization Group in Quantum Chemistry, Annu.             [30] E. R. Davidson, The iterative calculation of a few of
+     Rev. Phys. Chem. 62, 465 (2011).                                   the lowest eigenvalues and corresponding eigenvectors of
+[13] S.-J. Ran, Encoding of matrix product states into quan-            large real-symmetric matrices, J. Comput. Phys. 17, 87
+     tum circuits of one- and two-qubit gates, Phys. Rev. A             (1975).
+     101, 032310 (2020).                                           [31] G. K.-L. Chan, A. Keselman, N. Nakatani, Z. Li, and
+[14] S. Lee, J. Lee, H. Zhai, Y. Tong, A. M. Dalzell, A. Ku-            S. R. White, Matrix product operators, matrix prod-
+     mar, P. Helms, J. Gray, Z.-H. Cui, W. Liu, M. Kasto-               uct states, and ab initio density matrix renormalization
+     ryano, R. Babbush, J. Preskill, D. R. Reichman, E. T.              group algorithms, J. Chem. Phys. 145, 014102 (2016).
+     Campbell, E. F. Valeev, L. Lin, and G. K.-L. Chan, Eval-      [32] S. Singh, R. N. C. Pfeifer, and G. Vidal, Tensor net-
+     uating the evidence for exponential quantum advantage              work decompositions in the presence of a global symme-
+     in ground-state quantum chemistry, Nat. Commun. 14,                try, Phys. Rev. A 82, 050301 (2010).
+     1952 (2023).                                                  [33] M. Fishman, S. R. White, and E. M. Stoudenmire, The
+[15] F. Verstraete and J. I. Cirac, Matrix product states rep-          ITensor Software Library for Tensor Network Calcula-
+     resent ground states faithfully, Phys. Rev. B 73, 094423           tions, SciPost Phys. Codebases , 4 (2022).
+     (2006).                                                       [34] J. Hauschild and F. Pollmann, Efficient numerical sim-
+[16] J. Eisert, M. Cramer, and M. B. Plenio, Colloquium:                ulations with Tensor Networks: Tensor Network Python
+     Area laws for the entanglement entropy, Rev. Mod. Phys.            (TeNPy), SciPost Phys. Lect. Notes , 5 (2018).
+     82, 277 (2010).                                               [35] L. Devos, M. Van Damme, and J. Haegeman, MPSKit
+[17] C. Xiang, W. Jia, W.-H. Fang, and Z. Li, Distributed               (2026), software, all versions; accessed 11 November
+     Multi-GPU Ab Initio Density Matrix Renormalization                 2026.
+     Group Algorithm with Applications to the P-Cluster of         [36] J. Gray, quimb: A python package for quantum informa-
+     Nitrogenase, J. Chem. Theory Comput. 20, 775 (2024).               tion and many-body calculations, J. Open Source Softw.
+[18] M. Ganahl, J. Beall, M. Hauru, A. G. Lewis, T. Wojno,              3, 819 (2018).
+     J. H. Yoo, Y. Zou, and G. Vidal, Density Matrix Renor-        [37] N. K. Shrivastava, envcheckpoint: exact low-memory
+     malization Group with Tensor Processing Units, PRX                 environments for DMRG/TDVP (2026), software and
+     Quantum 4, 010317 (2023).                                          benchmark archive, version v0.4.2.
+[19] A. Menczer and Ö. Legeza, Boosting the effective per-         [38] S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich, and
+     formance of massively parallel tensor network state                M. P. A. Fisher, Plaquette Ordered Phase and Quantum
+     algorithms on hybrid CPU-GPU based architectures                   Phase Diagram in the Spin-1/2 J1 -J2 Square Heisenberg
+     via non-Abelian symmetries (2023), arXiv:2309.16724                Model, Phys. Rev. Lett. 113, 027201 (2014).
+     [physics.comp-ph].                                            [39] Z. Zhu and S. R. White, Spin liquid phase of the S = 1/2
+                                                                        J1 -J2 Heisenberg model on the triangular lattice, Phys.
+
+=== PAGE 13 ===
+                                                                                                                            13
+
+     Rev. B 92, 041105 (2015).                                    [44] C. Hubig, J. Haegeman, and U. Schollwöck, Error es-
+[40] S. R. White, Density matrix renormalization group algo-           timates for extrapolations with matrix-product states,
+     rithms with a single center site, Phys. Rev. B 72, 180403         Phys. Rev. B 97, 045125 (2018).
+     (2005).                                                      [45] F. Verstraete, J. J. García-Ripoll, and J. I. Cirac, Ma-
+[41] C. Hubig, I. P. McCulloch, U. Schollwöck, and F. A.               trix Product Density Operators: Simulation of Finite-
+     Wolf, Strictly single-site DMRG algorithm with subspace           Temperature and Dissipative Systems, Phys. Rev. Lett.
+     expansion, Phys. Rev. B 91, 155115 (2015).                        93, 207204 (2004).
+[42] H. Zhai, H. R. Larsson, S. Lee, Z.-H. Cui, T. Zhu, C. Sun,   [46] S. R. White, Minimally Entangled Typical Quantum
+     L. Peng, R. Peng, K. Liao, J. Tölle, J. Yang, S. Li, and          States at Finite Temperature, Phys. Rev. Lett. 102,
+     G. K.-L. Chan, Block2: A comprehensive open source                190601 (2009).
+     framework to develop and apply state-of-the-art DMRG         [47] M. P. Zaletel, R. S. K. Mong, C. Karrasch, J. E. Moore,
+     algorithms in electronic structure and beyond, J. Chem.           and F. Pollmann, Time-evolving a matrix product state
+     Phys. 159, 234801 (2023).                                         with long-ranged interactions, Phys. Rev. B 91, 165112
+[43] S. R. White and A. L. Chernyshev, Néel Order in Square            (2015).
+     and Triangular Lattice Heisenberg Models, Phys. Rev.
+     Lett. 99, 127004 (2007).
+
+=== PAGE 14 ===
