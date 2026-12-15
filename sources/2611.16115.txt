@@ -1,0 +1,1579 @@
+=== PAGE 1 ===
+                                            Phase Interference and Transverse Catalysts Govern the Noise Fragility of Long-Range
+                                                                       Variational Quantum Circuits
+                                                                           Longhui Shen,1 Fangzhou Jin,1 Xiaoxia Yi,1 and Bin Guo2, ∗
+                                                                       1
+                                                                       Basic Science Department, Wuchang Shouyi College, Wuhan 430064, China
+                                                                  2
+                                                                      Department of Physics, Wuhan University of Technology, Wuhan 430070, China
+                                                                                              (Dated: November 13, 2026)
+                                                            Long-range entangling gates shorten variational state preparation, but they also accelerate operator
+                                                         spreading across the register, linking nonlocality to a presumed noise fragility. Here we show that
+                                                         the single-fault fragility F of a variational circuit is governed by how fault phases interfere on the
+                                                         target Hamiltonian, not by how far faults spread. For Heisenberg chains we prove that two faults
+                                                         with identical extensive support can incur either bounded or extensive energy damage, in the exact
+                                                         ratio N/2. A phase-matched longitudinal halo remains energetically dark until ignited by transverse
+                                                         catalysts that break a symmetry of the remote register, namely spatially nonuniform single-qubit
+arXiv:2611.16115v1 [quant-ph] 11 Nov 2026
+
+
+
+
+                                                         rotations or the pair-flip component of two-qubit XX/Y Y gates, whereas uniform rotations and
+                                                         magnetization-conserving exchange gates leave it strictly dark. In noisy training with full-width
+                                                         long-range ZZ gates, suppressing either catalyst alone leaves circuits trapped on an ignited plateau
+                                                         sustained by remote XY couplings, whereas suppressing both eliminates the plateau, achieves
+                                                         minimal fragility despite larger fault operators, and halves the dephasing error. Training is driven by
+                                                         a race between catalyst pruning and gradient force balance, as annealing the transverse catalysts out
+                                                         of trapped circuits rescues every trajectory while annealing the entire longitudinal sector does not.
+                                                         Combined with the gate-count exposure λ = pK, a single fragility measurement accurately predicts
+                                                         the noise-induced energy shift across circuit architectures and noise strengths, reducing ansatz design
+                                                         to a trade-off between coherent expressivity and gate count.
+
+
+                                                             I.       INTRODUCTION                            neighboring sites enter. Even for a fixed dynamics, light
+                                                                                                              cones defined through different norms and operational
+                                               Variational quantum algorithms prepare many-body               tasks can differ qualitatively [31], so a spreading metric
+                                            states with parameterized circuits [1–5] whose depth is           is not by itself a measure of physical damage. In digital
+                                            limited by gate noise [6–11]. Long-range interactions, na-        simulations and error mitigation, a propagated error need
+                                            tively available in trapped ions, Rydberg arrays, and pro-        not corrupt a local observable, because only Pauli strings
+                                            grammable simulators with power-law couplings r−α [12–            up to a relevant weight contribute [32, 33] and faults
+                                            17], shorten the depth needed to build extensive corre-           outside an observable’s effective light cone drop out [34].
+                                            lations [18–21]. On such platforms the speed at which             Complementary approaches based on noise-robust shallow
+                                            correlations and entanglement spread depends on the               shadows mitigate circuit-induced bias in the estimation
+                                            interaction exponent and can exceed the bounds of short-          of nonlocal quantum observables [35]. Variational op-
+                                            range systems [22–24], and variational optimization has           timization can moreover partly compensate systematic
+                                            been demonstrated directly on long-range spin models [25].        hardware errors [36] and can be combined with active
+                                            The same nonlocality, however, forfeits the geometric lo-         error minimization [37], and the noise resilience of vari-
+                                            cality that confines gate errors in short-range circuits. A       ational algorithms has been traced both to the classical
+                                            Pauli fault inserted early in a complete-graph circuit is         optimizer [38] and to the adaptation of the optimized pa-
+                                            conjugated by gates that touch all qubits, and standard           rameters to the noise [39]. In variational circuits, where
+                                            operator-spreading measures—the Pauli support Sop and             gate errors accumulate across the circuit volume to deform
+                                            radius Rop of the propagated fault—rapidly reach the              the cost landscape and induce noise-driven plateaus [40–
+                                            register size [26–30]. Since a spread fault overlaps with         44], our companion study of nearest-neighbor Heisenberg
+                                            bonds across the entire lattice, nonlocality is naturally         circuits [45] showed that confining the initial transverse
+                                            associated with heightened noise fragility.                       generator amplitudes keeps fault operators spatially local-
+                                               Whether rapid operator spreading actually translates           ized and avoids high-noise force-balance plateaus, whereas
+                                            into severe energetic degradation is, however, far from ob-       restricting the longitudinal angles or repeating layers is
+                                            vious. Standard spreading metrics such as Sop and Rop are         unnecessary. Long-range gates overturn the premise of
+                                            Frobenius-norm quantities that count every non-identity           that result because a fault can spread over the whole
+                                            Pauli component equally, remaining blind both to whether          register even when every transverse angle is small, so
+                                            a propagated fault commutes with the target Hamiltonian           whether operator spreading still controls the noise must
+                                            H and to the relative phases with which components on             be decided anew.
+                                                                                                                 To separate the hardware overhead of a nonlocal circuit
+                                                                                                              from the intrinsic sensitivity of its quantum state, the
+                                                                                                              noise-induced energy error can be organized by a single
+                                            ∗ binguo@whut.edu.cn
+                                                                                                              relation. When each of the K fault locations carries an
+
+=== PAGE 2 ===
+                                                                                                                             2
+
+error probability p and removes on average a fraction            for robust variational quantum circuit design.
+F of the coherent energy, independent faults [46, 47]
+compound into the noise-induced energy shift ∆noise ≃
+(|E0 |/|Eg |)(1 − e−λF ) with exposure λ = pK [45], which           II.    SINGLE-FAULT FRAGILITY LAW AND
+we derive in Eq. (7). While the hardware and gate count                     EXACT OPERATOR IDENTITIES
+set λ, the circuit parameters set the single-fault fragility F
+through the Heisenberg-picture propagation of individual                   A.   Circuit Model and Fragility Law
+Pauli faults [48, 49]. The question of long-range fragility
+therefore reduces to a question about F , asking how the           We consider N ∈ {4, 6, 8} qubits on a periodic ring with
+phases of many long-range gates interfere in the energy          cyclic distance rij = min(|i − j|, N − |i − j|) and target
+of an extensive fault, which gates activate a symmetry-          the nearest-neighbor (NN) Heisenberg antiferromagnet
+protected dark fault, and how these mechanisms organize
+                                                                                N
+noisy training.                                                                 X
+                                                                           H=         (Xj Xj+1 + Yj Yj+1 + Zj Zj+1 ) ,     (1)
+   Here we answer these questions for Hamiltonian-                              j=1
+variational circuits [50–53] on complete, hybrid, and
+nearest-neighbor interaction graphs targeting antiferro-         with exact ground-state energy Eg (Eg = −14.6044 at
+magnetic Heisenberg chains, combining exact operator             N = 8). Starting from |0⟩⊗N , each of L ∈ {4, 8}
+identities with exact noisy training. (i) A longitudinal         layers applies single-qubit rotations Rx and Rz on all
+ZZ halo is transparent to remote ZZ bonds and damages            sites, followed by two-qubit blocks Rxx , Ryy , and Rzz
+remote transverse bonds only through a signed graph-             on all N (N − 1)/2 pairs of the complete graph, where
+Laplacian phase mismatch, so that two faults with the            RP (θ) = exp(−iθP/2). Within each block, pairs are or-
+same extensive support Sop = (N +1)/2 cost O(1) or O(N )         dered by distance shell, rij = 1, . . . , N/2, and each shell
+energy, in the exact ratio N/2. (ii) A phase-matched dark        is decomposed greedilyQ into disjoint matchings. A final
+halo is ignited only by transverse catalysts that break a        Néel decoder D = j odd Rx (π) maps |0⟩⊗N onto the
+symmetry of the remote register, namely spatially nonuni-        reference Néel state, so that the variational gates act in
+form Rx rotations, whose exact finite-angle damage de-           a staggered logical frame. The complete-graph circuit
+pends on neighboring angle differences and reduces at            contains P = L[2N + 3N (N − 1)/2] parameters (P = 400
+small angles to the ordinary graph-Laplacian form, and           at N = 8, L = 4). Sparse architectures are analyzed in
+the pair-flip part of two-qubit XX/Y Y gates, whereas            Sec. V, and long-range Heisenberg targets in Appendix B.
+uniform rotations and the magnetization-conserving ex-              Every elementary gate, including the decoder, is fol-
+change part leave the halo dark. (iii) In trained circuits       lowed by an independent single-qubit Pauli channel on
+that keep every long-range ZZ gate at full width, either         each qubit it acts upon [40, 54, 55],
+catalyst alone holds the circuit on an ignited plateau,                                            X
+                                                                           E(ρ) = (1 − p)ρ + p              πQ QρQ,        (2)
+whereas suppressing both yields the lowest fragility with
+                                                                                                    Q∈{X,Y,Z}
+larger operators, keeps fault excitations at low energy, and
+halves the error under dephasing noise. (iv) Noisy train-
+                                                                       P
+                                                                 with     Q πQ = 1. The circuit contains K = L[2N +
+ing is a race between catalyst pruning and force balance         3N (N − 1)] + N/2 fault locations (K = 740 at N = 8,
+in which full-width remote XY gates are never pruned             L = 4), and we quantify the cumulative noise strength
+and keep circuits trapped, whereas circuits with weak            by the exposure λ = pK. With the noisy energy Ep =
+remote XY gates eventually accommodate full-width ro-            Tr[Hρp (θ)] and the noiseless energy E0 = ⟨ψ0 |H|ψ0 ⟩
+tations without pruning them; annealing the catalysts out        at the same parameters, the relative error ϵp = (Ep −
+of trapped circuits releases every seed, whereas annealing       Eg )/|Eg | splits as ϵp = ϵclean + ∆noise into the coherent
+up to all longitudinal angles does not. (v) A fragility          error ϵclean = (E0 − Eg )/|Eg | and the noise shift ∆noise =
+measured once predicts the noise shift across architec-          (Ep − E0 )/|Eg |.
+tures and noise strengths, and protected circuits of all            A single Pauli fault Q at location s is conjugated by
+architectures share the same fragility, so that the archi-       the remainder of the circuit, C>s , into the propagated
+tecture choice reduces to a quantitative trade-off between       operator Ws,Q = C>s Qs C>s   †
+                                                                                                  acting on |ψ0 ⟩ [33, 48, 49].
+coherent accuracy and gate count.                                Its energy damage is
+   The remainder of this paper is organized as follows. Sec-                              †
+tion II presents the circuit model, establishes the fragility               ∆Es,Q = ⟨ψ0 |Ws,Q HWs,Q |ψ0 ⟩ − E0 ,           (3)
+law, and formulates two theorems, whose proofs are pro-          which determines the first-order susceptibility and the
+vided in Appendix A. Section III validates the theoretical       single-fault fragility,
+predictions through a controlled catalyst experiment. Sec-
+                                                                                            K X
+tion IV examines the training dynamics and identifies the                                   X
+underlying mechanisms through causal interventions. Sec-                              χ=               πQ ∆Es,Q ,          (4)
+                                                                                            s=1 Q
+tion V investigates the scaling of noise exposure and its
+dependence on circuit architecture. Finally, Sec. VI sum-                                    χ
+                                                                                      F =          ,                       (5)
+marizes the main findings and discusses their implications                                  K|E0 |
+
+=== PAGE 3 ===
+                                                                                                                            3
+
+with Ep = E0 + pχ + O(p2 ) [46]. The fragility is the             support and the operator radius about the fault site i are
+mean fraction of the coherent energy that one fault re-                                 X
+moves, and ∆E = χ/K is the mean damage per fault.                                Sop =      wj = S⊥ + Sz ,              (11)
+Suppose that each fault contracts the coherent energy                                        j
+by the same fraction F toward its infinite-temperature                             2         1 X 2
+value Tr H/2N = 0, so that a run with n independent                               Rop =           r wj ,                 (12)
+                                                                                            Sop j ij
+faults [47] retains E0 (1 − F )n . Averaging over the bino-
+mially distributed number of faults at the K locations            where the transverse support S⊥ and the longitudinal
+gives                                                             support Sz collect the parts of wj with Pj ∈ {X, Y } and
+                                                                  Pj = Z, respectively. In a long-range circuit every two-
+              Ep ≃ E0 (1 − pF )K ≃ E0 e−λF ,               (6)    qubit block can spread a fault across the register, so Sop
+                                                                  and Rop grow rapidly. Whether this spreading raises F
+and hence the fragility law                                       is settled by the two exact results below.
+                             |E0 |
+                                   1 − e−λF ,
+                                           
+                ∆noise ≃                                   (7)
+                             |Eg |                                B.   Theorem 1: Phase Interference of a Longitudinal
+                                                                                         Halo
+which reproduces the first-order result Ep − E0 = pχ for
+λF ≪ 1. Because |E0 |/|Eg | = 1 − ϵclean , dividing out this        Consider an Xi fault propagated
+coherent prefactor defines the normalized noise shift                                           Q through a star of long-
+                                                                  range longitudinal gates Uz = j̸=i exp(−iφij Zi Zj /2) in
+                                                                  the logical frame. Because Zi Zj anticommutes with Xi ,
+             ˜ noise ≡ ∆noise |Eg | ≃ 1 − e−λF ,
+             ∆                                             (8)
+                              |E0 |                                         W = Uz Xi Uz†
+                                                                                Y
+which depends on the circuit only through the product                         =    (cos φij − i sin φij Zi Zj ) Xi .     (13)
+λF and reduces to ∆    ˜ noise ≃ λF for λF ≪ 1. Since                             j̸=i
+                           ˜ noise , well-trained circuits with
+ϵp = ϵclean + (1 − ϵclean )∆
+                                                                    Each remote site acquires a purely longitudinal weight
+ϵclean ≪ 1 obey ϵp ≃ ∆ ˜ noise . The single-fault erasure frac-
+                                                                  wj = sin2 φij , so that the transverse support stays at
+tion and its multiplicative compounding were introduced           S⊥ = 1 while the total support becomes extensive,
+for NN circuits in Ref. [45], where they reproduce exact                                   X
+density-matrix simulations at noise rates for which the                          Sop = 1 +     sin2 φij ≤ N.          (14)
+linear estimate overshoots. An exponential dependence                                            j̸=i
+of noisy expectation values on the expected number of
+faults likewise underlies exponential error extrapolation            This halo commutes with every remote longitudinal
+under Pauli noise [56]. Equation (7) separates what the           bond Zj Zk (j, k ≠ i). As long as no transverse rotation
+hardware controls, λ, from what the circuit controls, F ;         follows the star, it is therefore exactly transparent to the
+                                                                                                 rem
+Sec. V tests it across long-range and sparse architectures,       longitudinal part of H, ∆EZZ       ≡ 0.
+interventions, and noise strengths.                                  On remote transverse bonds the damage is instead
+   Two further diagnostics resolve the energetics of a prop-      set by phase interference. In the logical frame the Néel
+agated fault. On the exact ground manifold {|g⟩}, its             decoder introduces the sublattice signs sj = (−1)j and
+damage is the first frequency moment of the dynamical             the bond signs σjk = sj sk . Evaluating W † HW in the
+structure factor SW (ω) of Ws,Q [57],                             singlet ground state gives the exact remote transverse
+                                                                  damage
+                        X
+         ∆Eground =      (En − Eg ) |⟨n|Ws,Q |g⟩|2                                          4|Eg |
+                                                                                    rem
+                         n                                                        ∆E⊥   =          QH,i ,                (15)
+                        Z                                                                    3N
+                                                                                             X
+                    =        dω ω SW (ω),                  (9)                       QH,i =        sin2 ∆jk ,            (16)
+                                                                                                 ⟨j,k⟩̸∋i
+
+and its spectral weight in the upper half of the many-body        where the sum runs over the NN bonds not incident on
+spectrum defines the high-energy probability                      i and ∆jk = φij − σjk φik is the phase mismatch across
+                            X                                     the bond. At small angles the total mismatch reduces to
+               P↑ =                |⟨n|Ws,Q |g⟩|2 ,       (10)    a quadratic form,
+                      n: xn ≥1/2
+                                                                                                            (σ)
+                                                                                         QH,i ≃ φTi LH φi ,              (17)
+with the normalized excitation energy xn = (En −
+                                                                           (σ)
+Eg )/(Emax − Eg ). The geometric spreading
+                                         P of the fault           where LH = SLH S, with S = diag(sj ), is the bal-
+follows from its Pauli expansion W s,Q =    P cP P [26, 27].      anced signed Laplacian [58] built from the ordinary Lapla-
+With the site weight wj = P : Pj ̸=I |cP |2 , the operator
+                             P
+                                                                  cian LH of the remote target graph, whose kernel is
+
+=== PAGE 4 ===
+                                                                                                                                                                                                  4
+
+(a) 20                                                                                 (b)
+                      uniform 'ij = '             decoder-matched 'ij = sj '                    20         uniform 'ij = '
+                                                               rem
+                      random sign §'              remote ZZ: ¢EZZ  ´0                                      random sign §'
+                                                                                                           decoder-matched 'ij = sj '
+          15
+                                                                                                15
+¢E rem
+
+
+
+
+                                                                                        ¢Etot
+   ⟂
+
+
+
+
+          10
+
+                                                                                                10
+           5
+
+
+                                                                                                 5
+           0
+               0          ¼=8               ¼=4               3¼=8               ¼=2                 1.0    1.5         2.0        2.5         3.0               3.5            4.0        4.5
+                                             '                                                                                           Sop
+
+ (c)                                                                                   (d)
+           4       staggered sj "                                                                3         pair flip G ¡ , N = 8
+                   random sign §"                                                                          pair flip G ¡ , N = 6
+                   uniform "j = "                                                                          exchange G + , N = 6; 8
+           3                                                                                               CN ' 2 " 2
+                   exact finite-angle law                                                        2
+ ¢E rem
+
+
+
+
+                                                                                       ¢E rem
+                   leading order
+           2
+                                                                                                                                                               10 0
+
+
+
+
+                                                                                                                                                     ¢E rem
+                                                                                                 1                                                            10 ¡3
+           1
+                                                                                                                                                              10 ¡6
+                                                                                                                                                                      10 ¡6      10 ¡3     10 0
+                                                                                                                                                                              CN ' 2 " 2
+           0                                                                                     0
+            0.0           0.2               0.4               0.6               0.8               0.0       0.1          0.2             0.3             0.4                  0.5           0.6
+                                             "                                                                                            "
+
+FIG. 1. Exact identities for a propagated Xi fault on exact ground states of the Heisenberg ring. (a) Remote transverse
+              rem
+damage ∆E⊥        behind a ZZ star versus the star angle φ at N = 8 for uniform (φij = φ), random-sign (±φ, exact average
+over all 2N −1 sign patterns), and decoder-matched (φij = sj φ) phases; symbols are exact, lines Eq. (15). The dotted line is
+the remote ZZ-bond damage, identically zero. (b) Total fault damage ∆Etot , Eq. (19), versus the operator support Sop at
+N = 8 for 0 ≤ φ ≤ π/4; Sop , S⊥ , Sz , and Rop are identical for the three phase patterns at each φ. (c) Ignition of a dark halo
+(decoder-matched phases φij = sj φ, φ = 0.4, N = 6) by remote rotations Rx (εj ): remote damage ∆E rem versus the rotation
+amplitude ε (εj = sj ε, ±ε, or ε); solid curves are the exact finite-angle law Eqs. (23) and (24), dashed curves its leading order
+Eq. (25). Uniform rotations leave the halo dark. (d) Remote damage ∆E rem versus the angle ε = θ± of a two-qubit rotation
+e−iεG± on a remote pair after a dark star (φ = 0.4, physical frame): the exchange part G+ leaves the halo dark, the pair-flip
+part G− ignites it; dashed curves are CN φ2 ε2 , Eq. (27), with the independently computed coefficient CN of Eq. (28). Inset:
+exact pair-flip damage ∆E rem versus CN φ2 ε2 along φ = 0.4s, ε = 0.3s, s ∈ [0.025, 1]; the line has unit slope.
+
+
+the decoder-matched mode φij ∝ sj . Energetic dam-                                     halo, so the total damage of an arbitrary star is
+age is thus a gradient functional on the target graph,
+whereas the support of Eq. (14) is a magnitude functional.                                                                     4|Eg |         
+                                                                                                               ∆Etot =                2 + QH,i .                                           (19)
+For a smooth decoder-matched halo φij = sj f (rij ) with                                                                        3N
+f ∼ r−β , the sublattice sign cancels in ∆jk , which be-
+comes a finite difference of f . The site weight then decays                              The contrast is sharpest at φ = π/4. A uniform
+as r−2β , whereas the bond mismatch obeys the derivative                               (unif) star (φij = φ) and a decoder-matched (dm) star
+law                                                                                    (φij = sj φ) then share the same support Sop = (N + 1)/2,
+                                                                                       radius, and Pauli weights, yet give QH,i = N − 2 and
+                   sin2 ∆jk ≃ (∂r f )2 ∼ r−2(β+1) ,                            (18)    0, respectively. Their total damages, O(N ) versus O(1),
+                                                                                       differ for every even N ≥ 4 by the exact factor
+so the bond damage falls off two powers faster than the
+                                                                                                                 unif
+support, as Fig. 8 confirms. The two bonds incident on i                                                       ∆Etot     4|Eg |/3  N
+                                                                                                                      =           = .                                                      (20)
+are damaged exactly as by a bare Xi fault, whatever the                                                           dm
+                                                                                                               ∆Etot    8|Eg |/3N  2
+
+=== PAGE 5 ===
+                                                                                                                                5
+
+Figure 1(a,b) confirms Eqs. (13)–(16) and (19) against               and Ryy (θyy ) commute, and in the physical frame their
+exact diagonalization (maximum residual 9 × 10−15 at                 product factorizes exactly into an exchange and a pair-flip
+N = 8; 2×10−14 for N = 4–12). In the physical frame the              rotation,
+propagated decoder-matched star is W = e−isi φA Xi , gen-
+erated byPA = Zi Mrem , where the remote magnetization                              Rxx Ryy = e−i(θ+ G+ +θ− G− ) ,           (26)
+Mrem = j̸=i Zj commutes with every U(1)-symmetric                    with the generators G± = (Xj Xk ± Yj Yk )/2 and the
+remote bond. Independent random signs destroy this                   angles θ± = (θxx ±σjk θyy )/2. The exchange generator G+
+coherence and give exactly half of the uniform remote                conserves Mrem and hence commutes with the generator
+damage. The proofs of Eqs. (15), (18), and (19), together            A of the dark star, so that e−iθ+ G+ leaves the halo dark
+with further exact checks, are given in Appendix A.                  at any angle. The pair-flip generator G− changes Mrem
+                                                                     by ±4 and ignites the halo at the same mixed fourth order
+                                                                     as a nonuniform Rx ,
+  C.   Theorem 2: Catalytic Ignition by Transverse
+                      Gates                                                              ∆E rem ≃ CN φ2 θ−
+                                                                                                         2
+                                                                                                           ,                 (27)
+                                                                     whose coefficient is the remote spin stiffness of the gener-
+  A dark halo stays dark until noncommuting transverse
+                                                                     ator B = −i[G− , A] on the bare fault state |b⟩ = Xi |g⟩,
+gates convert its latent Z weight into transverse defects
+through the nested commutator      [Xj , [Zi Zj , Xi ]] = 4Yi Yj .                         1                 
+                             Q                                                      CN =     ⟨b| B, [Hrem , B] |b⟩.          (28)
+Single-qubit rotations V = j̸=i Rx (εj ) applied after the                                 2
+star rotate each remote Zj into cos εj Zj − sin εj Yj and
+                                                                        Exact diagonalization with the rotation e−iεG± applied
+thus convert a fraction sin2 εj of each remote longitudinal
+                                                                     to a remote pair, i.e., ε = θ± , confirms both statements
+weight into transverse weight,
+                                                                     in Fig. 1(d): the exchange damage vanishes to 4 × 10−15
+                          X                                          at N = 6 and 8, whereas the pair-flip damage approaches
+               S⊥ = 1 +       sin2 φij sin2 εj ,            (21)
+                                                                     CN φ2 ε2 (C6 = 84.67, C8 = 81.92) to a relative deviation
+                              j̸=i
+                       X                                             of 2 × 10−4 at small angles. A single Rxx (θ) gate already
+                Sz =          sin2 φij cos2 εj .             (22)    carries θ− = θ/2, and independently initialized θxx and
+                       j̸=i                                          θyy generically give θ− ̸= 0, so a full-width remote XY
+                                                                     channel is a catalyst even when the Rx angles are small.
+   For a dark star, φij = sj φ, the SU(2) isotropy of the            The derivations of Eqs. (21)–(28) are given in Appendix A.
+singlet ground state yields the remote damage—transverse                Theorems 1 and 2 thus assign definite roles to the circuit
+plus longitudinal—in closed form,                                    generators. Long-range Rzz gates build an extensive halo
+                       4|Eg | X                                      whose damage is fixed by phase interference and vanishes
+           ∆E rem =             1 − u2jk ,
+                                        
+                                                             (23)    for the decoder-matched phase pattern. Spatially nonuni-
+                        3N
+                                ⟨j,k⟩̸∋i                             form Rx rotations and the pair-flip part of remote Rxx Ryy
+               ujk = cos2 φ + sin2 φ cos(εj − εk ),          (24)    gates are catalysts that ignite it; uniform rotations and
+                                                                     the exchange part are not. Magnetization-conserving ex-
+which reproduces exact diagonalization to 2×10−14 across             change rotations are also the basic two-qubit elements
+φ, ε ∈ [0, 0.8], as Fig. 1(c) shows. At small angles, 1 −            of symmetry-preserving ansätze for the variational quan-
+u2jk ≃ φ2 (εj − εk )2 , and                                          tum eigensolver [59], so the dark channel coincides with
+                                                                     a standard symmetry-adapted gate set. These are exact
+                         4|Eg | 2 T                                  statements for one gate layer acting after a dark star. In
+               ∆E rem ≃        φ ε LH ε                              a multilayer circuit the rotation axes are scrambled by in-
+                          3N
+                         φ2                                          terleaved, generically nonuniform Rz angles, and XX and
+                       =    ⟨[Bε , [Hrem , Bε ]]⟩,           (25)    Y Y gates act in separate blocks, so any finite-amplitude
+                          2
+              P                                                      Rx or remote XX/Y Y gate is a potential catalyst and
+where Bε = j̸=i εj Yj in the physical frame and Hrem                 the symmetry criterion becomes a condition on gate am-
+collects the bonds not touching i. Ignition is the transverse        plitudes. Because either catalyst can ignite the halo—a
+dual of Theorem 1: it is governed by the gradient of                 logical OR—a circuit is protected by construction only
+the rotation angles on the target graph, with the same               when both are weak; whether a catalyst that is present
+prefactor 4|Eg |/3N as in Eq. (15). Uniform rotations                actually ignites the faults of a trained circuit is decided
+lie in the kernel of LH —Bε is then proportional to the              by training, as Sec. IV shows.
+total remote spin and commutes with Hrem —so the halo
+stays dark at any angle. Staggered rotations εj = sj ε
+excite the q = π spin-flip sector, ∆E rem ≃ cξ φ2 ε2 with            III.    DAMAGE DECOUPLING AND DEPHASING
+cξ = 16(N − 2)|Eg |/3N (39.86 at N = 6), and random                         SELECTIVITY IN TRAINED CIRCUITS
+signs give half of this value.
+   The same symmetry criterion classifies the two-qubit                We test these theoretical predictions in a controlled
+catalysts. On a remote pair (j, k) the gates Rxx (θxx )              catalyst experiment summarized in Table I, drawing all
+
+=== PAGE 6 ===
+                                                                                                                                 6
+
+                                                                             20
+TABLE I. Initialization arms. Widths are envelope prefactors;                         protected         full width
+Wrz = π throughout. Upper block: flat-envelope design                                 small remote XY   power-law arms
+(all Rzz gates and the r = 1 XX/Y Y gates at width π).                                small Rx          single faults
+Lower block: power-law family, Eqs. (29) and (30), bare with                 15
+αc = βc = 0.5 unless stated; the Kac arm uses W = π(1−1/N )
+in both two-qubit channels with row normalization, the short-
+
+
+
+
+                                                                  ¢Eground
+range arm αc = βc = 3.
+Arm                Wrx Wxy (r = 1) Wxy (r ≥ 2)         Wzz                   10
+
+Flat-envelope design
+Full                π         π                 π        π
+Small Rx           0.2        π                 π        π                    5
+Small remote XY π             π                0.2       π
+Protected          0.2        π                0.2       π
+Power-law family
+Full              π                   π                  π                    0
+                                                                                  1       2         3      4         5   6   7
+Small Rx         0.2                  π                  π
+Small XY          π                  0.2                 π                                                Sop
+Small Rx +XY     0.2                 0.2                 π
+Kac               π               π(1 − N1 )         π(1 − N1 )   FIG. 2. Support–damage decoupling in the flat-envelope design
+Short-range       π                   π                  π        (N = 8, L = 4, λ = 1.0275, t = 600; medians of five seeds,
+                                                                  114 stratified fault locations). Ground-state damage ∆Eground
+                                                                  versus operator support Sop for individual faults and Pauli
+initial angles as θg = bg ξg with independent ξg ∼ U [−1, 1].     types (dots) and arm medians (large filled symbols) of the
+Narrow initial-angle distributions are known to mitigate          four arms, namely protected (small Rx and small remote XY ),
+vanishing gradients in deep circuits [60]; here, by contrast,     small remote XY , small Rx , and full. Open gray symbols are
+                                                                  the six power-law arms of Table II, and the dotted line marks
+the widths are restricted selectively by generator type. In
+                                                                  ∆Eground = 4.6.
+the flat-envelope design, every Rz gate, every Rzz gate
+at all distances, and the NN (r = 1) Rxx and Ryy gates
+are initialized at full width b = π. Only the two potential
+catalysts are varied by setting the single-qubit width Wrx        with Adam [62] (learning rate 0.03) for up to 1200 up-
+                    rem
+and the width Wxy        of the long-range (r ≥ 2) Rxx and        dates. The flat-envelope design comprises 20 trajectories
+Ryy gates to either π or 0.2 (here “remote” denotes long-         across five seeds per arm; combined with the power-law
+range circuit gates with r ≥ 2, whereas in Theorems 1             family, the architectural comparisons, and the causal in-
+and 2 it denotes target bonds not incident on the fault           terventions of Secs. IV and V, the full data set spans 1378
+site). This choice of a confined width 0.2 alongside full-        trajectories with five seeds per condition unless noted,
+width, layer-independent longitudinal angles follows the          from which we report seed medians and interquartile
+hierarchical ablation of Ref. [45], where bounding only           ranges (IQRs). To track the single-fault susceptibility χ
+the initial transverse generators to [−0.2, 0.2] sufficed for     efficiently, we use a stratified estimator that draws two
+low-fragility training of NN circuits. All four flat-envelope     fault locations from each stratum—defined by layer, gate
+arms therefore retain the full long-range longitudinal halo       type, distance shell, and decoder—and weights them by
+and differ solely in which transverse catalysts start small.      the stratum size, sampling 114 of the 740 locations at
+To connect these controlled arms to broader distance-             N = 8 and L = 4. Benchmarked against an exact evalua-
+dependent ansätze, we also examine a power-law family            tion over all K = 411 fault locations across 311 snapshots
+with envelopes                                                    at N = 6, this stratified sample reproduces χ to within a
+                                    −αc
+                                                                  median error of 0.6% (maximum 3.4%) and is used for all
+                  bxy
+                   ij = Wxy c(αc ) rij ,                  (29)    operator and spectral diagnostics. Finally, to probe Pauli-
+                  bzz               −βc                           channel selectivity without altering the learned state, we
+                   ij = Wzz c(βc ) rij ,                  (30)
+                                                                  replay the trained circuit parameters unchanged under
+in Peither bare (c = 1) or row-normalized Kac [61] (c =           XY -biased (πX = πY = 0.45), Z-biased (πZ = 0.8), and
+2/ j̸=i rij−a
+              ) form. The six resulting power-law arms are        pure-dephasing (πZ = 1) channels at the same gate error
+listed in the lower half of Table I, and their dependence         rate p.
+on the interaction exponents and normalization protocols             As shown in Fig. 2 and Table II, at the common com-
+is detailed in Appendix B.                                        parison time t = 600 the four arms of the flat-envelope
+   Unless stated otherwise, circuits are trained under de-        design separate in direct agreement with the logical OR
+polarizing noise (πQ = 1/3) at fixed exposure λ = 1.0275,         predicted by Theorem 2. The full arm is strongly ig-
+corresponding to p = 1.39×10−3 at N = 8 and L = 4. We             nited with F = 0.86, and suppressing only one of the
+simulate the noisy density matrices and noiseless states          two catalysts fails to protect the circuit within this train-
+exactly and optimize the parameters using exact gradients         ing budget. Specifically, both the small Rx arm, which
+
+=== PAGE 7 ===
+                                                                                                                                                                  7
+
+(a) 100                                                                               (b)
+                                                                                            60
+
+        80
+                                                                                            50
+                                                                                                        power-law benchmark arms
+        60
+                                                                                            40
+ C(x)
+
+
+
+
+                                                                                      ²p
+        40                                                                                  30
+                                          P " (upper half)
+                                                    protected: 2.2%
+        20                                          small remote XY: 44.7%                  20                                                      12.1 pp
+                                                    small Rx : 42.9%
+                                                    full width: 59.8%
+         0                                                                                  10
+          0.0       0.2       0.4             0.6            0.8           1.0                    0.1             1/3                       0.8             1
+                                     x                                                                                        ¼Z
+
+FIG. 3. Fault spectra and dephasing selectivity in the flat-envelope design (circuits and colors as in Fig. 2). (a) Cumulative
+spectral weight C(x), in percent, of Ws,Q |g⟩ in the eigenstates |n⟩ of H with reduced excitation energy (En −Eg )/(Emax −Eg ) ≤ x,
+averaged over faults and seeds; the shaded upper half x ≥ 1/2 defines P↑ , whose values are listed in the legend. (b) Noisy error
+ϵp , in percent, of the trained circuits replayed under Pauli channels at the training p, versus the Z fraction πZ of the channel,
+Eq. (2); gray lines are the power-law arms, and the arrow marks the 12.1 pp drop of the protected arm from depolarizing
+(πZ = 1/3) to pure dephasing (πZ = 1).
+
+
+TABLE II. Single-fault diagnostics of trained circuits at N = 8, L = 4, λ = 1.0275, t = 600 (medians over seeds, computed
+independently for each column; flat-envelope design five seeds, power-law family seeds 0–1). Supports, ∆Eground , and P↑ are
+stratified averages over fault locations and Pauli types; FZ is the pure-Z fragility. The column Eq. (7) gives the predicted noise
+shift (for the power-law rows with |E0 | ≃ |Eg |), followed by the measured noise shift, the noisy error under depolarizing and
+pure-dephasing noise, and the corresponding ground-state fidelities ⟨g|ρp |g⟩. P↑ and the last six columns are in percent.
+Arm                   Sop     S⊥         Sz          ∆Eground        P↑           F          FZ         Eq. (7)    ∆noise    ϵdepol
+                                                                                                                              p        ϵZ
+                                                                                                                                        p         F depol       FZ
+ Flat-envelope design
+Protected            3.367   2.111   1.187              4.56        2.21         0.307      0.150        26.9       26.4     26.76    14.68        44.4         64.9
+Small remote XY      4.172   2.746   1.454             10.55       44.73         0.720      0.681        50.9       50.3     53.27    51.54        36.7         37.0
+Small Rx             4.386   2.904   1.399             10.45       42.90         0.714      0.678        51.8       51.8     52.34    50.29        36.6         38.6
+Full                 5.117   3.439   1.672             12.60       59.85         0.860      0.876        57.6       57.8     59.53    59.85        35.9         35.8
+ Power-law family
+Short-range          2.160   1.406   0.753              4.58        2.36         0.294      0.306        26.1       25.4     26.29    26.57        43.9         43.5
+Kac                  2.150   1.438   0.712             4.64        2.78          0.292      0.319        25.9       25.0     26.30    27.44        43.4         41.5
+Small Rx +XY         2.995   1.862   1.132              4.50        2.31         0.290      0.153        25.8       25.2     26.01    14.89        43.8         64.5
+Small XY             3.059   1.919   1.140             4.52        2.57          0.291      0.173        25.9       25.4     26.39    16.21        43.8         61.7
+Small Rx             4.418   2.933   1.485             10.91       47.16         0.745      0.721        53.5       53.2     53.49    52.28        36.4         37.9
+Full                 5.223   3.499   1.723             12.79       61.53         0.875      0.885        59.3       58.1     59.87    59.88        35.7         35.9
+
+
+
+retains full-width remote XY gates, and the small re-                              fragility is therefore governed by the presence of trans-
+mote XY arm, which retains full-width Rx rotations,                                verse catalysts rather than by operator size. Over longer
+remain ignited at F = 0.71–0.72 with ground-state dam-                             training budgets the two single-catalyst arms eventually
+age ∆Eground ≃ 10.5 and operator support Sop = 4.2–4.4.                            diverge in their behavior, an asymmetry that we trace to
+By contrast, suppressing both catalysts simultaneously                             the optimization dynamics in Sec. IV.
+reduces the fragility to F = 0.31 and lowers the ground-
+                                                                                      This decoupling between operator support and ener-
+state damage to ∆Eground = 4.56. This matches the
+                                                                                   getic damage is mirrored in the many-body fault spectra
+damage floor of the protected power-law arms (4.50–4.64),
+                                                                                   shown in Fig. 3(a). In the protected arm, 97.8% of the
+even though the flat-envelope protected arm carries an
+                                                                                   spectral weight of Ws,Q |g⟩ remains confined to the lower
+extensive longitudinal halo of Sz = 1.19 and a total sup-
+                                                                                   half of the spectrum (P↑ = 2.2%), matching the pro-
+port of Sop = 3.37 that is 57% larger than in the Kac
+                                                                                   tected power-law arms (P↑ = 2.3–2.8%). When either
+and short-range arms (Sop ≃ 2.15). Across all protected
+                                                                                   transverse catalyst is left at full width, however, 43–45%
+circuits in both initialization families, Sop varies widely
+                                                                                   of the spectral weight is pumped into the upper half of
+from 2.15 to 3.37 while the energetic damage remains
+                                                                                   the spectrum, rising to 60% in the full arm. Protected
+constant to within 3%, as shown in Fig. 2. Energetic
+                                                                                   faults thus generate only low-energy excitations, whereas
+
+=== PAGE 8 ===
+                                                                                                                                                8
+
+(a) 70                                    (b)                                                 (c) 70
+                 Wxy = 0:2     N=8                  10 2                     full width                           I: immune
+                 Wxy = 1       N=6                                           small Rx +XY                         II: spike and heal
+      60                                            10   1
+                                                                                                        60        III: trapped
+                 Wxy = ¼                                                                                          L=4
+                                                                                                                  L=8
+      50                                            10 0                                                50
+
+
+
+
+                                                                                                noise
+                                                                                              ¢ final
+                                          ²clean
+ ²p
+
+
+
+
+                                                        ¡1
+                                                   10                                                                   ng
+      40                                                                                                40           ali
+                                                                                                                   he
+                                                   10 ¡2                                                      no
+      30                                                                                                30
+                                                   10 ¡3
+      20                                                                                                20
+                                                   10 ¡4
+           0.2                 1     ¼                       0   50   100      150      200                  30            40      50     60   70
+                             Wrx                                       t                                                        ¢ peak
+                                                                                                                                  noise
+
+
+FIG. 4. Ignition crossover in the power-law family. (a) Noisy error ϵp at t = 600 versus the single-qubit width Wrx for three
+transverse widths Wxy (bare, αc = βc = 0.5, λ = 1.0275; medians of five seeds) at N = 8 (filled, solid) and N = 6 (open,
+dashed). (b) Noiseless control at N = 6 and p = 0, showing the coherent error ϵclean versus training update t for the full and
+small Rx +XY arms (medians and IQRs of 20 seeds); the dotted line marks ϵclean = 5%. (c) Final noise shift ∆final  noise versus
+transient peak ∆peak
+                  noise of all 145 noisy N = 8 trajectories of the power-law family (L = 4 circles, L = 8 squares; λ = 1.0275
+and fixed-p runs at λ = 1.85), classified as immune (∆peak                                peak          final
+                                                         noise < 40%), spike-and-heal (∆noise ≥ 40%, ∆noise < 35%), or trapped
+(∆final
+   noise ≥ 35%); the dashed   diagonal marks no healing.  Errors and noise shifts are given in percent.
+
+
+catalytically ignited faults populate high-energy spin-flip           and 4.87, close to the bare single-site damage 8|Eg |/3N
+states. Crucially, these single-fault diagnostics quantita-           given by Eq. (19) with QH,i = 0. This early-layer ab-
+tively determine the macroscopic noise shift of the full              sorption halves the pure-dephasing fragility to FZ = 0.15,
+multi-fault circuit. Evaluating Eq. (7) with the measured             compared with the bare value 8/3N = 1/3 retained by
+fragility F reproduces the exact noise shift ∆noise across            the Kac and short-range arms, and substituting FZ into
+all 40 flat-envelope snapshots at t = 600 and 1200 to                 Eq. (7) predicts the pure-dephasing errors across all arms
+within 1.0 pp (median residual 0.27 pp), and across the               to within 1.5 pp.
+power-law arms to within 1.2 pp.
+   Retaining a full-width long-range longitudinal halo is
+not merely harmless under depolarizing noise, but ac-                       IV. OPTIMIZATION DYNAMICS OF THE
+tively advantageous when dephasing dominates [63]. As                       CATALYST-PRUNING RACE AND CAUSAL
+Fig. 3(b) shows, replaying the protected flat-envelope cir-                              RESCUE
+cuit under Pauli channels of increasing Z bias reduces the
+relative error ϵp from 26.8% under depolarizing noise to                 Figure 4(a) maps how ignition in the power-law fam-
+14.7% under pure dephasing, while boosting the ground-                ily depends on the initial catalyst widths. When the
+state fidelity from 44.4% to 64.9%. The power-law family              two-qubit transverse envelope is confined to Wxy = 0.2,
+exhibits the same splitting among circuits that share iden-           increasing the single-qubit width Wrx fifteenfold leaves
+tical depolarizing errors, as the halo-carrying small XY              the noisy error nearly unchanged at 26–27%. At inter-
+and small Rx +XY arms drop to ϵp = 16.2% and 14.9%                    mediate width Wxy = 1, the circuit remains protected
+under pure dephasing, whereas the Kac and short-range                 at Wrx = 0.2 (26.9%) but jumps by 28 pp to 55% for
+arms, which suppress the longitudinal halo alongside the              Wrx ≥ 1, whereas at Wxy = π the two-qubit channel
+transverse catalysts, remain near 27.4% and 26.6%. Ig-                alone suffices to ignite the circuit, reaching 53.4% already
+nited circuits, by contrast, remain near ϵp ≃ 50–60%                  at Wrx = 0.2 in agreement with the pair-flip mechanism
+regardless of the noise bias. This channel selectivity orig-          below Eq. (26). This high error in ignited circuits does
+inates directly from the commutation structure of the                 not stem from a trainability bottleneck of the noiseless
+circuit. Because a phase-flip fault Zi commutes with ev-              landscape [40, 64–69]. In noiseless controls at p = 0,
+ery Rz and Rzz gate, the longitudinal halo cannot spread              the full arm reaches the exact ground state to machine
+it unless a noncommuting transverse gate first converts it            precision and is in fact the fastest to cross ϵclean ≤ 5%, re-
+into X or Y components. Consequently, early Zi faults                 quiring only 26–28 updates compared with 30–34 updates
+that encounter only weak transverse catalysts nearly com-             for the small Rx +XY arm across 20 seeds, as Fig. 4(b)
+mute backward to the +1 eigenstate |0⟩⊗N of Zi and                    shows. Ignition is therefore an emergent property of the
+are largely absorbed at minimal energetic cost. In the                noisy cost landscape [41, 42], and strategies designed to
+protected arm, Z faults occurring in the first two layers             improve noiseless trainability, such as layerwise training
+incur a mean damage of only 0.19–0.28, whereas those                  of parameter subsets [70], address a different bottleneck
+occurring in the final layer or in the decoder incur 5.4              from the catalyst selection studied here.
+
+=== PAGE 9 ===
+                                                                                                                                         9
+
+(a)          70                                                      (b)
+                                                                             10 0
+             60
+
+
+             50                                                             10 ¡1
+ ¢ noise
+
+
+
+
+                                                                                                      protected (small Rx + remote XY)
+
+
+
+
+                                                                     µrms
+             40                                                             10 ¡2
+
+
+
+
+                                                                      x
+                                                                                                      small remote XY only
+                                                                                 ¡3                   small Rx only
+             30                                                             10
+                                                                                                      full width
+
+             20                                                             10 ¡4
+
+
+             10                                                             10 ¡5
+                   0   200   400   600      800      1000     1200                    0   200   400   600          800       1000    1200
+                                    t                                                                  t
+
+(c)                                                                  (d)     10 0
+
+
+            10 0
+
+
+                                                                            10 ¡1
+           10 ¡1
+µrms
+ XY
+
+
+
+
+                                                                      ∙
+
+           10 ¡2
+                                                                            10 ¡2
+
+
+           10 ¡3
+                   0   200   400   600      800      1000     1200                    0   200   400   600          800       1000    1200
+                                    t                                                                  t
+
+FIG. 5. The catalyst-pruning race in the flat-envelope design (N = 8, L = 4, λ = 1.0275). All panels are plotted versus the
+training update t. (a) Noise shift ∆noise , in percent, showing individual seeds (thin lines) and five-seed medians (thick lines). (b)
+                              x                                                          XY
+Root-mean-square Rx angle θrms     and (c) root-mean-square remote XX/Y Y angle θrms         on the antipodal shell r = 4 (medians).
+(d) Force-balance index κ (median over seeds, 9-point running median). The legend in (b) applies to all panels.
+
+
+   Tracking the transient peak of the noise shift ∆peak noise          tected arm, Figs. 5(b) and 5(c) show that Adam drives
+alongside its final value ∆final
+                              noise organizes all 145 noisy            the Rx angles below 10−5 within 175 updates, while the
+N = 8 trajectories of the power-law family into the three              remote XX/Y Y angles briefly grow to 0.28 before being
+dynamical regimes shown in Fig. 4(c). Immune trajec-                   pruned to 0.09 by t = 300 and 0.05 by t = 1200. The
+tories (33 runs) never ignite and settle directly onto the             noise spike in Fig. 5(a) collapses within the same window,
+protected floor at ∆final
+                      noise ≃ 25%. Spike-and-heal trajecto-            as all five seeds cross ϵp = 30% between updates 213
+ries (38 runs) initially surge to ∆peak
+                                     noise = 40–62% before
+                                                                       and 318 and settle at ∆final
+                                                                                                  noise = 25.3–27.2%. In the full
+self-healing onto the same floor, whereas trapped trajecto-            arm, neither catalyst is pruned, with both remaining at
+ries (74 runs) heal by less than 15 pp and remain stranded             root-mean-square (rms) angles near 1.8, and no seed heals
+at ∆final
+      noise = 37–59%. Neither the initial angle statistics
+                                                                       within 1200 updates (ϵp = 56–59%). Between these two
+nor the height of the early noise spike determines whether             extremes, the single-catalyst arms reveal a pronounced
+an ignited trajectory heals or stalls; instead, the outcome            dynamical asymmetry between the two catalysts. In the
+is governed by the microscopic gate dynamics, and right                small Rx arm, the Rx angles are pruned as rapidly as in
+at the ignition boundary with matched initial second mo-               the protected arm, yet the full-width remote XX/Y Y
+ments, trajectories split stochastically between the healed            angles are never pruned, maintaining an rms value of
+and trapped basins independently of the range exponent,                ≃ 1.9 at r = 4 and a pair-flip angle of |θ− |rms = 1.3–1.5
+as Fig. 10 in Appendix B shows.                                        at t = 1200 across every seed. Consequently, all five seeds
+   Figure 5 resolves these gate dynamics catalyst by cat-              remain trapped at t = 600, and four of five stay above
+alyst in the flat-envelope design. All four arms initially             38% at t = 1200. In the small remote XY arm, where
+spike to ∆peak                                                         the remote XY angles remain small (0.11 → 0.40), three
+            noise = 54–61% as the full-width NN gates and
+the long-range halo scramble the input state. In the pro-              of five seeds still reside on the plateau at t = 600, but
+
+=== PAGE 10 ===
+                                                                                                                                    10
+
+(a)                                                                        angles whose mean conversion fraction sin2 εj in Eq. (21)
+          80                                                               is 0.32–0.57 at t = 1200, comparable to the trapped seed
+                                                                           (0.43) and the full arm (0.45–0.64), while the long-range
+                                                                           ZZ halo likewise retains its full width (rms angle 1.9–2.1).
+          60
+                                                                           The same behavior appears in the power-law family, where
+ ²p
+
+
+
+
+                          before intervention                              the Kac and short-range arms retain full-width Rx angles
+                          free continuation
+          40
+                          anneal remote ZZ (80)                            (rms ≃ 1.8 and sin2 εj ≃ 0.55 at t = 600) yet achieve
+                          anneal all Rz +ZZ (144)                          the protected fragility F = 0.29 listed in Table II. When
+                          anneal Rx +remote XX=YY (192)                    remote XY couplings are weak, a multilayer circuit can
+          20
+                0                      400                 800      1200   therefore absorb finite single-qubit rotations through its
+                                                 t                         remaining gates and recover low fragility without pruning
+                                                                           them. Full-width remote XY gates, by contrast, drive
+(b) 40                                                                     nonlocal pair-flip transitions (Theorem 2) that the re-
+                                                                           maining gates fail to compensate in four of five seeds
+                                                                           and that the optimizer fails to prune, forming the rigid
+          30
+                                                                           barrier that stalls training. Suppressing the initial Rx
+                                                                           rotations alongside the remote XY gates eliminates the
+ ²clean
+
+
+
+
+          20                                                               long metastable plateau and brings every seed to the
+                                                                           protected floor within 318 updates.
+          10                                                                  To understand why catalyst pruning stalls, we de-
+                                                                           compose the total gradient into the coherent force
+           0                                                               gclean = ∇E0 and the noise force gδ = ∇(Ep − E0 ).
+                0                      400                 800      1200   As shown in Fig. 5(d), the force-balance index κ =
+                                                 t                         ∥gclean + gδ ∥/(∥gclean ∥ + ∥gδ ∥) drops to 0.06–0.13 across
+                                                                           all four arms after roughly 150 updates, with the cosine
+(c) 1.0                                                                    of the relative angle reaching cos ϕ = −0.98 to −0.99.
+                                                                           Because every stationary point of the noisy cost away
+          0.8
+                                                                           from the noiseless ground state satisfies gclean ≃ −gδ ,
+          0.6
+                                                                           force balance characterizes all late-time plateaus and is
+ F, FZ
+
+
+
+
+                          F                                                not by itself the cause of trapping; the same first-order
+                          FZ
+          0.4                                                              cancellation governs high-noise plateaus in NN circuits
+                                                                           when updates remain confined to a manifold of constant
+                      protected arms
+          0.2                                                              ϵclean [45]. On the plateau neither gradient component
+                                                                           vanishes (∥gclean ∥ ≃ ∥gδ ∥ ≃ 0.03–0.05), so a finite co-
+          0.0                                                              herent force is locked against an opposing noise force
+                    600                 800               1000   1200
+                                                 t                         gδ ≃ ∇ |E0 |(1 − e−λF ) , the gradient of the noise shift in
+                                                                           Eq. (7), which is driven by ∇F . What distinguishes the
+                                                                           regimes is the fragility at which this cancellation sets in.
+FIG. 6. Causal rescue of trapped circuits (power-law full arm,
+N = 8, L = 4, λ = 1.0275, five seeds). From the parameters at
+                                                                           A trajectory that attains force balance after pruning the
+t = 600 (gray curve showing the common trajectory before the               catalysts or rendering them harmless settles at F ≃ 0.3,
+intervention), training continues freely or with an annealed box           whereas one that reaches force balance while active cata-
+constraint |θg | ≤ |θg (600)| max[0, 1 − (t − 600)/200] applied            lysts persist locks in F ≃ 0.7–0.9 and subsequently drifts
+to all Rx angles and the XX/Y Y angles with r ≥ 2 (192                     only slowly. Noisy training is thus a race between catalyst
+parameters), the ZZ angles with r ≥ 2 (80), or all Rz and                  removal and gradient force balance. The power-law family
+ZZ angles (144); the number of annealed parameters is given                exhibits the same race, as the antipodal XX/Y Y angles
+in parentheses and the shaded interval marks the annealing                 in its healing Kac arm shrink from 0.30 to 0.06–0.08 pre-
+window. (a) Noisy error ϵp and (b) coherent error ϵclean , in              cisely while the noise spike collapses between updates 250
+percent, versus training update t (medians and IQRs); the                  and 450, whereas in its trapped full arm both catalysts
+legend in (a) applies to all panels. (c) Stratified fragility F
+                                                                           remain frozen near their initial values.
+(filled, solid) and its pure-Z component FZ (open, dashed);
+the horizontal band marks the protected arms of Table II.                     This race picture yields a direct causal prediction that
+                                                                           removing the transverse catalysts from a trapped circuit
+                                                                           should release the trajectory, whereas removing longitudi-
+                                                                           nal angles should not, regardless of the perturbation size.
+four of five escape by t = 1200 via abrupt drops at seed-                  We test this prediction in Fig. 6 on the trapped power-law
+dependent times (t = 370, 634, 954, and 1187) to reach                     full arm. Starting from the trained parameters at t = 600
+the protected floor with F = 0.29–0.34. Notably, these                     with the Adam moments restored, we continue training
+escapes do not occur by pruning the remaining catalyst.                    for 600 updates while linearly annealing a selected param-
+The escaped circuits retain O(1), spatially nonuniform Rx                  eter subset to zero over 200 updates. Because the circuit
+
+=== PAGE 11 ===
+                                                                                                                                   11
+
+architecture, fault locations, and gate error rate p remain
+                                                               TABLE III. Architecture comparison (L = 4, 1200 updates,
+unchanged, the intervention removes gate angles rather
+                                                               medians of five seeds). K is the number of fault locations (for
+than noise channels and allows the trajectory to depart        N = 6/N = 8) and F the stratified fragility at t = 1200; at
+from the constant-ϵclean manifold.                             N = 6 the complete-graph fixed-p and fixed-λ runs coincide.
+   Annealing the transverse catalysts, comprising all Rx       Errors in percent.
+angles and the remote XX/Y Y angles (192 parameters),
+                                                                                          fixed p = 0.0025        fixed λ = 1.0275
+initially raises the coherent error to ϵclean ≃ 30% near the
+end of the annealing window while the optimizer reroutes       Architecture        K     ϵN
+                                                                                          p
+                                                                                            =6   ϵN
+                                                                                                  p
+                                                                                                    =8   F N =8   ϵN
+                                                                                                                   p
+                                                                                                                     =6   ϵN
+                                                                                                                           p
+                                                                                                                             =8 F N =8
+
+the state through the remaining gates. Within about 120        Complete, full   411/740 38.44 74.30      0.716    38.44 57.25   0.816
+updates after the window closes, the circuit heals com-        Complete, small 411/740 32.62 41.03       0.283    32.62 26.02   0.290
+pletely. By t = 1200 the noisy error drops to 29.6% (IQR       Hybrid, full     267/420 24.17 60.65      0.779    39.50 28.77   0.332
+                                                               Hybrid, small Rx 267/420 24.01 28.16      0.301    34.11 27.65   0.308
+29.2–31.8%) compared with 57.3% under free continua-           NN, full         195/260 18.50 19.85      0.302    34.05 28.06   0.281
+tion, representing an improvement of 22.6–28.2 pp across       NN, small Rx     195/260 18.06 19.42      0.330    34.29 28.08   0.284
+every seed in Fig. 6(a), while the fragility plunges from
+F = 0.87 to 0.33 (FZ = 0.88 → 0.20) onto the protected
+band of Fig. 6(c). By contrast, annealing the remote ZZ        fixed exposure λ, protected circuits improve with increas-
+angles (80 parameters) strips away the entire long-range       ing N (ϵp = 44.4 → 32.7 → 26.1%), whereas the full arm
+halo but leaves the fragility at F = 0.83 and alters the       degrades to 59.8%. At fixed gate error rate p = 0.0025,
+final error by only −0.2 to +2.9 pp. Even annealing all        however, the quadratic gate count K ∝ N 2 L of the com-
+144 longitudinal angles (Rz and ZZ across all distances),      plete graph raises the total exposure from λ = 0.45 to
+which inflicts a stronger coherent perturbation than the       1.85, causing even the protected arms to grow in error
+catalyst anneal with ϵclean peaking at 33% and settling        from 22.8% to 41.1%. Once the energetic damage per
+at 15%, leaves the circuit ignited at F = 0.86 and raises      fault is bounded, the total gate count becomes the sole
+the final noisy error to 65.0% (64.6–65.0%). Successful        remaining driver of error growth.
+rescue therefore depends neither on the number of an-             To test this gate-count dependence directly, we prune
+nealed parameters nor on the magnitude of the coherent         remote two-qubit gates at the architectural level. Unlike
+perturbation; suppressing the transverse catalysts suf-        adaptive schemes that remove or add parameters and
+fices to release trapped circuits, whereas removing up to      gates during optimization [71, 72], this pruning fixes the
+the entire longitudinal sector does not. These interven-       connectivity, and hence the set of fault locations, before
+tions also confirm that trapping is not a failure of circuit   training. In hybrid circuits, the XX and Y Y gates are
+expressibility or of the optimizer itself, since once the      restricted to NN pairs while Rzz continues to act across
+transverse catalysts are removed, the same Adam dynam-         the complete graph; in NN circuits, all three two-qubit
+ics that stalled for 600 updates readily locates a protected   channels are restricted to NN pairs [50, 51]. Leaving all
+solution.                                                      other circuit elements unchanged reduces the number of
+                                                               fault locations K at N = 8 from 740 in the complete
+                                                               graph to 420 in the hybrid architecture and 260 in the
+         V. EXPOSURE SCALING AND                               NN architecture. We train each architecture in both a
+         ARCHITECTURAL TRADE-OFFS                              full and a small Rx (Wrx = 0.2) configuration at fixed
+                                                               p = 0.0025 and at fixed λ = 1.0275, alongside noiseless
+   The fragility law separates the two distinct ways in        controls at p = 0, and summarize the results in Table III.
+which a long-range circuit can degrade with system                Across all of these runs, a single quantitative relation
+size. At fixed exposure, the mean single-fault damage          holds. Evaluating Eq. (7) with the fragility F measured
+of the protected arms remains size independent, with           at the end of each trajectory reproduces the exact noise
+∆E = 4.70 → 4.34 → 4.20 for the small Rx +XY arm               shift across all 195 noisy runs spanning the architectural
+as N = 4 → 6 → 8 and 4.2–4.6 across the remaining              comparisons, the causal interventions, and the phase-
+protected arms. Consequently, the fragility scales as F ∝      structured initialization tests (λ = 0.49–1.85), yielding a
+1/N and, as shown in Fig. 7(a), the product N F stays          median residual of 0.30 pp and a maximum of 1.85 pp in
+near 2.33 (within 2.10–2.45) across all accessible register    Fig. 7(d). In an even stricter test with frozen parameters,
+sizes. In ignited arms, by contrast, the single-fault dam-     we take the trained power-law full and small Rx +XY
+age grows rapidly with N (∆E = 4.60 → 7.08 → 12.55             circuits at t = 600, evaluate F once on the noiseless state
+and N F = 2.30 → 3.81 → 7.00 for the full arm), revealing      over all 740 fault locations, and replay those fixed param-
+that catalytic ignition converts a fault whose damage is       eters across four noise strengths from λ = 0.25 to 1.85.
+bounded by a few local bonds into one whose damage             This single fragility measurement predicts the multi-fault
+scales with the system volume. Although three register         noise shift at every noise level to within 0.93 pp (median
+sizes do not fix asymptotic scaling exponents, they clearly    residual 0.07 pp) over a regime in which ∆noise spans from
+separate bounded from growing energetic damage. This           7% to 79% (diamonds). Moreover, all protected circuits
+distinction produces the opposite size trends under the        converge to nearly the same fragility, F = 0.28–0.33 at
+two natural scaling conventions shown in Fig. 7(b). At         N = 8 and 0.39–0.42 at N = 6, regardless of whether
+
+=== PAGE 12 ===
+                                                                                                                                                                                                             12
+
+(a)                                                                                           (b) 80
+                 Small Rx +XY          Kac                                                                                               fixed ¸ = 1:0275
+       7
+                 Small XY              Small Rx                                                                                          fixed p = 0:0025
+                 Short-range           Full
+                                                                                                                         70
+       6
+                                                                                                                         60
+       5
+ NF
+
+
+
+
+                                                                                                                         50
+
+
+
+
+                                                                                                  ²p
+       4
+                                                                                                                         40
+
+       3                                                                                                                 30
+
+       2                                                                NF ' 2:33
+                                                                                                                         20
+
+           4                                   6                                    8                                                4                                  6                               8
+                                              N                                                                                                                        N
+
+(c) 90                                                                                        (d)
+                 complete        full width                                                                              80              architectures (110)
+                 hybrid          small Wrx                                                                                               catalyst annealing (15)
+      80                                                                                                                 70
+                 NN
+
+
+
+
+                                                                                              ~ noise = ¢ noise jEg j=jE0 j
+                                                                                                                                         initializations (70)
+      70                                                                                                                                 frozen full, ¸ = 0:25¡1:85
+                                                                                                                         60
+                                                                                                                                         frozen small Rx +XY
+      60                                                                                                                 50
+ ²p
+
+
+
+
+      50                                                                                                                 40
+      40                                                                                                                 30                                                                      1 ¡ e ¡¸F
+
+      30                                                                                                                 20
+                                                                                              ¢
+
+
+
+                                                   1 ¡ e ¡0:30¸
+      20                                                                                                                 10
+                                                                                                                                                                      195 runs; median jresidualj 0.30 pp
+      10                                                                                                                      0
+           0.6       0.8        1.0      1.2        1.4           1.6       1.8         2.0                                    0.0       0.2    0.4     0.6     0.8         1.0   1.2     1.4     1.6        1.8
+                                              ¸                                                                                                                       ¸F
+
+FIG. 7. Exposure scaling, architectures, and closure of the fragility law. (a) N F versus register size N for the six power-law
+arms at fixed λ = 1.0275, L = 4, t = 600 (seeds 0–1); the legend in (a) applies to (a) and (b), and the gray line marks N F ≃ 2.33.
+(b) Noisy error ϵp versus N for four power-law arms at fixed λ = 1.0275 (filled, solid) and at fixed p = 0.0025 (open, dashed;
+λ = 0.45, 1.03, 1.85); medians of five seeds at t = 600. (c) Noisy error ϵp at t = 1200, N = 8, versus exposure λ = pK for
+complete, hybrid (NN XX/Y Y , complete-graph ZZ), and NN circuits in full and small Rx versions (for the complete graph
+also Wxy = 0.2), trained at fixed p = 0.0025 (λ = 1.85, 1.05, 0.65) and at fixed λ = 1.0275 (vertical line); large symbols are
+medians, small dots individual seeds, and the dotted curve is the normalized fragility law of Eq. (8) with F = 0.30, 1 − e−0.30λ ,
+which approximates ϵp for ϵclean ≪ 1. (d) Normalized noise shift ∆ ˜ noise of Eq. (8) versus λF for the 195 noisy trajectories of the
+architecture, intervention, and initialization tests (dots; F measured at the end of each run) and for frozen trained parameters
+replayed at λ = 0.25, 0.5, 1.03, and 1.85 (diamonds; medians of five seeds, F from all 740 fault locations); the solid curve is
+Eq. (8). Errors and normalized noise shifts are given in percent.
+
+
+long-range gates are present. Crucially, this universal low                                       of five seeds at fixed p (F ≃ 0.8, ϵp ≃ 61%) and in one
+fragility is actively selected by the noisy cost function                                         of five seeds at fixed λ, shifting the five-seed median in
+rather than built into the circuit topology, since the same                                       Table III from the ignited branch (60.7%) to the healed
+hybrid and NN architectures trained without noise (p = 0)                                         branch (28.8%). Weakening the single-qubit Rx catalyst
+achieve ϵclean = 0.2–1.3% (10.9% for the full hybrid cir-                                         protects the hybrid architecture across every seed. By
+cuit) but end up 1.4–3 times more fragile (F = 0.45–0.47                                          eliminating the remote XY catalysts by construction and
+for NN and 0.87 for hybrid at N = 8), consistent with                                             confining Rx , the protected hybrid circuit retains the en-
+the pruning race of Sec. IV.                                                                      tire long-range longitudinal halo at minimal fragility while
+   Comparing the three architectures also isolates the two                                        cutting the number of fault locations by 43% relative to
+structural ingredients of Theorem 2. Full NN circuits                                             the complete graph.
+retain large transverse gates but lack a long-range longi-                                           Because all protected circuits share a common fragility,
+tudinal halo and therefore never ignite (F ≤ 0.32 across                                          Eq. (7) reduces the choice of circuit architecture to a
+all seeds). Hybrid circuits, which add a complete-graph                                           quantitative trade-off between coherent expressivity and
+ZZ halo to the same NN transverse gates, ignite in three                                          gate count. At fixed gate error rate p, the gate count dom-
+
+=== PAGE 13 ===
+                                                                                                                            13
+
+inates the total error shown in Fig. 7(c), where at N = 8        gles on the target graph or by the pair-flip component of
+the NN circuits reach ϵp = 19.4–19.9%, the small Rx              remote two-qubit XX and Y Y gates, whereas spatially
+hybrid circuit reaches 28.2%, and the protected complete-        uniform rotations and magnetization-conserving exchange
+graph arm reaches 41.0% at exposures λ = 0.65, 1.05,             gates leave the halo strictly dark. This protection is
+and 1.85, respectively. All of these low-fragility medi-         intrinsic to the circuit and differs from symmetry verifi-
+ans, together with those trained at fixed λ, lie within          cation, which detects symmetry-breaking errors through
+2.2 pp of the normalized fragility law of Eq. (8) with           additional measurements and postselection [73].
+F = 0.30, 1 − e−0.30λ , as expected from ϵp ≃ ∆    ˜ noise for      In multilayer circuits, these microscopic rules trans-
+ϵclean ≪ 1. At fixed exposure λ, by contrast, the architec-      late into a condition on whether the transverse catalysts
+tural ordering reverses, and the protected complete-graph        survive noisy optimization. When all nonlocal ZZ gates
+circuit performs best (26.0% versus 27.7–28.1%) because          are initialized at full width, suppressing only one of the
+its long-range gates achieve a lower coherent error at           two catalysts leaves the circuit stranded on a high-error
+equal noise budget (ϵclean = 0.7% versus 1.6–4.4%). Once         plateau. Full-width remote XY couplings act as a rigid
+the transverse catalysts are suppressed, long-range ZZ           barrier that gradient descent fails to prune, whereas full-
+gates thus do not inflate the intrinsic fragility F and          width single-qubit rotations are eventually absorbed by
+instead purchase coherent accuracy per unit exposure,            the remaining circuit gates once remote XY couplings are
+paying off at fixed p whenever the coherent error they           weak. Suppressing both catalysts at initialization elimi-
+eliminate exceeds the gate-count noise they introduce.           nates this long-lived metastable plateau and brings the
+With F ≃ 0.30, Eq. (8) implies that adding ∆K fault              circuit rapidly to the protected fragility floor. In this pro-
+locations at gate error p raises the normalized noise shift      tected regime, the circuit tolerates larger fault operators,
+by e−λF − e−(λ+p∆K)F , which predicts a 9.3 pp increase          confines fault excitations predominantly to the lower half
+when moving from the NN (K = 260) to the hybrid                  of the many-body spectrum, and cuts the energy error in
+(K = 420) circuit at p = 0.0025, closely matching the            half under pure dephasing because early phase-flip faults
+measured 8.6 pp difference between the median ∆     ˜ noise of   nearly commute backward through the longitudinal halo
+the small Rx hybrid and the NN circuits. For the NN              to stabilize the initial state. Trajectory-resolved dynamics
+target Hamiltonian studied here, the NN ansatz already           and causal interventions confirm that noisy training is a
+reaches ϵclean ≤ 0.3%, leaving no room for coherent gains        race between catalyst removal and gradient force balance.
+to offset the extra gate noise; long-range target Hamiltoni-     Annealing the transverse catalysts out of trapped circuits
+ans and depth-limited regimes, where short-range circuits        releases every trajectory onto the protected floor, whereas
+cannot reach low ϵclean , are where this balance can tip in      annealing remote or even all longitudinal angles never
+favor of nonlocal gates. Across all of these regimes, the        restores trainability.
+trained fragility is governed by catalyst suppression and           These results establish three practical principles for de-
+gate count rather than by static phase patterns imposed          signing nonlocal variational circuits. First, initialization
+on the initial ZZ angles, as demonstrated in Appendix C.         should suppress both transverse catalysts while retaining
+                                                                 the longitudinal halo. Keeping single-qubit Rx rotations
+                                                                 and the pair-flip component of remote XX and Y Y gates
+     VI.    DISCUSSION AND CONCLUSIONS                           weak on top of full-width nonlocal ZZ gates prevents
+                                                                 persistent catalytic trapping and rapidly heals the ini-
+   Separating the noise-induced energy shift of a varia-         tial noise spike, whereas suppressing only one catalyst
+tional circuit into the hardware exposure λ = pK and the         risks prolonged plateau trapping and stripping away the
+single-fault fragility F isolates the gate-count overhead        longitudinal halo forfeits dephasing protection without
+of a nonlocal ansatz from the intrinsic sensitivity of the       lowering depolarizing fragility. Second, circuit connectiv-
+quantum state it prepares. Within the Heisenberg cir-            ity should be budgeted by weighing coherent energy gain
+cuits studied here, we have shown that F is governed by          against gate-count exposure. Because protected circuits
+phase interference and symmetry breaking on the target           on complete, hybrid, and nearest-neighbor graphs all con-
+Hamiltonian rather than by the spatial extent of propa-          verge to nearly the same fragility, measuring F in Eq. (7)
+gated fault operators. At the single-fault level, operator       accurately predicts the noise shift across architectures
+support weights all Pauli components equally, whereas            and noise levels, pricing every additional fault location.
+energetic damage is a phase-difference functional on the         At fixed gate error rate p, deploying nonlocal ZZ gates is
+target graph. Because a longitudinal ZZ halo commutes            advantageous whenever the coherent error they eliminate
+with remote longitudinal bonds and its remote damage             exceeds this exposure penalty, which makes the hybrid
+vanishes on the kernel of the signed graph Laplacian, two        architecture without remote XY gates a natural compro-
+faults with the same extensive support can incur either          mise that preserves the longitudinal halo at a reduced
+bounded O(1) or extensive O(N ) energy damage, in the            gate count. Third, reaching this low-fragility manifold
+exact ratio N/2 of Eq. (20). A phase-matched halo re-            requires training directly under the noisy cost function,
+mains energetically dark until subsequent transverse gates       as neither noiseless optimization nor the static decoder-
+break a symmetry of the remote register. Its damage is           matched phase initialization of Appendix C guides deep
+driven by the gradient of the single-qubit rotation an-          circuits into the protected basin.
+
+=== PAGE 14 ===
+                                                                                                                                                                 14
+
+   Our numerical demonstrations rely on exact density-         (a)
+matrix simulations of up to N = 8 qubits under local                         10 ¡1
+Pauli channels and exact gradients, and our architectural
+comparisons focus primarily on a nearest-neighbor target                                                                               r ¡2¯
+Hamiltonian where a short-range ansatz already achieves                      10 ¡3
+high coherent accuracy. Determining how the balance
+
+
+
+
+                                                                sin 2 ¢ jk
+between coherent expressivity and gate exposure tips for                     10 ¡5
+nonlocal target Hamiltonians in larger registers or under
+                                                                                                                                       r ¡2(¯ + 1)
+strict depth constraints, where symmetry and locality
+                                                                             10 ¡7
+already limit the expressivity of shallow ansätze [74], is                                uniform 'ij = f(rij )
+the most direct question for future study. Combining                                       random sign §f(rij )
+the single-fault fragility framework and catalyst diagnos-                   10 ¡9         decoder-matched sj f(rij )
+tics with tensor-network [75] or Pauli-propagation meth-
+ods [48, 49, 76–78], alongside finite-shot gradient estima-                      10 0                              10 1                                  10 2
+tion [79–81] and spatially correlated hardware noise [82],                                                                r
+will allow these mechanisms to be tested at the scales of
+current quantum processors.                                    (b)
+                                                                              10 2
+
+
+
+Appendix A: Proofs of the Exact Fault Identities and                          10 1
+              the Continuum Limit
+                                                                                                                                 uniform 'ij = f(rij )
+
+
+
+                                                                 QH; i
+                                                                                                                                 random sign §f(rij )
+                                                                              10 0
+   This appendix proves Theorems 1 and 2 of Sec. II,                                                                             decoder-matched sj f(rij )
+reports the exact numerical checks, and derives the con-
+                                                                                                                                 exact diagonalization
+tinuum derivative law.
+                                                                             10 ¡1                                               Sop ¡ 1 (all three fields)
+Q Remote bonds in Theorem 1. The Néel decoder D =
+   j odd Rx (π) maps Yj → −Yj and Zj → −Zj on the odd
+sites, so that a physical transverse bond Xj Xk + Yj Yk                      10 ¡2
+becomes, in the logical frame,                                                              10 1                              10 2                              10 3
+                                                                                                                      N
+                       ⊥
+                                           
+                hjk = Jjk Xj Xk + σjk Yj Yk ,      (A1)
+                                                               FIG. 8. Derivative law for decoder-matched phase fields. (a)
+                                     ⊥
+with σjk = sj sk , sj = (−1)j , and Jjk = 1 on NN bonds.       Remote bond mismatch sin2 ∆jk , with ∆jk = φij − σjk φik ,
+For a remote bond (j, k =  ̸ i), only the star factors at      proportional to the bond damage by Eq. (15), versus the
+m = j, k fail to commute with hjk . Since hjk connects         distance r of the bond from the fault, for f (r) = 0.5 r−1
+only basis states with Zk = −σjk Zj , conjugation by W =       (β = 1) at N = 400, where the three fields have identical Sop ;
+Uz Xi Uz† gives                                                dotted lines are the support scaling r−2β and the derivative
+                                                               law r−2(β+1) of Eq. (18). (b) Total remote phase mismatch
+                                                               QH,i versus register size N for β = 0.25; lines are Eq. (16),
+              W † hjk W = cos(2∆jk ) hjk                       circles exact diagonalization, and the dash-dotted line the
+                          + sin(2∆jk ) Jjk ,            (A2)   common support Sop − 1 of all three fields, which grows as
+                                                               N 1/2 .
+with ∆jk = φij − σjk φik and the Zi -dressed spin current
+Jjk = ihjk Zi Zj . Being Hermitian and purely imagi-             Incident bonds and Eq. (19). For the two bonds (i, k)
+nary in the Z basis, Jjk has vanishing expectation value       incident on the fault site, Uz commutes with Zi Zk , so
+in any state with real Z-basis amplitudes, such as the
+nondegenerate singlet ground state of Eq. (1). With                                     W † Zi Zk W = Xi Zi Zk Xi = −Zi Zk ,                                (A4)
+cos(2∆jk ) − 1 = −2 sin2 ∆jk and |⟨hjk ⟩| = 2|Eg |/3N on       exactly as for a bare Xi fault. On the transverse
+every NN bond,                                                 part, conjugation by W multiplies the flip-flop opera-
+                          X                                    tor Xi Xk − Yi Yk produced by Xi by a Z-diagonal phase
+              rem
+            ∆E⊥   =2                |⟨hjk ⟩| sin2 ∆jk          operator Φ({Zm }). Because
+                                                                                      P Xi Xk − Yi Yk changes the to-
+                         ⟨j,k⟩̸∋i                              tal magnetization M = m Zm by ±4 while Φ conserves
+                        4|Eg |                                 it, the singlet (M = 0) ground state gives, for any halo
+                    =          QH,i ,                   (A3)   phases including Φ = I,
+                         3N
+                                                                                           ⟨g|(Xi Xk − Yi Yk ) Φ|g⟩ = 0.                                    (A5)
+which is Eq. (15). Remote ZZ bonds commute with the
+diagonal star and with Xi , which gives the longitudinal         The two incident bonds therefore contribute 2 ×
+transparency.                                                  4|Eg |/3N whatever the star, which together with Eq. (A3)
+
+=== PAGE 15 ===
+                                                                                                                                                     15
+
+(a)                                                      (b)                                                   (c)
+                                            ¯c                                           bare, full width                       Small Rx +XY   Long ZZ
+      45                                  0.25       2         45                        row (Kac)                   45         Short-range    Full
+                                          0.5        3                                                                          Kac
+                                          1
+      40                                                       40                                                    40
+ ²p
+
+
+
+
+                                                         ²p
+
+
+
+
+                                                                                                               ²p
+      35                                                       35                                                    35
+
+
+      30                                                       30                                                    30
+
+           0.25        0.5            1          2   3              0.25    0.5      1        2         4                 1.5                    3
+                                 ®c                                               ®c = ¯c                                              ®H
+
+FIG. 9. Robustness of the power-law family at N = 6, L = 4, p = 0.0025, t = 600; all panels show the noisy error ϵp , in percent,
+on a common vertical scale. (a) ϵp of bare full circuits versus the transverse exponent αc for five longitudinal exponents βc (seed
+medians). (b) Bare full versus row-normalized (Kac) circuits as a function of αc = βc ; shading shows the IQR over five seeds.
+(c) ϵp versus the exponent αH of long-range Heisenberg targets for five initialization arms.
+
+
+gives Eq. (19). Exact diagonalization of the periodic ring                          1. Subtracting the unperturbed bond energy −|Eg |/N
+for N = 4–12, for uniform and decoder-matched stars at                              gives the damage per remote bond
+φ = π/8 and π/4 and for four sets of independent ran-
+dom phases φij ∈ [−π, π) per size, confirms Eq. (19) to                                                         |Eg |            |Eg |
+                                                                                                    δEjk = −          Tr RjT Rk +
+1.9 × 10−14 . At φ = π/4 both stars have Sop = (N + 1)/2                                                         3N                N
+and the damage ratio equals the value N/2 of Eq. (20) to                                                      4|Eg |       2
+                                                                                                                             
+                                                                                                            =         1 − ujk ;                  (A10)
+machine precision, e.g., 28.733 versus 4.789 at N = 12.                                                        3N
+Q Single-qubit catalysts in Theorem 2. Applying V =                                 summing over remote bonds yields Eq. (23). At small
+   j̸=i Rx (εj ) after the star rotates each remote Zj into                         angles, 1 − u2jk ≃ φ2 (εj − εk )2 gives the Laplacian form of
+cos εj Zj −sin εj Yj , which gives the exact weight conversion
+of Eqs. (21) and (22); exact diagonalization confirms both                          Eq. (25). The same leading term follows from expanding
+to 8×10−15 . For a dark star, φij = sj φ, the decoder signs                         the halo generator, rotated by V , to second order in φ,
+of halo and rotation cancel in the physical frame (s2j = 1).                        which yields the double commutator in the second line of
+Within each eigenspace Zi = τ = ±1, the remote factors                              Eq. (25). This remote spin stiffness differs from the first
+of the propagated fault become single-site unitaries                                frequency moment of the transverse dynamical structure
+                                                                                  factor [57] only by the two bonds incident on i. Both
+                wj (τ ) = exp −iτ si φ (n̂j · σj ) ,     (A6)                       forms reproduce the exact coefficient cξ = 39.86 at N = 6.
+                                                                                       Two-qubit catalysts in Theorem 2. In the logical frame
+i.e., rotations by 2φ about n̂j = (0, − sin εj , cos εj ) with                      the gates on a remote pair are Rxx (θxx ) = e−iθxx Xj Xk /2
+3 × 3 rotation matrices Rj (τ ). Factors on other sites and                         and Ryy (θyy ) = e−iθyy Yj Yk /2 ; they commute because
+the fault Xi commute with a remote bond and cancel, so                              Xj Xk and Yj Yk commute, and the decoder maps Yj Yk →
+that within each sector                                                             σjk Yj Yk . Writing Xj Xk = G+ +G− and Yj Yk = G+ −G−
+                                                                                    with G± = 12 (Xj Xk ± Yj Yk ), which commute with each
+                             X
+           W † (σj · σk )W =     RjT Rk αβ σjα σkβ .
+                                       
+                                                          (A7)
+                                          αβ                                        other, gives Eq. (26). In the physical frame the prop-
+                                                                                    agated dark star is W = e−isi φA Xi with A = Zi Mrem ;
+  In the singlet ground state, correlators of an odd number                         below, the sign si is absorbed into φ. In terms of spin
+of spin operators vanish, so the projector onto Zi = τ                              ladder operators,
+contributes only its identity part, and two-site correlators
+on NN bonds are isotropic,                                                                                  G+ = σj+ σk− + σj− σk+ ,             (A11)
+
+                  ⟨σjα σkβ ⟩ =
+                                 δαβ
+                                     ⟨σj · σk ⟩ = −δαβ
+                                                       |Eg |
+                                                             .             (A8)                             G− = σj+ σk+ + σj− σk− .             (A12)
+                                  3                     3N
+                                                                                      G+ conserves Zj + Zk , so [G+ , A] = 0, and a rotation
+   The bond energy is thus −(|Eg |/3N ) Tr(RjT Rk ). The                            e−iεG+ before and after the star cancels against itself on
+relative rotation wj† wk has the scalar part                                        the remote register,
+
+     ujk = 12 Tr wj† wk = cos2 φ + sin2 φ n̂j · n̂k ,                                               e−iεG+ e−iφA Xi eiεG+ = e−iφA Xi .
+                       
+                                                      (A9)                                                                                       (A13)
+
+independent of τ , which is Eq. (24) with n̂j · n̂k = cos(εj −                        The exchange part therefore leaves the dark halo exactly
+εk ), and its rotation matrix has trace Tr(RjT Rk ) = 4u2jk −                       dark. G− changes Zj + Zk by ±4 and does not commute
+
+=== PAGE 16 ===
+                                                                                                                                                    16
+
+(a)                                                                  (b)
+                                                                                                       healed (8)            late escape (1)
+      70
+                                                                                    70                 trapped (6)           Wxy = 0:2 (15)
+
+
+      60
+                                                                                    60
+
+
+
+
+                                                                     ²p (t = 600)
+      50
+                                                                                    50
+ ²p
+
+
+
+
+      40                                                                            40
+
+
+      30                                                                            30
+
+
+      20                                                                            20
+           0      100      200     300      400       500      600                         0.5                         1.5                     3
+                                     t                                                                                 ®c
+
+FIG. 10. Bimodal splitting at the ignition boundary (N = 8, L = 4, λ = 1.0275, q2 normalization). (a) Noisy error ϵp , in
+percent, versus training update t for the 15 trajectories at Wxy = 1 (Q2 = 2/3, Wrx = π, αc ∈ {0.5, 1.5, 3}, five seeds each),
+colored by outcome; gray lines are the 15 trajectories at Wxy = 0.2 (Q2 = 0.027). (b) Noisy error ϵp (t = 600), in percent, versus
+the range exponent αc ; the legend gives the number of trajectories in each class and applies to both panels.
+
+
+with A. Expanding the conjugated fault to second order                        Appendix B: Robustness and Ignition Boundary
+in φ and ε gives the mixed fourth-order damage CN φ2 ε2                            Statistics of the Power-Law Family
+of Eq. (27), with the coefficient CN of Eq. (28), which we
+evaluate independently of the finite-angle result. For the              Exponents and normalization. For bare full circuits
+pair (j, k) = (1, 3) with i = 0, exact diagonalization gives         at N = 6 the error is maximal in the nonlocal regime,
+C6 = 84.67 and C8 = 81.92; the exact damage approaches               ϵp = 43.8% at αc = βc = 0.5, and lies between 32.7%
+CN φ2 ε2 to a relative deviation of 2 × 10−4 along φ = 0.4s,         and 38.8% elsewhere, as Fig. 9(a) shows. Row (Kac)
+ε = 0.3s as s → 0, and is 0.869 at N = 8, φ = 0.4, ε = 0.3,          normalization removes the peak: along αc = βc ∈ [0.25, 4]
+whereas the exchange damage stays below 4 × 10−15 for                it keeps ϵp = 32.6–33.7%, and Fig. 9(b) shows that the
+all angles, as Fig. 1(d) shows.                                      two protocols converge for αc ≥ 3. A third normalization,
+                                                                     q2 , with
+   Continuum derivative law. Figure 8 evaluates Eq. (16)
+for three phase fields of identical magnitude |φij | =                                    h .X
+                                                                                                    −2a
+                                                                                                        i1/2
+                −β                                                                     c= 2        rij       ,           (B1)
+f (rij ) = 0.5 rij , which therefore have identical Sop , S⊥ ,
+                                                                                                                j̸=i
+Sz , Rop , and second moments. Because σjk = −1 on the
+NN chain, the phases of uniform and random-sign fields               fixes the expected second moment of the initial angles per
+add across a bond, and the bond mismatch decays as                   site independently of the exponent,
+f 2 ∼ r−2β . For the decoder-matched field φij = sj f (rij )
+the sublattice sign cancels and the mismatch becomes a
+                                                                                                        X
+                                                                                                                   2         2W 2
+                                                                                                 Q2 =           E θij =           .                (B2)
+finite difference,                                                                                                            3
+                                                                                                         j̸=i
+
+
+                                                                      With 20 seeds, the bare full circuit reaches 40.1%
+           ∆jk = sj f (rij ) − f (rik ) ≃ ±sj ∂r f,         (A14)    (36.5%) at 600 (1200) updates, whereas q2 or row nor-
+                                                                     malization of the transverse channel alone gives 36.8%
+                                                                     (35.4%) and 36.1% (35.3%), and q2 normalization of both
+which gives the derivative law of Eq. (18), so the bond              channels 38.4% (36.5%). Normalizing the transverse chan-
+damage decays two powers faster than the support, as                 nel is thus at least as effective as normalizing both, in
+Fig. 8(a) shows; fits for 10 ≤ r ≤ 150 give the exponents            line with the benign role of the longitudinal channel.
+−2.00 and −4.00 at β = 1, −0.99 and −3.00 at β = 0.5,                   Long-range targets. For the long-range Heisenberg tar-
+and −4.00 and −6.00 at β = 2. Even for the strongly                  gets
+nonlocal envelope β = 0.25, whose support grows as                                     X                            
+Sop − 1 ∝ N 1/2 , the remote mismatch of the decoder-                          HαH =       Jij Xi Xj + Yi Yj + Zi Zj ,    (B3)
+                                                                                                 i<j
+matched halo saturates at QH,i ≃ 0.02, whereas uniform
+and random-sign halos of identical support grow without                                            −αH
+                                                                                                2 rij
+bound in Fig. 8(b). Exact diagonalization reproduces the                                 Jij = P      −αH ,                                        (B4)
+summed mismatch for N ≤ 12 to 10−14 .                                                           k̸=i rik
+
+=== PAGE 17 ===
+                                                                                                                                         17
+
+(a)                                                                            at 48.5% after 1200 updates, whereas the opposite arm
+                        0.5                                                    (long ZZ: αc = 3, βc = 0.5) heals by 19.5 pp to 41.7%;
+                                                                               at L = 4 the ordering is the same. At N = 6 (rmax = 3)
+  ±¢E ground (t = 0)
+
+
+                                                                               the asymmetry is not resolved: the 20-seed medians show
+                        0.0                                                    the N = 8 ordering at p = 0.001 (long XY 20.1% versus
+                                                                               long ZZ 17.5%) but are indistinguishable at p = 0.0025
+                                                                               (34.8% versus 34.1%), because at this size all 25 bare
+                       ¡0.5                                                    full conditions of Fig. 9(a,b) complete their spike-and-
+                                                    uniform ¡ random           heal cycle within the budget (peak 51.9–60.9%, healing
+                                                    decoder-matched ¡ random
+                                                                               19.6–26.2 pp).
+(b)                                                                               Boundary statistics. At matched Q2 the range expo-
+                          2                                                    nent has no resolvable effect, and Fig. 10 shows that
+                                                                               the outcome at the ignition boundary is stochastic. At
+                          1                                                    Wxy = 0.2 all 15 trajectories (αc ∈ {0.5, 1.5, 3}) collapse
+                                                                               onto ϵp = 26.1–27.5%. At Wxy = 1 all 15 first rise to a
+    noise
+ ±¢ peak
+
+
+
+
+                          0                                                    common peak, ∆peaknoise = 46.5–54.1%; eight then self-heal
+                                                                               to ϵp = 26.6–32.5%, with seven of them crossing 30%
+                        ¡1                                                     between updates 251 and 504, six remain trapped at 48.9–
+                                                                               55.0%, and one escapes only after t ≃ 550. Escape is an
+                        ¡2                                                     abrupt drop at a seed-dependent time, characteristic of
+                                                                               a long-lived plateau, and the healed fractions (3/5, 2/5,
+ (c)                                                                           3/5 for αc = 0.5, 1.5, 3) do not depend on the exponent.
+                          1
+  ±²p (t = 600)
+
+
+
+
+                          0
+                                                                                    Appendix C: Phase-Structured Initialization
+
+                        ¡1
+                                                                                  Theorem 1 suggests exploiting the phase mismatch
+                                                                               at initialization [83]. In the power-law full and small
+                              small   small            full          full      Rx +XY arms (N = 8, L = 4, λ = 1.0275, five paired
+                               ¼       0:2              ¼            0:2       seeds) we keep the magnitudes of the initial ZZ angles
+                                              Wrz                              and all other angles and assign the ZZ signs randomly
+                                                                                                                                    zz
+                                                                               (the default), uniformly, or decoder-matched, sgn θij   =
+FIG. 11. Phase-structured initialization (N = 8, L = 4,                        si sj , with Wrz = π or 0.2 to vary the scrambling
+                                                                                                                     P 2          by  Rz
+λ = 1.0275, five paired seeds per group). Shifts δ with respect                rotations; all choices share Q2 and      θzz = 201.2. All
+to random ZZ signs for uniform signs (squares) and decoder-                    60 configurations were trained for 600 updates (the ten
+matched signs si sj (circles): (a) stratified mean ground-state                random-sign baselines at Wrz = π are reused from the
+damage, δ∆E ground (t = 0); (b) transient peak of the noise                    main data set).
+shift, δ∆peak
+          noise ; (c) noisy error at t = 600, δϵp (t = 600); the
+shifts in (b) and (c) are in percentage points. The horizontal
+                                                                                  At t = 0 the damage in Fig. 11(a) follows the ordering
+axes list the four groups: the small Rx +XY (small) and full                   predicted by Eq. (15): in the small arm, ∆Eground is 0.31–
+(full) arms, each with Rz width Wrz = π or 0.2 (second line).                  0.33 higher for uniform and 0.23–0.27 lower for decoder-
+Large symbols are means with standard deviations; faint dots                   matched signs than for random signs (decoder-matched
+are individual seeds; the legend in (a) applies to all panels.                 lower in 9 of 10 paired seeds), a 3% effect; in the full arm,
+                                                                               where the catalysts dominate, the shifts are below 1%.
+                                                                               The decoder-matched initialization lowers the transient
+                                                                               noise peak of the small arm by 0.5–1.0 pp in Fig. 11(b),
+for which every row sum equals that of the NN chain, the                       advances the first passage of ϵp ≤ 30% by 17–22 updates,
+catalyst-suppressing circuits in Fig. 9(c) again outperform                    and
+the full circuit: at αH = 1.5 the small Rx +XY , Kac,                           P reaches
+                                                                                     2
+                                                                                            t = 600 with about half the ZZ angle budget
+                                                                               ( θzz   = 172–184 against 317–328), but the noisy error
+short-range, and long ZZ (αc = 3, βc = 0.5) circuits                           at t = 600 in Fig. 11(c) is unchanged within ±0.5 pp in
+reach 31.7, 33.2, 31.5, and 32.6%, against 42.2% for the                       all four groups, and all three sign choices converge to the
+full circuit; at αH = 3, 32.2, 33.0, 32.2, and 33.9% against                   same arm-specific fragility (F ≃ 0.29 for the small groups
+40.3%.                                                                         and F ≃ 0.87 for the full groups). The initial phase
+  Transverse versus longitudinal range. At N = 8, L =                          structure remains visible in the trained ZZ angles but
+8, an arm with long-range transverse and short-range                           not in the damage: in deep trained circuits it is a weak
+longitudinal envelopes (long XY : αc = 0.5, βc = 3) stays                      lever compared with the catalysts and the gate count.
+
+=== PAGE 18 ===
+                                                                                                                                18
+
+                ACKNOWLEDGMENTS                                                      DATA AVAILABILITY
+
+  This work is supported by the National Natural Science               There are no publicly available research data or soft-
+Foundation of China (Grant No. 11975175).                           ware supporting this manuscript. Requests for further
+  The authors have no conflicts to disclose.                        information or data should be sent to the authors.
+
+
+
+
+ [1] L. Leone, S. F. Oliviero, L. Cincio, and M. Cerezo, On         [15] L. Shen, B. Guo, and Z. Sun, Quantum avalanche stability
+     the practical usefulness of the Hardware Efficient Ansatz,          of many-body localization with power-law interactions,
+     Quantum 8, 1395 (2024).                                             Phys. Rev. B 114, 134205 (2026).
+ [2] Z. Holmes, K. Sharma, M. Cerezo, and P. J. Coles, Con-         [16] S.-A. Guo, Y.-K. Wu, J. Ye, L. Zhang, Y. Wang, W.-
+     necting ansatz expressibility to gradient magnitudes and            Q. Lian, R. Yao, Y.-L. Xu, C. Zhang, Y.-Z. Xu, B.-
+     barren plateaus, PRX Quantum 3, 010313 (2022).                      X. Qi, P.-Y. Hou, L. He, Z.-C. Zhou, and L.-M. Duan,
+ [3] J. R. McClean, J. Romero, R. Babbush, and A. Aspuru-                Hamiltonian learning for 300 trapped ion qubits with
+     Guzik, The theory of variational hybrid quantum-classical           long-range couplings, Sci. Adv. 11, eadt4713 (2025).
+     algorithms, New J. Phys. 18, 023023 (2016).                    [17] N. U. Koyluoglu, N. Maskara, J. Feldmeier, and M. D.
+ [4] A. Kandala, A. Mezzacapo, K. Temme, M. Takita,                      Lukin, Floquet engineering of interactions and entangle-
+     M. Brink, J. M. Chow, and J. M. Gambetta, Hardware-                 ment in periodically driven rydberg chains, Phys. Rev.
+     efficient variational quantum eigensolver for small                 Lett. 135, 113603 (2025).
+     molecules and quantum magnets, Nature 549, 242 (2017).         [18] Z. Eldredge, Z.-X. Gong, J. T. Young, A. H. Moosavian,
+ [5] C. Kokail, C. Maier, R. van Bijnen, T. Brydges, M. K.               M. Foss-Feig, and A. V. Gorshkov, Fast quantum state
+     Joshi, P. Jurcevic, C. A. Muschik, P. Silvi, R. Blatt, C. F.        transfer and entanglement renormalization using long-
+     Roos, and P. Zoller, Self-verifying variational quantum             range interactions, Phys. Rev. Lett. 119, 170503 (2017).
+     simulation of lattice models, Nature 569, 355 (2019).          [19] M. C. Tran, A. Y. Guo, A. Deshpande, A. Lucas, and
+ [6] A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q.              A. V. Gorshkov, Optimal state transfer and entanglement
+     Zhou, P. J. Love, A. Aspuru-Guzik, and J. L. O’Brien,               generation in power-law interacting systems, Phys. Rev.
+     A variational eigenvalue solver on a photonic quantum               X 11, 031016 (2021).
+     processor, Nat. Commun. 5, 4213 (2014).                        [20] L. J. Bond, M. J. Davis, J. Minář, R. Gerritsma, G. K.
+ [7] M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin,                Brennen, and A. Safavi-Naini, Global variational quantum
+     S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan,              circuits for arbitrary symmetric state preparation, Phys.
+     L. Cincio, and P. J. Coles, Variational quantum algo-               Rev. Res. 7, L022072 (2025).
+     rithms, Nat. Rev. Phys. 3, 625 (2021).                         [21] A. Y. Guo, M. C. Tran, A. M. Childs, A. V. Gorshkov,
+ [8] K. Bharti, A. Cervera-Lierta, T. H. Kyaw, T. Haug,                  and Z.-X. Gong, Signaling and scrambling with strongly
+     S. Alperin-Lea, A. Anand, M. Degroote, H. Heimonen,                 long-range interactions, Phys. Rev. A 102, 010401(R)
+     J. S. Kottmann, T. Menke, W.-K. Mok, S. Sim, L.-C.                  (2020).
+     Kwek, and A. Aspuru-Guzik, Noisy intermediate-scale            [22] P. Richerme, Z.-X. Gong, A. Lee, C. Senko, J. Smith,
+     quantum algorithms, Rev. Mod. Phys. 94, 015004 (2022).              M. Foss-Feig, S. Michalakis, A. V. Gorshkov, and C. Mon-
+ [9] Y. Yan, Z. Du, J. Chen, and X. Ma, Limitations of noisy             roe, Non-local propagation of correlations in quantum
+     quantum devices in computing and entangling power, npj              systems with long-range interactions, Nature 511, 198
+     Quantum Inf. 11, 188 (2025).                                        (2014).
+[10] J. Tilly, H. Chen, S. Cao, D. Picozzi, K. Setia, Y. Li,        [23] P. Jurcevic, B. P. Lanyon, P. Hauke, C. Hempel, P. Zoller,
+     E. Grant, L. Wossnig, I. Rungger, G. H. Booth, and                  R. Blatt, and C. F. Roos, Quasiparticle engineering and
+     J. Tennyson, The variational quantum eigensolver: A                 entanglement propagation in a quantum many-body sys-
+     review of methods and best practices, Phys. Rep. 986, 1             tem, Nature 511, 202 (2014).
+     (2022), the Variational Quantum Eigensolver: a review of       [24] M. Foss-Feig, Z.-X. Gong, C. W. Clark, and A. V. Gor-
+     methods and best practices.                                         shkov, Nearly linear light cones in long-range interacting
+[11] J. Preskill, Quantum Computing in the NISQ era and                  quantum systems, Phys. Rev. Lett. 114, 157201 (2015).
+     beyond, Quantum 2, 79 (2018).                                  [25] G. Pagano, A. Bapat, P. Becker, K. S. Collins, A. De,
+[12] C. Monroe, W. C. Campbell, L.-M. Duan, Z.-X. Gong,                  P. W. Hess, H. B. Kaplan, A. Kyprianidis, W. L. Tan,
+     A. V. Gorshkov, P. W. Hess, R. Islam, K. Kim, N. M.                 C. Baldwin, L. T. Brady, A. Deshpande, F. Liu, S. Jordan,
+     Linke, G. Pagano, P. Richerme, C. Senko, and N. Y. Yao,             A. V. Gorshkov, and C. Monroe, Quantum approximate
+     Programmable quantum simulations of spin systems with               optimization of the long-range ising model with a trapped-
+     trapped ions, Rev. Mod. Phys. 93, 025001 (2021).                    ion quantum simulator, Proc. Natl. Acad. Sci. U.S.A. 117,
+[13] A. Browaeys and T. Lahaye, Many-body physics with                   25396 (2020).
+     individually controlled rydberg atoms, Nat. Phys. 16, 132      [26] A. Nahum, S. Vijay, and J. Haah, Operator spreading in
+     (2020).                                                             random unitary circuits, Phys. Rev. X 8, 021014 (2018).
+[14] M. Qiao, Z. Cai, Y. Wang, B. Du, N. Jin, W. Chen,              [27] C. W. von Keyserlingk, T. Rakovszky, F. Pollmann, and
+     P. Wang, C. Luan, E. Gao, X. Sun, H. Tian, J. Zhang,                S. L. Sondhi, Operator hydrodynamics, otocs, and en-
+     and K. Kim, Tunable quantum simulation of spin models               tanglement growth in systems without conservation laws,
+     with a two-dimensional ion crystal, Nat. Phys. 20, 623              Phys. Rev. X 8, 021013 (2018).
+     (2024).
+
+=== PAGE 19 ===
+                                                                                                                                  19
+
+[28] Z. Tan and P. W. Brouwer, Operator spreading in random               quantum optimization (2026), arXiv:2611.04198 [quant-
+     unitary circuits with unitary-invariant gate distributions,          ph].
+     Phys. Rev. B 111, 184301 (2025).                                [46] K. Dalton, C. K. Long, Y. S. Yordanov, C. G. Smith,
+[29] J. T. Chalker, Random quantum circuits, chaos and quan-              C. H. W. Barnes, N. Mertig, and D. R. M. Arvidsson-
+     tum thermalisation, J. Stat. Mech.: Theory Exp. 2026                 Shukur, Quantifying the effect of gate errors on variational
+     (6), 064003.                                                         quantum eigensolvers for quantum chemistry, npj Quan-
+[30] V. Khemani, A. Vishwanath, and D. A. Huse, Operator                  tum Inf. 10, 18 (2024).
+     spreading and the emergence of dissipative hydrodynamics        [47] A. M. Dalzell, N. Hunter-Jones, and F. G. S. L. Brandão,
+     under unitary evolution with conservation laws, Phys. Rev.           Random quantum circuits transform local noise into global
+     X 8, 031057 (2018).                                                  white noise, Commun. Math. Phys. 405, 78 (2024).
+[31] M. C. Tran, C.-F. Chen, A. Ehrenberg, A. Y. Guo,                [48] M. S. Rudolph, T. Jones, Y. Teng, A. Angrisani, and
+     A. Deshpande, Y. Hong, Z.-X. Gong, A. V. Gorshkov, and               Z. Holmes, Pauli propagation: A computational frame-
+     A. Lucas, Hierarchy of linear light cones with long-range            work for simulating quantum systems, PRX Quantum 7,
+     interactions, Phys. Rev. X 10, 031009 (2020).                        032001 (2026).
+[32] E. Granet and H. Dreyer, Dilution of error in digital           [49] A. Angrisani, A. A. Mele, M. S. Rudolph, M. Cerezo, and
+     hamiltonian simulation, PRX Quantum 6, 010333 (2025).                Z. Holmes, Simulating quantum circuits with arbitrary
+[33] G. González-Garcı́a, J. I. Cirac, and R. Trivedi, Pauli path        local noise using pauli propagation, PRX Quantum 7,
+     simulations of noisy quantum circuits beyond average case,           020313 (2026).
+     Quantum 9, 1730 (2025).                                         [50] D. Wecker, M. B. Hastings, and M. Troyer, Progress
+[34] A. Eddins, M. C. Tran, and P. Rall, Lightcone shading for            towards practical quantum variational algorithms, Phys.
+     classically accelerated quantum error mitigation (2024),             Rev. A 92, 042303 (2015).
+     arXiv:2409.04401 [quant-ph].                                    [51] R. Wiersema, C. Zhou, Y. de Sereville, J. F. Carrasquilla,
+[35] H.-Y. Hu, A. Gu, S. Majumder, H. Ren, Y. Zhang, D. S.                Y. B. Kim, and H. Yuen, Exploring entanglement and
+     Wang, Y.-Z. You, Z. Minev, S. F. Yelin, and A. Seif,                 optimization within the hamiltonian variational ansatz,
+     Demonstration of robust and efficient quantum property               PRX Quantum 1, 020319 (2020).
+     learning with shallow shadows, Nat. Commun. 16, 2943            [52] C.-Y. Park and N. Killoran, Hamiltonian variational
+     (2025).                                                              ansatz without barren plateaus, Quantum 8, 1239 (2024).
+[36] P. J. J. O’Malley, R. Babbush, I. D. Kivlichan, J. Romero,      [53] W. W. Ho and T. H. Hsieh, Efficient variational simulation
+     J. R. McClean, R. Barends, J. Kelly, P. Roushan, A. Tran-            of non-trivial quantum states, SciPost Phys. 6, 029 (2019).
+     ter, N. Ding, B. Campbell, Y. Chen, Z. Chen, B. Chiaro,         [54] P. Singkanipa and D. A. Lidar, Beyond unital noise in
+     A. Dunsworth, A. G. Fowler, E. Jeffrey, E. Lucero,                   variational quantum algorithms: noise-induced barren
+     A. Megrant, J. Y. Mutus, M. Neeley, C. Neill, C. Quintana,           plateaus and limit sets, Quantum 9, 1617 (2025).
+     D. Sank, A. Vainsencher, J. Wenner, T. C. White, P. V.          [55] A. A. Mele, A. Angrisani, S. Ghosh, S. Khatri, J. Eisert,
+     Coveney, P. J. Love, H. Neven, A. Aspuru-Guzik, and                  D. Stilck França, and Y. Quek, Noise-induced shallow
+     J. M. Martinis, Scalable quantum simulation of molecular             circuits and the absence of barren plateaus, Nat. Phys.
+     energies, Phys. Rev. X 6, 031007 (2016).                             22, 751 (2026).
+[37] Y. Li and S. C. Benjamin, Efficient variational quantum         [56] Z. Cai, Multi-exponential error extrapolation and com-
+     simulator incorporating active error minimization, Phys.             bining error mitigation techniques for nisq applications,
+     Rev. X 7, 021050 (2017).                                             npj Quantum Inf. 7, 80 (2021).
+[38] L. Gentini, A. Cuccoli, S. Pirandola, P. Verrucchi, and         [57] P. C. Hohenberg and W. F. Brinkman, Sum rules for the
+     L. Banchi, Noise-resilient variational hybrid quantum-               frequency spectrum of linear magnetic chains, Phys. Rev.
+     classical optimization, Phys. Rev. A 102, 052414 (2020).             B 10, 128 (1974).
+[39] E. Fontana, N. Fitzpatrick, D. M. Ramo, R. Duncan, and          [58] T. Zaslavsky, Signed graphs, Discrete Appl. Math. 4, 47
+     I. Rungger, Evaluating the noise resilience of variational           (1982).
+     quantum algorithms, Phys. Rev. A 104, 022403 (2021).            [59] B. T. Gard, L. Zhu, G. S. Barron, N. J. Mayhall, S. E.
+[40] S. Wang, E. Fontana, M. Cerezo, K. Sharma, A. Sone,                  Economou, and E. Barnes, Efficient symmetry-preserving
+     L. Cincio, and P. J. Coles, Noise-induced barren plateaus            state preparation circuits for the variational quantum
+     in variational quantum algorithms, Nat. Commun. 12,                  eigensolver algorithm, npj Quantum Inf. 6, 10 (2020).
+     6961 (2021).                                                    [60] K. Zhang, L. Liu, M.-H. Hsieh, and D. Tao, Escaping from
+[41] D. Stilck França and R. Garcı́a-Patrón, Limitations of             the barren plateau via Gaussian initializations in deep
+     optimization algorithms on noisy quantum devices, Nat.               variational quantum circuits, in Advances in Neural Infor-
+     Phys. 17, 1221 (2021).                                               mation Processing Systems, Vol. 35 (Curran Associates,
+[42] L. Cincio, K. Rudinger, M. Sarovar, and P. J. Coles,                 Inc., 2022) pp. 18612–18627, arXiv:2203.09376.
+     Machine learning of noise-resilient quantum circuits, PRX       [61] A. Campa, T. Dauxois, and S. Ruffo, Statistical mechanics
+     Quantum 2, 010324 (2021).                                            and dynamics of solvable models with long-range interac-
+[43] K. Sharma, S. Khatri, M. Cerezo, and P. J. Coles, Noise              tions, Phys. Rep. 480, 57 (2009).
+     resilience of variational quantum compiling, New J. Phys.       [62] D. P. Kingma and J. Ba, Adam: A method for stochastic
+     22, 043006 (2020).                                                   optimization (2014), published as a conference paper at
+[44] L. P. Garcı́a-Pintos, T. O’Leary, T. Biswas, J. Bringewatt,          the 3rd International Conference for Learning Represen-
+     L. Cincio, L. T. Brady, and Y.-K. Liu, Resilience–runtime            tations, San Diego, 2015, arXiv:1412.6980 [cs.LG].
+     tradeoff relations for quantum algorithms, Rep. Prog.           [63] A.-S. Bornens and M. Nowak, Variational quantum al-
+     Phys. 88, 037601 (2025).                                             gorithms on cat-state qubits, Phys. Rev. A 112, 022412
+[45] L. Shen, F. Jin, and B. Guo, Initialization-controlled fault         (2025).
+     sensitivity and force-balance plateaus in noisy variational
+
+=== PAGE 20 ===
+                                                                                                                                20
+
+[64] J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush,        [73] X. Bonet-Monroig, R. Sagastizabal, M. Singh, and T. E.
+     and H. Neven, Barren plateaus in quantum neural network             O’Brien, Low-cost error mitigation by symmetry verifica-
+     training landscapes, Nat.Commun. 9, 4812 (2018).                    tion, Phys. Rev. A 98, 062339 (2018).
+[65] M. Larocca, S. Thanasilp, S. Wang, K. Sharma, J. Bia-          [74] S. Bravyi, A. Kliesch, R. Koenig, and E. Tang, Obsta-
+     monte, P. J. Coles, L. Cincio, J. R. McClean, Z. Holmes,            cles to variational quantum optimization from symmetry
+     and M. Cerezo, Barren plateaus in variational quantum               protection, Phys. Rev. Lett. 125, 260505 (2020).
+     computing, Nat. Rev. Phys. 7, 174 (2025).                      [75] S. Cichy, P. K. Faehrmann, L. Bittel, J. Eisert, and
+[66] M. Cerezo, M. Larocca, D. Garcı́a-Martı́n, N. L. Diaz,              H. Pashayan, Classical simulation of noisy quantum cir-
+     P. Braccia, E. Fontana, M. S. Rudolph, P. Bermejo,                  cuits via locally entanglement-optimal unravelings, Phys.
+     A. Ijaz, S. Thanasilp, E. R. Anschuetz, and Z. Holmes,              Rev. A 114, 022430 (2026).
+     Does provable absence of barren plateaus imply classical       [76] E. Fontana, M. S. Rudolph, R. Duncan, I. Rungger, and
+     simulability?, Nat. Commun. 16, 7907 (2025).                        C. Cı̂rstoiu, Classical simulations of noisy variational
+[67] S. Meyer, F. Scala, F. Tacchino, and A. Lucchi, Gradi-              quantum circuits, npj Quantum Inf. 11, 84 (2025).
+     ent scalability and taylor surrogation of quantum cost         [77] T. Schuster, C. Yin, X. Gao, and N. Y. Yao, A polynomial-
+     landscapes, Phys. Rev. Res. 8, 023325 (2026).                       time classical algorithm for noisy quantum circuits, Phys.
+[68] E. Grant, L. Wossnig, M. Ostaszewski, and M. Benedetti,             Rev. X 15, 041018 (2025).
+     An initialization strategy for addressing barren plateaus in   [78] C. Shrikhande, A. Bachhar, J. A. Rodrı́guez-Jiménez,
+     parametrized quantum circuits, Quantum 3, 214 (2019).               E. F. Valeev, and N. J. Mayhall, Pauli propagation enables
+[69] M. Larocca, P. Czarnik, K. Sharma, G. Muraleedharan,                fast classical simulation of strongly correlated quantum
+     P. J. Coles, and M. Cerezo, Diagnosing barren plateaus              systems, PRX Quantum 7, 043022 (2026).
+     with tools from quantum optimal control, Quantum 6,            [79] R. Sweke, F. Wilde, J. Meyer, M. Schuld, P. K.
+     824 (2022).                                                         Faehrmann, B. Meynard-Piganeau, and J. Eisert, Stochas-
+[70] A. Skolik, J. R. McClean, M. Mohseni, P. van der Smagt,             tic gradient descent for hybrid quantum-classical optimiza-
+     and M. Leib, Layerwise learning for quantum neural net-             tion, Quantum 4, 314 (2020).
+     works, Quantum Mach. Intell. 3, 5 (2021).                      [80] E. Kaminishi, T. Mori, M. Sugawara, and N. Yamamoto,
+[71] S. Sim, J. Romero, J. F. Gonthier, and A. A. Ku-                    Impact of measurement noise on escaping saddles in vari-
+     nitsa, Adaptive pruning-based optimization of parameter-            ational quantum algorithms, Sci. Rep. 16, 9390 (2026).
+     ized quantum circuits, Quantum Sci. Technol. 6, 025019         [81] M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Kil-
+     (2021).                                                             loran, Evaluating analytic gradients on quantum hard-
+[72] M. Bilkis, M. Cerezo, G. Verdon, P. J. Coles, and L. Cin-           ware, Phys. Rev. A 99, 032331 (2019).
+     cio, A semi-agnostic ansatz with variable structure for        [82] Y. Oda, K. Schultz, L. Norris, O. Shehab, and G. Quiroz,
+     variational quantum algorithms, Quantum Mach. Intell.               Sparse non-markovian noise modeling of transmon-based
+     5, 43 (2023).                                                       multi-qubit operations, PRX Quantum 7, 020327 (2026).
+                                                                    [83] T. Volkoff and P. J. Coles, Large gradients via correlation
+                                                                         in random parameterized quantum circuits, Quantum Sci.
+                                                                         Technol. 6, 025008 (2021).
+
+=== PAGE 21 ===

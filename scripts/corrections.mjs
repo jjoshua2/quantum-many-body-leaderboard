@@ -56997,4 +56997,17 @@ export const CORRECTIONS = [
    "reason": "The journal version of the source prints the fact the flag found missing. Sec. 5: 'We focus on those finite lattices having optimal lattice symmetries, i. e. N = 24, 30'; Sec. 4: N = 36 has 'the lower symmetry of this finite lattice'. The square-kagome lattice has 6 sites per square cell, so N = 24 is 4 cells, and the only 4-cell supercell with the full square symmetry is (2,0),(0,2), the D4-symmetric torus that defines this instance. Only that reading fits (RULES.md 8), so the cluster counts as read and the row is ranked.",
    "source_entry": "qmbl-verify-2026-12-03 RP1 (ruled 2026-12-03)"
   },
+  // New instances of the qmbl-watch review of 2026-12-10 (sweep-rows-2026-12-11-watchinstances.json).
+  {
+    "match": { "instance": "TFIsing/square_9_O_0.5", "method": "exact value (method not named)", "energy": -12.44916 },
+    "field": "sampled",
+    "to": false,
+    "reported_as": "−1.38324",
+    "location": "arXiv:2611.32388 App. D c, after Eq. (D6)",
+    "version_read": "arXiv text (sources/)",
+    "conversion": "none",
+    "checked_on": "2026-12-11",
+    "reason": "Not a Monte Carlo estimate: the source compares its perturbative estimate with 'the exact value -1.38324' of the 3 x 3 open lattice (512 states) and states no sampling. The method string matches no deterministic marker, so the fallback in units.mjs would read it as sampled.",
+    "source_entry": "qmbl-watch new instances 2026-12-11"
+  },
 ];
