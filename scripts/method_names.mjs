@@ -1516,6 +1516,8 @@ Object.assign(NAMES, {
   "QITE, domain size D = 6": ["QITE", "domain size D = 6", { family: "VQE / circuit" }], // arXiv:2610.20791 Tables I and V
   "Sparse-QITE, domain size D = 6, λ = 0.03": ["Sparse-QITE", "domain size D = 6, λ = 0.03", { family: "VQE / circuit" }], // arXiv:2610.20791 Table V
   "Sparse-QITE, domain size D = 6, λ = 0.002": ["Sparse-QITE", "domain size D = 6, λ = 0.002", { family: "VQE / circuit" }], // arXiv:2610.20791 Table I
+  "QITE, domain size D = 4": ["QITE", "domain size D = 4", { family: "VQE / circuit" }], // arXiv:2610.20791 Table I
+  "Sparse-QITE, domain size D = 4, λ = 0.0015": ["Sparse-QITE", "domain size D = 4, λ = 0.0015", { family: "VQE / circuit" }], // arXiv:2610.20791 Table I
   "BCCC3 (block size 4)": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites", { family: "classic VMC", parameters: 11828 }], // arXiv:2610.26646 Table I
   "BCCC3 (block size 6)": ["BCCC", "BCCC3 (up to triples), blocks of 6 sites", { family: "classic VMC", parameters: 256064 }], // arXiv:2610.26646 Table I
   "BCCC3 (block size 4), 6 lowest block eigenstates": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 6 lowest-energy block eigenstates", { family: "classic VMC" }], // arXiv:2610.26646 Table II

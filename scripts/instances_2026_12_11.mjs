@@ -7,7 +7,7 @@
 //
 // Instances: Heisenberg chain_8_P, chain_12_P, chain_24_P, kagome-14x14_588_P, triangular_300_P,
 // triangular_768_P, triangular_1200_P, triangular_1728_P; J1J2/rectangular-8x16_128_PO_0.5;
-// TFIsing chain_8_P_0.5, square_9_O_0.5; Hubbard chain_4_O_2_4, chain_10_P_5_4.
+// TFIsing chain_8_P_0.5, chain_8_P_2, square_9_O_0.5; Hubbard chain_4_O_2_4, chain_10_P_5_4.
 //
 // Not created, with the reason:
 // - Impurity/FeHeme-AIM_10 (arXiv:2611.36816): the paper prints the diagonal one-body parameters (Table I) and
@@ -31,6 +31,9 @@
 //   approximate (RULES.md 4).
 // - arXiv:2611.19801, Sec. V, -63.428584: the D = 3072 state after two further sweeps with tighter local solves,
 //   printed separately from the -63.428586 of the same bond dimension.
+//
+// Rows added 2026-12-16: arXiv:2610.20791, App. G, Table I, the two disordered-phase rows (J = 0.5, h = 1, Sec. IV A
+// after Eq. (63)): 0.5 times QMBL's TFIsing Hamiltonian at h = 2, so they carry scale 0.5 on TFIsing/chain_8_P_2.
 //
 // usage: node scripts/instances_2026_12_11.mjs   (writes the pass file; the build applies it)
 import fs from "node:fs";
@@ -58,7 +61,7 @@ const VERSION = a => PEER[a]
   : `version read: arXiv v1 text (pdftotext of the arXiv PDF, sources/${a}.txt), the only version; arXiv lists no journal reference (2026-12-11)`;
 
 const CONV = {
-  "2610.20791": "Sec. IV A, Eq. (63): H_TFIM = -J sum_i Z_i Z_{i+1} - h sum_i X_i with Z_{N+1} := Z_1, 'J = 1 and h = 0.5 in the ordered phase' (Pauli operators, QMBL's TFIsing form, stored as the Pauli total); Eq. (64): H_Heis = J sum_i (X_i X_{i+1} + Y_i Y_{i+1} + Z_i Z_{i+1}) 'with periodic boundary conditions and J = 1': the Pauli form, 4 times the S.S Hamiltonian; Tables I and V print the total energy E(tau_f) of the N = 8 ring and Delta E_f = |E(tau_f) - E_0| (E_0 = -8.50908 and -14.6044 follow, the ordered-phase TFIM and the 8-site Heisenberg ring)",
+  "2610.20791": "Sec. IV A, Eq. (63): H_TFIM = -J sum_i Z_i Z_{i+1} - h sum_i X_i with Z_{N+1} := Z_1, 'J = 1 and h = 0.5 in the ordered phase' (Pauli operators, QMBL's TFIsing form, stored as the Pauli total), 'and J = 0.5 and h = 1 in the disordered phase' (-0.5 sum Z Z - sum X = 0.5 (-sum Z Z - 2 sum X): QMBL's form at h = 2 times 0.5); Eq. (64): H_Heis = J sum_i (X_i X_{i+1} + Y_i Y_{i+1} + Z_i Z_{i+1}) 'with periodic boundary conditions and J = 1': the Pauli form, 4 times the S.S Hamiltonian; Tables I and V print the total energy E(tau_f) of the N = 8 ring and Delta E_f = |E(tau_f) - E_0| (E_0 = -8.50908 and -14.6044 follow, the ordered-phase TFIM and the 8-site Heisenberg ring; the disordered-phase rows give E_0 = -8.50908 too, -8.504246 - 4.84e-3 and -8.506449 - 2.63e-3)",
   "2611.04198": "Sec. II, Eq. (1): H = sum_<i,j> in E (X_i X_j + Y_i Y_j + Z_i Z_j), 'X_i, Y_i, Z_i are Pauli operators, E denotes the nearest-neighbor ring bonds', 'an even-N periodic spin-1/2 chain': the Pauli form, 4 times the S.S Hamiltonian; 'Exact diagonalization gives the ground-state energy E_gs < 0 (E_gs = -14.6044 at N = 8)', a total; -14.6044 / 32 = -0.456386 per site in S.S",
   "2611.16115": "Sec. II A, Eq. (1): H = sum_{j=1}^{N} (X_j X_{j+1} + Y_j Y_{j+1} + Z_j Z_{j+1}), 'N in {4, 6, 8} qubits on a periodic ring' (Pauli operators): the Pauli form, 4 times the S.S Hamiltonian; 'exact ground-state energy Eg (Eg = -14.6044 at N = 8)', a total; -14.6044 / 32 = -0.456386 per site in S.S",
   "2610.16915": "Sec. II.1, Eq. (1): H = J1 sum S_i.S_{i+1} + J2 sum S_i.S_{i+2} with spin operators, 'set J1 = 1'; App. J: 'Exact diagonalization reproduces the ground-state energy of the N = 12 Heisenberg ring (-5.387390917445)' (J2 = 0, a total in the S.S form; -0.448949 per site)",
@@ -83,6 +86,7 @@ const I = {
   yc8: { id: "J1J2/rectangular-8x16_128_PO_0.5", model: "J1J2", lattice: "rectangular-8x16", n_sites: 128, boundary: "PO", params: { J2: 0.5 },
     cluster: "square-lattice YC8 cylinder: 8 sites around the periodic circumference, 16 along the open length, nearest-neighbour bonds along the circumference (arXiv:2611.19801, Sec. II: 'square YC8 (N = 128 ...)', 'the square YC8 cylinder (16 x 8, J2 = 0.5)'); the cluster of Heisenberg/rectangular-8x16_128_PO" },
   tfi8: { id: "TFIsing/chain_8_P_0.5", model: "TFIsing", lattice: "chain", n_sites: 8, boundary: "P", params: { h: 0.5 } },
+  tfi8d: { id: "TFIsing/chain_8_P_2", model: "TFIsing", lattice: "chain", n_sites: 8, boundary: "P", params: { h: 2 } },
   tfi9: { id: "TFIsing/square_9_O_0.5", model: "TFIsing", lattice: "square", n_sites: 9, boundary: "O", params: { h: 0.5 },
     cluster: "3 x 3 square lattice, open boundaries in both directions (arXiv:2611.32388, App. D c: Eq. (D5) on the square lattice, Eq. (D6) counts the open-boundary coordinations, 'On 3 x 3, the same expression gives ...')" },
   hub4: { id: "Hubbard/chain_4_O_2_4", model: "Hubbard", lattice: "chain", n_sites: 4, boundary: "O", params: { Nf: 2, U: 4 } },
@@ -93,6 +97,7 @@ const I = {
 // count for a total); scale = the factor between the source's Hamiltonian and the instance's (RULES.md 2.1:
 // the loader divides by it and records it); why = a bound_type_reason where the generic one does not fit.
 const PAULI = { scale: 4, couplings: "Pauli form, J = 1: sum (X X + Y Y + Z Z) = 4 sum S.S" };
+const TFIM_DIS = { scale: 0.5, couplings: "J = 0.5, h = 1 (Eq. (63), disordered phase): -0.5 sum Z Z - sum X = 0.5 (-sum Z Z - 2 sum X), 0.5 times the instance's Hamiltonian at h = 2" };
 const QITE_WHY = "energy of the normalised state that the (Sparse-)QITE circuit prepares, in a classical simulation that also prints its fidelity with the exact ground state (Tables I and V): an upper bound (assigned during source reading)";
 const R = [
   // Heisenberg/chain_8_P
@@ -123,6 +128,9 @@ const R = [
   // TFIsing/chain_8_P_0.5
   ["tfi8", "2610.20791", 2097, "−8.509061", "QITE, domain size D = 6", "variational", "App. G, Table I, row 'Ordered QITE', column E(tau_f) (N = 8, D = 6; FGS = 0.999995)", { div: 8, why: QITE_WHY }],
   ["tfi8", "2610.20791", 2099, "−8.506222", "Sparse-QITE, domain size D = 6, λ = 0.002", "variational", "App. G, Table I, row 'Ordered Sparse-QITE', column E(tau_f) (N = 8, D = 6, lambda = 0.002; FGS = 0.999315)", { div: 8, why: QITE_WHY }],
+  // TFIsing/chain_8_P_2
+  ["tfi8d", "2610.20791", 2101, "−8.504246", "QITE, domain size D = 4", "variational", "App. G, Table I, row 'Disordered QITE', column E(tau_f) (N = 8, D = 4; FGS = 0.999245)", { div: 8, ...TFIM_DIS, why: QITE_WHY }],
+  ["tfi8d", "2610.20791", 2102, "−8.506449", "Sparse-QITE, domain size D = 4, λ = 0.0015", "variational", "App. G, Table I, row 'Disordered Sparse-QITE', column E(tau_f) (N = 8, D = 4, lambda = 0.0015; FGS = 0.999445)", { div: 8, ...TFIM_DIS, why: QITE_WHY }],
   // TFIsing/square_9_O_0.5
   ["tfi9", "2611.32388", 1648, "−1.38324", "exact value (method not named)", "exact", "App. D c, after Eq. (D6): 'On 3 x 3, the same expression gives -1.38310 per site, compared with the exact value -1.38324' (p. 26)", { exact: true }],
   ["tfi9", "2611.32388", 1648, "−1.38310", "second-order perturbation theory about the zero-field ferromagnetic limit (Eq. D6)", "approximate", "App. D c, Eq. (D6) and text: 'On 3 x 3, the same expression gives -1.38310 per site, compared with the exact value -1.38324' (p. 26)", { why: "second-order perturbation theory about the zero-field ferromagnetic state (Eq. D6), finite-order perturbation theory: error of unknown sign (RULES.md 4; assigned during source reading)" }],
