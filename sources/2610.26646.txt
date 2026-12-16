@@ -1,0 +1,909 @@
+=== PAGE 1 ===
+                                                   Variational Block Correlated Coupled Cluster Monte Carlo
+                                                         Hunter Brodie,1, 2 Alexander Shilcusky,2 and Adrian Feiguin2
+                                                         1)
+                                                              Rudolf Peierls Centre for Theoretical Physics, University of Oxford,
+                                                         Oxford OX1 3NP, United Kingdom
+                                                         2)
+                                                              Department of Physics, Northeastern University, Boston, Massachusetts 02115,
+                                                         USA
+arXiv:2610.26646v1 [cond-mat.str-el] 19 Oct 2026
+
+
+
+
+                                                         (*Electronic mail: a.feiguin@northeastern.edu)
+
+                                                         Motivated by the recent success of quantum neural states, we present a variational
+                                                         implementation of the coupled cluster method suitable for quantum Monte Carlo
+                                                         simulations. We introduce a Young tableaux representation of the wave-function
+                                                         coefficients and their derivatives that substantially reduces the computational com-
+                                                         plexity of the variational optimization. While the algorithm is generic, we illustrate
+                                                         its implementation with an application to the Heisenberg model in one and two di-
+                                                         mensions, using the block correlated coupled cluster ansatz (BCCC) with doubles and
+                                                         triples. Convergence is greatly improved by means of importance sampling based on
+                                                         a fictitious temperature. The resulting approach achieves competitive accuracy while
+                                                         providing a scalable framework for variational coupled-cluster calculations.
+
+
+
+
+                                                                                                1
+
+=== PAGE 2 ===
+I.    INTRODUCTION
+
+
+     Understanding correlated quantum systems requires going beyond the single-particle pic-
+ture and confronting the many-body problem directly. The resulting configuration space
+grows exponentially with system size, making an exact representation impossible even for
+the largest supercomputers. This is a pervasive problem in nuclear physics, quantum chem-
+istry, and condensed matter, and there is an urgent need for unbiased and scalable numerical
+methods that can produce reliable results beyond one-dimension.
+     In recent years we have witnessed impressive and very promising progress based on the
+use of neural network (NN) wave functions as variational estimators1–6 . The power of “neu-
+ral quantum states” (NQS) lies in the complex non-linear structure that provides them
+with remarkable expressivity to represent arbitrary complex many-body states, even though
+they are completely agnostic to the physics. Variational Monte Carlo with neural quantum
+states has demonstrated great promise, becoming one of the most active areas of research
+in computational condensed matter and chemistry.
+     These developments have stimulated the search for improved optimization algorithms and
+more expressive variational wave functions. Despite their remarkable flexibility, most neural
+quantum states lack an explicit physics-informed architecture. Consequently, identifying an
+effective network architecture for a given problem remains largely an empirical task, relying
+on trial and error and computationally demanding optimization over thousands or even
+millions of variational parameters.5 .
+     One such approach is to use the so-called vision transformers to represent the ground-
+state of quantum spin systems7,8 . The idea consists of subdividing the lattice into blocks of
+finite size N0 , such that each spin configuration inside the blocks is treated as a “word” in
+a “sentence”, whose correlations are learned by a prescribed attention mechanism.9
+     This motivates us to explore other variational ansatze that also rely in partitioning the
+system into blocks, with the aim of gaining insight into the structure of the correlations
+to design more advanced physics-informed neural quantum states. Approaches that have
+experienced certain success and hold a great deal of promise, include the use of “entan-
+gled plaquette states”10 , correlator product state wave-functions11,12 and beyond-mean-field
+approaches13,14 . In this work, we focus on the “block correlated coupled cluster” (BCCC)
+method15–17 , a technique that combines ideas from quantum information and electronic
+
+                                              2
+
+=== PAGE 3 ===
+structure calculations.
+      Although the ideas described in this work are broadly applicable, we use the antiferro-
+magnetic Heisenberg Hamiltonian as a testbed since highly accurate results are available
+both in one dimension and on the square lattice. It is defined as:
+                                     X                    1 + −
+                                             ∆Siz Sjz +     Si Sj + Si− Sj+ ,
+                                                                           
+                            HXXZ =                                                           (1)
+                                                          2
+                                      ⟨ij⟩
+
+
+where we have introduced an Ising anisotropy ∆. The spin operators Siz act on the localized
+spin positioned at site i (we consider S = 1/2 in this work), S + and S − are the rais-
+ing and lowering operators, and the summation runs over nearest neighbors. The physics
+of this model is well established. In one dimension, it can be solved exactly using the
+Bethe ansatz18,19 , revealing quasi-long-range antiferromagnetic order characterized by alge-
+braically decaying correlations for ∆ = 1, and a gapped phase with a finite correlation length
+for ∆ > 1. In addition, density matrix renormalization group (DMRG) calculations20–24
+provide highly accurate benchmark results for finite systems. On the square lattice, sign-
+problem-free quantum Monte Carlo simulations for25 enable accurate numerical studies and
+demonstrate that the model exhibits spontaneous symmetry breaking with true long-range
+antiferromagnetic order for ∆ = 1.
+      This paper is organized as follows: In Sec.II we describe coupled-cluster theory, focusing
+on the BCCC approach. In Sec.III we introduce the variational implementation, including
+the evaluation of the wave function amplitudes, the variational optimization, and importance
+sampling. In Sec.IV we illustrate the application to the Heisenberg model. We close with a
+discussion and perspectives for further developments.
+
+
+II.     COUPLED CLUSTER THEORY
+
+      Originally developed in the context of nuclear many-body theory26–30 , coupled-cluster the-
+ory has evolved into one of the most successful first-principles approaches in quantum chem-
+istry, where it is widely regarded as a benchmark method for treating electron correlation31,32 .
+In addition to these fields, it also found applications in condensed matter33–41 . The main
+concept relies on describing a quantum many body state as a linear combination of “fluctu-
+ations” on top of a reference state, such as particle-hole excitations above a non-interacting
+Fermi sea. In block-correlated coupled cluster theory (BCCC)15 , a lattice is partitioned
+
+                                                    3
+
+=== PAGE 4 ===
+into a periodic array of clusters (or blocks/plaquettes), in a similar spirit as renormalization
+group approaches. Each cluster/block contains a number N0 of sites, or spins in the case of
+a spin Hamiltonian. Instead of working in Fock space (S z basis), we diagonalize the cluster
+Hamiltonian and use its eigenvectors as the block basis (other approaches are possible, see
+Ref.15). It is convenient to classify them according to their energy and symmetries (quan-
+tum numbers) of each state (E,S,S z , reflection symmetry, rotations...), that identify them
+uniquely (in principle). States that are related by time-reversal, for example, will have the
+same energy, but opposite S z .
+   The zero’th order approximation to the ground state will be a trivial product state |Φ0 ⟩ =
+|00 · · · 0⟩, where |0⟩ is the cluster ground state, or vacuum. One can then consider a basis of
+single excitations |ΦiI ⟩ = |00 · · · iI · · · 00⟩, double excitations |ΦiI jJ ⟩ = |00 · · · iI · · · jJ · · · 00⟩,
+etc, where the index refers to a basis state |i⟩ at block position I. An generic many-body
+state can be written as
+                                        XX                X
+                             |ψ⟩ =                  ···             ψiI jJ ···mM |iI jJ · · · mM ⟩.
+                                        i(I) j(J)         m(M )
+
+We can separate the contributions according to the number of excitations:
+
+                                    |Φ0 ⟩ = |00 · · · 0⟩
+                                   |ΦiI ⟩ = |0 · · · 0iI 0 · · · 0⟩ = (|iI ⟩⟨0I |)|Φ0 ⟩
+
+                                 |ΦiI jJ ⟩ = |0 · · · 0iI 0 · · · 0jJ 0 · · · 0⟩
+                                           = (|jJ ⟩⟨0J |)(|iI ⟩⟨0I |)|Φ0 ⟩
+                                           = |jJ ⟩|iI ⟩⟨0J |⟨0I |Φ0 ⟩,
+
+and so on. Accordingly, the many body state can be reformulated as
+                                   XX
+                  |Ψ⟩ = Ψ0 |Φ0 ⟩ +       C iI |ΦiI ⟩ +
+                                                    I     i∈I
+                                  XXXX
+                             +                             C iI jJ |ΦiI jJ ⟩
+                                    I   J>I i∈I j∈J
+                                  XX X XXX
+                             +                                           C iI jJ kK |ΦiI jJ kK ⟩ + · · · ,
+                                    I   J>I K>J i∈I j∈J k∈K
+
+where we have assumed that the sums do not include the cluster ground state |0I ⟩. The
+ground state ansatz is expressed as
+                             T              T2 T3                    X Tn
+                   |Ψ⟩ = e |Φ0 ⟩ = (1 + T +    +    + · · · )|Φ0 ⟩ =      |Φ0 ⟩,                               (2)
+                                            2!   3!                  n
+                                                                       n!
+
+                                                                4
+
+=== PAGE 5 ===
+with T = T1 + T2 + T3 + · · · . By introducing the excitation operators (or “excitors”)
+AIi = |iI ⟩⟨0I |, the n-block correlation operators are defined as:
+                              XX
+                       T1 =              tIi AIi |Φ0 ⟩
+                               I   i∈I
+                              XXXX
+                       T2 =                         tIJ       I J
+                                                     ij |jJ ⟩Ai Aj |Φ0 ⟩,
+                               I   J>I i∈I j∈J
+                              XX X XXX
+                       T3 =                                   tIJK  I J K
+                                                               ijk Ai Aj Ak |Φ0 ⟩,
+                               I   J>I K>J i∈I j∈J k∈K
+
+and similar higher order contributions. A truncation to order n is referred-to as BCCCn
+approximation. In these expressions, the excitation amplitudes tIi , tIJ    IJK
+                                                                      ij , tijk , etc. are known
+
+as as “singles”,“doubles”,“triples” and so on (BCCC2 would contain only singles and dou-
+bles, and BCCC3 would also include triples, for instance). They preserve the symmetries of
+the lattice (e.g. in a lattice model with translational invariance, tIJ
+                                                                     ij will only depend on the
+
+relative positions of blocks I and J) but can be antisymmetric with respect of an exchange
+of i and j. Notice also that the excitation operators are not Hermitian, commute with one
+another if acting on separate blocks, and that (AIi )2 = 0. We also point out that we assume
+that all excitations should preserve U (1) symmetry, such as total particle number or spin
+Sz.
+   In order to carry out a calculation, we need to know the projections ⟨x|Ψ⟩ on an arbitrary
+basis state |Φ⟩ = |ii jJ · · · mM ⟩. We can proceed by evaluating each n-tuply excited state as
+
+                       ⟨ΦiI |Ψ⟩ = ⟨ΦiI |T1 |Φ0 ⟩ = tIi
+                                            1
+                    ⟨ΦiI jJ |Ψ⟩ = ⟨ΦiI jJ | T12 + T2 |Φ0 ⟩ = tIi tJj + tIJ
+                                                                        ij                  (3)
+                                            2!
+                                               1       1
+                  ⟨ΦiI jJ kK |Ψ⟩ = ⟨ΦiI jJ kK | T13 + (T1 T2 + T2 T1 ) + T3 |Φ0 ⟩
+                                               3!      2!
+                                 = ti tj tk + tij tk + tIK
+                                    I J K       IJ K        J     JK I     IJK
+                                                        ik tj + tjk ti + tijk ,
+
+
+and so on.
+   As the level of truncation l increases, the number of possible combinations appearing
+in these expressions grows exponentially, which requires efficient calculation schemes33,42–44 .
+Notice that the cluster amplitudes t appear in products and powers with other amplitudes,
+leading to non-linear equations for the energy estimation.
+   The conventional method to optimize the CC amplitudes t consists of utilizing a projective
+technique that starts from the assumption that the CC wave-function can provide a faithful
+
+                                                     5
+
+=== PAGE 6 ===
+representation of the ground state, such that:
+
+                              H|Ψ⟩ = E|Ψ⟩ ⇒ ⟨Φ0 |H|Ψ⟩ = E.                                      (4)
+
+where we have implicitly taken ⟨Φ0 |Ψ⟩ = 1. We can generalize this procedure by considering
+the projections on other basis states:
+
+                          ⟨ΦiI |HeT |Φ0 ⟩ = E⟨ΦiI |Ψ⟩ = EtIi
+                        ⟨ΦiI jJ |HeT |Φ0 ⟩ = E⟨ΦiI jJ |Ψ⟩ = E(tIi tIj + tIJ
+                                                                         ij )                   (5)
+
+where we have inserted the expressions (4) to obtain a system of equations for E and the
+amplitudes t that can be solved iteratively.
+
+
+III.   VARIATIONAL CC MONTE CARLO
+
+   The projective technique described above is a simple and economical approximation to a
+many body wave function in which the reference state is a single Slater determinant. This
+is because, in electronic structure calculations, Slater’s rules state that the matrix elements
+between two determinants that differ by more than two orbitals are zero. Hence, a truncation
+to second order is the “natural” choice in such a case45 . Moreover, double excitations
+capture most of the correlations, even for spin Hamiltonians. Higher order corrections can
+be introduced perturbatively41,46 , since the computational cost of going beyond doubles
+becomes increasingly prohibitive47 . One important aspect that one should notice is that,
+since the results are not variational, they are not necessarily providing an upper bound
+to the energy, implying that this estimate cannot be used to control the quality of the
+approximation12 . At this point, it is worth considering a legitimate variational approach
+instead, where the energy is obtained as10 :
+                                                       2
+                                      P
+                          ⟨Ψ|H|Ψ⟩        x Ex |⟨x|Ψ⟩|
+                                                           X
+                                    = P              2
+                                                         =   Px E x                             (6)
+                            ⟨Ψ|Ψ⟩           x |⟨x|Ψ⟩|      x
+
+with
+                                pz                           ⟨Ψ|H|x⟩
+                          Px = P      ; px = |⟨x|Ψ⟩|2 ; Ex =         .
+                                 z px                         ⟨Ψ|x⟩
+In these expressions, the states |x⟩ represent the basis states |Φ0 ⟩, |ΦIi ⟩, |ΦIi Jj ⟩ · · · . The
+general argument against such approach is that one cannot truncate to second order, even
+
+                                                6
+
+=== PAGE 7 ===
+in the case of Slater determinants, and hence one needs to account for higher order terms
+as well45,48,49 . One possible solution is to utilize a Monte Carlo approach to sample the
+contributions to (6). Previous stochastic methods42–44 resemble diffusion Monte Carlo and
+rely on an evolving population of random walkers that dynamically “spawn” and “die”. In
+this work we propose a variational approach that relies on the smart use of data structures
+and an original diagrammatic representation of the wave function coefficients in terms of
+the coupled cluster amplitudes that allows one to encode all the possible products of the
+expansion, and at the same time enabling very fast updates.
+     The basic premise consists of sampling according to a probability distribution Px . The
+random walk is carried out following a “Hamiltonian update” scheme
+     The Hamiltonian is built in the block eigenbasis by accounting for all interactions between
+blocks:
+                                          X            X
+                                    H=         H0I +          HIJ .                         (7)
+                                           i           I̸=J
+
+Given two neighboring plaquettes in states |iI jJ ⟩, a new candidate Monte Carlo move |i′I jJ′ ⟩
+is chosen with uniform probability among all those states connected to |iI jJ ⟩ through the
+action of HIJ (Notice that, in addition, the Hamiltonian may also act on the reference state
+|0⟩ through the excitors). Since HIJ consists of two-body terms connecting two neighboring
+blocks, one only needs to store relatively small D×D matrices, where D is the local dimension
+of the block basis (D = 2N0 for the spin S = 1/2 Heisenberg model). The transition
+probability between two configurations |x⟩ and a new one |y⟩ is given by w = py /px , which
+is positive definite and does not require the evaluation of the norm of |Ψ⟩.
+
+
+
+A.     Diagrammatic representation of amplitudes
+
+
+     The wave function amplitudes ⟨x|Ψ⟩ that enter into the evaluation of the variational
+energy and probabilities have a relatively simple form that can be derived algebraically. In
+Eq.(2) we explicitly obtain them for configurations with up to three excitations. Although
+their derivation is relatively straightforward, the number of terms grows very rapidly with
+the number of excitations. By inspection, one can observe that the overlaps are given by
+the sum of all possible products of t’s involving the blocks I, J, K, · · · without repetition
+of indices, and accounting for I < J < K < · · · . One way to represent these products is
+
+                                                7
+
+=== PAGE 8 ===
+through Young tableaux. Young tableaux are partitions of the natural numbers into blocks.
+For example, a valid Young tableau of size 6 is the following:
+
+                                                 0           1       2
+                                                 3           4
+                                                 5
+
+   We consider tableaux to be equivalent if rows are swapped. The numbers within each
+row cannot be permuted, as the order of the indices must be strictly increasing. For the set
+of valid unique tableaux of size n, we can easily generate all valid unique tableaux of size
+n + 1. First we start with the base case of size one, where there is only one diagram
+
+                                                             0
+
+
+   We then add the next value, 1, to the end of each row to generate a new diagram, and
+finally adding it as a new row of 1:
+
+                                                 0       1           0
+                                                                     1
+
+We can repeat this step again to get all the unique diagrams of size 3:
+
+                               0   1   2     0       1           0       2   0       0
+                                             2                   1           1   2   1
+                                                                                     2
+
+   The size of the tableaux represents the number of excitations in a particular configuration
+|x⟩, and each row represents one single, double, triple, etc. depending on the number of
+columns.
+   The procedure to calculate the overlap ⟨x|Ψ⟩ consists of first removing all the “zeros”
+from |00 · · · 0iI 0 · · · 0jJ 0 · · · 0kK · · · 0⟩ → |iI jJ kK ⟩. The indices in each box of the tableaux
+correspond to the positions of the excitations in the compressed representation: 0 → iI ; 1 →
+jJ ; 2 → kK ; · · · . As an example, for some arbitraty configuration (and counting left to right
+from zero) |010021⟩ → |11 24 15 ⟩, we would use all diagrams previously calculated for size 3
+to easily generate the following coefficients (compare to the expression in Eq.(2)):
+
+                         ⟨010021|Ψ⟩ = t145    14 5     15 4     45 2     1 4 5
+                                       121 + t12 t1 + t11 t2 + t21 t1 + t1 t2 t1
+
+
+                                                         8
+
+=== PAGE 9 ===
+This way, one can easily and efficiently generate and store all the diagrams for an arbitrary
+number of excitors before running the simulations, typically in a list that can be easily
+accessed. Moreover, one can readily calculate the derivatives with respect to the coefficients
+diagramatically. For instance, in the previous example:
+
+                                   ∂⟨010021|Ψ⟩
+                                               = t14    1 4
+                                                  12 + t1 t2 .
+                                       ∂t51
+
+This result can be obtained by looking for the tableaux containing a row with a single box
+labeled as “2” (corresponding to 15 ), and removing such row from the diagram.
+
+                                   ∂⟨x|Ψ⟩
+                                          = 0         1 + 0
+                                    ∂ 2                   1
+
+Similarly, derivatives with respect to doubles are obtained by removing the row with the
+corresponding double excitors.
+     Notice that, even though we have used examples with only three excitors, this procedure
+can be generalized to any order. In the case of BCCCn, only diagrams with at most n
+columns per row would be kept.
+     The computational cost of the simulation is determined by the number of variational
+parameters, and the number of possible diagrams for a given number of excitations43 . In
+systems with translational symmetry, one can use relative distances to reduce the number
+of t2 ’s to N × D2 ,and t3 ’s to N 2 × D3 , where N is the number of plaquettes, and D is the
+local block dimension.
+
+
+B.     Wave function optimization
+
+     Although many methods can be used to optimize the amplitudes t12,50–55 , we hereby illus-
+trate the implementation of a basic gradient descent approach for demonstration purposes.
+Accordingly, the CC amplitudes are updated following the rule:
+
+                                                      ∂E
+                                    tnew = told − η           ,                            (8)
+                                                      ∂t told
+
+where η is hyperparameter referred-to as the “learning rate”, and t represents an arbitrary
+variational parameter in the wave-function. Regardless of our choice, all optimization algo-
+rithms rely on the calculation of the partial derivatives, which can be obtained in terms of
+
+                                              9
+
+=== PAGE 10 ===
+expectations values as:
+                             ∂E   ⟨Ψ|HOt |Ψ⟩ ⟨Ψ|H|Ψ⟩ ⟨Ψ|Ot |Ψ⟩
+                                =            −
+                             ∂t     ⟨Ψ|Ψ⟩          ⟨Ψ|Ψ⟩ ⟨Ψ|Ψ⟩
+                                = ⟨HOt ⟩ − E⟨Ot ⟩.                                                    (9)
+
+In this expression, we introduce the log derivative operator51 Ot = Ψ1 ∂Ψ/∂t.
+     The numerical evaluation of these expectation values is carried out in similar fashion as
+the energy, Eq.(6):
+                                                    X
+                                          ⟨Ot ⟩ =       Px Otx ,
+                                                    x
+with
+                                             1 ∂⟨x|Ψ⟩
+                                         Otx =          .
+                                          ⟨x|Ψ⟩ ∂t
+The derivatives of the wave-function coefficients can be readily obtained in terms of Young
+tableaux, previously stored in memory.
+
+
+C.     Importance Sampling
+
+     The Monte Carlo method relies on two fundamental conditions: detailed balance and er-
+godicity. These are both satisfied in principle by the use of von Neumann rejection through
+the definition of the update probability w, and by the fact that all ground state configura-
+tions are accessible by the action of the Hamiltonian H through (7). However, in our case,
+the probabilities px are sharply peaked at |x⟩ = |0⟩ because |Φ0 ⟩ concentrates much of the
+ground state amplitude. This is more marked with larger N0 . Hence, most of the states
+|ΦiI ⟩, |ΦiI jJ ⟩, |ΦiI jJ kK ⟩, · · · will have exponentially small weights that will form a long tail of
+fluctuations on top of the vacuum. Accessing these states through Monte Carlo sampling
+becomes increasingly difficult as the number of excitors grows. For practical purposes, er-
+godicity is effectively broken: the algorithm will not have a chance to visit most of these
+configurations, and the simulation becomes trapped at |Φ0 ⟩ or states with very few excita-
+tions. Fortunately, there is a way to overcome this hurdle, consisting of applying importance
+sampling.
+     In importance sampling, one replaces the probability amplitude px by a different one, qx ,
+such that
+                                                                              
+                                1 X          ZQ X                      px
+                           E =      px Ex =         qx                    Ex
+                               ZP x         ZP ZQ x                    qx
+
+                                                  10
+
+=== PAGE 11 ===
+                                   0.36                                α = 0.4
+                                                                       α = 0.6
+                                   0.38
+
+
+
+
+                          EBCCC3
+                                   0.40
+                                   0.42
+                                   0.44
+                                   0.46
+                                          0    100    200       300   400        500
+                                                          iteration
+
+FIG. 1. Energy convergence for a 1D chain of length L = 24 and block size N0 = 4 (6 blocks) with
+periodic boundary conditions. We use BCCC3 and importance sampling with two different values
+of α. The dashed line is the final estimate after 5000 minimization steps (we only show the first
+500), while the full line is the exact result from DMRG.
+
+                                    P
+                                          x Qx (wx Ex )
+                             =           ,                                                  (10)
+                                 ZP /ZQ
+                        P             P
+where wx = px /qx , ZP = z px , ZQ = z qx , Qx = qx /ZQ and
+                                    ZP    1 X px X
+                                       =      qx =   Qx wx .                                (11)
+                                    ZQ   ZQ x   qx x
+
+From (10) and (11), we find that the price we have to pay is to sample both wx Ex and wx .
+In practice, one introduces a new hyperparameter α, with 0 < α < 1, and defines a new
+probability qx = pαx . The hyperparameter α is then tuned to improve convergence, much
+like the learning rate56 . A simple interpretation of this approach is to think of α as an
+analog to “inverse temperature”. For α = 0, the configurations are sampled according to
+a uniform distribution, as if the system were at infinite temperature. On the other hand
+α = 1 corresponds to the “true zero temperature distribution”.
+
+
+IV.   RESULTS
+
+   We carry our simulations with 5000 optimization steps, 15000 measurements per step
+and leaving 10 decorrelation steps between measurements. We typically use a learning rate
+η = 0.005. A summary of the main results can be found in Table I. The convergence
+of a typical BCCC3 run is shown in Fig.1, where we simulate a chain of length L = 24
+with periodic boundary conditions, with block size N0 = 4 (6 blocks of size 4). The final
+
+                                                      11
+
+=== PAGE 12 ===
+                                        100
+
+                                        10 1
+
+
+
+
+                          ∆EBCCC3 /E0
+                                        10 2
+
+                                        10 3
+                                                   α = 0.2
+                                        10 4       α = 0.4
+                                                   α = 0.6
+                                        10 5
+                                               0   200       400   600   800   1000
+                                                             iteration
+
+FIG. 2. Relative error in a log scale for a 1D chain of length L = 24 and block size N0 = 6 (4
+blocks) with periodic boundary conditions. We use BCCC3 and importance sampling with three
+different values of α.
+
+
+converged energy is EBCCC3 = −0.4433(5), compared with the exact result E0 = −0.444535.
+The accuracy can be improved by increasing the block size to N0 = 6, paying the price of a
+block dimension 4 times larger. In this case, the converged energy is EBCCC3 = −0.4444(3).
+
+   As noted previously, importance sampling becomes increasingly important as the cluster
+size grows. To illustrate this behavior, in Fig.2 we show the relative error for the previous
+case with block size N0 = 6. For small α, the random walk exhibits larger fluctuations in both
+energy and derivatives, slowing the convergence. It is possible to use an adaptive procedure
+to determine the optimal value of α56 , but here we find, by simple experimentation, the
+“sweet spot” to be around α ∼ 0.4.
+
+   In two dimensions, we study the square lattice with blocks of size 2 × 2. Fig.3 shows
+BCCC3 the convergence for the two-dimensional 6 × 6 square lattice, using α = 0.5. Our
+best result is EBCCC3 = −0.6725(5), while the exact result is E0 = −0.67887.
+
+   Scaling up these simulations to larger system sizes within the full BCCC3 expansion
+becomes computationally prohibitive due to the extremely large number of variational pa-
+rameters. For example, BCCC3 on the 8 × 8 lattice would involve ∼ 2.5 billion diagrams.
+Similarly, the total number of diagrams used in BCCC2 for the same geometry is ∼ 60 mil-
+lion. Although it may be achievable using modern machine learning techniques and GPU
+acceleration, we hereby simply compare different truncation approaches. The BCCC2 energy
+for the 6 × 6 lattice is EBCCC2 = −0.6632(3), indicating that the triples account for about
+1.5% of the correlations. For the 8 × 8 lattice, we are forced to restrict our calculations to
+
+                                                             12
+
+=== PAGE 13 ===
+states with no more than nine excitors, obtaining EBCCC2(9) = −0.6338(3), while the exact
+energy is EQM C = −0.673487(4)25 . The truncation to six excitors yields a much poorer
+variational energy EBCCC3(6) = −0.6185(3) indicating that the number of excitors is more
+important than the order of the expansion. Even if t2 accounts for the largest contribution
+to the correlation energy, the fact that the system exhibits long-range correlations suggests
+that a truncation in the number of excitors is not a reliable path towards optimizing the
+calculation. Moreover, by comparing BCCC3(9) and BCCC2(9) we find very small differ-
+ences in the energies, indicating a surprisingly small contribution from t3 in this case. The
+variational energies deviate from the exact ones by ∼ 9%, at least twice as large as the result
+obtained using correlator product states12 , providing further evidence that the main origin
+of the large error stems from the truncation on the number of excitors.
+
+   To gain more insight on the limitations of the method, we carry out simulations on chains
+with ∆ > 1. In this regime, the ground state becomes gapped, and the spin-spin correlations
+decay exponentially with a characteristic correlation length ξ. As ∆ increases and the
+correlation length becomes of the order of the cluster size, we expect improved precision in
+the BCCC3 approximation, as we observe in Table II. Moreover, we also find a significant
+reduction in the variance, indicating that the variational ansatz can more accurately describe
+the many-body structure of the ground state wave function.
+
+   Next, we consider a truncation in the number of cluster basis states following two different
+approaches: (i) we keep the d eigenstates with the lowest energy, or (ii) we use a density
+matrix truncation scheme inspired by the density matrix renormalization group (DMRG)
+method20,21 as proposed in Ref.15. We apply these ideas in 1D as follows: we first calculate
+the ground state of a chain with 3 blocks of size N0 and periodic boundary conditions using
+exact diagonalization. After a partial trace over two of the blocks we obtain the reduced
+density matrix ρ for a single block. Then, we fully diagonalize ρ and we truncate the basis by
+keeping the d eigenstates with the largest eigenvalues. The results obtained by following this
+scheme are shown in Table II. A small but noticeable loss of accuracy is observed, even in
+the large-∆ case, but the error remains below 2% in the worse case, with only 6 basis states.
+On the other hand, the errors for the energy truncation scheme are considerably larger (see
+first column in Table II). This is not surprising, since it has already been demonstrated that
+the density matrix eigenvectors provide the optimal basis truncation20–22,24 .
+
+                                             13
+
+=== PAGE 14 ===
+                                     0.550
+
+                                     0.575
+
+                                     0.600
+
+
+
+
+                            EBCCC3
+                                     0.625
+
+                                     0.650
+
+                                     0.675
+                                             0   100    200     300     400   500
+                                                         iteration
+
+FIG. 3. Energy convergence for a BCCC3 simulation of a 6 × 6 square lattice using square 2 × 2
+plaquettes and periodic boundary conditions, and α = 0.5. The dashed line is the final estimate
+after 5000 minimization steps (we only show the first 500), while the full line is the exact result
+from exact diagonalization.
+
+
+TABLE I. Variational energies for different lattice geometries and truncation level, compared to
+the exact results. The cluster size for the 1D case is in parenthesis. BCCCn(m) indicates that the
+calculation is limited to m excitors.
+ Lattice      BCCCn        # diagrams             # parameters        EV ar         EExact         Error (%)
+
+L = 24(4)      BCCC3                 234               11828          -0.4433(5)    -0.444535         0.3
+L = 24(6)      BCCC3                  22               256064         -0.4444(3)    -0.444535        0.03
+  6×6          BCCC3                 16310             32456          -0.6725(5)    -0.67887          1
+  6×6          BCCC2                 3735               915           -0.6632(3)    -0.67887          2.3
+  8×8        BCCC3(9)                16310             119851         -0.6353(2)    -0.673487(4)      6
+  8×8        BCCC3(6)                 234              119851         -0.6212(3)    -0.673487(4)      9
+  8×8        BCCC2(9)                3735               1726          -0.6338(3)    -0.673487(4)      6
+
+
+
+V.     SUMMARY AND CONCLUSIONS
+
+
+     We have introduced an efficient variational Monte Carlo framework for solving the
+coupled-cluster equations stochastically. We demonstrated its performance on the one- and
+two-dimensional antiferromagnetic Heisenberg model using block correlated coupled-cluster
+expansions with double and triple excitations, establishing the approach as a reliable and
+systematically improvable route toward large-scale coupled-cluster calculations. At present,
+
+                                                        14
+
+=== PAGE 15 ===
+TABLE II. Variational energies for an anisotropic Heisenberg chain of length L = 24 and block size
+N0 = 4 and periodic boundary conditions, compared to exact results. The block basis is truncated
+to d lowest energy eigenstates or the d eigenstates of the reduced density matrix with the largest
+eigenvalues (d = 16 means no truncation). The error corresponds to the d = 16 case.
+
+                 eigenstates     density matrix truncation
+             ∆                                                    EExact    Error (%)
+                   d=6         d=6         d=8         d = 16
+
+             1   -0.4342(1) -0.4362(2) -0.4387(2) -0.4433(5) -0.444535         0.3
+            1.5 -0.51232(4) -0.51682(3) -0.51953(5) -0.52333(6) -0.524770      0.3
+             2 -0.60335(3) -0.61350(4) -0.61492(4) -0.61664(6) -0.617711       0.2
+            2.5 -0.70523(3) -0.71860(3) -0.71944(3) -0.72085(5) -0.721120     0.04
+
+
+
+the principal limitation is the computational cost associated with evaluating the complete
+set of coupled-cluster diagrams, which restricts applications to double and triple excitations
+and to the system sizes considered here. Overcoming this bottleneck will be essential for ex-
+tending the method to higher-order excitations and larger lattices. The use of “locality”33,35
+(considering only excitations in neighboring blocks), and truncating the expansion to a finite
+number of excitations, may allow one to scale up these computations, by paying the price of
+a reduced accuracy. In fact, we have found that errors introduced by these approximations
+can be significant, likely due to the presence of long range correlations. We have provided
+evidence that this is the case by showing a significant reduction of the error for gapped
+systems with a finite correlation length. A truncation using the density matrix eigenvectors
+may provide a means to extend the CC expansion to higher order with less computational
+cost.
+   Although the goal of this work is to establish the main ideas through proof-of-concept
+calculations, several routes are possible to overcome the current computational bottlenecks.
+For example, the wave-function coefficients could be evaluated stochastically through ran-
+dom walks over the Young tableaux space, an approach that may be particularly well suited
+for GPU acceleration. Furthermore, the effective size of the variational space could po-
+tentially be reduced by parameterizing the amplitudes t using a representation with fewer
+variational parameters57 .
+   Finally, from these simulations we infer the obvious conclusion that the BCCC3 expansion
+
+                                              15
+
+=== PAGE 16 ===
+is far from providing state of the art numerical accuracy for the Heisenberg model. We believe
+that this is due to the long-range nature of the correlations in the ground-state, that cannot
+be captured by this truncation. However, we speculate that it may be possible to combine
+these ideas with neural quantum states or Jastrow-like factors12 , or perturbation theory to
+introduce the small corrections that can account for the missing correlations.
+     The data that supports the findings of this study are available through Zenodo58 .
+
+
+
+ACKNOWLEDGMENTS
+
+
+     AEF and AS are supported by the National Science Foundation under grant No. DMR-
+2419109. The authors thank Fabian Ruehle and Jorge Dukelsky for useful discussions.
+
+
+
+REFERENCES
+
+1
+    G.    Carleo     and     M.    Troyer,    “Solving    the   quantum    many-body      prob-
+    lem       with   artificial   neural     networks,”   Science   355,   602–606     (2017),
+    http://science.sciencemag.org/content/355/6325/602.full.pdf.
+2
+    H. Saito, “Solving the bose–hubbard model with machine learning,” Journal of the Physical
+    Society of Japan 86, 093001 (2017), https://doi.org/10.7566/JPSJ.86.093001.
+3
+    Z. Cai and J. Liu, “Approximating quantum many-body wave functions using artificial
+    neural networks,” Phys. Rev. B 97, 035116 (2018).
+4
+    I. Glasser, N. Pancotti, M. August, I. D. Rodriguez, and J. I. Cirac, “Neural-network
+    quantum states, string-bond states, and chiral topological states,” Phys. Rev. X 8, 011006
+    (2018).
+5
+    M. Medvidović and J. R. Moreno, “Neural-network quantum states for many-body
+    physics,” The European Physical Journal Plus 139, 631 (2024).
+6
+    H. Lange, A. V. de Walle, A. Abedinnia, and A. Bohrdt, “From architectures to appli-
+    cations: a review of neural quantum states,” Quantum Science and Technology 9 (2024),
+    10.1088/2058-9565/ad7168.
+7
+    L. L. Viteritti, R. Rende, and F. Becca, “Transformer variational wave functions for frus-
+    trated quantum spin systems,” Phys. Rev. Lett. 130, 236401 (2023), arXiv:2211.05504
+    [cond-mat.dis-nn].
+
+                                                 16
+
+=== PAGE 17 ===
+8
+     J. A. Sobral, M. Perle, and M. S. Scheurer, “Physics-informed transformers for electronic
+     quantum states,” Nature Communications 16, 10811 (2025).
+9
+     R. Rende and L. L. Viteritti, “Are queries and keys always relevant? a case study on
+     transformer wave functions,” Mach. Learn.: Sci. Technol. 6, 010501 (2025).
+10
+     F. Mezzacapo, N. Schuch, M. Boninsegni, and J. I. Cirac, “Ground-state properties of
+     quantum many-body systems: entangled-plaquette states and variational monte carlo,”
+     New Journal of Physics 11, 083026 (2009).
+11
+     H. J. Changlani, J. M. Kinder, C. J. Umrigar, and G. K.-L. Chan, “Approximating strongly
+     correlated wave functions with correlator product states,” Phys. Rev. B 80, 245116 (2009).
+12
+     E. Neuscamman, H. Changlani, J. Kinder, and G. K.-L. Chan, “Nonstochastic algorithms
+     for jastrow-slater and correlator product state wave functions,” Phys. Rev. B 84, 205132
+     (2011).
+13
+     L. Isaev, G. Ortiz, and J. Dukelsky, “Hierarchical mean-field approach to the J1 −J2 heisen-
+     berg model on a square lattice,” Phys. Rev. B 79, 024409 (2009).
+14
+     A. Papastathopoulos-Katsaros, C. A. Jiménez-Hoyos, T. M. Henderson, and G. E. Scuseria,
+     “Coupled cluster and perturbation theories based on a cluster mean-field reference applied
+     to strongly correlated spin systems,” Journal of Chemical Theory and Computation 18,
+     4293–4303 (2022).
+15
+     S.    Li,   “Block-correlated    coupled   cluster   theory:the   general   formulation     and
+     its   application   to   the    antiferromagnetic    heisenberg   model,”   The   Journal    of
+     Chemical      Physics    120,    5017–5026    (2004),    https://pubs.aip.org/aip/jcp/article-
+     pdf/120/11/5017/10855001/5017 1 online.pdf.
+16
+     Q. Wang, M. Duan, E. Xu, J. Zou, and S. Li, “Describing strong correlation with block-
+     correlated coupled cluster theory,” The Journal of Physical Chemistry Letters 11, 7536–
+     7543 (2020).
+17
+     X. Ren, J. Zou, H. Zhang, W. Li, and S. Li, “Block-correlated coupled cluster theory with
+     up to four-pair correlation for accurate static correlation of strongly correlated systems,”
+     The Journal of Physical Chemistry Letters 15, 693–700 (2024).
+18
+     H. Bethe, “Zur theorie der metalle,” Zeitschrift für Physik 71, 205–226 (1931).
+19
+     J.-S. Caux, “The bethe ansatz,” https://integrability.org/.
+20
+     S. R. White, “Density matrix formulation for quantum renormalization groups,” Phys.
+     Rev. Lett. 69, 2863–2866 (1992).
+
+                                                  17
+
+=== PAGE 18 ===
+21
+     S. R. White, “Density-matrix algorithms for quantum renormalization groups,” Phys. Rev.
+     B 48, 10345–10356 (1993).
+22
+     U. Schollwöck, “The density-matrix renormalization group,” Rev. Mod. Phys. 77, 259–315
+     (2005).
+23
+     U. Schollwöck, “The density-matrix renormalization group in the age of matrix product
+     states,” Annals of Physics 326, 96 – 192 (2011), january 2011 Special Issue.
+24
+     A. E. Feiguin, “The density matrix renormalization group,” in Strongly correlated systems:
+     Numerical methods, edited by A. Avella and F. Mancini (Springer, Heidelberg, Berlin,
+     2013).
+25
+     A. W. Sandvik, “Finite-size scaling of the ground-state parameters of the two-dimensional
+     heisenberg model,” Phys. Rev. B 56, 11678–11690 (1997).
+26
+     H. G. Kümmel, “A biography of the coupled cluster method,” International Journal of
+     Modern Physics B 17, 5311–5325 (2003), https://doi.org/10.1142/S0217979203020442.
+27
+     G. Hagen, T. Papenbrock, D. J. Dean, and M. Hjorth-Jensen, “Ab initio coupled-cluster
+     approach to nuclear structure with modern nucleon-nucleon interactions,” Phys. Rev. C
+     82, 034330 (2010).
+28
+     G. Hagen and H. A. Nam, “Computational Aspects of Nuclear Coupled-Cluster
+     Theory,”   Progress   of    Theoretical   Physics   Supplement   196,   102–110   (2012),
+     https://academic.oup.com/ptps/article-pdf/doi/10.1143/PTPS.196.102/5339304/196-
+     102.pdf.
+29
+     M. Horoi, J. R. Gour, M. Wloch, M. D. Lodriguito, B. A. Brown, and P. Piecuch, “Coupled-
+     cluster and configuration-interaction calculations for heavy nuclei,” Phys. Rev. Lett. 98,
+     112501 (2007).
+30
+     Z. H. Sun, G. Hagen, and T. Papenbrock, “Coupled-cluster theory for strong entanglement
+     in nuclei,” Phys. Rev. C 108, 014307 (2023).
+31
+     R. J. Bartlett and M. Musial, “Coupled-cluster theory in quantum chemistry,” Rev. Mod.
+     Phys. 79, 291–352 (2007).
+32
+     D. I. Lyakh, M. Musial, V. F. Lotrich, and R. J. Bartlett, “Multireference nature of
+     chemistry: The coupled-cluster view,” Chemical Reviews 112, 182–243 (2012).
+33
+     C. Zeng, D. J. J. Farnell, and R. F. Bishop, “An efficient implementation of high-order
+     coupled-cluster techniques applied to quantum magnets,” Journal of Statistical Physics
+     90, 327–361 (1998).
+
+                                               18
+
+=== PAGE 19 ===
+34
+     R. F. Bishop, D. J. J. Farnell, S. E. Krüger, J. B. Parkinson, J. Richter, and C. Zeng, “High-
+     order coupled cluster method calculations for the ground- and excited-state properties of
+     the spin-half xxz model,” Journal of Physics: Condensed Matter 12, 6887 (2000).
+35
+     M. Roger and J. H. Hetherington, “Coupled-cluster approximation for spin lattices: Ap-
+     plication to solid 3 He,” Phys. Rev. B 41, 200–219 (1990).
+36
+     R. Zinke, J. Schulenburg, and J. Richter, “Ground-state long-range order in quasi-
+     one-dimensional heisenbergquantum antiferromagnets: high-order coupled-cluster calcu-
+     lations,” The European Physical Journal B 61, 147–152 (2008).
+37
+     R. Darradi, O. Derzhko, R. Zinke, J. Schulenburg, S. E. Krüger, and J. Richter, “Ground
+     state phases of the spin-1/2 J1 − −J2 heisenberg antiferromagnet on the square lattice: A
+     high-order coupled cluster treatment,” Phys. Rev. B 78, 214415 (2008).
+38
+     J. Richter, R. Darradi, J. Schulenburg, D. J. J. Farnell, and H. Rosner, “Frustrated spin- 21
+     J1 −J2 heisenberg ferromagnet on the square lattice studied via exact diagonalization and
+     coupled-cluster method,” Phys. Rev. B 81, 174429 (2010).
+39
+     J. Richter, R. Zinke, and D. J. J. Farnell, “The spin-1/2 square-lattice j1-j2 model: the
+     spin-gap issue,” The European Physical Journal B 88, 2 (2015).
+40
+     R. F. Bishop, P. H. Y. Li, O. Götze, and J. Richter, “Frustrated spin- 12 heisenberg mag-
+     net on a square-lattice bilayer: High-order study of the quantum critical behavior of the
+     J1 −J2 −J1⊥ model,” Phys. Rev. B 100, 024401 (2019).
+41
+     A. Papastathopoulos-Katsaros, C. A. Jiménez-Hoyos, T. M. Henderson, and G. E. Scuseria,
+     “Coupled cluster and perturbation theories based on a cluster mean-field reference applied
+     to strongly correlated spin systems,” Journal of Chemical Theory and Computation 18,
+     4293–4303 (2022).
+42
+     A. J. W. Thom, “Stochastic coupled cluster theory,” Phys. Rev. Lett. 105, 263004 (2010).
+43
+     C.     J.    C.    Scott    and   A.    J.   W.    Thom,    “Stochastic   coupled   cluster   the-
+     ory:        Efficient sampling of the coupled cluster expansion,” The Journal of
+     Chemical          Physics    147,      124105     (2017),   https://pubs.aip.org/aip/jcp/article-
+     pdf/doi/10.1063/1.4991795/15533537/124105 1 online.pdf.
+44
+     J. S. Spencer and A. J. W. Thom, “Developments in stochastic coupled cluster the-
+     ory: The initiator approximation and application to the uniform electron gas,” The
+     Journal of Chemical Physics 144, 084108 (2016), https://pubs.aip.org/aip/jcp/article-
+     pdf/doi/10.1063/1.4942173/15509820/084108 1 online.pdf.
+
+                                                       19
+
+=== PAGE 20 ===
+45
+     T. D. Crawford and H. F. Schaefer III, “An introduction to coupled cluster theory for com-
+     putational chemists,” in Reviews in Computational Chemistry (John Wiley & Sons, Ltd,
+     2000) pp. 33–136, https://onlinelibrary.wiley.com/doi/pdf/10.1002/9780470125915.ch2.
+46
+     K. Raghavachari, G. W. Trucks, J. A. Pople, and M. Head-Gordon, “A fifth-order pertur-
+     bation comparison of electron correlation theories,” Chemical Physics Letters 157, 479–483
+     (1989).
+47
+     J. Noga and R. J. Bartlett, “The full ccsdt model for molecular electronic structure,” The
+     Journal of Chemical Physics 86, 7041–7050 (1987).
+48
+     J. Arponen, “Variational principles and linked-cluster exp s expansions for static and
+     dynamic many-body problems,” Annals of Physics 151, 311–382 (1983).
+49
+     R. J. Bartlett and J. Noga, “The expectation value coupled-cluster method and analytical
+     energy derivatives,” Chemical Physics Letters 150, 29–36 (1988).
+50
+     S. Sorella and L. Capriotti, “Green function Monte Carlo with stochastic reconfiguration:
+     An effective remedy for the sign problem,” Phys. Rev. B 61, 2599–2612 (2000).
+51
+     S. Sorella, “Wave function optimization in the variational monte carlo method,” Phys.
+     Rev. B 71, 241103 (2005).
+52
+     C. J. Umrigar and C. Filippi, “Energy and variance optimization of many-body wave
+     functions,” Phys. Rev. Lett. 94, 150201 (2005).
+53
+     E. Neuscamman, C. J. Umrigar, and G. K.-L. Chan, “Optimizing large parameter sets in
+     variational quantum monte carlo,” Phys. Rev. B 85, 045103 (2012).
+54
+     A. Chen and M. Heyl, “Empowering deep neural quantum states through efficient opti-
+     mization,” Nature Physics 20, 1476–1481 (2024).
+55
+     D. P. Kingma and J. Ba, “Adam:          A method for stochastic optimization,” CoRR
+     abs/1412.6980 (2014).
+56
+     A. Misery, L. Gravina, A. Santini, and F. Vicentini, “Looking elsewhere: Improving vari-
+     ational monte carlo gradients by importance sampling,” Mach. Learn.: Sci. Technol. 7,
+     015035 (2026), arXiv:2507.05352 [quant-ph].
+57
+     J. Yang, G. K.-L. Chan, F. R. Manby, M. Schütz, and H.-J. Werner, “The orbital-specific-
+     virtual local coupled cluster singles and doubles method,” The Journal of Chemical Physics
+     136, 144105 (2012).
+58
+     A. S. Hunter Brody and A. Feiguin, “Variational block correlated coupled cluster monte
+     carlo,” 10.5281/zenodo.21287272 (2026).
+
+                                               20
+
+=== PAGE 21 ===

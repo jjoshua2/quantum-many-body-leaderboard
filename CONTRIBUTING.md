@@ -135,3 +135,6 @@ prints the number, the row is cited to the paper.
 Everyone whose issue or pull request leads to a change is listed under
 [Contributors](README.md#contributors). Authors of the papers QMBL reads are credited on
 each row, not in this list. Cite them as [Citing](README.md#citing) describes.
+
+The list is made by `scripts/contributors.mjs`. Authors of merged pull requests are read from
+GitHub. An issue is added to `scripts/contributors.json` in the pull request that makes its change.

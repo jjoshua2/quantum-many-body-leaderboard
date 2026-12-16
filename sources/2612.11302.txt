@@ -1,0 +1,1250 @@
+=== PAGE 1 ===
+                                                                        Propagator Backflow: Fermionic Wave Functions from
+                                                                        Configuration-Conditioned Imaginary-Time Evolution
+
+                                                                                            Zhaochen Liu1, 2, ∗ and Lu Zhang3
+                                                                 1
+                                                                   Institut für Theoretische Physik und Astrophysik, Julius-Maximilians-Universität Würzburg,
+                                                                                     Am Hubland, Campus Süd, 97074 Würzburg, Germany
+                                                              2
+                                                                Würzburg–Dresden Cluster of Excellence ctd.qmat, 97074 Würzburg and 01062 Dresden, Germany
+                                                       3
+                                                         Department of Physics, Hong Kong University of Science and Technology, Clear Water Bay, Hong Kong, China
+                                                                                                    (Dated: December 8, 2026)
+                                                                 We introduce propagator backflow, in which a mean-field state is propagated in imaginary time
+                                                              with the interaction replaced by the Hartree field of the configuration being evaluated. Each am-
+                                                              plitude is then a single determinant whose orbitals depend on the configuration. Making the field
+arXiv:2612.11302v1 [cond-mat.str-el] 7 Dec 2026
+
+
+
+
+                                                              a learned function of the local environment, shared by all sites, defines a variational hierarchy.
+                                                              For the Hubbard model at U/t = 8 and hole doping 1/8, the onsite Hartree field already gives
+                                                              lower energies than Jastrow-backflow states, and learned local fields come within 0.4 to 0.9% of
+                                                              the lowest published variational energies. At half filling for U/t = 6 and 8, the optimized mean-
+                                                              field state approaches a classical Néel state that carries only the Marshall sign. Our results show
+                                                              that imaginary-time propagation conditioned on the configuration gives compact and interpretable
+                                                              backflow wave functions.
+
+
+                                                     The two-dimensional Hubbard model is the mini-                hx|
+                                                  mal model of correlated electrons in the copper-oxide                                                    Γi [x] = u ni↑ ni↓
+                                                                                                                                  e−τ K/2
+                                                  planes [1–3]. In its underdoped regime, around U/t =                                                              P
+                                                                                                                                                                  + j∈N vij   c          s
+                                                                                                                                                                                ni nj + vij si sj
+                                                                                                                                                                                                  
+                                                                                                                                                                              i
+                                                  8 and hole doping δ = 1/8, uniform d-wave states,                                             −V̂i [x]
+                                                                                                                                            e
+                                                  stripes, and other inhomogeneous states are nearly de-                                                           +                         gi
+
+                                                  generate [4–16], so the nature of the ground state hinges                       e−τ K/2                           njσ             tanh
+                                                  on small energy differences. Projective methods filter                                                   V̂i =
+                                                                                                                                                                   P ∂Γi
+                                                                                                                                                                                  n̂iσ
+                                                                                                                                   |Φ0 i                               σ
+                                                                                                                                                                           ∂niσ
+                                                  the ground state by imaginary-time propagation, but
+                                                  for doped fermions the auxiliary-field and Green-function
+                                                  formulations rely on constrained-path or fixed-node ap-         FIG. 1. Propagator backflow, Eq. (6). The mean-field
+                                                  proximations to control the sign problem [17–22]. The           state |Φ0 ⟩ (bottom) is propagated by two configuration-
+                                                  density-matrix renormalization group is most accurate           independent hopping gates e−τ K/2 and one layer of onsite
+                                                  on cylinders of limited width [23–25].                          gates conditioned on the configuration x being evaluated
+                                                                                                                  (top). The occupations around site i (dashed box) determine
+                                                     Variational Monte Carlo (VMC) [26–28] avoids the             the local function Γi of Eq. (7), whose derivatives with respect
+                                                  sign problem by sampling configurations x from |Ψ(x)|2          to the occupations of i give the field of the gate e−V̂i [x] . The
+                                                  for an explicit amplitude Ψ(x), which shifts the diffi-         Jastrow factor J is not shown.
+                                                  culty to the expressiveness of Ψ. Slater–Jastrow and pro-
+                                                  jected Bardeen–Cooper–Schrieffer (BCS) states multiply
+                                                  a mean-field state of fixed single-particle orbitals by a       amplitude a single determinant whose orbitals depend
+                                                  Jastrow factor. Backflow lets each orbital depend on the        on x. One field fixed by x takes the place of the sum
+                                                  positions of the other electrons and improves Jastrow-          over auxiliary fields, and the propagation itself generates
+                                                  projected states of the Hubbard model [29–32]. Later            the backflow. Figure 1 sketches the construction. The
+                                                  backflow constructions [33–35] and neural-network quan-         PBF amplitude agrees with that of the exact propagation
+                                                  tum states [36–39] have reached high accuracy for the           through second order in imaginary time. The first pro-
+                                                  doped Hubbard model [15, 16, 40–44], on lattices of up          cess it omits depends on the neighboring occupations, so
+                                                  to 32 × 32 sites. Variational auxiliary-field states in-        we let the field depend on the local environment, first lin-
+                                                  stead derive the correlations from a short imaginary-time       early and then through a neural network, with the same
+                                                  propagation of a Gaussian state, summed over auxiliary          parameters on all sites. Together with the onsite field,
+                                                  fields [45, 46].                                                these terms define the levels of a variational hierarchy.
+                                                    In this Letter, motivated by imaginary-time evolution           At U/t = 8 and δ = 1/8 the first level, the onsite
+                                                  and backflow, we propose propagator backflow (PBF),             Hartree field with optimized parameters, already gives
+                                                  in which a mean-field state is propagated in imaginary          lower energies than Jastrow-backflow states [47, 48]. On
+                                                  time with the interaction replaced by the Hartree field of      the 8 × 8 lattice the gain from conditioning on the envi-
+                                                  the configuration x at which Ψ(x) is evaluated, the end-        ronment saturates within a 5 × 5 block around each site,
+                                                  point of the propagation. For each x the propagation is         and the networks come within 0.4% of the transformer
+                                                  then generated by a one-body operator, which makes the          energy [40]. At half filling and U/t = 4 to 8 the longest-
+
+=== PAGE 2 ===
+                                                                                                                                       2
+
+range networks lie within 0.3% of the numerically exact              hopping gates that do not depend on x, which allows
+energies [49, 50]. At U/t = 6 and 8 the optimized mean-              fast updates when x changes locally [52]. This gives the
+field state approaches a classical Néel state and leaves the        circuit sketched in Fig. 1,
+quantum fluctuations to the propagation and the Jastrow
+factor. On the 16 × 4 and 16 × 6 lattices, where stripe                     Ψθ (x) = J(x) ⟨x|e−τ K/2 e−V̂ [x] e−τ K/2 |Φ0 ⟩,          (6)
+orders compete, states built on an unpaired stripe mean-             where J is a Jastrow factor and K a quadratic generator,
+field state with transverse moments give lower energies              equal to the hopping     K in all calculations below. The
+than those built on a paired one at every level of the
+                                                                                      P
+                                                                     field is V̂ [x] = iσ Viσ (x) n̂iσ , and both of its spin com-
+hierarchy, and with the largest networks they also show              ponents on site i derive from one scalar function Γi of
+stronger stripe order.                                               the occupations, Viσ = ∂Γi /∂niσ evaluated at n = nx .
+   Endpoint-conditioned propagation.—We write the                    Because the splitting is symmetric, Eq. (6) reproduces
+Hubbard Hamiltonian on the square lattice with periodic              Eq. (3) through second order with K = K, Γi = u ni↑ ni↓
+boundary conditions as                                               with u = τ U , and an onsite Jastrow term [52]. We keep
+              X                         X †                         this form and treat u and τ as independent variational
+ H =K +U          n̂i↑ n̂i↓ , K = −t          ciσ cjσ + H.c. ,       parameters. The optimized τ U is of order one [52], well
+                i                         ⟨ij⟩σ                      beyond the short-time regime.
+                                                               (1)      Guided by the remainder, we let Γi depend also on the
+where ⟨ij⟩ runs over nearest-neighbor bonds and σ =↑, ↓              occupations of the sites Ni in the first Nc neighbor shells
+labels the spin. Consider the amplitude ⟨x|e−τ H |Φ0 ⟩ on a          of i,
+configuration x with occupations nxiσ ∈ {0, 1}, where the                                     X
+                                                                                                     c           s
+                                                                                                                         
+mean-field state |Φ0 ⟩ is a Gaussian state such as a Slater                  Γi = u ni↑ ni↓ +       vij ni nj + vij si sj + gi , (7)
+determinant or a BCS state. We treat the imaginary-                                              j∈Ni
+time evolution in the Hartree approximation, in which                with ni = ni↑ + ni↓ and si = ni↑ − ni↓ . Together with
+the mean densities come from the endpoint occupations                i, the sites in Ni fill the 3 × 3 block around i for Nc = 2
+nxiσ . For each x this defines the quadratic Hamiltonian             and the 5 × 5 block for Nc = 5. The quadratic terms,
+                      X                                              with couplings that depend only on the shell, let the field
+                           nxi↓ n̂i↑ + nxi↑ n̂i↓ − nxi↑ nxi↓
+                                                             
+         hx = K + U                                            (2)   respond linearly to the charges and spins nearby. The
+                        i                                            term gi , the output of a one-hidden-layer tanh network
+and the amplitude                                                    shared by all sites, adds a nonlinear response to local
+                                                                     patterns such as a doublon next to an empty site. Adding
+                    Ψ(x) = ⟨x|e−τ hx |Φ0 ⟩.                   (3)    first the quadratic terms and then the network to the
+                                                                     onsite term defines the levels of the hierarchy. We call
+Because hx is quadratic, e−τ hx |Φ0 ⟩ is another Gaussian            the first two levels onsite and quadratic and label the
+state [51], and Ψ(x) is a single determinant of propagated           network levels by Nc and the hidden width h. Because all
+orbitals.                                                            sites share the same couplings, the number of parameters
+  The difference between H and hx is the remainder                   in Γ, from one onsite coupling to a few thousand network
+                           X                                         weights, does not depend on the lattice size.
+                               n̂i↑ − nxi↑ n̂i↓ − nxi↓ , (4)
+                                                     
+       Rx ≡ H − hx = U
+                                                                        The conditioned gate acts between the two hopping
+                              i
+                                                                     gates. A hole or a spin near site i changes the field on
+which is diagonal in the occupation basis. It is nonzero             i, which reweights the hopping paths through i. This is
+only on configurations in which some site differs from x             the correlated motion that backflow describes. By the
+in both spin occupations, so it vanishes on x and on every           Cauchy–Binet identity each determinant is a coherent
+configuration one hop away. Hence ⟨x|Rx = ⟨x|KRx = 0,                sum over intermediate configurations with signed am-
+and                                                                  plitudes and weights that depend on x. Through these
+                                                                     weights the backflow can change the sign structure of the
+                              τ3
+   ⟨x|e−τ H |Φ0 ⟩ = Ψ(x) −       ⟨x|K 2 Rx |Φ0 ⟩ + O(τ 4 ).   (5)    mean-field state.
+                              6                                         Calculations.—The mean-field states are ground states
+The first omitted process consists of two hops that, rela-           of
+tive to the endpoint, remove both electrons from a site,
+                                                                                                  X              X
+                                                                             HMF = K − µN̂ +          ϵi n̂i + 2   pi mi Ŝiα
+bring two electrons onto it, or reverse its spin. These                                                 i              i
+hops can occur at site i only if its neighbors accept or                                                                              (8)
+                                                                                                 ∆ij c†i↑ c†j↓ − c†i↓ c†j↑ + H.c. ,
+                                                                                          X                                      
+supply the electrons, which suggests letting the field on                             +
+                                                                                          ⟨ij⟩
+i depend on the occupations around i.
+   Variational hierarchy.—The field in hx changes with               where µ is the chemical potential, ϵi an onsite potential,
+every configuration. A symmetric splitting of e−τ hx con-            mi a staggered field along the spin axis α, ∆ij a sin-
+fines this dependence to one diagonal gate between two               glet pairing, and pi = (−1)Xi +Yi the sublattice sign of
+
+=== PAGE 3 ===
+                                                                                                                                                                  3
+
+                                                   Jastrow-backflow                             1.5
+         −0.742                                                                                        (a)                  4×4    (b)                    8×8
+
+
+
+
+                                                                        (E − Eex )/|Eex | (%)
+                                                                                                                                                        U/t = 4
+                                                              onsite
+         −0.744                                                                                 1.0                                                     U/t = 6
+                                                   HFDS, projected                                                                                      U/t = 8
+         −0.746                                    quadratic, Nc = 2                            0.5
+E/(Nt)
+
+
+
+
+         −0.748
+                                                                                                0.0
+                                                                                                100
+         −0.750                                                                                        (c)                         (d)
+
+         −0.752
+                      h=8   h = 16       h = 32                                                  10
+                                                        transformer
+
+
+
+
+                                                                       |hAF |/t
+                                                                                                      4t
+                  1     2   3              5                   8
+                                Network range Nc                                                  1
+
+FIG. 2. Energy per site on the doped 8 × 8 lattice at U/t = 8,                                        onsite   2        3    5    onsite   2        3       5
+δ = 1/8, with a uniform paired mean-field state, versus the
+                                                                                                                   Nc                          Nc
+network range Nc for hidden widths h = 8, 16, and 32.
+Horizontal lines mark the onsite level, the quadratic level
+with Nc = 2, and the reference values of Jastrow-backflow               FIG. 3. Half filling on the 4 × 4 (left) and 8 × 8 (right) lattices
+VMC [47], a translation-projected hidden-fermion determi-               at U/t = 4, 6, and 8, for the onsite field and the networks
+nant state (HFDS) [53], and the transformer state [40]. The             with Nc = 2, 3, and 5 at h = 16. (a,b) Relative deviation of
+quadratic terms have the range Nc of the network, except at             the PBF energy from exact diagonalization on 4 × 4 [49] and
+Nc = 1, where their range is 2. Statistical errors are smaller          auxiliary-field quantum Monte Carlo (QMC) on 8×8 [50]. Er-
+than the symbols.                                                       ror bars on 8×8 include the QMC uncertainty. (c,d) Staggered
+                                                                        field |hAF | of the optimized mean-field state. The dashed line
+                                                                        marks 4t, half the bandwidth.
+
+site i at (Xi , Yi ), with Xi along the stripe modulation.
+Uniform states have ϵi = 0 and mi = hAF , and in stripe                    Range and capacity of the conditioning.—The condi-
+states ϵi and mi depend on Xi [52]. Unpaired states have                tioning is short ranged. The energy decreases up to
+∆ij = 0 and moments along the spin x axis, perpendic-                   Nc = 5, the 5×5 block around each site, and from Nc = 5
+ular to the quantization axis z. The spin Jastrow factor,               to 8 it stays the same within errors at h = 16 and 32.
+which acts on S z , then describes the transverse fluctu-               Inside this block the nonlinearity of the network matters
+ations of the moments [30]. Paired states have d-wave                   more than its range. At h = 16, a network that sees only
+pairing, uniform or modulated with the stripes, and mo-                 the nearest neighbors, added to the quadratic terms with
+ments along z. This orientation conserves S z , and the                 Nc = 2, lowers the energy about four times as much as
+BCS state therefore remains a single determinant [28].                  extending its range from Nc = 1 to 8.
+   The Jastrow factor J contains charge and spin terms                     A wider network gains more from range. Doubling the
+that depend only on the distance between sites, including               width from 16 to 32 lowers the energy only slightly at
+the onsite term. We sample at fixed numbers of up and                   Nc = 1 and several times as much for Nc ≥ 3. The net-
+down electrons, which projects the PBF states onto fixed                works with h = 32 at Nc = 5 and 8 both give −0.7503t,
+particle number and S z . All parameters, those of HMF                  within 0.4% of the transformer energy [40], the lowest
+included, are optimized together by stochastic reconfigu-               published variational energy on this lattice.
+ration [21, 54] with the MARCH update [40].                                Half filling.—At half filling, where the sign problem
+   Propagation beyond Jastrow factors.—On the doped                     is absent, auxiliary-field quantum Monte Carlo (QMC)
+8 × 8 lattice with a uniform paired mean-field state,                   gives numerically exact energies [50]. Figure 3 compares
+the onsite field alone gives −0.7441t per site, below the               PBF energies for uniform unpaired mean-field states with
+−0.7422t of Jastrow-backflow VMC with a uniform BCS                     the QMC energies on the 8 × 8 lattice and with exact
+state [47], in which each orbital is modified explicitly ac-            diagonalization on 4 × 4 [49], at U/t = 4, 6, and 8. With
+cording to the occupations of neighboring sites [30, 31].               the onsite field the deviation grows with the interaction,
+At τ = 0 the onsite and quadratic terms reduce to on-                   from 0.6 to 1.1% on 4×4 and from 0.3 to 0.9% on 8×8. At
+site and two-body Jastrow factors [52], which J already                 Nc = 5 it lies between 0.10 and 0.26% at every coupling.
+contains. Figure 2 shows that with the quadratic terms                     Figure 3(c,d) shows the staggered field of the opti-
+at Nc = 2 the energy decreases further and reaches that                 mized mean-field state. With only the onsite field, |hAF |
+of the translation-projected hidden-fermion determinant                 is of the order of the hopping. At U/t = 6 and 8 it
+state [53].                                                             rises well above half the bandwidth, 4t, once the net-
+
+=== PAGE 4 ===
+                                                                                                                                                                        4
+
+                           unpaired stripe            paired stripe            uniform paired      (a)                       16×4
+
+         (a)                     16×4                 (b)                      16×6
+         −0.752                              HFDS                                                                                                           0.20
+                                                      −0.744            h = 16            h = 32
+                                                                                                                                                            0.15
+         −0.756                                                                                                                                             0.10
+                                                      −0.748                   Jastrow-backflow                                                             0.05
+                                                                                                   (b)                       16×6
+
+
+
+
+                                                                                                                                                                   ⟨Sc ⋅ Si ⟩
+E/(Nt)
+
+
+
+
+                                                                                                                                                            0.00
+         −0.760                                                                                                                                             −0.05
+                                                      −0.752
+                                        transformer                                                                                                         −0.10
+         −0.764                                                                                                                                             −0.15
+                                                      −0.756                                                                                                −0.20
+                           NN-fPEPS, projected
+
+                  onsite     2          3      5               onsite      2          3      5
+                                  Nc                                            Nc
+                                                                                                   FIG. 5. Unpaired stripe with Nc = 5 and h = 32 on the
+FIG. 4. Energy per site versus Nc on the (a) 16 × 4 and (b)                                        (a) 16 × 4 and (b) 16 × 6 lattices. The circle area is propor-
+16 × 6 lattices at U/t = 8, δ = 1/8, for unpaired and paired                                       tional to the hole density 1 − ⟨ni ⟩, and the color gives the
+stripe mean-field states and, on 16 × 4, a uniform paired one.                                     spin correlation ⟨Sc · Si ⟩ with a reference site c (cross) in an
+Filled symbols and solid lines show the onsite field and the                                       antiferromagnetic domain.
+networks with h = 16, open symbols and dashed lines the
+networks with h = 32. Horizontal lines give reference val-
+ues. On 16 × 4 these are those of the hidden-fermion deter-                                        16×6 lattices we start from mean-field states with a mod-
+minant state (HFDS) [38], the transformer state [40], and
+the symmetry-projected neural tensor-network state (NN-
+                                                                                                   ulated antiferromagnetic moment and onsite potential,
+fPEPS) [15], which has the lowest published variational en-                                        either unpaired with transverse moments or with d-wave
+ergy on this lattice. On 16 × 6 the line is that of Jastrow-                                       pairing and moments along z. These fields are initialized
+backflow VMC [48]. Statistical errors are smaller than the                                         with the stripe period λ = 8. They take independent
+symbols.                                                                                           values on each column and are optimized together with
+                                                                                                   the backflow parameters. On 16 × 4 we also consider a
+                                                                                                   uniform paired state. Figure 4 shows that the unpaired
+work is added, and it varies with Nc while the energy in                                           stripe is lowest in energy at every level of the hierarchy
+Fig. 3(a,b) hardly changes. For |hAF | ≫ 4t the mean-                                              on both lattices. The networks lower the energy of the
+field state is, to first order in t/hAF , 1 − K/(2|hAF |) ap-                                      paired stripe more and narrow the difference. The onsite
+plied to a classical Néel state, which to this order equals                                       level already selects the mean-field state that the largest
+e−K/(2|hAF |) applied to it [52]. This factor and the first                                        networks favor. Among the paired states on 16 × 4, the
+hopping gate together propagate the Néel state for the                                            uniform state lies slightly below the stripe once the net-
+time τ /2 + 1/(2|hAF |). Since 1/|hAF | is small compared                                          works are added.
+with τ [52], the energy depends only weakly on hAF . The                                              Figure 5 shows the unpaired stripe, the state of lowest
+optimization thus moves the quantum fluctuations from                                              energy, with Nc = 5 and h = 32. It keeps the period
+the mean-field state into the propagation and the Jas-                                             λ = 8, and the stripes are bond centered. The hole den-
+trow factor. |hAF | remains near t for U/t = 4 on 8 × 8.                                           sity peaks on two neighboring columns. Across them the
+The deviation from QMC at Nc = 5 is about 0.18% and                                                checkerboard of ⟨Sc · Si ⟩ reverses, which marks a π phase
+comparable to those at U/t = 6 and 8.                                                              shift of the antiferromagnetic order. The paired stripe
+   A classical Néel state with moments along the spin x                                           has the same structure, with a weaker charge modula-
+axis, projected onto fixed S z , has equal weight on ev-                                           tion and weaker spin correlations [52].
+ery spin configuration with one electron per site. With                                               As on the 8 × 8 lattice, the onsite field with the un-
+fermion operators ordered by site, it carries only the                                             paired stripe gives lower energies than Jastrow-backflow
+                         A
+Marshall sign (−1)N↓ [55], where N↓A counts the down                                               VMC on the 16 × 6 and 16 × 16 lattices [47, 48, 52]. With
+spins on one sublattice. The magnitudes of the spin-                                               the networks and about 103 variational parameters, the
+configuration amplitudes then come from J(x) and the                                               energies on 16 × 4 and 16 × 16, −0.7595t and −0.7537t,
+propagation. The charge fluctuations arise only from the                                           are comparable to those of hierarchical and tensor back-
+propagation. A hop in the first gate creates a doublon–                                            flow [34, 35, 56], which also build the backflow from local
+hole pair, the conditioned gate weights it according to the                                        processes and use 105 to 107 parameters. The lowest
+endpoint environment, and a hop in the second gate re-                                             published variational energies, from symmetry-projected
+moves it. This is superexchange with an amplitude that                                             neural tensor networks, lie 0.8 to 0.9% lower [15, 44].
+depends on the environment.                                                                           Discussion.—Propagator backflow derives the config-
+   Stripes.—We further study the stripe order reported                                             uration dependence of the orbitals from an imaginary-
+at U/t = 8 and δ = 1/8 [6, 9, 11]. On the 16 × 4 and                                               time propagation conditioned on its endpoint. The con-
+
+=== PAGE 5 ===
+                                                                                                                             5
+
+ditioned fields are local and shared by all sites, which             H. Shi, B. V. Svistunov, L. F. Tocchio, I. S. Tupitsyn,
+keeps the state compact. The propagation gives each                  S. R. White, S. Zhang, B.-X. Zheng, Z. Zhu, and E. Gull
+part a direct physical meaning. At half filling and strong           (Simons Collaboration on the Many-Electron Problem),
+coupling, for example, the optimization brings the mean-             Solutions of the two-dimensional Hubbard model: Bench-
+                                                                     marks and results from a wide range of numerical algo-
+field state close to a classical Néel state and moves the           rithms, Phys. Rev. X 5, 041041 (2015).
+quantum fluctuations into the propagation and the Jas-           [5] B.-X. Zheng and G. K.-L. Chan, Ground-state phase di-
+trow factor.                                                         agram of the square lattice Hubbard model from den-
+   Each part of Eq. (6) can be extended while every ampli-           sity matrix embedding theory, Phys. Rev. B 93, 035126
+tude remains one determinant or Pfaffian. Replacing the              (2016).
+mean-field state by a pair-product state with a free pair        [6] B.-X. Zheng, C.-M. Chung, P. Corboz, G. Ehlers, M.-P.
+                                                                     Qin, R. M. Noack, H. Shi, S. R. White, S. Zhang, and
+function [57], which Gaussian gates map onto another
+                                                                     G. K.-L. Chan, Stripe order in the underdoped region of
+pair-product state, allows pairing together with trans-              the two-dimensional Hubbard model, Science 358, 1155
+verse moments. This would separate the effects of pair-              (2017).
+ing and of the orientation of the moments, both of which         [7] A. S. Darmawan, Y. Nomura, Y. Yamaji, and M. Imada,
+differ between our two stripe mean-field states. For the             Stripe and superconducting order competing in the Hub-
+conditioned field, increasing the width still lowers the en-         bard model on a square lattice studied by a combined
+ergy after the range has saturated, which calls for more             variational Monte Carlo and tensor network method,
+                                                                     Phys. Rev. B 98, 205132 (2018).
+expressive networks, such as deeper local ones or a single       [8] K. Ido, T. Ohgoe, and M. Imada, Competition among
+translation-equivariant network that outputs the fields              various charge-inhomogeneous states and d-wave super-
+on all sites at once. For the hopping gates, K can carry             conducting state in Hubbard models on square lattices,
+variational parameters, as the one-body propagators do               Phys. Rev. B 97, 045138 (2018).
+in variational auxiliary-field states [45, 46]. Further con-     [9] H.-C. Jiang and T. P. Devereaux, Superconductivity in
+ditioned layers lead to a broader class of configuration-            the doped Hubbard model and its interplay with next-
+conditioned fermionic Gaussian circuits [52].                        nearest hopping t′ , Science 365, 1424 (2019).
+                                                                [10] L. F. Tocchio, A. Montorsi, and F. Becca, Metallic and
+   Z. L. is supported by the Deutsche Forschungsgemein-              insulating stripes and their relation with superconduc-
+schaft (DFG, German Research Foundation) through                     tivity in the doped Hubbard model, SciPost Phys. 7, 021
+Project-ID 258499086 – SFB 1170 and through the                      (2019).
+Würzburg–Dresden Cluster of Excellence on Complex-             [11] M. Qin, C.-M. Chung, H. Shi, E. Vitali, C. Hubig,
+ity, Topology and Dynamics in Quantum Matter –                       U. Schollwöck, S. R. White, and S. Zhang (Simons Col-
+ctd.qmat, Project-ID 390858490 – EXC 2147. The au-                   laboration on the Many-Electron Problem), Absence of
+                                                                     superconductivity in the pure two-dimensional Hubbard
+thors acknowledge computational resources provided by
+                                                                     model, Phys. Rev. X 10, 031016 (2020).
+the Julia 2 cluster of the Julius-Maximilians-Universität      [12] H. Xu, C.-M. Chung, M. Qin, U. Schollwöck, S. R. White,
+Würzburg. The Julia 2 system was funded by the DFG as               and S. Zhang, Coexistence of superconductivity with par-
+a Forschungsgroßgerät nach Art. 91b GG under project                tially filled stripes in the Hubbard model, Science 384,
+number INST 93/1145-1 FUGG. We used GPT-6.1 (Ope-                    eadh7691 (2024).
+nAI) and Claude Opus 5.5 (Anthropic) to implement and           [13] W.-Y. Liu, H. Zhai, R. Peng, Z.-C. Gu, and G. K.-L.
+run the numerical calculations and to prepare the draft              Chan, Accurate simulation of the Hubbard model with fi-
+                                                                     nite fermionic projected entangled pair states, Phys. Rev.
+and the figures. The authors directed the use of these
+                                                                     Lett. 134, 256502 (2025).
+tools and take full responsibility for the content of this      [14] C. Roth, A. Chen, A. Sengupta, and A. Georges,
+Letter.                                                              Superconductivity in the two-dimensional Hubbard
+                                                                     model revealed by neural quantum states (2025),
+                                                                     arXiv:2511.07566 [cond-mat.supr-con].
+                                                                [15] A. Chen, J. Gray, S.-J. Du, and G. K.-L. Chan, Extreme
+                                                                     competition between stripes and superconductivity in
+  ∗
+     zhaochen.liu@uni-wuerzburg.de                                   the hole-doped Hubbard model (2026), arXiv:2610.30321
+ [1] J. Hubbard, Electron correlations in narrow energy              [cond-mat.str-el].
+     bands, Proc. R. Soc. A 276, 238 (1963).                    [16] L. L. Viteritti, R. Rende, C. Roth, A. Sengupta, G. Car-
+ [2] D. P. Arovas, E. Berg, S. A. Kivelson, and S. Raghu, The        leo, and A. Georges, Beyond variational bias: Resolv-
+     Hubbard model, Annual Review of Condensed Matter                ing intertwined orders in the Hubbard model (2026),
+     Physics 13, 239 (2022).                                         arXiv:2604.21978 [cond-mat.str-el].
+ [3] M. Qin, T. Schäfer, S. Andergassen, P. Corboz, and        [17] R. Blankenbecler, D. J. Scalapino, and R. L. Sugar,
+     E. Gull, The Hubbard model: A computational perspec-            Monte Carlo calculations of coupled boson-fermion sys-
+     tive, Annual Review of Condensed Matter Physics 13,             tems. I, Phys. Rev. D 24, 2278 (1981).
+     275 (2022).                                                [18] E. Y. Loh, J. E. Gubernatis, R. T. Scalettar, S. R. White,
+ [4] J. P. F. LeBlanc, A. E. Antipov, F. Becca, I. W. Bulik,         D. J. Scalapino, and R. L. Sugar, Sign problem in the nu-
+     G. K.-L. Chan, C.-M. Chung, Y. Deng, M. Ferrero, T. M.          merical simulation of many-electron systems, Phys. Rev.
+     Henderson, C. A. Jiménez-Hoyos, E. Kozik, X.-W. Liu,           B 41, 9301 (1990).
+     A. J. Millis, N. V. Prokof’ev, M. Qin, G. E. Scuseria,     [19] D. F. B. ten Haaf, H. J. M. van Bemmel, J. M. J. van
+
+=== PAGE 6 ===
+                                                                                                                                 6
+
+     Leeuwen, W. van Saarloos, and D. M. Ceperley, Proof               network quantum states: From neural network backflow
+     for an upper bound in fixed-node Monte Carlo for lattice          to hidden fermion determinant states, Phys. Rev. B 110,
+     fermions, Phys. Rev. B 51, 13039 (1995).                          115124 (2024).
+[20] S. Zhang, J. Carlson, and J. E. Gubernatis, Constrained      [40] Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang, D. He,
+     path Monte Carlo method for fermion ground states,                Y. Wu, T. Xiang, M. Qin, L. Wang, and D. Lv, Solving
+     Phys. Rev. B 55, 7464 (1997).                                     the Hubbard model with neural quantum states, Nat.
+[21] S. Sorella, Green function Monte Carlo with stochastic            Commun. 17, 7838 (2026).
+     reconfiguration, Phys. Rev. Lett. 80, 4558 (1998).           [41] A. Chen, Z.-Q. Wan, A. Sengupta, A. Georges, and
+[22] M. Troyer and U.-J. Wiese, Computational complex-                 C. Roth, Neural network-augmented Pfaffian wave-
+     ity and fundamental limitations to fermionic quantum              functions for scalable simulations of interacting fermions,
+     Monte Carlo simulations, Phys. Rev. Lett. 94, 170201              Proceedings of the National Academy of Sciences 123,
+     (2005).                                                           e2535288123 (2026).
+[23] S. R. White, Density matrix formulation for quantum          [42] Y. Gu, Z. Han, W. Li, Z. Xiao, T. Xiang, M. Qin,
+     renormalization groups, Phys. Rev. Lett. 69, 2863 (1992).         L. Wang, and D. Lv, Pareto frontier of neural quantum
+[24] S. R. White and D. J. Scalapino, Density matrix renor-            states: Scalable, affordable, and accurate convolutional
+     malization group study of the striped phase in the 2D             backflow for strongly correlated lattice fermions, PRX
+     t − J model, Phys. Rev. Lett. 80, 1272 (1998).                    Intelligence 1, 023001 (2026).
+[25] E. M. Stoudenmire and S. R. White, Studying two-             [43] R. Rende, L. L. Viteritti, and A. Georges, Su-
+     dimensional systems with the density matrix renormal-             perconductivity in the t-t′ Hubbard model from
+     ization group, Annual Review of Condensed Matter                  symmetry-preserving neural-network quantum states
+     Physics 3, 111 (2012).                                            (2026), arXiv:2608.12465 [cond-mat.str-el].
+[26] D. Ceperley, G. V. Chester, and M. H. Kalos, Monte           [44] R. Chi, A. Chen, and G. K.-L. Chan, Scalable simulation
+     Carlo simulation of a many-fermion study, Phys. Rev. B            of strongly correlated fermions with neural Gaussian ten-
+     16, 3081 (1977).                                                  sor networks (2026), arXiv:2611.26604 [cond-mat.str-el].
+[27] C. Gros, Physics of projected wavefunctions, Annals of       [45] S. Sorella, Systematically improvable mean-field varia-
+     Physics 189, 53 (1989).                                           tional ansatz for strongly correlated systems: Applica-
+[28] F. Becca and S. Sorella, Quantum Monte Carlo Ap-                  tion to the Hubbard model, Phys. Rev. B 107, 115133
+     proaches for Correlated Systems (Cambridge University             (2023).
+     Press, Cambridge, 2017).                                     [46] R. Levy, M. A. Morales, and S. Zhang, Automatic or-
+[29] R. P. Feynman and M. Cohen, Energy spectrum of the                der detection and restoration through systematically im-
+     excitations in liquid helium, Phys. Rev. 102, 1189 (1956).        provable variational wave functions, Phys. Rev. Res. 6,
+[30] L. F. Tocchio, F. Becca, A. Parola, and S. Sorella, Role          013237 (2024).
+     of backflow correlations for the nonmagnetic phase of the    [47] D. Wu et al., Variational benchmarks for quantum many-
+        ′
+     t–t Hubbard model, Phys. Rev. B 78, 041101(R) (2008).             body problems, Science 386, 296 (2024).
+[31] L. F. Tocchio, F. Becca, and C. Gros, Backflow corre-        [48] V. Marino, F. Becca, and L. F. Tocchio, Stripes in the
+     lations in the Hubbard model: An efficient tool for the           extended t − t′ Hubbard model: A variational Monte
+     study of the metal-insulator transition and the large-U           Carlo analysis, SciPost Phys. 12, 180 (2022).
+     limit, Phys. Rev. B 83, 195138 (2011).                       [49] J. S. M. Anderson, M. Nakata, R. Igarashi, K. Fuji-
+[32] L. F. Tocchio, F. Becca, and S. Sorella, Hidden Mott              sawa, and M. Yamashita, The second-order reduced den-
+     transition and large-U superconductivity in the two-              sity matrix method and the two-dimensional Hubbard
+     dimensional Hubbard model, Phys. Rev. B 94, 195126                model, Computational and Theoretical Chemistry 1003,
+     (2016).                                                           22 (2013).
+[33] D. Luo and B. K. Clark, Backflow transformations via         [50] M. Qin, H. Shi, and S. Zhang, Benchmark study of
+     neural networks for quantum many-body wave functions,             the two-dimensional Hubbard model with auxiliary-field
+     Phys. Rev. Lett. 122, 226401 (2019).                              quantum Monte Carlo method, Phys. Rev. B 94, 085103
+[34] X. Liang, Investigating the Fermi-Hubbard model by                (2016).
+     the tensor-backflow method, Phys. Rev. B 113, 155121         [51] D. J. Thouless, Stability conditions and nuclear rota-
+     (2026).                                                           tions in the Hartree-Fock theory, Nuclear Physics 21,
+[35] Y.-T. Zhou, Z.-W. Zhou, and W.-Y. Liu, Locality-                  225 (1960).
+     induced hierarchical backflow wave functions for corre-      [52] See Supplemental Material at [URL will be inserted by
+     lated fermions, Phys. Rev. B 10.1103/34fm-3y8b (2026).            publisher] for the derivation of the endpoint-conditioned
+[36] G. Carleo and M. Troyer, Solving the quantum many-                propagation, the definition of the variational state and its
+     body problem with artificial neural networks, Science             classical limit at half filling, the methods, additional re-
+     355, 602 (2017).                                                  sults (energies, optimization histories, parameter counts,
+[37] Y. Nomura, A. S. Darmawan, Y. Yamaji, and M. Imada,               optimized parameters, stripe structure), and the class of
+     Restricted Boltzmann machine learning for solving                 configuration-conditioned fermionic Gaussian circuits.
+     strongly correlated quantum systems, Phys. Rev. B 96,        [53] L. Sharma, A. Shokry, R. Nutakki, O. Simard, M. Fer-
+     205152 (2017).                                                    rero, and F. Vicentini, Comparing symmetrized deter-
+[38] J. Robledo Moreno, G. Carleo, A. Georges, and J. Stokes,          minant neural quantum states for the Hubbard model,
+     Fermionic wave functions from neural-network con-                 Phys. Rev. B 113, 245104 (2026).
+     strained hidden states, Proceedings of the National          [54] S. Sorella, Generalized Lanczos algorithm for variational
+     Academy of Sciences 119, e2122059119 (2022).                      quantum Monte Carlo, Phys. Rev. B 64, 024512 (2001).
+[39] Z. Liu and B. K. Clark, Unifying view of fermionic neural    [55] W. Marshall, Antiferromagnetism, Proc. R. Soc. London,
+                                                                       Ser. A 232, 48 (1955).
+
+=== PAGE 7 ===
+                                                                                                              7
+
+[56] Y.-T. Zhou, Z.-W. Zhou, and X. Liang, Solving Fermi-     toyama, K. Ido, T. Ohgoe, M. Imada, and T. Kato,
+     Hubbard-type models by tensor representations of back-   mVMC–open-source software for many-variable varia-
+     flow corrections, Phys. Rev. B 109, 245107 (2024).       tional Monte Carlo method, Computer Physics Commu-
+[57] T. Misawa, S. Morita, K. Yoshimi, M. Kawamura, Y. Mo-    nications 235, 447 (2019).
+
+=== PAGE 8 ===
+  Supplemental Material for “Propagator Backflow: Fermionic Wave Functions from
+              Configuration-Conditioned Imaginary-Time Evolution”
+                                           Zhaochen Liu1, 2, ∗ and Lu Zhang3
+                1
+                 Institut für Theoretische Physik und Astrophysik, Julius-Maximilians-Universität Würzburg,
+                                   Am Hubland, Campus Süd, 97074 Würzburg, Germany
+            2
+              Würzburg–Dresden Cluster of Excellence ctd.qmat, 97074 Würzburg and 01062 Dresden, Germany
+     3
+       Department of Physics, Hong Kong University of Science and Technology, Clear Water Bay, Hong Kong, China
+
+
+
+
+                                                       CONTENTS
+
+
+ I. Endpoint-conditioned propagation                                                                                        2
+    A. Endpoint Hartree propagation and its leading error                                                                   2
+    B. Symmetric splitting and Hartree double counting                                                                      3
+
+II. Variational state                                                                                                       4
+    A. Amplitude, determinant form, and path expansion                                                                      4
+    B. Local function                                                                                                       4
+    C. Lattices and unpaired mean-field states                                                                              5
+    D. Paired mean-field states                                                                                             6
+    E. Large-field limit at half filling                                                                                    6
+
+III. Methods                                                                                                                6
+     A. Fast updates and local energies                                                                                     6
+     B. Logarithmic derivatives                                                                                             7
+     C. Sampling and initialization                                                                                         7
+     D. Optimization and protocols                                                                                          7
+
+IV. Additional results                                                                                                      8
+    A. Energies                                                                                                             8
+    B. Optimization histories                                                                                               8
+    C. Number of variational parameters                                                                                     8
+    D. Optimized parameters                                                                                                 8
+    E. Stripe structure                                                                                                    10
+
+V. Configuration-conditioned fermionic Gaussian circuits                                                                   11
+
+      References                                                                                                           11
+   This Supplemental Material is organized as follows. Section I derives the endpoint-conditioned propagation, its
+agreement with the exact propagation through second order, and the Jastrow compensation of the Hartree double
+counting. Section II defines the variational state, its determinant form and path expansion, the local function with
+its limit τ = 0, the mean-field states, and the classical Néel limit at half filling. Section III describes the fast updates,
+the derivatives, the sampling, and the optimization protocols. Section IV lists all energies with reference values and
+shows the optimization histories, the numbers of variational parameters, the optimized parameters, and the structure
+of the stripes. Section V places propagator backflow in a broader class of configuration-conditioned Gaussian circuits.
+
+
+
+∗ zhaochen.liu@uni-wuerzburg.de
+
+=== PAGE 9 ===
+                                                                                                                   2
+
+                               I.       ENDPOINT-CONDITIONED PROPAGATION
+
+                             A.       Endpoint Hartree propagation and its leading error
+
+  We write the Hubbard Hamiltonian as H = K + HU , with
+                              X †
+                                                     Tij c†iσ cjσ ,
+                                                 X                                        X
+                      K = −t      ciσ cjσ + H.c. =                                HU = U         n̂i↑ n̂i↓ .    (S1)
+                                      ⟨ij⟩σ                   ijσ                            i
+
+
+A configuration x fixes the occupations nxiσ ∈ {0, 1}, and |x⟩ is the corresponding Fock state. The exact amplitude
+⟨x|e−τ H |Φ0 ⟩ of a Gaussian mean-field state is hard to evaluate because HU couples the up and down electrons at
+every intermediate time. At the end of the propagation, however, the occupations are those of x. We use them to
+replace the interaction by its Hartree form about the endpoint,
+                                                   X
+                                       HUH [x] = U    nxi↓ n̂i↑ + nxi↑ n̂i↓ − nxi↑ nxi↓ ,
+                                                                                       
+                                                                                                               (S2)
+                                                         i
+
+in which an electron on site i feels the opposite-spin occupation of x on i, whatever the instantaneous occupations
+are. For each x the operator hx = K + HUH [x] is quadratic up to a scalar, and its difference from H is the remainder
+                                                 X
+                                                      n̂i↑ − nxi↑ n̂i↓ − nxi↓ ≡ Rx .
+                                                                            
+                                     H − hx = U                                                                  (S3)
+                                                        i
+
+It is diagonal in the occupation basis. On a configuration y it takes the value
+                                  X
+                                                  ωi (x, y) = nyi↑ − nxi↑ nyi↓ − nxi↓ ∈ {−1, 0, 1},
+                                                                                    
+                       Rx (y) = U    ωi (x, y),                                                                 (S4)
+                                       i
+
+which is the error of the Hartree energy of y computed with the occupations of x. A site contributes only if both of
+its spin occupations differ between x and y.
+   The two amplitudes differ by
+                                                                    X (−τ )r
+                             ⟨x|e−τ H |Φ0 ⟩ − ⟨x|e−τ hx |Φ0 ⟩ =                ⟨x| H r − hrx |Φ0 ⟩.
+                                                                                            
+                                                                                                                (S5)
+                                                                          r!
+                                                                    r≥1
+
+Three properties of Rx control the low orders. (i) Since ωi (x, x) = 0, the remainder vanishes on x, and ⟨x|Rx = 0.
+(ii) A hop of a σ electron between neighboring sites j and k changes only njσ and nkσ . No site then changes
+                                                                                                          P both of
+its spin occupations, and every ωi vanishes on the configurations one hop away from x. The bra ⟨x|K = y Kxy ⟨y|
+contains only such y, hence ⟨x|KRx = 0. (iii) HUH [x] is diagonal, with ⟨y|HUH [x] = ExH (y)⟨y|, so (i) and (ii) give
+⟨x|hx Rx = ⟨x|KRx + ExH (x)⟨x|Rx = 0.
+   Writing ⟨x|H r = ⟨x|H r−1 H with H = hx + Rx gives
+
+                            ⟨x|H = ⟨x|(hx + Rx ) = ⟨x|hx ,
+                           ⟨x|H 2 = ⟨x|hx (hx + Rx ) = ⟨x|h2x ,                                                 (S6)
+                                  3
+                           ⟨x|H       = ⟨x|h2x (hx + Rx ) = ⟨x|h3x + ⟨x|h2x Rx = ⟨x|h3x + ⟨x|K 2 Rx .
+                                                                      2    2     H        H        H    2
+The first line
+            P uses (i) Hand the second (iii). In the third we expand hx = K + KHU [x] + HU [x]K + HU [x] . The second
+term gives y Kxy Ex (y)Rx (y)⟨y|, which vanishes by (ii), and the last two give multiples of ⟨x|KRx and ⟨x|Rx , which
+vanish by (ii) and (i). Only K 2 survives, and
+
+                                                                     τ3
+                               ⟨x|e−τ H |Φ0 ⟩ = ⟨x|e−τ hx |Φ0 ⟩ −       ⟨x|K 2 Rx |Φ0 ⟩ + O(τ 4 )               (S7)
+                                                                     6
+for every mean-field state and every configuration.
+  The τ 3 term involves the configurations y two hops away from x on which Rx (y) ̸= 0. Such a y differs from x on
+some site i in both spin occupations. It is connected to x by one up hop, between i and a neighbor j, and one down
+hop, between i and a neighbor k, where j = k is allowed. We read ⟨x|K 2 |y⟩ as the propagation from y to x. Three
+cases arise.
+
+=== PAGE 10 ===
+                                                                                                                       3
+
+ (a) Doublon. Site i is empty in x and doubly occupied in y, and ωi = +1. The two electrons leave i for j and k,
+     which in x hold an up and a down electron, respectively. The Hartree energy of y vanishes on i, because x has
+     no electron there, whereas the true energy is U .
+
+ (b) Hole. Site i is doubly occupied in x and empty in y, and ωi = +1. The two electrons arrive from j and k, which
+     in x hold no up and no down electron, respectively. The Hartree energy of y on i is −U , whereas the true energy
+     is zero.
+
+  (c) Spin reversal. Site i holds a σ electron in x and a σ̄ electron in y, and ωi = −1. The σ̄ electron leaves i for
+      k, which in x holds a σ̄ electron, and a σ electron arrives from j, which in x holds no σ electron. The Hartree
+      energy of y on i is U , whereas the true energy is zero. For j = k this is the exchange of opposite spins on the
+      bond ij, whose two orderings pass through a doublon–hole pair on the bond.
+
+The two hops can occur in either order, with the same sign, so ⟨x|K 2 |y⟩ = 2t2 ζxy with ζxy = ±1. Collecting the
+configurations of cases (a) to (c) at site i in Yi (x) gives
+                                                             X X
+                                   ⟨x|K 2 Rx |Φ0 ⟩ = 2U t2                  ωi (x, y) ζxy Φ0 (y).                   (S8)
+                                                             i   y∈Yi (x)
+
+
+A move on a bond in which both sites change both occupations, an exchange or the hop of a doublon, appears once
+for each site.
+  Which of the cases (a) to (c) occur at site i is decided by the occupations of i and its four neighbors in x. The τ 3
+term is thus a sum over sites, each term depending on the occupations around its site, whereas the Hartree field U nxiσ̄
+depends on site i alone. This motivates the environment-dependent field of the main text. At higher orders longer
+hopping paths enter, and the relevant environment grows.
+
+
+                              B.   Symmetric splitting and Hartree double counting
+
+  The field in hx changes with every configuration. Propagating with e−τ hx would require new orbitals for each x,
+and a local move would change all of them. A Trotter splitting confines the dependence on x to one diagonal gate
+between two hopping gates that do not depend on x, which allows fast updates when x changes locally, as Sec. III A
+describes. We use the symmetric splitting because its error starts at order τ 3 , the order of the process of Eq. (S8).
+The asymmetric splitting already errs at order τ 2 , through the commutator of the hopping and the field.
+  Let Nd (x) = i nxi↑ nxi↓ be the number of doublons and Bx = U iσ nxiσ̄ n̂iσ . Then hx = K + Bx − U Nd (x) and
+               P                                                   P
+
+
+                                    e−τ hx = eτ U Nd (x) e−τ K/2 e−τ Bx e−τ K/2 + O(τ 3 ).                          (S9)
+
+The splitting error starts at order τ 3 with the double commutators [K, [K, Bx ]] and [Bx , [Bx , K]]. Commutators of
+quadratic operators are quadratic, so this error keeps the propagation Gaussian for each x, whereas the process of
+Eq. (S8) is an interaction effect. The operator product in Eq. (S9) is the circuit of the main text,
+                                                                                X
+                                    e−τ K/2 e−V̂ [x] e−τ K/2 ,      V̂ [x] =         Va (x) n̂a ,                  (S10)
+                                                                                 a
+
+
+where a = (i, σ) labels the spin orbitals. Its field Viσ = u nxiσ̄ follows from Γi = u ni↑ ni↓ with u = τ U .
+  The scalar eτ U Nd (x) corrects the Hartree double counting. It depends on the configuration and is represented exactly
+by the onsite coefficient of the charge Jastrow factor, Eq. (S13). At fixed particle number and mean density ρ,
+                                     X
+                                      (ni − ρ)2 = 2Nd (x) + Ne (1 − 2ρ) + Ns ρ2 ,                                  (S11)
+                                       i
+
+                                              c
+so the onsite charge coefficient W0c gives eW0 Nd (x) up to a constant, and W0c = τ U provides the compensation. With
+u = W0c = τ U the circuit reproduces Eq. (S7) through second order. The splitting fixes the form of the circuit.
+In the variational state u, τ , and the Jastrow coefficients are optimized independently. The optimized τ U , given in
+Sec. IV D, is of order one, beyond the short-time regime of the expansion.
+
+=== PAGE 11 ===
+                                                                                                                                   4
+
+                                                 II.       VARIATIONAL STATE
+
+                             A.      Amplitude, determinant form, and path expansion
+
+  The variational amplitude is
+
+                                           Ψ(x) = J(x) ⟨x|e−τ K/2 e−V̂ [x] e−τ K/2 |Φ0 ⟩,                                       (S12)
+
+the amplitude of the main text with K = K. With ni = ni↑ + ni↓ , si = ni↑ − ni↓ , δni = ni − ρ, and ρ = Ne /Ns , the
+Jastrow factor is
+                                         h X                      X               i
+                                                 c                      s
+                               J(x) = exp 21  Wr(ij) δni δnj + 12     Wr(ij) si sj ,                         (S13)
+                                                       ij                             ij
+
+
+where r(ij) labels the distance class of the pair (i, j). Pairs with the same minimal-image distance form one class,
+and r = 0 isP the onsite class.PAt fixed N↑ and N↓ a common shift of all Wrc or of all Wrs changes J only by a constant
+factor, and i s2i equals − i δn2i up to a constant. We therefore omit W c and W s of the farthest class and W0s .
+                QN
+  Let |Φ0 ⟩ = n=1 γn† |0⟩ with N = Ne occupied orbitals γn† = a (Q0 )an c†a . For a quadratic operator q̂ = ab qab c†a cb
+                                                                P                                          P
+
+one has e−q̂ c†a eq̂ = b c†b (e−q )ba and e−q̂ |0⟩ = |0⟩, so
+                      P
+
+                                                                N X
+                                                                Y                        
+                                              e−q̂ |Φ0 ⟩ =                  e−q Q0 an c†a |0⟩
+                                                                                  
+                                                                                                                                (S14)
+                                                                n=1   a
+
+is again a Slater determinant [1]. Applying this to the three gates of Eq. (S12) gives
+
+                                                                          A = e−τ T /2 ,      D(x) = diag e−Va (x) ,
+                                                                                                                
+                   Ψ(x) = J(x) det Px A D(x) A Q0 ,                                                                             (S15)
+
+where T acts identically on both spins and Px selects the rows a occupied in x.
+  The conditioned gate is diagonal in the occupation basis. Inserting a complete set of configurations z next to it
+gives
+                                             X
+                                Ψ(x) = J(x)     ⟨x|e−τ K/2 |z⟩ e−Vx (z) ⟨z|e−τ K/2 |Φ0 ⟩,                    (S16)
+                                                       z
+
+with Vx (z) = a Va (x) nza the field of the endpoint evaluated on the intermediate configuration z. In the determi-
+              P
+nant (S15) this is the Cauchy–Binet expansion
+                                            X              Y −Va (x)             
+                          det Px A D(x) A Q0 =  det (Px A)·S    e        det (AQ0 )S·                                           (S17)
+                                                            S                      a∈S
+
+over the sets S of N spin orbitals, each of which is the occupation of one z. Each term is the amplitude of the hopping
+paths from Φ0 through z to x. Its weight e−Vx (z) is positive, but the hopping amplitudes of different intermediate
+configurations carry different signs. Since the weights depend on x, the interference between the paths varies with the
+configuration, and the conditioned gate can change the sign of Ψ(x). For the paired states the same expansion holds
+after a particle-hole transformation of the down spins.
+
+
+                                                           B.    Local function
+
+  The local function is
+                                   X
+                                            c              s
+                                                                                                    ∂Γi
+                Γi = u ni↑ ni↓ +           vr(ij) ni nj + vr(ij) si sj + gi ,            Viσ (x) =                          ,   (S18)
+                                                                                                     ∂niσ nj̸=i fixed, n=nx
+                                   j∈Niq
+
+
+where Niq contains the sites in the first Ncq distance classes around i. These classes are the neighbor shells of the
+main text.
+
+=== PAGE 12 ===
+                                                                                                                          5
+                                                        P c           P s
+  The onsite and quadratic terms give Viσ = u niσ̄ + j vr(ij) nj + σ j vr(ij)    sj with σ = ±1, which are also the
+                                                      1           c              s
+                                         P              P P
+derivatives of the global function Γq = u i ni↑ ni↓ + 2 i j∈N q (vr(ij) ni nj + vr(ij) si sj ). The network term is
+                                                                            i
+
+
+                                             h
+                                             X                                      d
+                                                                                    X
+                                    gi =           vµ tanh ziµ ,       ziµ = bµ +         Wµk ξik ,                   (S19)
+                                             µ=1                                    k=1
+
+
+where ξi contains the d = 2 + 2|Ni | shifted occupations njσ − 1/2 of i and of the sites Ni in its first Nc distance
+classes, in a fixed geometric order. The same weights are used at every site, and no further symmetry is imposed on
+them. The field of the network term is
+                                              g
+                                                  X
+                                            Viσ =     vµ sech2 ziµ Wµ,iσ ,                                     (S20)
+                                                            µ
+
+
+where Wµ,iσ is the input weight of niσ .
+   On large lattices Nc = 1, 2, 3, 5, and 8 include the squared distances up to 1, 2, 4, 8, and 13, that is 4, 8, 12, 24,
+and 44 sites, so Nc = 2 covers the 3 × 3 block around i and Nc = 5 the 5 × 5 block. Along the four-site direction of
+the 4 × 4 and 16 × 4 lattices the displacements ±2 reach the same site, which is counted once. There Nc = 2, 3, and
+5 include 8, 11, and 19 sites on 16 × 4 and 8, 10, and 15 sites on 4 × 4, where Nc = 5 covers the whole lattice. The
+quadratic terms have the range of the network, Ncq = Nc , except on the 8 × 8 lattice for Nc = 1, where Ncq = 2. The
+network has h(d + 2) parameters and the quadratic terms 2Ncq , independent of the lattice size.
+   The field on i is theP   derivative of the function centered on i, taken at fixed occupations of the environment.
+Differentiating the sum j Γj instead would add the terms ∂Γj /∂niσ of all sites j whose environment contains i. For
+the quadratic terms this only rescales v c and v s , but for the network it defines a different field. The center derivative
+keeps the field on i a function of the neighborhood of i alone, which matches the site-by-site structure of the τ 3 term
+in Eq. (S8).
+                                                                                                −Vx (x)
+PThex limit τ = 0. At τ = 0 the conditioned gate acts on x itself, and Ψ(x) = J(x) e                    Φ0 (x) with Vx (x) =
+   a n a V a (x). The onsite and  quadratic terms   are homogeneous   of second   degree  in the  occupations,  so for them
+Vx (x) = 2Γq (x), which gives a Jastrow factor of the form that J already contains. For the network term Vx (x) is a
+nonlinear function of the occupations around each site, and at τ = 0 a state with a network is the mean-field state
+multiplied by a neural-network Jastrow factor of range Nc . At τ ̸= 0 the conditioned gate weights the intermediate
+configurations of Eq. (S16), and the energy that the onsite and quadratic terms gain beyond J comes from the
+propagation.
+
+
+                                     C.      Lattices and unpaired mean-field states
+
+  All lattices have periodic boundary conditions. At half filling we use the 4×4 and 8×8 lattices with N↑ = N↓ = Ns /2.
+At δ = 1/8 we use the 8 × 8, 16 × 4, 16 × 6, and 16 × 16 lattices with N↑ = N↓ = 28, 28, 42, and 112. Site i has
+coordinates (Xi , Yi ) and sublattice sign pi = (−1)Xi +Yi . On the stripe lattices the column coordinate Xi = 0, . . . , 15
+runs along the stripe modulation.
+  The unpaired mean-field states are ground states of
+
+                                             c†iσ cjσ + H.c. +             pi mi c†i↑ ci↓ + c†i↓ ci↑ .
+                                     X                       X          X                          
+                         HMF = −t                               ϵi n̂i +                                              (S21)
+                                     ⟨ij⟩σ                         i            i
+
+
+The last term equals 2 i pi mi Six , a staggered field perpendicular to the quantization axis z. The occupied orbitals
+                         P
+of the ground state of HMF with Ne electrons form the 2Ns × Ne matrix Q0 .
+                                                                                                x
+    For the uniform state at half filling, ϵi = 0 and mi = hp     AF . In the eigenbasis of S the field is a staggered
+                                                                     2    2
+Zeeman field, and for both spin directions the spectrum is ± ϵk + hAF on the magnetic Brillouin zone, with ϵk =
+−2t(cos kx + cos ky ). The two bands are separated by the gap 2|hAF |, and at Ne = Ns the lower band is completely
+filled. In the stripe states ϵi and mi depend only on the column Xi . The onsite potential has zero mean over the
+columns, so the 16 columns carry 15 potential and 16 staggered-field parameters, 31 in total. The stripe period enters
+only through their initial values.
+    Sampling at fixed N↑ and N↓ evaluates ⟨x|Φ0 ⟩ only within one S z sector, so the state used is the projection
+PS z |Φ0 ⟩. The projected state is invariant under spin rotations about z, and its single-site transverse moments vanish.
+The antiferromagnetic order of the variational states therefore appears in their spin correlations, defined in Sec. IV E.
+
+=== PAGE 13 ===
+                                                                                                                        6
+
+                                                 D.   Paired mean-field states
+
+  The paired mean-field states are ground states of
+              X †
+                                                                             ∆ij c†i↑ c†j↓ − c†i↓ c†j↑ + H.c. .
+                                  X                  X                   X                                 
+    HMF = −t       ciσ cjσ + H.c. +     (ϵi − µ)n̂i +   pi mi n̂i↑ − n̂i↓ +                                         (S22)
+                ⟨ij⟩σ                   i                      i                      ⟨ij⟩
+
+The staggered field now points along z, and the pairing is a spin singlet on nearest-neighbor bonds. The uniform
+d-wave state on the 8 × 8 and 16 × 4 lattices has ϵi = 0, mi = hAF , and ∆ij = ∆ on horizontal and −∆ on vertical
+bonds. In the paired stripes on the 16 × 4 and 16 × 6 lattices each column has its own ϵi , with zero mean over the
+columns, its own mi , and its own pairing amplitudes, of either sign, on the bonds along and across the modulation.
+Together with µ these are 64 parameters.
+
+
+                                            E.    Large-field limit at half filling
+
+
+   √ |hAF | ≫ 4t the occupied orbitals of the uniform unpaired state become the localized spinors χi = (|i ↑⟩ − ςpi |i ↓
+  For
+⟩)/ 2, one per site, with ς = sgn(hAF ). The filled lower band is then the classical Néel state
+
+                                                             Y c†i↑ − ςpi c†i↓
+                                                  |Nx ⟩ =           √          |0⟩,                                 (S23)
+                                                             i
+                                                                      2
+
+with moments along ±x. To first order in t/hAF the hopping mixes each occupied spinor with the empty spinors on
+the neighboring sites, with the energy denominator 2|hAF |. Within the occupied band K acts on |Nx ⟩ only through
+its trace, which vanishes because T has no onsite elements. Hence
+                                    K 
+                                           |Nx ⟩ + O t2 /h2AF = e−K/(2|hAF |) |Nx ⟩ + O t2 /h2AF .
+                                                                                               
+                       |Φ0 ⟩ = 1 −                                                                          (S24)
+                                   2|hAF |
+
+In the circuit the mean-field state and the first hopping gate combine into e−[τ /2+1/(2|hAF |)]K |Nx ⟩. For |hAF | ≫ 1/τ
+the dressing of the classical state adds little to the propagation time of the first hopping gate, and the energy depends
+only weakly on hAF . In this regime the mean-field state is the classical Néel state up to corrections of order t/|hAF |,
+and the quantum fluctuations come from the hopping gates, the conditioned gate, and J. Figure 3(c,d) of the main
+text shows which optimized states reach this regime, and Sec. IV D compares their τ with 1/|hAF |.
+  With fermion operators ordered by site, |Nx ⟩ expands over the configurations x with one electron per site, with
+                                                                                   A
+amplitudes 2−Ns /2 i∈I↓ (x) (−ςpi ). At fixed N↓ each amplitude equals (−1)N↓ (x) up to a global constant, where N↓A
+                    Q
+
+counts the down spins on the sublattice with pi = −1. The projected classical state therefore has the same magnitude
+on all these configurations and carries only the Marshall sign.
+
+
+                                                      III.     METHODS
+
+                                        A.       Fast updates and local energies
+
+  Write Mx = Px Fx with the 2Ns × N matrix Fx = A D(x) A Q0 of propagated orbitals. A hop replaces one row
+of Mx and an exchange two. Either move changes the fields on the set C(x, y) of sites whose fields depend on the
+occupation of a site of the move. With AC the columns of A on the spin orbitals of C(x, y), (AQ0 )C the rows of AQ0
+on them, and DC the corresponding block of D,
+                                                                  
+                                     Fy = Fx + AC DC (y) − DC (x) (AQ0 )C .                                    (S25)
+
+The matrix My therefore differs from Mx by a correction of rank at most the number of replaced rows plus the
+number of changed fields, which is set by the range and is independent of the lattice size. The ratio det My / det Mx
+follows from the matrix determinant lemma as a determinant of that dimension, built from Mx−1 and Fx Mx−1 , and
+accepted moves update these matrices with the corresponding Woodbury formula.
+                                                                            P When the rank exceeds N the ratio
+is computed from a factorization of My itself. The local energy Eloc (x) = y Hxy Ψ(y)/Ψ(x) requires these ratios
+for all y one hop away from x. For the paired mean-field states the same construction applies after a particle-hole
+transformation of the down spins.
+
+=== PAGE 14 ===
+                                                                                                                                 7
+
+                                             B.    Logarithmic derivatives
+
+   The optimization uses the logarithmic derivatives Oθ (x) = ∂θ ln Ψ(x) with respect to all parameters. With Lx =
+Px A and R = AQ0 , the determinant in Eq. (S15) for an unpaired mean-field state is det Mx = det(Lx D(x)R), and
+its logarithmic derivative with respect to one field is
+
+             ∂ ln Ψ(x)                                                            ⟨x|e−τ K/2 n̂a e−V̂ [x] e−τ K/2 |Φ0 ⟩
+                       = −Daa (x) R Mx−1 Lx aa ≡ −νa (x),
+                                          
+                                                                      νa (x) =                                            .   (S26)
+              ∂Va (x)                                                                 ⟨x|e−τ K/2 e−V̂ [x] e−τ K/2 |Φ0 ⟩
+
+Here νa (x) is the occupation of the spin orbital a at the conditioned gate, weighted by the amplitudes of the paths
+that end in x. Every parameter θ of Γ enters through the fields, so
+                                                             X            ∂Va (x)
+                                                Oθ (x) = −       νa (x)           .                                           (S27)
+                                                             a
+                                                                            ∂θ
+
+For the onsite and quadratic terms these derivatives are occupations, for example ∂Viσ /∂u = nxiσ̄ , and for the network
+they follow from Eq. (S19) by the chain rule. The propagation time enters through ∂τ A = − 21 T A, which gives
+
+                                   Oτ (x) = − 12 tr Mx−1 Px T ADA + ADAT Q0 .
+                                                                             
+                                                                                                                   (S28)
+
+A parameter ϕ of the mean-field state changes Q0 , and Oϕ (x) = tr[Mx−1 Lx D(x)A ∂ϕ Q0 ], with ∂ϕ Q0 from first-order
+perturbation   theory in the
+                           Punoccupied eigenvectors of the single-particle matrix of HMF . The Jastrow derivatives are
+1                        1
+  P
+2   r(ij)=r δni δnj and  2   r(ij)=r si sj .
+
+
+
+                                           C.     Sampling and initialization
+
+  Configurations at fixed N↑ and N↓ are sampled by the Metropolis–Hastings algorithm with hops of single electrons
+to neighboring sites and exchanges of opposite spins on neighboring sites, proposed uniformly among the allowed
+moves. A sweep has one hop attempt per row of Mx and one exchange attempt per up electron, and consecutive
+samples are separated by two sweeps. Energies and observables of the optimized states are measured with fixed
+parameters from 4 × 105 samples.
+  States optimized from scratch start from u = 1, τ t = 0.4, and zero Jastrow coefficients. The uniform unpaired
+states at half filling start from hAF = 0.5t, and the uniform paired states from ∆ = 0.5t, hAF = 0.05t, and, on 8 × 8,
+µ = −0.5t. The stripe mean-field states start from bond-centered stripes with charge period 8, spin period 16, and
+potential, staggered-field, and pairing amplitudes of 0.5t. On the 16 × 4 and 16 × 6 lattices the chemical potential of
+the paired states is initialized by matching the mean-field filling to the target filling.
+
+
+                                           D.     Optimization and protocols
+
+   All parameters, those of the mean-field state, τ , Γ, and J, are optimized together by stochastic reconfiguration [2, 3]
+of the energy per site. With the derivatives of Sec. III B, the covariance matrix and the forces are Sab = ⟨∆Oa ∆Ob ⟩
+and fa = ⟨∆Oa ∆eloc ⟩, where ∆O = O − ⟨O⟩ and eloc = Eloc /Ns is the local energy per site. The MARCH update [4]
+solves
+                                                                 √                                              2
+                                              Λt = diag max( vt−1 , 10−8 ) ,
+                                                                             
+  (S + λΛt ) δθt = −∆t f + β1 λΛt δθt−1 ,                                           vt = β2 vt−1 + δθt − δθt−1 , (S29)
+
+with β1 = 0.95, β2 = 0.995, and λ = 10−3 , in parameter space or in the equivalent sample-space form. The second
+moment starts at v = 1 or v = 10−4 . Each update uses 4000 to 16384 samples, and the step ∆t lies between 0.5 and
+0.025, reduced in stages.
+   We optimize the network states in two ways. A direct optimization starts from scratch, with the initial values
+of Sec. III C, √
+               zero quadratic couplings, and random
+                                               √    network weights. The Wµk and bµ are Gaussian with standard
+deviations 1/ d and 0.1, and the vµ with 1/ h. In a nested sequence each state extends an optimized parent in
+range or in width. New input weights and quadratic couplings start at zero, and new hidden units receive random
+input weights and biases, drawn as above, and zero output weights, so that the initial amplitudes equal those of the
+parent. The nested sequence of the uniform paired states on 16 × 4 starts from the optimized 8 × 8 state with Nc = 2
+and h = 16. Section IV B compares the optimization histories of the two strategies.
+
+=== PAGE 15 ===
+                                                                                                                              8
+
+                                              IV.    ADDITIONAL RESULTS
+
+                                                        A.     Energies
+
+  Tables SI–SIII list the energies per site of all states together with reference values. None of the PBF states is
+symmetry projected.
+
+
+TABLE SI. Energy per site E/t on the doped 8 × 8 lattice at U/t = 8 and δ = 1/8 with the uniform paired mean-field state,
+together with reference values. Parentheses give the statistical error in the last digits.
+
+                                         Nc = 1              Nc = 2            Nc = 3             Nc = 5             Nc = 8
+onsite                                                                       −0.74409(6)
+quadratic                                                 −0.74588(6)
+h=8                                    −0.74840(5)        −0.74860(5)        −0.74891(5)
+h = 16                                 −0.74887(5)        −0.74906(5)        −0.74932(5)        −0.74976(5)        −0.74965(5)
+h = 32                                 −0.74903(5)        −0.74939(5)        −0.74994(5)        −0.75032(5)        −0.75034(5)
+Jastrow-backflow VMC [5, 6]                                                  −0.74220(3)
+HFDS, translation-projected [7]                                              −0.7454(9)
+transformer [4]                                                               −0.7532
+
+
+
+
+TABLE SII. Energy per site E/t at half filling with the uniform unpaired mean-field state and networks of width h = 16,
+compared with exact diagonalization on 4 × 4 [8] and auxiliary-field QMC on 8 × 8 [9]. Parentheses give the statistical error in
+the last digits.
+
+Lattice       U/t           exact                  onsite                Nc = 2               Nc = 3               Nc = 5
+4×4            4          −0.851369             −0.84655(4)            −0.84880(4)          −0.84903(4)          −0.84940(4)
+               6          −0.659513             −0.65353(5)            −0.65836(3)          −0.65851(4)          −0.65850(3)
+               8          −0.529305             −0.52352(6)            −0.52862(3)          −0.52876(3)          −0.52876(3)
+8×8            4         −0.86016(16)          −0.857296(18)          −0.858364(14)        −0.858406(15)        −0.858639(14)
+               6         −0.65875(31)          −0.654469(25)          −0.656572(13)        −0.656782(14)        −0.657132(14)
+               8         −0.52625(47)          −0.521736(25)          −0.524382(12)        −0.524584(13)        −0.524887(12)
+
+
+
+
+                                                B.    Optimization histories
+
+  Figure S1 compares the two strategies for the state with Nc = 5 and h = 32 on the doped 8 × 8 lattice. The nested
+sequence and the direct optimization from random network weights reach the same energy within errors.
+
+
+                                         C.    Number of variational parameters
+
+  Table SIV lists the number of variational parameters of typical PBF states on each lattice. The network, with the
+h(d + 2) parameters of Sec. II B, dominates the count, and its size is set by Nc and h. The counts of hierarchical and
+tensor backflow grow as Ne Ns . For hierarchical backflow we evaluate the count zd2loc KNe Ns of Ref. [11], with z = 5
+and dloc = 4. The tensor-backflow counts are those of nearest-neighbor tensors in Ref. [16].
+
+
+                                                D.    Optimized parameters
+
+   With the onsite field the optimized τ t lies between 0.23 and 0.39 at half filling and is 0.54 on the doped 8 × 8
+lattice, so τ U lies between 0.9 and 4.3. With the networks at Nc = 5 and half filling, τ t lies between 0.30 and 0.61.
+The dressing time 1/|hAF | of the classical Néel state in Sec. II E is small compared with τ when τ |hAF | ≫ 1. With
+
+=== PAGE 16 ===
+                                                                                                                             9
+
+
+TABLE SIII. Energy per site E/t on the stripe lattices at U/t = 8 and δ = 1/8, together with reference values for each lattice.
+The reference values are variational, without symmetry projection unless stated, and those marked ∗ include one Lanczos step.
+Parentheses give the statistical error in the last digits.
+
+Lattice      Mean-field state        h                            onsite          Nc = 2           Nc = 3           Nc = 5
+16 × 4       unpaired stripe         16                         −0.75649(5)     −0.75879(4)     −0.75897(4)       −0.75911(4)
+                                     32                                         −0.75905(4)     −0.75930(4)       −0.75955(4)
+             paired stripe           16                         −0.75432(5)     −0.75699(4)     −0.75744(4)       −0.75768(4)
+                                     32                                         −0.75746(4)     −0.75787(4)       −0.75803(4)
+             uniform paired          16                         −0.75422(5)     −0.75714(5)     −0.75775(5)       −0.75796(4)
+                                     32                                         −0.75767(4)     −0.75808(4)       −0.75847(4)
+             HFDS [10]                                                                   −0.753(2)
+             hierarchical backflow, K = 2 [11]                                            −0.7597
+             tensor backflow, two forms [12]                                        −0.7597∗ , −0.7618∗
+             residual hierarchical backflow [11]                                          −0.7611
+             transformer [4]                                                             −0.76298
+             convolutional backflow (ACE) [13]                                          −0.76464(1)
+             NN-fPEPS, symmetry-projected [14]                                         −0.766455(14)
+16 × 6       unpaired stripe        16                          −0.75118(4)     −0.75328(4)     −0.75354(3)       −0.75378(3)
+                                    32                                          −0.75394(3)     −0.75408(3)       −0.75412(3)
+             paired stripe          16                          −0.74869(4)     −0.75176(3)     −0.75215(3)       −0.75229(4)
+                                    32                                          −0.75254(3)     −0.75300(3)       −0.75305(3)
+             Jastrow-backflow VMC, stripe [15]                                            −0.7486
+16 × 16      unpaired stripe        16                          −0.75094(2)     −0.75341(2)     −0.75348(2)
+                                    32                                          −0.75373(2)
+             Jastrow-backflow VMC, stripe [5]                                           −0.74885(2)
+             tensor backflow [16]                                                    −0.7509, −0.7552∗
+             hierarchical backflow, K = 2 [11]                                            −0.7526
+             residual hierarchical backflow [11]                                        −0.7543(2)
+             transformer [4]                                                              −0.7563
+             VAFQMC, stripe [5, 17]                                                     −0.75865(3)
+             NN-GPEPS, symmetry-projected [18]                                         −0.760115(11)
+
+
+
+
+TABLE SIV. Number of variational parameters of typical PBF states on each lattice, and of hierarchical (HB, K = 2) and
+tensor backflow on the same lattices.
+Lattice                      PBF state                                   PBF            HB, K = 2             tensor backflow
+8 × 8, δ = 1/8               uniform paired, Nc = 5, h = 32              1706
+16 × 4                       unpaired stripe, Nc = 5, h = 32             1432             5.7 × 105                  2.9 × 105
+16 × 4                       paired stripe, Nc = 5, h = 32               1465
+16 × 6                       unpaired stripe, Nc = 5, h = 32             1762
+16 × 6                       paired stripe, Nc = 5, h = 32               1795
+16 × 16                      unpaired stripe, Nc = 2, h = 32              758             9.2 × 106                  4.6 × 106
+4 × 4, δ = 0                 uniform unpaired, Nc = 5, h = 16             566
+8 × 8, δ = 0                 uniform unpaired, Nc = 5, h = 16             872
+
+
+
+
+the onsite field τ |hAF | stays below 0.7. With the networks at Nc = 5 it is 12, 22, and 18 on 4 × 4 at U/t = 4, 6, and
+8, and 0.5, 5, and 12 on 8 × 8.
+
+=== PAGE 17 ===
+                                                                                                                                                        10
+
+                                                                                                                              nested sequence
+                                                        −0.7475                                                               direct optimization
+
+                                                        −0.7480
+
+                                                        −0.7485
+
+
+
+
+                                  E/(Ns t)
+                                                        −0.7490
+
+                                                        −0.7495
+
+                                                        −0.7500
+
+                                                        −0.7505
+
+                                                                        0    500          1000       1500      2000        2500       3000       3500
+                                                                                                            Update
+
+FIG. S1. Energy per site versus the number of updates for the state with Nc = 5 and h = 32 on the doped 8×8 lattice, optimized
+in a nested sequence and directly from random network weights. The curves are averaged over 20 consecutive updates. Dashed
+lines mark the measured energies of the final states. The direct optimization starts at −0.719t, above the range shown.
+
+
+
+                                                                                 E.        Stripe structure
+
+
+   The hole density of a column is 1 − ⟨ni ⟩ averaged over its sites. The spin correlation is C(c, i) = ⟨Sc · Si ⟩, whose
+transverse part is evaluated with the local estimator of the spin exchange. The reference site c lies in the column with
+the largest staggered field |mi | of the optimized mean-field state. Figure 5 of the main text shows C(c, i) on every
+site of the unpaired stripes.
+   Figure S2 compares the unpaired and paired stripes through the hole density of each column and the staggered
+correlation (−1)X−Xc C(c, i) on the row through c. The column coordinate X − X0 is measured from the center X0
+of the antiferromagnetic domain that contains c, the bond center next to Xc whose two columns have the lower hole
+density. It is oriented so that c lies at X − X0 = 1/2. For both mean-field states the stripes are bond centered. The
+unpaired stripe has the larger charge modulation and the stronger spin correlations.
+
+                                                                                           unpaired stripe            paired stripe
+
+
+                                                                 0.20 (a)          16×4                        (b)           16×6
+
+
+                                                                 0.15
+                                        1 − ⟨nX ⟩
+
+
+
+
+                                                                 0.10
+
+
+                                                                 0.05
+
+                                                                  0.2 (c)                                      (d)
+                                     (−1)X − Xc ⟨Sc ⋅ SX, Yc ⟩
+
+
+
+
+                                                                  0.1
+
+
+                                                                  0.0
+
+
+                                                                 −0.1
+                                                                            −4        0          4                    −4          0          4
+                                                                                   X − X0                                    X − X0
+
+
+FIG. S2. Stripe structure of the Nc = 5, h = 32 states with unpaired and paired stripe mean-field states on the 16 × 4 (left) and
+16 × 6 (right) lattices. (a,b) Hole density averaged over each column. The dashed line marks the mean hole density δ = 1/8.
+(c,d) Staggered spin correlation (−1)X−Xc ⟨Sc · SX,Yc ⟩ on the row through c.
+
+=== PAGE 18 ===
+                                                                                                                              11
+
+                V.   CONFIGURATION-CONDITIONED FERMIONIC GAUSSIAN CIRCUITS
+
+  The propagator-backflow amplitude is the simplest member of the class
+
+                                            Ψ(x) = J(x) ⟨x| GL [x] · · · G1 [x] |Φ0 ⟩,                                     (S30)
+
+in which every gate Gℓ [x] = e−q̂ℓ [x] is generated by a quadratic operator whose coefficients are read off from x. For
+fixed x this is a noninteracting-fermion circuit. It maps Gaussian states onto Gaussian states, and every amplitude is
+one determinant or Pfaffian. All correlations beyond J come from the x dependence of the circuit. Any determinant
+with configuration-dependent orbitals is formally one configuration-dependent Gaussian transformation of a fixed
+Gaussian state. Propagator backflow gives this transformation the structure of the propagation, a short product of
+configuration-independent hopping gates and local conditioned gates whose fields reduce to the Hartree field in the
+simplest case.
+   Each part of the circuit can be extended within this class. By the transformation of c†a in Sec. II A, a gate
+conserving the particle number maps the pair-product state exp( 12 ab Fab c†a c†b )|0⟩ onto the pair-product state with
+                                                                     P
+                             T
+the pair function e−q F e−q . A pair-product state with a free pair function [19] can therefore replace Φ0 . Each
+amplitude is then one Pfaffian, and the state allows pairing together with transverse moments. A generator K with
+its own variational hopping amplitudes can replace K, as in the one-body propagators of variational auxiliary-field
+states [6, 17], and the two hopping gates can use different generators. Every amplitude remains one determinant.
+   Three further extensions stay within the class. Conditioned gates at several imaginary times,
+
+                                    Ψ(x) = J(x) ⟨x|e−τL K e−V̂L [x] · · · e−V̂1 [x] e−τ0 K |Φ0 ⟩,                          (S31)
+
+extend the propagation to several conditioned layers. Conditioned hopping gates act on bonds,
+                                                  h         X †              i
+                                     Bij [x] = exp −tij (x)    ciσ cjσ + H.c. ,                                            (S32)
+                                                                    σ
+
+with tij (x) a function of the occupations on and around the bond. The onsite gate can also mix the spins, Gi [x] =
+                            †
+diag(e−Vi↑ , e−Vi↓ ) e−κi (x)(ci↑ ci↓ +H.c.) , with κi (x) the output of a local network. The amplitude is still evaluated on
+configurations of fixed S z .
+
+
+
+
+ [1] D. J. Thouless, Stability conditions and nuclear rotations in the Hartree-Fock theory, Nuclear Physics 21, 225 (1960).
+ [2] S. Sorella, Green function Monte Carlo with stochastic reconfiguration, Phys. Rev. Lett. 80, 4558 (1998).
+ [3] S. Sorella, Generalized Lanczos algorithm for variational quantum Monte Carlo, Phys. Rev. B 64, 024512 (2001).
+ [4] Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang, D. He, Y. Wu, T. Xiang, M. Qin, L. Wang, and D. Lv, Solving the
+     Hubbard model with neural quantum states, Nat. Commun. 17, 7838 (2026).
+ [5] D. Wu et al., Variational benchmarks for quantum many-body problems, Science 386, 296 (2024).
+ [6] R. Levy, M. A. Morales, and S. Zhang, Automatic order detection and restoration through systematically improvable
+     variational wave functions, Phys. Rev. Res. 6, 013237 (2024).
+ [7] L. Sharma, A. Shokry, R. Nutakki, O. Simard, M. Ferrero, and F. Vicentini, Comparing symmetrized determinant neural
+     quantum states for the Hubbard model, Phys. Rev. B 113, 245104 (2026).
+ [8] J. S. M. Anderson, M. Nakata, R. Igarashi, K. Fujisawa, and M. Yamashita, The second-order reduced density matrix
+     method and the two-dimensional Hubbard model, Computational and Theoretical Chemistry 1003, 22 (2013).
+ [9] M. Qin, H. Shi, and S. Zhang, Benchmark study of the two-dimensional Hubbard model with auxiliary-field quantum
+     Monte Carlo method, Phys. Rev. B 94, 085103 (2016).
+[10] J. Robledo Moreno, G. Carleo, A. Georges, and J. Stokes, Fermionic wave functions from neural-network constrained
+     hidden states, Proceedings of the National Academy of Sciences 119, e2122059119 (2022).
+[11] Y.-T. Zhou, Z.-W. Zhou, and W.-Y. Liu, Locality-induced hierarchical backflow wave functions for correlated fermions,
+     Phys. Rev. B 10.1103/34fm-3y8b (2026).
+[12] Y.-T. Zhou, Z.-W. Zhou, and X. Liang, Solving Fermi-Hubbard-type models by tensor representations of backflow correc-
+     tions, Phys. Rev. B 109, 245107 (2024).
+[13] Y. Gu, Z. Han, W. Li, Z. Xiao, T. Xiang, M. Qin, L. Wang, and D. Lv, Pareto frontier of neural quantum states: Scalable,
+     affordable, and accurate convolutional backflow for strongly correlated lattice fermions, PRX Intelligence 1, 023001 (2026).
+[14] A. Chen, J. Gray, S.-J. Du, and G. K.-L. Chan, Extreme competition between stripes and superconductivity in the
+     hole-doped Hubbard model (2026), arXiv:2610.30321 [cond-mat.str-el].
+[15] V. Marino, F. Becca, and L. F. Tocchio, Stripes in the extended t − t′ Hubbard model: A variational Monte Carlo analysis,
+     SciPost Phys. 12, 180 (2022).
+
+=== PAGE 19 ===
+                                                                                                                         12
+
+[16] X. Liang, Investigating the Fermi-Hubbard model by the tensor-backflow method, Phys. Rev. B 113, 155121 (2026).
+[17] S. Sorella, Systematically improvable mean-field variational ansatz for strongly correlated systems: Application to the
+     Hubbard model, Phys. Rev. B 107, 115133 (2023).
+[18] R. Chi, A. Chen, and G. K.-L. Chan, Scalable simulation of strongly correlated fermions with neural Gaussian tensor
+     networks (2026), arXiv:2611.26604 [cond-mat.str-el].
+[19] T. Misawa, S. Morita, K. Yoshimi, M. Kawamura, Y. Motoyama, K. Ido, T. Ohgoe, M. Imada, and T. Kato, mVMC–
+     open-source software for many-variable variational Monte Carlo method, Computer Physics Communications 235, 447
+     (2019).
+
+=== PAGE 20 ===

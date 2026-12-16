@@ -63,6 +63,26 @@ export function detailIssue(detail) {
 }
 
 export const NAMES = {
+  // qmbl-watch new instances (2026-12-11 rulings): published strings of four rows added to PR 6
+  "exact ground-state energy Eg": ["ED", "the source calls it the exact ground-state energy and does not name the method", { family: "other" }],
+  "Lieb–Wu equations, finite ring (numerical root search)": ["Exact solution", "Bethe ansatz (Lieb–Wu equations), numerical root search", { family: "other" }],
+  "second-order perturbation theory about the zero-field ferromagnetic limit (Eq. D6)": ["PT2", "about the zero-field ferromagnetic state", { family: "other" }],
+  "DMRG, D = 3072, two further sweeps with tighter local solves": ["DMRG", "two-site, dense tensors without quantum numbers, two further sweeps with tighter local solves", { bond_dimension: 3072 }],
+  // qmbl-watch, 2026-12-10: published strings of the rows of passes/rows/sweep-rows-2026-12-10-watch.json
+  "SSE QMC, L=36 torus, betaJ=36": ["SSE QMC", "βJ = 36"], // arXiv:2611.27076 App. C p. 18
+  "SSE QMC, L=36 torus, betaJ=48": ["SSE QMC", "βJ = 48"], // arXiv:2611.27076 App. C p. 18
+  "BCCC3 (2x2 plaquettes)": ["BCCC", "BCCC3 (up to triples), 2 × 2 plaquettes", { family: "classic VMC", parameters: 32415 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "BCCC2 (2x2 plaquettes)": ["BCCC", "BCCC2 (singles and doubles), 2 × 2 plaquettes", { family: "classic VMC", parameters: 915 }], // arXiv:2610.26646 Table I
+  "BCCC3(9) (2x2 plaquettes)": ["BCCC", "BCCC3 (up to triples), at most 9 excitors, 2 × 2 plaquettes", { family: "classic VMC", parameters: 119828 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "BCCC3(6) (2x2 plaquettes)": ["BCCC", "BCCC3 (up to triples), at most 6 excitors, 2 × 2 plaquettes", { family: "classic VMC", parameters: 119828 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "BCCC2(9) (2x2 plaquettes)": ["BCCC", "BCCC2 (singles and doubles), at most 9 excitors, 2 × 2 plaquettes", { family: "classic VMC", parameters: 1703 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "NNBF (det backflow)": ["NNBF", "determinant backflow; projected: translations, point group (simplified), spin parity", { family: "backflow / Pfaffian" }], // arXiv:2610.30321 Table S4
+  "PBF, unpaired stripe mean-field, Nc=5, h=32": ["Propagator backflow", "unpaired stripe mean-field state, N_c = 5, h = 32", { family: "backflow / Pfaffian", parameters: 1432 }], // arXiv:2612.11302 Table SIII
+  "PBF, uniform unpaired mean-field, Nc=5, h=16": ["Propagator backflow", "uniform unpaired mean-field state, N_c = 5, h = 16", { family: "backflow / Pfaffian", parameters: 566 }], // arXiv:2612.11302 Table SII
+  "exact diagonalization (ref [8])": ["ED", ""], // arXiv:2612.11302 Table SII
+  "PBF, unpaired stripe mean-field, Nc=2, h=32": ["Propagator backflow", "unpaired stripe mean-field state, N_c = 2, h = 32", { family: "backflow / Pfaffian", parameters: 758 }], // arXiv:2612.11302 Table SIII
+  "PBF, uniform paired mean-field, Nc=8, h=32": ["Propagator backflow", "uniform paired mean-field state, N_c = 8, h = 32", { family: "backflow / Pfaffian" }], // arXiv:2612.11302 Table SI
+  "PBF, uniform paired mean-field, Nc=5, h=32": ["Propagator backflow", "uniform paired mean-field state, N_c = 5, h = 32", { family: "backflow / Pfaffian", parameters: 1706 }], // arXiv:2612.11302 Table SI
   // ---------------------------------------------------------------- exact
   "Exact diagonalization": ["ED", ""],
   "Exact Diagonalization": ["ED", ""],
@@ -1492,6 +1512,22 @@ Object.assign(NAMES, {
   "ViT (transformer) nl=8, h=12, d=72, time-reversal symmetric, C6v A1 projected": ["ViT", "8 layers, h = 12, d = 72; symmetric: time reversal; projected: C6v, A1"],
   "ViT (transformer) nl=8, h=12, d=72, time-reversal symmetric, no point-group projection": ["ViT", "8 layers, h = 12, d = 72; symmetric: time reversal"],
   "ViT (transformer) nl=4,6,8 layers, linear zero-variance extrapolation": ["ViT", "4, 6 and 8 layers; extrapolated: variance → 0 (linear)"],
+  // New instances of the qmbl-watch review of 2026-12-10 (passes/rows/sweep-rows-2026-12-11-watchinstances.json).
+  "QITE, domain size D = 6": ["QITE", "domain size D = 6", { family: "VQE / circuit" }], // arXiv:2610.20791 Tables I and V
+  "Sparse-QITE, domain size D = 6, λ = 0.03": ["Sparse-QITE", "domain size D = 6, λ = 0.03", { family: "VQE / circuit" }], // arXiv:2610.20791 Table V
+  "Sparse-QITE, domain size D = 6, λ = 0.002": ["Sparse-QITE", "domain size D = 6, λ = 0.002", { family: "VQE / circuit" }], // arXiv:2610.20791 Table I
+  "QITE, domain size D = 4": ["QITE", "domain size D = 4", { family: "VQE / circuit" }], // arXiv:2610.20791 Table I
+  "Sparse-QITE, domain size D = 4, λ = 0.0015": ["Sparse-QITE", "domain size D = 4, λ = 0.0015", { family: "VQE / circuit" }], // arXiv:2610.20791 Table I
+  "BCCC3 (block size 4)": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites", { family: "classic VMC", parameters: 11828 }], // arXiv:2610.26646 Table I
+  "BCCC3 (block size 6)": ["BCCC", "BCCC3 (up to triples), blocks of 6 sites", { family: "classic VMC", parameters: 256064 }], // arXiv:2610.26646 Table I
+  "BCCC3 (block size 4), 6 lowest block eigenstates": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 6 lowest-energy block eigenstates", { family: "classic VMC" }], // arXiv:2610.26646 Table II
+  "BCCC3 (block size 4), 6 density-matrix eigenstates": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 6 leading reduced-density-matrix eigenstates", { family: "classic VMC" }], // arXiv:2610.26646 Table II
+  "BCCC3 (block size 4), 8 density-matrix eigenstates": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 8 leading reduced-density-matrix eigenstates", { family: "classic VMC" }], // arXiv:2610.26646 Table II
+  "ViT + backflow string bond state, rotation and spin-flip projected": ["ViT", "backflow string bond state head (D = 4), 8 layers, 12 heads, F = 72, Huse-Elser phase; projected: spin parity, point group (simplified)", { family: "transformer / ViT" }], // arXiv:2612.08449 Table I, Eq. (S4)
+  "DMRG, D = 3072, checkpointed environments": ["DMRG", "checkpointed environments, Davidson-4 solver", { bond_dimension: 3072, family: "tensor network" }], // arXiv:2611.19801 Sec. IV
+  "DMRG, linear extrapolation in the truncation error (four largest D, up to 3072)": ["DMRG", "checkpointed environments; extrapolated: truncation error → 0 (linear, four largest D up to 3072)", { family: "tensor network" }], // arXiv:2611.19801 Fig. 5
+  "exact value (method not named)": ["ED", "the source calls it the exact value and does not name the method", { family: "other" }], // arXiv:2611.32388 App. D
+  "FCI": ["FCI", "", { family: "other" }], // arXiv:2611.29835 Table XI
   // arXiv:2609.23334 Fig. 5(b): one ViT (depth 8, d = 72, 12 heads, identity group only) trained by SR or MS-SR.
   "SR, ViT (depth 8, d=72, 12 heads, identity symmetry only)": ["ViT", "8 layers, d = 72, 12 heads, SR"],
   "MS-SR, ViT (depth 8, d=72, 12 heads, identity symmetry only)": ["ViT", "8 layers, d = 72, 12 heads, MS-SR"],
@@ -1579,6 +1615,15 @@ export const PATTERNS = [
 // whose state is its trial state, and emit.mjs keeps that order.
 export const FIXED_NODE_ABOVE = "FN on the state above";
 
+// New instances of the qmbl-watch review of 2026-12-15 (passes/rows/sweep-rows-2026-12-15-watchinstances.json).
+Object.assign(NAMES, {
+  "SSE QMC, βJ = 2L², preliminary run (32 bins of 500 sweeps)": ["SSE QMC", "βJ = 2L², preliminary run (32 bins of 500 sweeps)"], // arXiv:2610.21580 Table I
+  "Gutzwiller-projected Z000000(1) parton state (π flux), exact enumeration": ["VMC", "Z000000(1) parton state (π flux), amplitudes and parton boundary conditions optimized; evaluated by exact enumeration"], // arXiv:2610.29278 Sec. X C
+  "Gutzwiller-projected Z100001(1) parton state (zero flux), exact enumeration": ["VMC", "Z100001(1) parton state (zero flux; optimum at its U(1) limit SL[0, 0, π]), amplitudes and parton boundary conditions optimized; evaluated by exact enumeration"], // arXiv:2610.29278 Sec. X C
+  "DMRG, D = 3072, checkpointed environments, single H200": ["DMRG", "two-site, checkpointed environments, Davidson-4 solver", { bond_dimension: 3072, family: "tensor network" }], // arXiv:2611.19801 Sec. V
+  "DMRG, extrapolation in the summed truncation error (linear fit, four largest D up to 3072)": ["DMRG", "checkpointed environments; extrapolated: truncation error → 0 (linear, four largest D up to 3072)", { family: "tensor network" }], // arXiv:2611.19801 Sec. V, Fig. 5
+});
+
 export function lookup(published) {
   if (Object.hasOwn(NAMES, published)) return NAMES[published];
   const t3 = track3Lookup(published);
@@ -1660,6 +1705,8 @@ const TRACK3 = {
     .replace(/^fixed-node DMC (from )?/, "trial state: "), { family: "DMC" }],
   ...Object.fromEntries(["CCSD", "CCSD(T)", "CCSDT", "CCSDTQ", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MP2",
     "MRCI", "MRCI+Q", "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2"].map(m => [m, d => [m, d, CC]])),
+  // qmbl-watch new instances of the 2026-12-15 review: the James-Coolidge energies of H2 and HeH+ (arXiv:2612.17078 App. A).
+  "James–Coolidge": d => ["James–Coolidge", d, { family: "other" }],
 };
 function track3Lookup(published) {
   const m = published.match(/^(.+?) \[(.*)\]$/s);
@@ -1690,6 +1737,8 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   "GFMC", "Global-Local variation",
   // Re-read 2026-11-26: quantum Krylov and selected-CI runs of arXiv:1911.05163 carry no variational ansatz.
   "QK", "MRSQK", "sCI", "ADAPT-VQE", "Hartree-Fock", "variational state",
+  // Quantum imaginary-time evolution circuits of arXiv:2610.20791 (2026-12-11): no variational ansatz, not VMC.
+  "QITE", "Sparse-QITE",
   // Hubbard-Holstein (2026-11-25): bootstrap embedding, an embedding method with no variational ansatz.
   "bootstrap embedding",
   // Mambrini & Mila (2026-12-02): diagonalization in the dimer-covering subspace, not sampled.
@@ -1705,7 +1754,10 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   // Naming pass 2026-12-09: MERA optimised by energy minimisation (arXiv:1109.5424), cluster mean field and cluster
   // CCSD (arXiv:2102.10043), block-product DMET (arXiv:1702.04285), the rounded SOCP product state (arXiv:2411.04120)
   // and a series expansion (arXiv:0801.2735): none is sampled from a variational ansatz.
-  "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion"]);
+  "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion", "PT2",
+  // qmbl-watch new instances of the 2026-12-15 review: an explicitly correlated (James-Coolidge) wave function
+  // integrated in closed form (arXiv:2612.17078), not sampled and not VMC.
+  "James–Coolidge"]);
 // Projector algorithms by their short names.
 const PROJECTOR = { "Fixed-node DMC": "FN-DMC", "Fixed-node GFMC": "FN-GFMC", "Fixed-phase DMC": "FP-DMC", "LR-DMC": "LR-DMC" };
 // Short ansatz names; a name not listed is its own short name.

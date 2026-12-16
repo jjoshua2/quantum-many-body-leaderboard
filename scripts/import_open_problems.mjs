@@ -28,6 +28,12 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
 const files = walk(path.join(OP, "results")).filter(f => f.endsWith(".json")).sort();
 const byInstance = new Map(), skipped = [];
 const sig = (x, s) => s == null ? `${x}` : `${x} +/- ${s}`;
+// The measurement with the verifier's second sampler and local-energy code (maintainer/add_second.mjs).
+const second = m => !m ? "" : ` Second measurement (${m.verifier}, second sampler, ${m.measured}): ${sig(m.energy_per_site, m.sigma_per_site)} ` +
+  `(seed ${m.seed}, ${m.n_samples} samples) per site, ${m.agreement_sigmas} combined error bars from the measurement with seed ${m.paired_with_seed}; ` +
+  (m.claim_ready ? "ready for a public claim." : `not ready for a public claim: ${m.problems.join("; ")}.`) +
+  (m.earlier ?? []).map(x => ` It replaces ${sig(x.energy_per_site, x.sigma_per_site)} (seed ${x.seed}, ${x.n_samples} samples, ${x.measured}), ` +
+    `${x.agreement_sigmas} combined error bars from the measurement with seed ${x.paired_with_seed}.`).join("");
 
 for (const file of files) {
   const e = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -73,7 +79,7 @@ for (const file of files) {
       checked_on: e.measured,
       method: "re-measured twice by QMBL with new seeds, the submitted code in a sandbox without network (RULES.md 8.3 and 8.4; QMBL: Open Problems, maintainer/remeasure.sh); the row carries the submitted value",
       reported_as: `${sig(e.energy_per_site, e.sigma_per_site)} per site, as submitted (metadata.yaml)`,
-      note: `${e.verifier}; measurements ${ms.map(x => `${sig(x.energy_per_site, x.sigma_per_site)} (seed ${x.seed}, ${x.n_samples} samples)`).join(" and ")} per site, combined ${sig(e.remeasured.energy_per_site, e.remeasured.sigma_per_site)}, ${e.remeasured.agreement_sigmas} combined error bars from the submitted value.`,
+      note: `${e.verifier}; measurements ${ms.map(x => `${sig(x.energy_per_site, x.sigma_per_site)} (seed ${x.seed}, ${x.n_samples} samples)`).join(" and ")} per site, combined ${sig(e.remeasured.energy_per_site, e.remeasured.sigma_per_site)}, ${e.remeasured.agreement_sigmas} combined error bars from the submitted value.${second(e.second_measurement)}`,
       secondary_of: null,
       reevaluated: {
         energy: total(e.remeasured.energy_per_site), sigma: total(e.remeasured.sigma_per_site), seed: ms.map(x => x.seed),
