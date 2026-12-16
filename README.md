@@ -41,7 +41,8 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | chain, 8 sites | exact | -0.4563875 | ED [Shen et al. (2026)](https://doi.org/10.48550/arxiv.2611.04198) |  |
 |  | best variational | -0.4556528 &#9675; (+7.3e-4) | QITE [Gómez-Lurbe et al. (2026)](https://doi.org/10.48550/arxiv.2610.20791) |  |
 | chain, 12 sites | exact | -0.4489492 | ED [Pankeaw & Kalasuwan (2026)](https://doi.org/10.48550/arxiv.2610.16915) |  |
-| chain, 16 sites | best variational | -0.4457625 &#9675; | VQE [Rahaman (2026)](https://doi.org/10.48550/arxiv.2610.10454) |  |
+| chain, 16 sites | exact | -0.4463935 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/a4378772) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/a4378772), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/heisenberg-chain-16-ed) |
+|  | best variational | -0.4457625 &#9675; (+6.3e-4) | VQE [Rahaman (2026)](https://doi.org/10.48550/arxiv.2610.10454) |  |
 | chain, 20 sites, open | exact | -0.4341237 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/chain_20_O/ed_netket.sh) |
 |  | best variational | -0.4341237 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_heisenberg/chain_20_O.jl) |
 | chain, 20 sites | exact | -0.4452193 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/chain_20_P/ed_netket.sh) |
@@ -713,10 +714,10 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | rectangular 8x32, U = 8, n = 0.875, t12 (t2 = -0.2) | best variational | -0.742 &#9675; | VMC (transformer BF) [Gu et al. (2026)](https://doi.org/10.1038/s41467-026-74028-6) | [bytedance/laqx](https://github.com/bytedance/laqx) |
 |  | best extrapolated | -0.7491 &#9675; | VMC (transformer BF) [Gu et al. (2026)](https://doi.org/10.1038/s41467-026-74028-6) | [bytedance/laqx](https://github.com/bytedance/laqx) |
 | rectangular 8x48, U = 8, n &asymp; 0.9167 | best projected | -0.6854(2) | CP-AFQMC (stripe) [Xu et al. (2022)](https://doi.org/10.1103/physrevresearch.4.013239) |  |
-| square 4x4, open, U = 8, n = 0.875 | best variational | -0.6326183 &#9675; | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
-|  | best extrapolated | -0.6326190(1) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
-| square 4x4, open, U = 8, n = 1 | best variational | -0.4255259 &#9675; | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
-|  | best extrapolated | -0.42552596(1) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
+| square 4x4, open, U = 8, n = 0.875 | exact | -0.6326184 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/fa324eba) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/fa324eba), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/hubbard-4x4-open-ed) |
+|  | best variational | -0.6326183 &#9675; (+<1e-7) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
+| square 4x4, open, U = 8, n = 1 | exact | -0.4255259 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/fa324eba) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/fa324eba), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/hubbard-4x4-open-ed) |
+|  | best variational | -0.4255259 &#9675; (+<1e-7) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 | square 4x4, U = 0.1, n = 0.5 | exact | -1.2442068 | ED [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) |  |
 |  | best variational | -1.2441738(2) (+3.3e-5) | VMC (HFDS) [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) | *uses [NetKet](https://www.netket.org/)* |
 | square 4x4, U = 0.6, n = 0.5 | exact | -1.2171727 | ED [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) |  |
@@ -1258,10 +1259,14 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -1.2714254(3) (+5.1e-7) | VMC (pRNN) [Attar et al. (2026)](https://doi.org/10.48550/arxiv.2608.18065) | [werro40/RNN-Natural-Gradients](https://github.com/werro40/RNN-Natural-Gradients) |
 | square 3x3, open, h = 0.5 | exact | -1.38324 | ED [Tüysüz et al. (2026)](https://doi.org/10.48550/arxiv.2611.32388) |  |
 |  | best approximate | -1.3831 &#9675; (+1.4e-4) | PT2 [Tüysüz et al. (2026)](https://doi.org/10.48550/arxiv.2611.32388) |  |
-| square 4x4, open, h = 1 | best variational | -1.6787815 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
-| square 4x4, open, h = 2 | best variational | -2.2442036 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
-| square 4x4, open, h = 3 | best variational | -3.136664 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
-| square 4x4, open, h = 3.5 | best variational | -3.6140231 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 1 | exact | -1.6787815 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/a4378772) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/a4378772), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/tfising-4x4-open-ed) |
+|  | best variational | -1.6787815 &#9675; (−<1e-7) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 2 | exact | -2.2442036 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/a4378772) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/a4378772), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/tfising-4x4-open-ed) |
+|  | best variational | -2.2442036 &#9675; (+<1e-7) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 3 | exact | -3.136664 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/a4378772) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/a4378772), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/tfising-4x4-open-ed) |
+|  | best variational | -3.136664 &#9675; (+<1e-6) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 3.5 | exact | -3.6140231 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/a4378772) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/a4378772), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/tfising-4x4-open-ed) |
+|  | best variational | -3.6140231 &#9675; (+<1e-7) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
 | square 6x6, h = 3 | exact | -3.2009085 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/TFIsing/square_36_P_3/ed_lattice_symmetries.sh) |
 |  | best variational | -3.2009084 (+1.6e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/TFIsing/square_36_P_3/dmrg.sh) |
 | square 8x8, open, h = 3 | best variational | -3.1641828 &#9675; | DMRG [Dao (2026)](https://doi.org/10.48550/arxiv.2606.25600) |  |

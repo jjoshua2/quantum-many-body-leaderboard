@@ -474,6 +474,79 @@ for (const [bc, name, prog, method, sent, pauli, ours, dmrg, gap] of [
     } });
 
 // ---------------------------------------------------------------------------------------
+// Batch G: seven exact diagonalizations submitted through QMBL's unpublished-result issue form
+// (issues #10, #11, #14-#18, 2026-12-14/15), on instances whose only exact energy was QMBL's own
+// check of batch B3. They are unpublished exact solutions (RULES.md 8.3, deterministic-solution
+// clause): code at a fixed commit and the command, no state or log required. QMBL's checks of batch
+// B3 are the independent solution of the same equations that re-evaluates them; no submitted code
+// was run. The submitted energy is the full value in the log at the commit (the issue prints it
+// rounded); the two agree to a relative 1e-12 or better. Submitted by an AI system and not checked
+// by a person, as the issues state (submitted_by).
+const ED_SUB = { account: "jjoshua2", system: "Grok Bot (agent)", human_checked: false };
+const ED_REPO = "https://github.com/jjoshua2/open-problems";
+const ED_ISSUE = n => `https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/issues/${n}`;
+const ED_CHECK = dir => `https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/5da06387/checks/${dir}`;
+const edSub = ({ issue, commit, full, folder, evaluation, log, sector, check, checkCmd, ours, how }) => ({
+  src: { ref: `jjoshua2, ${ED_REPO} @ ${commit} (exact diagonalization, folder ${folder}; unpublished, QMBL issue #${issue})`, pr: false },
+  method: "Exact diagonalization (Lanczos)", why: `Lanczos exact diagonalization of ${sector}; deterministic (RULES.md 8.3, exact solution)`,
+  read: `submitted through QMBL issue #${issue} with the code at a fixed commit, the command and the log; re-evaluated by QMBL against its own diagonalization (RULES.md 8.3)`,
+  source: `qmbl-issue-${issue}`, checked: "2026-12-16",
+  fields: {
+    provenance: "unpublished",
+    submitted_by: { ...ED_SUB, issue: ED_ISSUE(issue) },
+    artifacts: { code: ED_REPO, commit, evaluation, log: `${ED_REPO}/blob/${full}/${folder}/logs/${log}`, licence: "Apache-2.0" },
+  },
+  verifiedExtra: {
+    reevaluated: { energy: +ours, command: checkCmd, code: ED_CHECK(check),
+      agreement: `QMBL's own exact diagonalization of batch B3 (checks/${check}/), an independent solution of the same equations: ${ours}; ${how}` },
+  },
+});
+const HUB_SUB = { commit: "fa324eba", full: "fa324eba1aec8b775920c16aed38b839e43e7757", folder: "qmbl-ed-hubbard-4x4", check: "hubbard-4x4-open-ed" };
+for (const [issue, n, printed, rayleigh, res, ours, ritzB, dim] of [
+  [10, 7, "-10.121893696", "-10.121893695594153", "3.0e-7", "-10.121893695594185", "-10.12189369559474", "130,873,600"],
+  [11, 8, "-6.808414466", "-6.808414466441979", "9.6e-8", "-6.808414466441927", "-6.80841446644252", "165,636,900"],
+]) put(`Hubbard/square_16_O_${n}_8`,
+  { model: "Hubbard", lattice: "square", n_sites: 16, boundary: "O", params: { Nf: n, U: 8 }, dof: 2 * n, einf: (8 * n * n) / 16 },
+  { energy: +rayleigh, sigma: null,
+    ...edSub({ ...HUB_SUB, issue, evaluation: `pip install numpy scipy numba && python ed.py --bc O --nf ${n} --U 8 --out sq16_O_${n}_8`, log: `sq16_O_${n}_8.log`,
+      sector: `the full (N_up, N_dn) = (${n}, ${n}) space, no symmetry imposed`,
+      checkCmd: `hub_fact.py --lattice square --L 4 --n ${n} --U 8 --obc --threads 8 --k 1 --ncv 12 (code A); ed_full2.py --model hubbard --lattice square --L 4 --nup ${n} --ndn ${n} --U 8 --obc --tol 1e-10 (code B)`,
+      ours, how: `code B gives ${ritzB}; the submitted value lies within ${Math.max(Math.abs(rayleigh - ours), Math.abs(rayleigh - ritzB)).toExponential(1)} of both` }),
+    reported: `${printed} (issue #${issue}, rounded) | Rayleigh E ${rayleigh}, residual ${res} (logs/sq16_O_${n}_8.log at the commit)`,
+    note: `Total energy, t = 1, U = 8, open 4x4 lattice (24 bonds), N_up = N_dn = ${n}; two-pass Lanczos over all ${dim} states, random start vector (seed 1234), Rayleigh quotient of the final vector; the ground state is even under spin flip. E/N = ${(+rayleigh / 16).toPrecision(10)}.` });
+const SPIN_SUB = { commit: "a4378772", full: "a437877269b3793de23bed61f5a6788a58ed14a7", folder: "qmbl-ed-small-spin" };
+for (const [issue, h, submitted, res] of [
+  [14, "1", "-26.8605046395279", "5.7e-14"], [15, "2", "-35.90725762040889", "1.7e-14"],
+  [16, "3", "-50.18662388277774", "4.6e-14"], [17, "3.5", "-57.824369776403735", "1.1e-13"],
+]) {
+  const [ea, eb] = TFI4[h];
+  put(`TFIsing/square_16_O_${h}`,
+    { model: "TFIsing", lattice: "square", n_sites: 16, boundary: "O", params: { h: +h }, dof: 16, einf: 0 },
+    { energy: +submitted, sigma: null,
+      ...edSub({ ...SPIN_SUB, issue, check: "tfising-4x4-open-ed", log: `tfi_square_16_O_${h}.log`,
+        evaluation: `pip install numpy scipy && python ed_spin.py tfi --Lx 4 --Ly 4 --bc O --h ${h} --out logs/tfi_square_16_O_${h}`,
+        sector: "the full 2^16-state space, no symmetry imposed",
+        checkCmd: `python -I ed_tfim_4x4.py ${h}`, ours: ea,
+        how: `code B gives ${eb}; the submitted value lies within ${Math.max(Math.abs(submitted - ea), Math.abs(submitted - eb)).toExponential(1)} of both` }),
+      reported: `${submitted} (issue #${issue}; E_total in logs/tfi_square_16_O_${h}.log at the commit), residual ${res}`,
+      note: `Total energy, H = - sum_<ij> Z_i Z_j - h sum_i X_i (Pauli) on the open 4x4 lattice (24 bonds), h = ${h}; scipy eigsh over the full space of 65,536 states. E/N = ${(+submitted / 16).toPrecision(10)}.` });
+}
+{
+  const ss = "-7.1422963606167755", pauli = 4 * +ss, ours = "-28.5691854424671194555711899928";
+  put("Heisenberg/chain_16_P",
+    { model: "Heisenberg", lattice: "chain", n_sites: 16, boundary: "P", params: {}, dof: 16, einf: 0 },
+    { energy: pauli, sigma: null,
+      ...edSub({ ...SPIN_SUB, issue: 18, check: "heisenberg-chain-16-ed", log: "heis_chain_16_P.log",
+        evaluation: "pip install numpy scipy && python ed_spin.py heis --Lx 16 --bc P --out logs/heis_chain_16_P",
+        sector: "the full S^z = 0 space (12,870 states), no spatial symmetry imposed",
+        checkCmd: "uv run --with numpy --with scipy python -I ed_chain.py 16; checks/bethe-heisenberg-chain/bethe_xxx.py 16 P 30", ours,
+        how: `the Bethe-ansatz value; the two ED codes give -28.56918544246714 and -28.56918544246712; the submitted value lies within ${Math.abs(pauli - ours).toExponential(1)} of it` }),
+      reported: `${ss} (S.S total; E/N -0.44639352253854847, issue #18 and E_total in logs/heis_chain_16_P.log at the commit), residual 6.2e-15`,
+      note: `Pauli total = 4 x ${ss} = ${pauli}. H = sum_i S_i.S_{i+1} on the periodic chain (16 bonds); the S^z = 0 space holds a member of every spin multiplet, so its lowest level is the ground state.` });
+}
+console.log("batch G: 7 unpublished exact rows submitted through issues #10, #11, #14-#18 (exact diagonalization), re-evaluated by QMBL's checks of batch B3");
+
+// ---------------------------------------------------------------------------------------
 // Batch E: full CI QMBL ran itself where no published exact energy is carried (2026-10-09 rule of
 // batch B3). The open STO-3G hydrogen chains H4 ... H16 at R = 0.8 Å = 1.51178 bohr carry only
 // TenCirChem's UCCSD energies (arXiv:2303.10825, Table 1), which the paper measures against full CI
