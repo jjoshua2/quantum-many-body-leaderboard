@@ -580,26 +580,27 @@ figures still draw them.
 
 ### 8.3 Unpublished results
 
-An energy that no paper or dataset prints is admissible when the run behind it can be
-re-evaluated. The rule is the same for a person and for an AI system. The submission gives:
+An energy that no paper or dataset prints is admissible when QMBL can re-measure the state
+behind it. The rule is the same for a person and for an AI system. It is submitted as an entry
+to QMBL: Open Problems (https://github.com/quantum-many-body-leaderboard/open-problems), a pull request, on any QMBL instance
+(2026-12-16). The entry gives:
 
-- the code, at a fixed commit of a public repository;
+- the code, at a fixed commit of a public repository, with a function that returns log psi in
+  the form QMBL's verifier calls (https://github.com/quantum-many-body-leaderboard/verifier);
 - the trained state or checkpoint, as a GitHub release asset or another public download at a
-  fixed version;
-- an evaluation script that loads the state and samples its energy, with the exact command;
-- the log of the sampling run that produced the energy;
+  fixed version, with its SHA-256;
+- the entrant's own measurement of the energy and its log;
 - a `compute` block with the hours and the device (§3).
 
 Code and state carry a licence that lets QMBL re-run them and keep a copy.
 
-After the review of §8.4, QMBL runs the evaluation script with a new seed, within one
-GPU-hour on its own hardware. A
-submission that needs more is held open. The submission is accepted when the re-evaluated
-energy agrees with the submitted one within three combined error bars (a deterministic
-energy, such as DMRG or exact diagonalization, to the precision it is given to), and when it
-passes every check of §9. The row then carries the submitted energy and error bar, and its
-verification carries the re-evaluated value. Otherwise the submission is answered with the
-clause it fails (§10).
+After the review of §8.4, QMBL measures the state twice with the verifier, with new seeds, each
+measurement within four GPU-hours on its own hardware. The submission is accepted when both
+measurements qualify and agree within 2.5 combined error bars, the submitted energy lies no
+more than 2.5 combined error bars below their combined value, and the row passes every check of
+§9 (2026-12-10). The row then carries the submitted energy and error bar, and its verification
+carries QMBL's combined value (2026-12-11). Otherwise the entry is listed on Open Problems with
+the reasons as flags, and no row is added.
 
 The row is `provenance: "unpublished"`. Its `reference` names the repository, the commit and
 the checkpoint. QMBL records the checkpoint's SHA-256 and keeps a copy, so the row stays
@@ -607,11 +608,10 @@ checkable if the download disappears. The journal-version and `stale-preprint` r
 do not apply. Once a paper prints the number, the row is cited to the paper and read from it
 like any other row.
 
-An entry to QMBL: Open Problems that its re-measurement verifies (two measurements with new
-seeds, each within four GPU-hours, that qualify and agree within 2.5 combined error bars, with
-the submitted energy no more than 2.5 combined error bars below their combined value) is such a
-submission (2026-12-10). Its row carries the submitted energy and error bar, as above
-(2026-12-11). The review of §8.4 and the checks of §9 apply as above.
+Until 2026-12-16 an unpublished energy could also come in through an issue form that asked for
+an evaluation command, which QMBL ran with a new seed. A submission made that way is measured
+as an Open Problems entry. Where its code has no function the verifier can call, QMBL may write
+a small adapter for it, which the review of §8.4 covers like the rest of the code.
 
 A deterministic exact solution (the Bethe ansatz, free fermions) has no trained state and no
 sampling run (2026-11-09). Its submission gives the code at a fixed commit of a public
