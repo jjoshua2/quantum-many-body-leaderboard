@@ -1,0 +1,914 @@
+=== PAGE 1 ===
+                                                  Large scale spectroscopy of quantum matter with quasiparticle neural quantum states
+
+                                                                                      Niccolò Baldelli1, 2 and Filippo Vicentini1, 2, 3
+                                                                                        1
+                                                                                          CPHT, LIX, CNRS, Inria, École Polytechnique,
+                                                                                    Institut Polytechnique de Paris, 91120 Palaiseau, France.
+                                                                    2
+                                                                      Collège de France, Université PSL, 11 place Marcelin Berthelot, 75005 Paris, France
+                                                                                                           3
+                                                                                                             Mistral AI
+                                                                                                    (Dated: December 8, 2026)
+                                                              We introduce a quasiparticle ansatz for Neural Quantum States that gives access to spectral functions
+                                                              of large two dimensional systems, constructed from a ground state expressed as a Vision Transformer
+                                                              with a String Bond State head. We show that by projecting the Hamiltonian onto the tangent space
+                                                              of a single tensor of the head of the ground state, we can compute energies and spectral weights for
+arXiv:2612.08449v1 [cond-mat.str-el] 5 Dec 2026
+
+
+
+
+                                                              localized excitations from a linear eigenvalue problem. We validate the method by computing the
+                                                              Dynamical Structure Factor of the square lattice Heisenberg model up to 48 × 48 sites. We perform
+                                                              the same calculation for the triangular lattice on systems of up to N = 1728 spins, and argue that
+                                                              the magnon at the Y1 point lies above the continuum edge, suggesting its decay.
+
+
+                                                     Introduction.— The computation of dynamical corre-           Those methods forego an expensive time evolution of a
+                                                  lation functions is a central challenge in quantum many-        locally perturbed state in the full variational space (akin
+                                                  body physics, as it allows direct comparison with the           to what TEBD [31] and TDVP [4] perform) and instead
+                                                  spectral properties measured by experimental probes,            restrict the dynamics to a manifold where the local per-
+                                                  such as inelastic neutron scattering. While these quan-         turbation of the ground-state maintains a k-momentum
+                                                  tities can be computed at high temperature with quan-           quasiparticle structure. This leads to remarkable sim-
+                                                  tum Monte Carlo methods, reaching low temperatures is           plifications of the dynamical equations which allow for
+                                                  hampered by ill-conditioned analytic continuation [1, 2],       computing spectral quantities within the manifold at a
+                                                  frustration and the sign problem. Matrix Product State          reduced cost.
+                                                  (MPS) methods have enabled accurate calculations of dy-            In this Letter we introduce an efficient NQS algorithm
+                                                  namical observables via real time evolution [3, 4] or sub-      for the computation of excited states and spectral quanti-
+                                                  space methods [5, 6], but remain hard to extend to higher       ties of high dimensional systems. This is based on a new
+                                                  dimensions.                                                     architecture that hybridizes the capabilities of NQS to
+                                                     Variational Monte Carlo (VMC) with Neural Quantum            express ground state correlation with the physical prior
+                                                  States (NQS) [7] is an accurate tool for computing static       given by a tensor network head. To extend the quasipar-
+                                                  ground state properties of 2D quantum systems [8–10]            ticle approach to NQS, we perform head surgery on the
+                                                  but the extension to dynamical properties struggles to          translational invariant vision encoder [32], replacing its
+                                                  provide reliable results. These rely either on the direct       standard nonlinear last layer with a locality-preserving
+                                                  real time evolution of a perturbed wavefunction [11–16],        String Bond State (SBS) head. To show the quality of
+                                                  or on the computation of frequency-dependent response           our architecture and algorithm, we compute the Dynam-
+                                                  functions by building a basis for the response dynam-           ical Structure Factor (DSF) of the square lattice Heisen-
+                                                  ics [17–22]. While those methods theoretically circum-          berg model, a regime where unbiased QMC results are
+                                                  vent the expressivity limits of MPS, they require solving       available [33], for sizes up to 48 × 48. As a more con-
+                                                  nonlinear and noisy [23] variational problems along time        crete example, we compute the DSF of the triangular-
+                                                  or at each frequency, which remains challenging, is com-        lattice Heisenberg antiferromagnet on systems of up to
+                                                  putationally expensive and makes the tools hard to use          N = 1728 spins on the torus. For this system, we ar-
+                                                  in practice.                                                    gue that the previously hypothesized magnon at the Y1
+                                                     We tackle this challenge by exploiting a particular          point in the Brillouin zone is not stable to decay in the
+                                                  physical bias in the construction of NQS. The success           continuum of scattering states [34–39].
+                                                  of NQS is partly due to biases that account for physi-             Backflow-SBS ground-state ansatz.—We consider a
+                                                  cal features such as fermionic antisymmetry [24], lattice       system of N d-dimensional degrees of freedom, expressed
+                                                  symmetries [25, 26] or locality of correlations [27], en-       on a basis of configurations σ = (σ1 , . . . , σN ), and de-
+                                                  forced via physically motivated layers. While this phys-        fine a variational state parametrized by a backflow String
+                                                  ical bias is nowadays understood as a central ingredient        Bond State (SBS) [40]:
+                                                  needed to converge accurate ground-state wavefunctions,                                 Y hY                 i
+                                                  we currently lack a systematic way to inject a dynamical                      ψ0 (σ) =     Tr     A(s)σ
+                                                                                                                                                      r
+                                                                                                                                                          r
+                                                                                                                                                            (σ)  .         (1)
+                                                                                                                                           s      r∈s
+                                                  physical bias into a variational NQS calculation.
+                                                     To this end, we draw inspiration from quasiparticle          The ansatz is a product of several periodic MPS called
+                                                                                                                                  (s)σ
+                                                  tangent-space methods for Tensor Networks [6, 28–30].           strings: each Ar r (σ) is the D × D matrix defining
+
+=== PAGE 2 ===
+                                                                                                                                                               2
+
+the MPS along string s, where D is the bond dimen-                 (a) Ground-state ansatz
+sion, and σr is the value of configuration σ at position                                                               σr
+
+r. The amplitudes ψ0 (σ) are then constructed by mul-
+                                                                                                  Transformer X(σ)
+tiplying the traces of ns strings. The set of strings can                        Embed
+                                                                                                    encoder                         SBS                ψ(σ)
+be arbitrarily chosen over all the possible coverings of             σ
+the physical lattice, such that for each lattice position r
+                                                                         Three string families                                   Per-site matrix
+there is at least one string defined on the site. Here, we
+restrict to the simplest case of strings following the di-                                                                 Xr (σ)
+
+rections δa of the bonds of the physical lattice. A sketch
+                                                                                                                            T (s) +      AMF = A(s)
+                                                                                                                                          (s)
+                                                                                                                                                r (σ)
+of the strings corresponding to a triangular lattice is rep-
+resented in Fig. 1(a). While this ansatz is less expressive              a                 b              c                 σr            σr
+than Projected Entangled Pair States (PEPS), contain-
+                                                                                                  Product over strings
+ing only O(dns D2 ) parameters compared to O(dD4 ), it                               (a)                 (a)
+                                                                                  Ar−1 A(a) Ar+1
+can be exactly contracted in polynomial time, allowing                                  r
+
+                                                                                           (b)                 (b)
+us to scale to larger system sizes.                                                    Ar−1 A(b)
+                                                                             ×               r   Ar+1
+                                                                                                                                     =          ψ(σ)
+   To introduce non local correlations that are not cap-                                         (c)
+                                                                                               Ar−1 A(c) Ar+1
+                                                                                                                     (c)
+                                                                                 ×                   r
+tured by bare SBS, we introduce a backflow correction                                  × ···
+dependent on the whole σ:
+                                                                   (b) Quasiparticle excitations Φr [B], Φk [B]
+                                  F                                                               B                                 Momentum state
+                        (s)σ                       (s)σ
+                                  X
+         A(s)σ
+          r
+               r
+                 (σ) = AMF,rr +          Xr (σ)f Tf,r r ,   (2)                      Ar−1                 Ar+1 · · ·
+                                  f =1                                   B                                                            +          +      +···
+                                                                                     frozen environment vr,χ
+                                                                     B at r
+where the AMF are the configuration independent ma-
+trices that would define a normal SBS. The backflow               FIG. 1. The architecture used in this work. a) The ground
+transformation is enforced by a string dependent tensor           state ansatz maps a configuration to features via a linear em-
+  (s)σ
+Tf,r r , multiplied by a vector Xr (σ)f dependent on the          bedding, after which correlations are encoded by transformer
+full configuration. The equivariant features Xr (σ) come          layers. The amplitude ψ0 (σ) is then computed by indexing the
+from a Neural Network Encoder, that we choose to be an            SBS head. b) The variational states Φr [B](σ) representing lo-
+                                                                  cal excitations are defined as a frozen environment contracted
+equivariant Vision Transformer with factored and spatial
+                                                                  with variational tensors B.
+attention [27, 41]. The model dimension (or number of
+features) of the encoder is F . This choice allows us to
+construct an ansatz respecting the translational symme-             From the optimized ground state ψ0 , we construct lo-
+                                      (s)σ       (s)σ
+tries of the lattice, by imposing Tf,r r = Tf r . The             calized variational states at r as
+ansatz is sketched in Fig. 1(a). For details on the archi-
+tecture, see [42]. We remark that this ansatz can capture                                              ∂ψ0 (σ)
+long range correlations, while keeping the local structure            Φr [B](σ) = Bχ,r                         = ψ0 (σ) Bχ,r vr,χ (σ).                        (3)
+                                                                                                        ∂Tχ,r
+typical of tensor networks in the last layer.
+   To obtain the ground state we optimize the ansatz in           Here χ = (a, p, f, α, β) is a collective index including the
+Eq. (1) via VMC, minimizing the energy using Stochas-             string family a, the physical index p, the feature chan-
+tic Reconfiguration [8, 43, 44] with SPRING [45]. To              nel f (including the mean-field term) and the bond in-
+bias the ansatz toward a given symmetry sector of the             dices α, β, while vr,χ (σ) is the environment of the tensors
+Hamiltonian, while also reducing the variance of the op-          Br , normalized as vr,χ = ∂ log ψ0 /∂Tχ,r . For a transla-
+timized state, we average the amplitudes over the sym-            tionally invariant state, where Tχ,r ≡ Tχ , the variational
+metry group.                                                      space is defined by a single matrix Bχ,r ≡ Bχ . This con-
+   Quasiparticle ansatz for NQS.— The multilinear na-             struction generalizes easily to ground states with a larger
+ture of the last layer of our ansatz makes it possi-              unit cell, where a different B has to be inserted for each
+ble to build a basis for localized excitations modify-            r inside the cell.
+ing a minimal number of parameters. This is simi-                    We then construct a basis at fixed momentum k:
+lar to a layer-wise restriction of the variational tangent
+                                                                                      X
+space, which has been proven beneficial in the context of          Φk [B](σ) =                 e−ik·r Φr [B](σ) = ψ0 (σ) Bχ uk,χ (σ), (4)
+ground-state optimization [46]. This approach general-                                     r
+izes the single mode approximation introduced by Feyn-
+man [47] drawing on the Tensor Networks quasiparticle             where we define   the Fourier transformed environment
+                                                                  uk,χ (σ) = r e−ik·r vr,χ (σ). For each k, we obtain the
+                                                                             P
+ansatz [6, 28, 30], where localized excitations are modeled
+as vectors in the tangent space of the ground state.              energies Ek of single particle excitations by choosing the
+
+=== PAGE 3 ===
+                                                                                                                                                                                          3
+
+B that makes the Rayleigh-Ritz quotient stationary                                                 10−2                               S zz                           101
+
+                                 BI∗ Hk,IJ BJ                                    4
+                   Ek [B] =                   ,                    (5)                   (a)                                                                                   LSWT
+                                 BI∗ Nk,IJ BJ                                                                                                                                  QMC
+
+where the projected Hamiltonian Hk and the effective
+                                                                                 3
+norm Nk are defined as
+
+                                           X
+                     BI∗ Nk,IJ BJ =             |ΠΦk [B](σ)|2 ,
+
+
+
+
+                                                                          ω/J
+                                                                   (6)           2
+                                            σ
+                                                                                                   Y                M
+                   X
+  BI∗ Hk,IJ BJ =    [ΠΦk [B](σ ′ )]∗ Hσ′ σ ΠΦk [B](σ),             (7)
+                   σ,σ ′                                                                               (π2 , π2 )
+                                                                                 1
+
+
+
+
+                                                                                         qy
+                                                                                                   Γ                    X
+with Π = 1 − |ψ0 ⟩ ⟨ψ0 | / ⟨ψ0 |ψ0 ⟩ the projector on the
+subspace orthogonal to the ground state.                                                           qx
+  This is equivalent to solving the generalized eigenvalue                       0
+problem                                                                              Y                              X            M                    Y                  Γ                X
+
+                                                                                         (b)                        X                                (c)
+                      Hk B = Ek Nk B,                              (8)           8
+                                                                                                                    Y
+                                                                                 6                                  M (×1/20)                2                               X
+where the matrices have dimension M × M with M =
+                                                                                                                                                                             Y
+
+
+
+
+                                                                                                                                      ω/J
+                                                                          S zz
+O(d na (F + 1)D2 ) and na the number of string families.                         4                                                                                           (π/2, π/2)
+                                                                                                                                             1                               M
+For the systems considered in this work M ≲ 3 × 104 ,
+                                                                                 2                                                                                           QMC
+making the solution of the problem in Eq. (8) obtainable
+via linear algebra routines.                                                     0                                                           0
+  As the explicit construction of the matrices Hk and                                    0     1           2                3   4                0         1         2        3      4
+                                                                                                       ω/J                                                       1/N              ×10−3
+Nk would require the evaluation of the network on all
+the exponentially many configurations σ and σ ′ , we esti-
+mate them using samples σ drawn from the ground state                    FIG. 2. DSF for the square lattice Heisenberg model. a) Lon-
+probability distribution p ∝ |ψ0 (σ)|2 as                                gitudinal DSF of the 48×48 lattice along a chosen path across
+                                                                         the Brillouin zone indicated in the inset. The dispersion is
+                                                                         strongly renormalized at the X and Y points compared to
+                                                                         LSWT predictions, in accordance with QMC results. b) The
+     (Nk )IJ = Eσ∼p [∆u∗k,I (σ) ∆uk,J (σ)],                        (9)   weight at the M , Y and X points. The residue at X and Y is
+     (Hk )IJ = Eσ∼p ∆u∗k,I (σ)(H∆u)k,J (σ) .                             the same, as required by the C4 lattice symmetry. c) Scaling
+                                           
+                                                                  (10)
+                                                                         of the DSF with the size of the system. The DSF reproduces
+Here ∆uk = uk − Eσ∼p [uk ] are centered environments                     the QMC results already for the 32 × 32 lattice.
+while (H∆u)k,J represents the action of the Hamiltonian
+on the environments.
+
+                           X           ψ0 (σ ′ )                            Once Nk and Hk are obtained, we reconstruct the
+    (H∆u)k,J (σ) =              Hσσ′             ∆uk,J (σ ′ ).    (11)   energies and the optimized B by solving the GEVP in
+                                       ψ0 (σ)
+                           σ′                                            Eq. (8). This requires the inversion of the Gram ma-
+                                                                         trix Nk , that is not full rank due to the invariance
+The centering enforces the projection Π on the subspace                                                                 (a)
+orthogonal to ψ0 , while lowering the variance of the es-                of the state under the gauge transformation Bf →
+                                                                           (a)                 (a)                              (a)                            (a)
+timator [48, 49]. The estimation of the matrices then                    Bf + Y (a) Tf − e−ik·δa Tf Y (a) , with Tf the ground-
+reduces to the computation of the environments uk and                    state tensors of family a, for a generic D × D matrix Y (a)
+the terms (H∆u)k . With a translation-equivariant en-                    per family. We explicitly remove these zero modes and
+coder, all the uk (σ) for every k are computed with a                    then solve the GEVP using a QR transformation, which
+single forward pass of the NQS. This, together with the                  reduces both statistical and floating point noise and al-
+fact that estimation requires only the accumulation of the               lows us to keep the full rank of Nk [50, 51].
+vectors uk (σ) of dimension M instead of the full matrices
+of dimension M 2 , drastically reduces the GPU time and                    Dynamical structure factor.—The quasiparticle
+memory consumption. Details on the construction of the                   weights of the poles of Eq. (8) can be computed anal-
+estimators in Eq. (10) and on the estimation procedure                   ogously to NkPand Hk . For a local operator Or and
+can be found in Ref. [42].                                               Ok = N −1/2 r e−ik·r Or , the Lehmann representation
+
+=== PAGE 4 ===
+                                                                                                                         4
+
+
+
+
+FIG. 3. Dynamical Structure Factor of the triangular Heisenberg model, with a Gaussian broadening σg = 0.02. a) DSF across
+a path in the Brillouin zone indicated by the inset. The NQS results show a roton dip at the Y1 and M points, with energies
+lower than VMC and MPS results. b) Lowest pole and two-magnon edge ωk2m = minq [ωq + ωk−q ] from the computed poles
+(an upper bound on the true edge): near Y1 the pole lies above it. c) The DSF over the A − B path in the Brillouin zone:
+the magnon lies over the continuum line at the Y1 point. d) Line cut of the weights at the K, M , and Y1 points showing the
+quasiparticle weight.
+
+
+of the DSF, projected on the basis of Eq. (4), gives           positive. In this way, we are able to reach ground states
+                                                               with a variance of order 10−4 , on the same lattice sizes
+                    X †        2            
+          S(k, ω) =     Vnk ok δ ω − Enk ,           (12)      reachable by QMC. In Fig. 2(a), we reconstruct the gap-
+                       n                                       less magnon at the M point, and find a clear roton dip
+                                                               at the X and Y points as expected. The quasiparticle
+where Enk are the excitation energies obtained by solving
+                                                               weight at these two points is equal, S zz ≈ 0.72, as re-
+Eq. (8), and Vnk the corresponding eigenvectors, normal-
+           †                                                   quired by the C4 lattice symmetry, as shown in the line
+ized as Vnk  Nk Vmk = δnm , and
+                                                               cut plot in Fig. 2(b). In Fig. 2(c) we show the scaling of
+                  "
+                                                ′
+                                                    #          the position of the poles with the system size. Already for
+                             X            ψ0 (σ   )            a 32 × 32 system the results are compatible with QMC
+    (ok )I = Eσ∼p ∆u∗k,I (σ)     (Ok )σσ′             . (13)
+                               ′
+                                          ψ0 (σ)               ones within the error bar, confirming the reach of our
+                               σ
+                                                               algorithm.
+The quantity ok can be estimated from the same centered
+environments accumulated to obtain Nk and Hk . For                Triangular lattice Heisenberg model.—The case of the
+visualization                                                  triangular lattice is more complex, as the frustrated in-
+             purposes, in the following we convolve the       teractions make the sign structure of the ground state
+δ ω − Enk with a Gaussian broadening with standard
+deviation σg = 0.02.                                           non trivial, and the imposition of a local Marshall rule
+   Square lattice Heisenberg model.—To validate the algo-      is impossible, as the lattice is not bipartite. Here, we
+rithm, we compute the longitudinal DSF, corresponding          are able to compute ground states for system sizes up
+to Or = Srz , of the spin-1/2 antiferromagnetic Heisenberg     to N = 1728, with convergence comparable to state of
+model on the square lattice:                                   the art calculations [27, 42]. The properties of the DSF
+                                                               of this model are still debated [58–60]. Here, the pres-
+                                                               ence of a roton dip at the Y1 point of the Brillouin zone,
+                             X
+                      H=J       Si · Sj ,             (14)
+                            ⟨ij⟩
+                                                               corresponding to the edge of the magnetic Brillouin zone
+                                                               defined by the 120◦ order, has been predicted by several
+with J > 0. This model presents a gapless mode at              methods [37, 39, 58, 59], but its exact nature is still de-
+the ordering vector M = (π, π) of the Brillouin zone,          bated. In particular, it is not clear whether the excitation
+and roton-like minima at the X = (π, 0) and Y = (0, π)         is a stable isolated magnon, or if it decays in the contin-
+points, in strong disagreement with semiclassical Linear       uum of scattering states [36, 37, 61, 62]. We compute
+Spin Wave Theory (LSWT) predictions. The presence              the out-of-plane DSF, Or = Srz , using tori of N = 3L2
+of these minima has been confirmed by several meth-            sites, with L up to 24. The results are shown in Fig. 3,
+ods [52–55], with the most accurate predictions obtained       with comparisons with established VMC results on the
+by Quantum Monte Carlo calculations for sizes up to            torus [58], and MPS results on the cylinder [59]. We find
+48 × 48 [33, 56]. For our ansatz, the bipartition of the       an isolated magnon at the M point as expected. On the
+lattice allows us to perform a local Marshall transfor-        other hand, the magnon at Y1 falls in the decay zone, as
+mation [57] making the wavefunction amplitudes strictly        shown both in the path in Fig. 3(b), and in the A − B
+
+=== PAGE 5 ===
+                                                                                                                               5
+
+                                                                  the method can be easily extended to obtain the spectral
+                                                                  functions of two dimensional fermionic systems, where
+                                                                  accurate NQS ansätze employing Tensor Network heads
+                                                                  are available [68]. Finally, the reach of NQS to Hamil-
+                                                                  tonians with long range couplings can be used in the
+                                                                  benchmarking of recent quantum simulation experiments
+                                                                  targeting spectral properties of these systems [69].
+                                                                    Computational cost.—The ground-state search for the
+                                                                  L = 24 triangular lattice calculation consumed about
+                                                                  900 GPU-hours on 16 × H200. The DSF procedure took
+                                                                  around 200 H100 GPU-hours for the full path in Fig. 3(a)
+                                                                  using 65k samples.
+                                                                     Acknowledgements.—We acknowledge useful discus-
+                                                                  sions with A. Shokry, A. Georges, R. Rende, Y. Wu,
+                                                                  F. Becca, and S. Capponi. Simulations were performed
+                                                                  with NetKet [70, 71]. This software is built on top of
+                                                                  JAX [72], equinox [73] and Flax [74]. This project was
+                                                                  provided with computing HPC and storage resources by
+                                                                  GENCI at IDRIS thanks to the grant 2026-A0200515698
+                                                                  on the supercomputer Jean Zay’s H100 partition. We ac-
+                                                                  knowledge EuroHPC Joint Undertaking for awarding us
+                                                                  access to Leonardo hosted by CINECA, Italy under grant
+                                                                  EHPC-AIF-2026SC01-029. This project was made pos-
+FIG. 4. Scaling of the lowest pole position and quasiparticle     sible thanks to compute and AI resources made available
+weight with system size at the K, M and Y1 points in the          by Mistral.
+Brillouin zone, compared with the results in Ref. [59]. All the     Data availability. We will make the code used to run
+quantities are computed using 196k samples. The error bar is
+                                                                  the simulations in this manuscript as well as the data of
+hidden by the marker. Inset: zoom on the scaling for the Y1
+point, showing the magnitude of the statistical error.            the trained models available in a later revision.
+
+
+path in Fig. 3(c). This is due to the fact that, in our
+calculations, ωY1 > ωK + ωM , the kinematic continuum              [1] M. Jarrell and J. E. Gubernatis, Bayesian inference and
+edge. The scaling of the magnon energies and weights at                the analytic continuation of imaginary-time quantum
+the M , Y1 , and K points is shown in Fig. 4, confirming               Monte Carlo data, Phys. Rep. 269, 133 (1996).
+the stability and convergence of the DSF algorithm in              [2] A. W. Sandvik, Stochastic method for analytic continu-
+the thermodynamic limit.                                               ation of quantum Monte Carlo data, Phys. Rev. B 57,
+   Conclusions.—We introduced a flexible and efficient                 10287 (1998).
+                                                                   [3] S. R. White and A. E. Feiguin, Real-time evolution us-
+algorithm to compute the spectral properties of local-                 ing the density matrix renormalization group, Phys. Rev.
+ized excitations on top of large scale NQS ground states.              Lett. 93, 076401 (2004).
+For paradigmatic spin models, our method is able to re-            [4] J. Haegeman, C. Lubich, I. Oseledets, B. Vandereycken,
+produce results in regimes where QMC predictions are                   and F. Verstraete, Unifying time evolution and optimiza-
+available, and reaches larger sizes than other variational             tion with matrix product states, Phys. Rev. B 94, 165116
+methods on systems with frustration, suggesting a differ-              (2016).
+ent physics for the magnons of the triangular Heisenberg           [5] A. Holzner, A. Weichselbaum, I. P. McCulloch,
+                                                                       U. Schollwöck, and J. von Delft, Chebyshev matrix prod-
+model. As our ansatz targets localized excitations, the                uct state approach for spectral functions, Phys. Rev. B
+decay of magnons can only be inferred kinematically: a                 83, 195115 (2011).
+future extension of the ansatz will comprise multiple in-          [6] J. Haegeman, B. Pirvu, D. J. Weir, J. I. Cirac, T. J. Os-
+teracting localized excitations [63, 64], that can be used             borne, H. Verschelde, and F. Verstraete, Variational ma-
+to study how the presence of interactions changes this                 trix product ansatz for dispersion relations, Phys. Rev.
+picture. In general, our ansatz opens the possibility of               B 85, 100408 (2012).
+                                                                   [7] G. Carleo and M. Troyer, Solving the quantum many-
+creating interacting wavepackets that can be used to in-
+                                                                       body problem with artificial neural networks, Science
+vestigate scattering properties in two dimensional sys-                355, 602 (2017).
+tems [65–67]. These results pave the way to the effi-              [8] A. Chen and M. Heyl, Empowering deep neural quantum
+cient study of spectral quantities in systems where NQS                states through efficient optimization, Nat. Phys. 20, 1476
+reach the highest ground state accuracy. In particular,                (2024).
+
+=== PAGE 6 ===
+                                                                                                                               6
+
+ [9] R. P. Nutakki and F. Vicentini, Ground-state phases of            Physical Review B 113, 10.1103/s3kd-bc4q (2026).
+     s = 1/2 heisenberg models on the body-centered cubic         [27] L. L. Viteritti, R. Rende, S. Sachdev, and G. Carleo, Ap-
+     lattice (2026), arXiv:2602.10008.                                 proaching the thermodynamic limit with neural-network
+[10] J. B. Rigo, B. J. Wurst, R. Nutakki, M. Schmitt, and              quantum states (2026).
+     D. Kennes, Neural quantum states in condensed mat-           [28] B. Pirvu, J. Haegeman, and F. Verstraete, Matrix prod-
+     ter: advances, best practices, and prospects (2026),              uct state based algorithm for determining dispersion re-
+     arXiv:2608.21291.                                                 lations of quantum spin chains with periodic boundary
+[11] G. Carleo, L. Cevolani, L. Sanchez-Palencia, and                  conditions, Phys. Rev. B 85, 035130 (2012).
+     M. Holzmann, Unitary dynamics of strongly interacting        [29] L. Vanderstraeten, J. Haegeman, and F. Verstraete, Sim-
+     bose gases with the time-dependent variational monte              ulating excitation spectra with projected entangled-pair
+     carlo method in continuous space, Physical Review X 7,            states, Phys. Rev. B 99, 165121 (2019).
+     10.1103/physrevx.7.031026 (2017).                            [30] L. Vanderstraeten, J. Haegeman, and F. Verstraete,
+[12] M. Schmitt and M. Heyl, Quantum many-body dynamics                Tangent-space methods for uniform matrix product
+     in two dimensions with artificial neural networks, Physi-         states, SciPost Phys. Lect. Notes 7 (2019).
+     cal Review Letters 125, 10.1103/physrevlett.125.100503       [31] G. Vidal, Efficient simulation of one-dimensional quan-
+     (2020).                                                           tum many-body systems, Phys. Rev. Lett. 93, 040502
+[13] T. Mendes-Santos, M. Schmitt, and M. Heyl, Highly re-             (2004).
+     solved spectral functions of two-dimensional systems with    [32] L. L. Viteritti, R. Rende, and F. Becca, Transformer vari-
+     neural quantum states, Phys. Rev. Lett. 131, 046501               ational wave functions for frustrated quantum spin sys-
+     (2023).                                                           tems, Phys. Rev. Lett. 130, 236401 (2023).
+[14] A. Sinibaldi, C. Giuliani, G. Carleo, and F. Vicentini,      [33] H. Shao, Y. Q. Qin, S. Capponi, S. Chesi, Z. Y. Meng,
+     Unbiasing time-dependent Variational Monte Carlo by               and A. W. Sandvik, Nearly deconfined spinon excitations
+     projected quantum evolution, Quantum 7, 1131 (2023).              in the square-lattice spin-1/2 Heisenberg antiferromag-
+[15] L. Gravina, V. Savona, and F. Vicentini, Neural Pro-              net, Phys. Rev. X 7, 041072 (2017).
+     jected Quantum Dynamics: a systematic study (2024),          [34] L. Capriotti, A. E. Trumper, and S. Sorella, Long-range
+     arXiv:2410.10720.                                                 Néel order in the triangular Heisenberg model, Phys.
+[16] A. Kahn, L. Gravina, and F. Vicentini, Variational sub-           Rev. Lett. 82, 3899 (1999).
+     space methods and application to improving variational       [35] W. Zheng, J. O. Fjærestad, R. R. P. Singh, R. H.
+     Monte Carlo dynamics (2025), arXiv:2507.08930 [quant-             McKenzie, and R. Coldea, Excitation spectra of the spin-
+     ph].                                                              1/2 triangular-lattice Heisenberg antiferromagnet, Phys.
+[17] D. Hendry and A. E. Feiguin, Machine learning approach            Rev. B 74, 224420 (2006).
+     to dynamical properties of quantum many-body systems,        [36] A. L. Chernyshev and M. E. Zhitomirsky, Spin waves
+     Phys. Rev. B 100, 245123 (2019).                                  in a triangular lattice antiferromagnet: Decays, spec-
+[18] E. Parnes, N. Barnea, G. Carleo, A. Lovato, N. Rocco,             trum renormalization, and singularities, Phys. Rev. B 79,
+     and X. Zhang, Nuclear responses with neural-network               144416 (2009).
+     quantum states (2025), arXiv:2504.20195 [nucl-th].           [37] R. Verresen, R. Moessner, and F. Pollmann, Avoided
+[19] J. B. Rigo and M. Schmitt, Operator lanczos approach              quasiparticle decay from strong quantum interactions,
+     enabling neural quantum states as real-frequency impu-            Nat. Phys. 15, 750 (2019).
+     rity solvers (2025), arXiv:2512.08624.                       [38] S. Ito, N. Kurita, H. Tanaka, S. Ohira-Kawamura,
+[20] Y. Zhou, T.-H. Lee, A. Chen, N. Lanatà, and H. Guo,              K. Nakajima, S. Itoh, K. Kuwahara, and K. Kaku-
+     Neural-quantum-states impurity solver for quantum em-             rai, Structure of the magnetic excitations in the
+     bedding problems (2025), arXiv:2509.12431.                        spin-1/2 triangular-lattice Heisenberg antiferromagnet
+[21] A. Mahajan, P. J. Robinson, J. Lee, and D. R. Re-                 Ba3 CoSb2 O9 , Nat. Commun. 8, 235 (2017).
+     ichman, Structure and dynamics of electron-phonon            [39] D. Macdougal, S. Williams, D. Prabhakaran, R. I. Be-
+     coupled systems using neural quantum states (2024),               wley, D. J. Voneshen, and R. Coldea, Avoided quasi-
+     arXiv:2405.08701.                                                 particle decay and enhanced excitation continuum in
+[22] S.-S. Zhang, Neural polaron: Learning quasiparti-                 the spin-1/2 near-Heisenberg triangular antiferromagnet
+     cle operators in quantum many-body systems (2026),                Ba3 CoSb2 O9 , Phys. Rev. B 102, 064421 (2020).
+     arXiv:2606.22644.                                            [40] C. Fan, B. Zhan, Y. Gu, T. Liu, Y. Wu, M. Qin, D. Lv,
+[23] A. Misery, L. Gravina, A. Santini, and F. Vicentini, Look-        and T. Xiang, Disentangling tensor network states with
+     ing elsewhere: improving variational Monte Carlo gradi-           deep neural network (2026), arXiv:2603.14425.
+     ents by importance sampling, Machine Learning: Science       [41] R. Rende, F. Gerace, A. Laio, and S. Goldt, Map-
+     and Technology 10.1088/2632-2153/ae387f (2026).                   ping of attention mechanisms to a generalized potts
+[24] Z. Denis, A. Sinibaldi, and G. Carleo, Comment on                 model, Physical Review Research 6, 10.1103/physrevre-
+     “can neural quantum states learn volume-law ground                search.6.023057 (2024).
+     states?”, Physical Review Letters 134, 10.1103/phys-         [42] See the Supplemental Material, appended at the end of
+     revlett.134.079701 (2025).                                        this document, for details on the network architecture,
+[25] R. P. Nutakki, A. Shokry, and F. Vicentini, Design prin-          the ground-state optimization on the triangular lattice,
+     ciples of deep translationally symmetric neural quantum           and the derivation of the quasiparticle estimators, which
+     states for frustrated magnets, Physical Review Research           includes Ref. [75].
+     7, 10.1103/ybgv-35jm (2025).                                 [43] S. Sorella, Green function Monte Carlo with stochastic
+[26] L. Sharma, A. Shokry, R. Nutakki, O. Simard, M. Fer-              reconfiguration, Phys. Rev. Lett. 80, 4558 (1998).
+     rero, and F. Vicentini, Comparing symmetrized deter-         [44] R. Rende, L. L. Viteritti, L. Bardone, F. Becca, and
+     minant neural quantum states for the hubbard model,               S. Goldt, A simple linear algebra identity to optimize
+
+=== PAGE 7 ===
+                                                                                                                                7
+
+     large-scale neural network quantum states, Commun.               in noncollinear quantum antiferromagnets, Phys. Rev.
+     Phys. 7, 260 (2024).                                             Lett. 97, 207202 (2006).
+[45] G. Goldshlager, N. Abrahamsen, and L. Lin, A kaczmarz-      [62] M. E. Zhitomirsky and A. L. Chernyshev, Colloquium:
+     inspired approach to accelerate the optimization of neu-         Spontaneous magnon decays, Rev. Mod. Phys. 85, 219
+     ral network wavefunctions, Journal of Computational              (2013).
+     Physics 516, 113351 (2024).                                 [63] L. Vanderstraeten, J. Haegeman, T. J. Osborne, and
+[46] A. Shokry, A. Santini, and F. Vicentini, When less is            F. Verstraete, S matrix from matrix product states, Phys.
+     more: Approximating the quantum geometric tensor                 Rev. Lett. 112, 257202 (2014).
+     with block structures (2025), arXiv:2510.08430 [quant-      [64] L. Vanderstraeten, F. Verstraete, and J. Haegeman, Scat-
+     ph].                                                             tering particles in quantum spin chains, Phys. Rev. B 92,
+[47] R. P. Feynman, Atomic theory of the two-fluid model of           125136 (2015).
+     liquid helium, Phys. Rev. 94, 262 (1954).                   [65] A. Milsted, J. Liu, J. Preskill, and G. Vidal, Collisions of
+[48] M. P. Nightingale and V. Melik-Alaverdian, Optimization          false-vacuum bubble walls in a quantum spin chain, PRX
+     of ground- and excited-state wave functions and van der          Quantum 3, 020316 (2022).
+     Waals clusters, Phys. Rev. Lett. 87, 043401 (2001).         [66] M. Van Damme, L. Vanderstraeten, J. De Nardis,
+[49] J. Toulouse and C. J. Umrigar, Optimization of quantum           J. Haegeman, and F. Verstraete, Real-time scattering of
+     Monte Carlo wave functions by energy minimization, J.            interacting quasiparticles in quantum spin chains, Phys.
+     Chem. Phys. 126, 084102 (2007).                                  Rev. Research 3, 013078 (2021).
+[50] Z. Drmač, I. Mezić, and R. Mohr, Data driven modal        [67] L. Pavešić, M. Di Liberto, and S. Montangero, Scattering
+     decompositions: Analysis and enhancements, SIAM J.               and induced false vacuum decay in the two-dimensional
+     Sci. Comput. 40, A2253 (2018).                                   quantum Ising model (2025), arXiv:2509.02702.
+[51] J. Demmel, L. Grigori, M. Hoemmen, and J. Lan-              [68] S.-J. Du, A. Chen, and G. K.-L. Chan, Neuralized
+     gou, Communication-optimal parallel and sequential QR            fermionic tensor networks for quantum many-body sys-
+     and LU factorizations, SIAM J. Sci. Comput. 34, A206             tems, Phys. Rev. B 113, 085134 (2026).
+     (2012).                                                     [69] R. Martin, M. Qiao, I. Morera, L. Homeier, B. Gély,
+[52] W. Zheng, J. Oitmaa, and C. J. Hamer, Series studies             L. Klein, Y. T. Chew, D. Barredo, T. Lahaye, E. Dem-
+     of the spin-1/2 Heisenberg antiferromagnet at T = 0:             ler, and A. Browaeys, Measuring spectral functions of
+     Magnon dispersion and structure factors, Phys. Rev. B            doped magnets with Rydberg tweezer arrays (2026),
+     71, 184440 (2005).                                               arXiv:2602.17600.
+[53] M. Powalski, G. S. Uhrig, and K. P. Schmidt, Roton min-     [70] F. Vicentini, D. Hofmann, A. Szabó, D. Wu, C. Roth,
+     imum as a fingerprint of magnon-Higgs scattering in or-          C. Giuliani, G. Pescia, J. Nys, V. Vargas-Calderón,
+     dered quantum antiferromagnets, Phys. Rev. Lett. 115,            N. Astrakhantsev, and G. Carleo, NetKet 3: Machine
+     207202 (2015).                                                   learning toolbox for many-body quantum systems, Sci-
+[54] N. B. Christensen, H. M. Rønnow, D. F. McMorrow,                 Post Phys. Codebases 7 (2022).
+     A. Harrison, T. G. Perring, M. Enderle, R. Coldea, L. P.    [71] G. Carleo, K. Choo, D. Hofmann, J. E. T. Smith,
+     Regnault, and G. Aeppli, Quantum dynamics and entan-             T. Westerhout, F. Alet, E. J. Davis, S. Efthymiou,
+     glement of spins on a square lattice, Proc. Natl. Acad.          I. Glasser, S.-H. Lin, M. Mauri, G. Mazzola, C. B.
+     Sci. U.S.A. 104, 15264 (2007).                                   Mendl, E. van Nieuwenburg, O. O’Reilly, H. Théveniaut,
+[55] B. Dalla Piazza, M. Mourigal, N. B. Christensen, G. J.           G. Torlai, F. Vicentini, and A. Wietek, NetKet: A Ma-
+     Nilsen, P. Tregenna-Piggott, T. G. Perring, M. Enderle,          chine Learning Toolkit for Many-Body Quantum Sys-
+     D. F. McMorrow, D. A. Ivanov, and H. M. Rønnow, Frac-            tems, SoftwareX , 100311 (2019).
+     tional excitations in the square-lattice quantum antifer-   [72] J. Bradbury, R. Frostig, P. Hawkins, M. J. Johnson,
+     romagnet, Nat. Phys. 11, 62 (2015).                              C. Leary, D. Maclaurin, G. Necula, A. Paszke, J. Van-
+[56] A. W. Sandvik and R. R. P. Singh, High-energy                    derPlas, S. Wanderman-Milne, and Q. Zhang, JAX: com-
+     magnon dispersion and multimagnon continuum in the               posable transformations of Python+NumPy programs
+     two-dimensional Heisenberg antiferromagnet, Phys. Rev.           (2018).
+     Lett. 86, 528 (2001).                                       [73] P. Kidger and C. Garcia, Equinox: neural networks in jax
+[57] W. Marshall, Antiferromagnetism, Proc. R. Soc. Lond.             via callable pytrees and filtered transformations (2021).
+     A 232, 48 (1955).                                           [74] J. Heek, A. Levskaya, A. Oliver, M. Ritter, B. Ronde-
+[58] F. Ferrari and F. Becca, Dynamical structure factor of           pierre, A. Steiner, and M. van Zee, Flax: A neural net-
+     the J1 -J2 Heisenberg model on the triangular lattice:           work library and ecosystem for JAX (2024).
+     Magnons, spinons, and gauge fields, Phys. Rev. X 9,         [75] D. A. Huse and V. Elser, Simple variational wave func-
+     031026 (2019).                                                   tions for two-dimensional Heisenberg spin-1/2 antiferro-
+[59] M. Drescher, L. Vanderstraeten, R. Moessner, and                 magnets, Phys. Rev. Lett. 60, 2531 (1988).
+     F. Pollmann, Dynamical signatures of symmetry-broken        [76] D. Wu, R. Rossi, F. Vicentini, N. Astrakhantsev,
+     and liquid phases in an S = 1/2 Heisenberg antiferromag-         F. Becca, X. Cao, J. Carrasquilla, F. Ferrari, A. Georges,
+     net on the triangular lattice, Phys. Rev. B 108, L220401         M. Hibat-Allah, M. Imada, A. M. Läuchli, G. Mazzola,
+     (2023).                                                          A. Mezzacapo, A. Millis, J. Robledo Moreno, T. Neupert,
+[60] O. Kovalska, E. Pagès Fontanella, B. Schneider, H.-H.           Y. Nomura, J. Nys, O. Parcollet, R. Pohle, I. Romero,
+     Tu, and J. von Delft, Revisiting the J1 -J2 Heisenberg           M. Schmid, J. M. Silvester, S. Sorella, L. F. Tocchio,
+     model on a triangular lattice: Quasidegenerate ground            L. Wang, S. R. White, A. Wietek, Q. Yang, Y. Yang,
+     states and phase competition, Phys. Rev. B 114, 225105           S. Zhang, and G. Carleo, Variational benchmarks for
+     (2026).                                                          quantum many-body problems, Science 386, 296–301
+[61] A. L. Chernyshev and M. E. Zhitomirsky, Magnon decay             (2024).
+
+=== PAGE 8 ===
+                                                                                                                                8
+
+                      END MATTER
+
+                Ground-state properties
+
+   For completeness, we report in Table I the numerical
+values for several observables computed on the ground
+state. As discussed in Ref. [42], the states are trained
+without any symmetry beyond the innate translation-
+invariance, and we apply rotation and spin-flip projec-
+tions when evaluating observables. We report energy
+per site E/N , variance per site σ 2 /N and V-score [76].
+We also report total spinp⟨S 2 ⟩ = C(0) and sublat-
+tice magnetisation m =           2C(K)/N , where C(q) =
+        iq·(ri −rj )
+P
+   ij e              ⟨Si · Sj ⟩.
+
+L       N       E/N           σ 2 /N      V       ⟨S 2 ⟩     m
+                              ×104      ×103
+10    300    −0.5516909         6.53     2.14      2.95    0.28749   FIG. 5. Transverse dynamical structure factor S +− for the
+16    768    −0.5515531         6.25     2.05      7.62    0.26071   16 × 16 square lattice Heisenberg model. The pole position is
+20   1200    −0.5515283         6.40     2.10     11.67    0.25341   compared to the one of the S zz computed on the same state
+24   1728    −0.5515250         6.39     2.10     16.78    0.24889   at the same number of samples.
+∞      ∞     −0.55153(1)           –          –       –    0.23(1)
+
+TABLE I. Ground-state observables computed with Ns =                 for each r, so that ψ0 no longer factors out as in Eq. (4).
+131 072 samples on all observables, except for the total spin        This in general costs O(N ) additional forward passes per
+⟨S 2 ⟩ which used Ns = 16 384. Statistical errors, when not          sample.
+shown, are less than the least significant digit reported.              We apply this scheme to the square lattice Heisenberg
+                                                                     model at size 16 × 16 to compute the transverse dynam-
+                                                                     ical structure factor, where Or = Sr+ . In this case, the
+        Extension to non-diagonal observables
+                                                                     excitation raises a spin at the position r, and we directly
+                                                                     set R = S + . As in about half of the cases the S + anni-
+                                                                     hilates the input configuration, the computation of this
+The approach described in the main text can be easily                quantity is feasible despite the O(N ) scaling. The results
+generalized to the computation of spectral properties of             are shown in Fig. 5. Here, the DSF S +− is comparable
+observables that are not diagonal in the computational               to the longitudinal S zz at the same size, with the poles
+basis. In this scenario, the excitation connects the ground          lying 0.03–0.06 J above the S zz ones, a residual violation
+state symmetry sector with a different sector. As in our             of the SU (2) symmetry by the variational ansatz.
+ansatz the environments ∆uk are defined only in terms of
+ground state amplitudes and configurations, the change
+of symmetry sector enters the ansatz via the tensor B.                           Comparison with exact results
+This can be modeled by factoring out a structure ma-
+trix R describing the off-diagonal action of the excitation,
+which connects a configuration σ̃ of the excited sector to           For small system sizes, we can benchmark our algorithm
+the ground state configuration σ (r) that differs from σ̃            against exact diagonalisation and disentangle the errors
+only at site r:                                                      arising from the variational approximation of the ground
+                                                                     state from those introduced by the tangent-space quasi-
+                                                                     particle ansatz. We therefore compute the DSF using
+       Φr [B](σ̃) = ψ0 σ (r) Bχ,p vr σ (r) [χ, p],
+                                         
+                                                                     a Lanczos expansion in the full Hilbert space, starting
+                             ∂ log ψ0 (σ)                    (15)    from both the exact and the variational ground states,
+      vr (σ)[χ, p] = Rp σr                ,                          and compare the results with those obtained using our
+                                ∂Tχ,r
+                                                                     quasiparticle ansatz.
+where, as in Ref. [42], the physical index p of B is sep-               In Fig. 6, we report this comparison for a 4 × 6 ribbon
+arated from the collective index χ, and repeated in-                 of the triangular lattice with N = 24 spins. The DSF
+dices are summed. In this way, the environments are                  reconstructed from the variational ground state (blue
+only evaluated on configurations of the ground state                 line) is virtually indistinguishable from the exact result
+sector.
+P −ik·rHowever, the momentum state Φk [B](σ̃) (r)          =         (gray), demonstrating the high accuracy of the underly-
+  r e     Φ r [B](σ̃) involves a different configuration σ           ing ground-state wavefunction. The quasiparticle ansatz
+
+=== PAGE 9 ===
+                                                                                                                        9
+
+                                                               ergies can therefore be regarded, up to the ground-state
+                                                               energy error and statistical uncertainties, as variational
+                                                               upper bounds. This is particularly evident at the M and
+                                                               K points, where the quasiparticle picture is well justified
+                                                               and the dominant excitations are accurately reproduced
+                                                               from above.
+
+
+
+
+FIG. 6. Line cuts for the 4 × 6 triangular ribbon. a) The
+Y1 point lies inside the two-magnon continuum for this size,
+and our ansatz cannot capture its weight correctly. b) The
+magnon at point M is well captured. c) The magnon at point
+K is captured almost exactly.
+
+
+
+(orange line), instead, slightly overestimates the energy
+of the dominant excitations at the M and K points, while
+exhibiting more substantial deviations at the Y1 point,
+both in the position and in the spectral weight of the
+poles. This shows that the discrepancy can be attributed
+primarily to the restriction of the excitation manifold.
+   The reduced accuracy at the Y1 point is consistent
+with the physical picture discussed in the main text: the
+dominant spectral features lie within the kinematically
+determined two-magnon continuum, where the hybridi-
+sation between single- and multi-particle excitations is
+expected to limit the accuracy of a single-quasiparticle
+ansatz. Conversely, at the M and K points, the domi-
+nant excitations lie well below the continuum threshold,
+providing a physical justification for the success of the
+tangent-space approximation.
+   To conclude, we want to highlight an important feature
+of our approach: its variational character. Thanks to the
+Rayleigh-Ritz principle, the eigenvalues of the Hamilto-
+nian projected onto the quasiparticle tangent space pro-
+vide upper bounds to the corresponding exact energies.
+In theory this property does not extend to excitation en-
+ergies, as these are obtained by subtracting a variational
+estimate of the ground-state energy. However, thanks
+to the extreme accuracy of our ground states, the sys-
+tematic error in the ground-state energy will be small
+compared to that of the excited states. An intuitive mo-
+tivation can be the size of the variational space: while the
+ground-state search happens in a space with ∼ 600k pa-
+rameters, the excited states lie in a variational manifold
+of ∼ 30k parameters. Our estimates of the excitation en-
+
+=== PAGE 10 ===
+                                                                                                                               10
+
+        Supplemental Material for “Large scale spectroscopy of quantum matter with
+                          quasiparticle neural quantum states”
+
+
+
+                                           I.   ARCHITECTURE DETAILS
+
+The variational wavefunction architecture used in this work is composed of a Vision Transformer (ViT) encoder
+followed by our own string bond state head. In our implementation, a physical configuration σ = (σ1 , . . . , σN ) ∈
+{−1, +1}N of length N is mapped into N vectors (or tokens) of length F by a linear transformation, σi 7→ σi wE + bE
+with wE , bE ∈ RF . After this embedding step, the tokens are processed by nℓ residual attention layers, composed
+of a multi-head spatial factored attention layer followed by a dense layer with expansion factor 4. We follow the
+prescriptions of Ref. [27] for the spatial attention layers, using a translationally-equivariant attention matrix αij ≡
+Kij α(i − j), with Kij = e−γh dij / j ′ e−γh dij′ , with dij the lattice distance between sites i and j on the torus and
+                                    P
+γh > 0 a trainable parameter for each head and layer. Since α does not depend on the input, the attention acts on
+each feature channel as a cyclic convolution over the torus, which we evaluate via a Fast Fourier Transform, reducing
+its cost from O(F N 2 ) to O(F N log N ). For the largest simulations on the triangular lattice, we use F = 72, a number
+of heads per layer nh = 12, and nℓ = 8, for a total of 587 040 encoder parameters at N = 1728.
+
+                                                                                          site spins σr     Huse–Elser Φ(σ)
+
+                     ViT encoder (×8)
+                                                                                                                     +i Φ(σ)
+
+           Embed           Spatial attention              Linear           Linear                         SBS
+                      LN
+                           αij = Kij α(i − j)
+                                                +   LN             GELU             +      X(σ)                  +      log ψ(σ)
+           F =72                                          F → 4F           4F → F                         D=4
+
+    σ
+
+FIG.
+L S1. Architecture of the ground-state ansatz on the triangular lattice. LN is a LayerNorm layer. The thin lines ending on
+   represent residual connections.
+
+   Before being processed by the head, the vector outputs of the ViT encoder xr (σ) are normalized as Xr (σ) =
+                                                                                                                  (s)
+(µ + λ xr (σ))/∥µ + λ xr (σ)∥. Those features are then contracted in parallel with the feature leg of the tensor Tf,r to
+construct the backflow transformation. After summing the resulting three legged tensors with the mean field tensors
+  (s)σ
+AMF,rr , each physical leg of the resulting SBS is indexed with the values of the configuration σ. At this point, the
+log-amplitude is obtained by contracting each string of D × D matrices independently and summing the results,
+                                                         X        hY         i
+                                          log ψSBS (σ) =   log Tr    A(s)
+                                                                       r (σ) .                                      (S1)
+                                                           s         r∈s
+
+                             (s)
+The norm of the matrices Ar (σ) depends on the configuration through the features, so the product of the matrices
+of a string can easily over- or underflow. To avoid this, we normalize every partial product by its Frobenius norm
+                                                                                     (s)        (s) (s)       (s)
+and accumulate the logarithms of the norms separately. Writing each matrix as Ar = elog ∥Ar ∥F Âr , with Âr =
+  (s)    (s)
+Ar /∥Ar ∥F , the trace of a string becomes
+                                  hY          i X                              hY           i
+                           log Tr     A(s)
+                                        r  (σ) =    log   A (s)
+                                                            r   (σ) F
+                                                                      + log Tr    Â (s)
+                                                                                     r   (σ)  ,                (S2)
+                                    r∈s             r∈s                             r∈s
+
+so that only unit-norm matrices are multiplied, while the log-norms are summed separately. As the sequential
+contraction of a string of length L would require O(L) consecutive matrix products, we rely instead on grouped
+contractions, where groups of two or more tensors are contracted in parallel, reducing the number of sequential steps
+to O(log L).
+
+
+            II.    GROUND STATE AND TANGENT SPACE ON THE TRIANGULAR LATTICE
+
+In this section, we give details on the optimization procedure to obtain the ground states on the triangular lattice.
+As the initialization of the SBS head strongly biases the initial state towards a ferromagnetic state, we introduce an
+
+=== PAGE 11 ===
+                                                                                                                            11
+
+
+TABLE S1. Training stages of the ground state of the triangular lattice Heisenberg model reported in the main text. Most sizes
+are trained with a multi stage recipe (A→B), where each simulation is initialized starting from a previous one, as indicated by
+the arrows. All stages use SPRING (momentum 0.9) with 16384 samples per iteration and one sweep. ↗ is a linear warm-up,
+↘ a cosine decay that reaches its final value at iteration T of the stage. GPUs are NVIDIA H200.
+
+                                                        learning rate      diag. shift
+                             L stage    iterations     η/10−4         T     λ/10−4       GPUs s/it GPU-h
+                             10 A            1300     50 ↘ 10      5000        1            8   43   124
+                                |→ B          400     10 ↘ 1        400        3           16   16    29
+                                ↓
+                             16 A             400    3 ↗ 10 ↘ 1     600        3           16 97     173
+                                |→ B          200    1↗4↘1          200        3            8 200     89
+                                ↓
+                             20 A             300     1↗4↘1         400        3           16 237    316
+                                ⌊→ B          100    1 ↗ 1.5 ↘ 1    100        3           16 261    117
+                                  ↓
+                             24   A           400    1↗4↘1          400        3           16 508    920
+
+
+
+
+external phase corresponding to the semi-classical Huse-Elser state [75]:
+                                                                                            5
+                                                     πX      X  βH X X
+              ψ(σ) = eiΦ(σ) ψSBS (σ),     Φ(σ) =         σi −  σi +        (−1)m σj+em σj σj+em+2 ,                       (S3)
+                                                     3              8 j m=0
+                                                        i∈B         i∈C
+
+with B, C two of the three sublattices of the 120◦ order, em the six bond vectors in angular order, σi = ±1,
+and βH a variational parameter initialized at 0.27. As Φ does not depend on the head tensors, it does not enter
+vr (σ) = ∂ log ψ0 (σ)/∂T . This phase is odd under the global spin flip F , and under the 60◦ rotation R. It is then
+invariant under the action of R × K and F × K, with K the complex conjugation.
+   We train the network according to the schedules in Table S1, initializing the network at each system size with the
+weights of the smaller one. To speed up the optimization, we do not enforce any further lattice symmetry during
+training. On the other hand, to evaluate the energies and the DSF, we use the projected wavefunction
+                                             h                                    i
+                                  ψ0 (σ) = 14 ψ(σ) + ψ ∗ (Rσ) + ψ ∗ (−σ) + ψ(−Rσ) ,                              (S4)
+
+the product of the antiunitary projections R × K and F × K. As RK has order 6 and only two of its powers are
+summed, the state is projected onto F K = +1 and only approximately onto RK = +1, also fixing the unitary
+RF = +1. The excitation ansatz introduces an independent B tensor in each term of Eq. (S4), B = (B (0) , . . . , B (3) ).
+This corresponds to a number of free parameters in the tangent space M = 4 d na (F + 1)D2 = 28032.
+
+
+                               III.    DETAILS ON THE QUASIPARTICLE ANSATZ
+
+In this section, we derive the form of the estimators for the matrices Nk and Hk as defined in Eqs. (6)–(7) of the
+main text, for excitations in both diagonal and off diagonal sectors. We consider a translationally invariant ground
+state |ψ0 ⟩, and a quasiparticle state |Φ0 [B]⟩ constructed by adding a variational tensor B at a reference site. We can
+construct a momentum-resolved excitation ansatz as
+
+                                                              X
+                                              |Φk [B]⟩ =           e−ik·n T n |Φ0 [B]⟩ ,                                  (S5)
+                                                              n
+
+where k and n are vectors in reciprocal and direct space for the lattice of interest, and T n is a translation by n, so
+that Φk has the form of Eq. (4) of the main text. For SBS, where the amplitude is a product of strings, the operator
+T n acts by shifting the tensors along a string if n is parallel to its direction, and by rigidly translating the strings of
+a family if n is not parallel to it. With our choice of uniform Tχ for each string family and an equivariant encoder,
+we have that T n |ψ0 ⟩ = |ψ0 ⟩ ∀ n. This can be extended for larger unit cells: in this case, for each site in the unit cell
+we have to define a different B matrix.
+
+=== PAGE 12 ===
+                                                                                                                                12
+
+  The amplitude of the state |Φk [B]⟩ on a configuration in the excited state symmetry sector σ̃ is
+                                                          X
+                               ⟨σ̃|Φk [B]⟩ = Φk [B](σ̃) =     e−ik·n T −n σ̃ Φ0 [B] ,                                         (S6)
+                                                                    n
+
+where the amplitudes ⟨T −n σ̃|Φ0 [B]⟩ can be written in terms of the environment v0 , evaluated on the ground state
+configuration σ (n) that differs from σ̃ only at site n, as
+                                                                                                         ∂ log ψ0 (σ)
+              ⟨T −n σ̃|Φ0 [B]⟩ = ψ0 T −n σ (n) Bχ,p v0 T −n σ (n) [χ, p],
+                                                                
+                                                                                  v0 (σ)[χ, p] = Rp σ0                ,       (S7)
+                                                                                                            ∂Tχ,0
+with repeated indices summed.
+  If using an equivariant encoder and a translationally invariant ground state, such that Xr (T −n σ) = Xr+n (σ) and
+Ar (T −n σ) = Ar+n (σ), the amplitude reduces to ψ0 (T −n σ (n) ) = ψ0 (σ (n) ) and v0 (T −n σ (n) )[χ, p] = vn (σ (n) )[χ, p] with
+                                                               (s) 
+                                                      Xr (σ)f Er (σ) βα
+                                       vr (σ)[χ, p] =    (s)       (s)      Rp σ r ,                                         (S8)
+                                                      Tr Ar (σ) Er (σ)
+                                                                                                                                (s)
+where χ = (a, f, α, β) is the collective index gathering the string family, the features and the bond indices, and Er
+is the contraction of all the tensors of the string s of family a passing through r, except the one at position r. Note
+that the computation of each vr does not require the contraction of all strings, but only the ones that pass through
+                        (s)                                                                      (s)
+r. Moreover, as the Er only differ from each other via the choice of the left-out tensor Ar , only a single forward
+pass of the encoder per configuration σ is needed to compute all of them.
+   The structure matrix R models the effect of the excitation on the symmetry sector, connecting the configuration
+σ̃ of the excitation symmetry sector to a configuration σ (n) in the ground state sector by modifying the local state
+at site n. In this way, each amplitude ⟨T −n σ̃|Φ0 [B]⟩ is defined in terms of environments computed only on ground
+state configurations. This is fundamental, as the network is not trained to represent states outside the ground state
+symmetry sector. In general, σ̃ is connected to a different σ (n) for each translation n. In our examples, the R matrices
+are S + or S − , corresponding to raising or lowering of a spin to construct the transverse DSF. In case of an excitation
+diagonal in the computational basis, R = δ and σ (n) = σ̃ for every n.
+   Substituting Eq. (S7) in Eq. (S6), we obtain for the ansatz state
+                                                X
+                                                    e−ik·n ψ0 σ (n) Bχ,p vn σ (n) [χ, p].
+                                                                                 
+                                   Φk [B](σ̃) =                                                                      (S9)
+                                                    n
+
+For R = δ, σ (n) = σ̃ = σ for every n, and the ground state amplitude factors out of the sum,
+                                                                            X
+                      Φk [B](σ) = ψ0 (σ) Bχ,p uk (σ)[χ, p],  uk (σ)[χ, p] =   e−ik·n vn (σ)[χ, p],                           (S10)
+                                                                                       n
+
+where uk is the Fourier-transformed environment of the single configuration σ̃. For R not diagonal, every termof the
+sum is evaluated on a different configuration σ (n) , with its own amplitude ψ0 (σ (n) ), and environment vn σ (n) . The
+number of forward passes in the worst case scenario, where all connected configurations σ (n) are allowed, is equal to
+N.
+   In general, the states |Φk [B]⟩ are not orthogonal to the ground state |ψ0 ⟩. While for R ̸= δ this orthogonality
+follows from the difference in symmetry sector, for R = δ this has to be imposed. We remove the component along
+|ψ0 ⟩ with the projector Π of the main text,
+
+                                 |ψ0 ⟩ ⟨ψ0 |      1 X                                           X
+                      Π = I−                 = I−      ψ0 (σ) ψ0 (σ ′ ) |σ⟩ ⟨σ ′ | ,       Z=       |ψ0 (σ)|2 .              (S11)
+                                  ⟨ψ0 |ψ0 ⟩       Z  ′                                          σ
+                                                        σ,σ
+
+Using Eq. (S10), its action on the ansatz state reads
+                                           h          1 X                        i
+                                                          |ψ0 (σ ′ )|2 uk (σ ′ )I = ψ0 (σ) BI ∆uk (σ)I ,
+                           
+                   Π Φk [B] (σ) = ψ0 (σ) BI uk (σ)I −                                                                        (S12)
+                                                      Z ′
+                                                                σ
+
+with ∆uk (σ)I = uk (σ)I − ⟨uk,I ⟩ and ⟨·⟩ the average over p(σ) = |ψ0 (σ)|2 /Z. For R ̸= δ this projection is not
+necessary.
+
+=== PAGE 13 ===
+                                                                                                                    13
+
+  With the definition of these amplitudes, we can compute the effective matrices for the Rayleigh–Ritz quotient,
+                               X              2                X
+                    B † Nk B =    ΠΦk [B](σ̃) ,     B † Hk B =     ΠΦk [B](σ̃) Hσ̃σ̃′ ΠΦk [B](σ̃ ′ ).         (S13)
+                                   σ̃                                            σ̃,σ̃ ′
+
+  Substituting Eq. (S9) and collecting I = (χ, p), we obtain
+                             XX                                   X −ik·m
+                                                                           ψ0 σ (m) vm σ (m) J ,
+                                                                                          
+                 (Nk )IJ =               e−ik·n ψ0 σ (n) vn σ (n) I e                                            (S14)
+                              σ̃    n                                        m
+                             XX                                            X
+                                                                             e−ik·m ψ0 σ ′(m) vm σ ′(m) J ,
+                                                                                                    
+                 (Hk )IJ =               e−ik·n ψ0 σ (n) vn σ (n) I Hσ̃σ̃′                                       (S15)
+                             σ̃,σ̃ ′ n                                                m
+
+
+Note that the sum is performed over the excited state sector configurations σ̃, connected to the σ (n) by the R matrix
+inside vn σ (n) .
+  For R = δ the expression simplifies to the one in the main text:
+                                           X
+                                 (Nk )IJ =     |ψ0 (σ)|2 ∆uk (σ)I ∆uk (σ)J ,                                      (S16)
+                                                  σ
+                                                 X
+                                    (Hk )IJ =            ψ0 (σ) ∆uk (σ)I Hσσ′ ψ0 (σ ′ ) ∆uk (σ ′ )J .            (S17)
+                                                 σ,σ ′
+
+  To estimate the matrix elements of Hk and Nk , we sample from the ground state distribution.
+
+                                                         |ψ0 (σ)|2                  X
+                                            p(σ) =                 ,        Z=             |ψ0 (σ)|2 .           (S18)
+                                                            Z                          σ
+
+ This choice is arbitrary but natural, since the probability distribution already appears in the definition of Nk and
+Hk , leading to
+
+                                                           h                 i
+                                           (Nk )IJ ≈ Z Eσ∼p ∆uk (σ)I ∆uk (σ)J ,                                  (S19)
+
+and
+                                                         "                                           #
+                                                                       X          ψ0 (σ ′ )       ′
+                              (Hk )IJ ≈ Z Eσ∼p ∆uk (σ)I                      Hσσ′           ∆uk (σ )J .          (S20)
+                                                                           ′
+                                                                                  ψ0 (σ)
+                                                                       σ
+
+As the matrices are estimated using the same samples, the common unknown normalization Z drops out in the GEVP
+and we can omit it.
+
+=== PAGE 14 ===

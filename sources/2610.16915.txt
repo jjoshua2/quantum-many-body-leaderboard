@@ -1,0 +1,2793 @@
+=== PAGE 1 ===
+                                                   Mutual information across the commensurate–incommensurate
+                                                   crossover and near the Kosterlitz–Thouless point of the spin- 12
+                                                                         J1 –J2 Heisenberg chain
+
+                                                                   Wuttichai Pankeaw∗ and Pruet Kalasuwan†
+                                                                Division of Physical Science, Faculty of Science,
+arXiv:2610.16915v1 [cond-mat.str-el] 12 Oct 2026
+
+
+
+
+                                                         Prince of Songkla University, Hat Yai, Songkhla 90110, Thailand
+
+
+
+
+                                                                                      1
+
+=== PAGE 2 ===
+                                              Abstract
+    Quantum mutual information captures all correlations between two subsystems, but what it adds
+to conventional correlation functions is often unclear. We address this question for the spin- 21 J1 –J2
+Heisenberg chain, using density-matrix renormalization group calculations on infinite chains and
+periodic rings together with an SU(2) decomposition of the mutual information into correlation
+channels. For SU(2)-singlet ground states the two-site mutual information is an exact function of
+the spin correlator, so any additional content must come from blocks. In the dimerized phase, blocks
+resolve bond-energy correlations in the SU(2)-scalar channel without introducing an independent
+asymptotic correlation length: the leading singlet and triplet correlation lengths agree to about
+1%. In the commensurate regime up to J2 /J1 = 0.40, the scalar channel accounts for most of
+the block mutual information at the largest distances computed, whereas its share falls to a few
+percent beyond the disorder point. The disorder point coincides, within numerical resolution, with
+the Majumdar–Ghosh point J2 /J1 = 12 , while the structure-factor peak splits only at the Lifshitz
+point J2 /J1 = 0.520622(2). On the gapless side we compare block mutual information on periodic
+rings, extrapolated to infinite size, with the two-interval prediction of SU(2)1 conformal field theory
+across the Kosterlitz–Thouless point J2 /J1 = 0.241167. At this point, for blocks of l ≤ 6 sites, the
+correction decays as l−p with p = 1.96–2.07, and any logarithmic term is at least 60 times smaller
+than in the Heisenberg chain. Expanding in the marginal coupling, measured independently by
+level spectroscopy, we find a first-order coefficient consistent with l−2 scaling and no detectable l-
+independent contribution, together with a second-order coefficient that is positive for x ≤ 1/4 over
+the accessible block lengths and consistent with a positive asymptotic limit. This suggests that the
+mutual information relative to the field-theory value becomes stationary at the Kosterlitz–Thouless
+point in the large-block limit. The share of the scalar channel approaches 1/4 at small cross ratio
+x, as expected from the SO(4) symmetry of the fixed point. Under two stated assumptions, the
+splitting of the SU(2)1 multiplet by the marginal coupling yields the small-x prediction 38 ln x − 85
+for the first-order response of this share to the coupling; for l = 4, the numerical results agree with
+this prediction within 1–3% at x ≤ 1/9.
+
+
+
+
+∗
+    pankeaw.wutti@gmail.com
+†
+    pruet.k@psu.ac.th
+
+
+                                                  2
+
+=== PAGE 3 ===
+I.    INTRODUCTION
+
+
+     Frustrated quantum magnets show how competing interactions destroy conventional order
+and stabilize phases without classical counterparts [1]. In one dimension the spin- 12 Heisen-
+berg chain with antiferromagnetic exchange J1 between nearest neighbors and J2 between
+next-nearest neighbors is the paradigmatic example. As the single ratio J2 /J1 increases, the
+chain passes from a critical Luttinger liquid through a Kosterlitz–Thouless (KT) transition
+into a spontaneously dimerized phase with gapped spin- 21 excitations, and its short-range
+spin correlations change from commensurate to incommensurate [2–5]. Because the phase
+diagram is known with high precision, the model is a natural benchmark for quantum-
+information measures of correlations. Such measures are increasingly used to characterize
+quantum phases, but their reliability can only be judged where an independent reference
+exists [1, 6]. Among them, the quantum mutual information between two regions is partic-
+ularly informative. It quantifies the total quantum and classical correlations between the
+regions [7], it bounds every connected correlation function between them [8], and in a criti-
+cal system it depends on the full operator content of the underlying conformal field theory
+(CFT) [9, 10].
+
+     The established picture of the J1 –J2 chain rests on three groups of results. Exact so-
+lutions and field theory fixed its landmarks. At J2 = J1 /2 the ground state is an exact
+product of nearest-neighbor singlets [2, 11] whose excitations form a two-spinon contin-
+uum [12]. The critical phase is described by the SU(2)1 Wess–Zumino–Witten theory with a
+marginally irrelevant current–current coupling that produces logarithmic corrections [3, 4].
+This coupling vanishes at the KT point, located by level spectroscopy at J2c /J1 = 0.241167,
+where the logarithmic corrections disappear [13, 14]. Numerical studies, mainly density-
+matrix renormalization group (DMRG) and exact diagonalization (ED) of finite chains,
+then characterized the dimerized phase: its order parameter, gap and correlation length,
+and the incommensurate wave vector of spin correlations obtained from real-space correla-
+tors, structure-factor peaks and level crossings [5, 15–18]. These studies showed that the
+commensurate–incommensurate crossover proceeds in two steps, a sequence known from
+frustrated Ising and spin-1 chains [19–21]. At a disorder point, which for the spin- 12 chain
+coincides with the Majumdar–Ghosh point, the decay of correlations becomes oscillatory. At
+a Lifshitz point, located by infinite-system DMRG at J2 /J1 = 0.52063(6) [16, 22], the max-
+
+                                             3
+
+=== PAGE 4 ===
+imum of the structure factor leaves k = π. Finally, entanglement studies established how
+critical chains are probed by entropies. Single-block entropies yield the central charge [23–
+26], and the mutual information of two disjoint intervals has been computed in closed form
+for the compactified boson [10, 27] and tested on XXZ chains up to the isotropic point [9, 28].
+For the J1 –J2 chain itself, mutual information has been studied in its basis-dependent Shan-
+non form, which shows universal scaling at criticality [29, 30].
+   Two questions nevertheless remain open.        First, the commensurate–incommensurate
+crossover has been characterized through the spin correlation function and quantities de-
+rived from it, in finite chains. Whether correlation measures that also contain multi-spin
+correlations, such as the mutual information between blocks of sites, display the crossover in
+the same way, with the same correlation length, the same wave vector and the same onset,
+or reveal structure the spin correlator does not show, remains unresolved. Second, compar-
+isons of lattice mutual information with the two-interval CFT prediction at the SU(2) point
+have been carried out for the Heisenberg chain. There, slow logarithmic corrections from
+the marginal coupling coexist with lattice corrections that alternate with the parity of the
+block length [31–33], so the two cannot be separated. The J1 –J2 chain allows the marginal
+coupling to be tuned through zero, and for the single-block entropy this has been used to
+remove the logarithmic part of the alternating correction [31]. For the mutual information
+of two intervals, however, it is not known how the approach to the CFT prediction changes
+as the coupling passes through J2c , whether the logarithmic corrections indeed vanish there,
+or how the correction depends on the marginal coupling on either side of J2c .
+   Both questions call for calculations directly in the thermodynamic limit, with access to
+correlation lengths, wave vectors and multi-site reduced density matrices under controlled
+conditions. Infinite-system DMRG (iDMRG) [34–36] provides translation-invariant matrix-
+product states free of boundaries and finite-size effects. The transfer matrix of such a
+state yields correlation lengths and incommensurate wave vectors without fitting correlation
+functions, and it can separate spin correlations from dimer correlations. The finite-bond-
+dimension bias of these quantities is understood and can be extrapolated [37–39]. Because
+the ground state is an SU(2) singlet, the correlated part of a two-block density matrix
+can moreover be decomposed exactly into spin, scalar and higher-spin channels, where the
+scalar channel contains the bond-energy (dimer) correlations, which makes it possible to
+state precisely which correlations the mutual information contains. On the critical side,
+
+                                             4
+
+=== PAGE 5 ===
+comparing the mutual information with the CFT prediction at a fixed four-point cross ratio
+while the block size grows isolates the corrections, and the marginal coupling responsible
+for them can be measured independently by level spectroscopy on finite rings [13]. Periodic
+rings, extrapolated to infinite size, are free of the spurious dimerization that finite-bond-
+dimension infinite states develop near criticality, and they can be followed through J2c into
+the weakly dimerized phase, where the coupling changes sign. Data on both sides of J2c
+separate the orders of the expansion in the coupling.
+      In this work, we use iDMRG, DMRG on periodic rings, transfer-matrix analysis, ex-
+act diagonalization and an SU(2) channel decomposition to determine what mutual in-
+formation adds to conventional spin correlations in the spin- 12 J1 –J2 chain. We examine
+the commensurate–incommensurate crossover of the dimerized phase, including the disor-
+der and Lifshitz points, and the approach of block mutual information to the two-interval
+CFT prediction on both sides of the KT point. This combination allows us to separate
+correlation-length information from channel content, and to test the effect of the marginal
+coupling directly, with an independently measured coupling and a controlled estimate of
+finite-bond-dimension effects.
+      The paper is organized as follows.       Section II introduces the model, the mutual-
+information quantities, the CFT predictions and the analytical tools. Section III describes
+the numerical methods. The results are presented and discussed in Sec. IV, and Sec. V
+summarizes our conclusions. Technical details are collected in the Appendices.
+
+
+II.     MODEL AND THEORY
+
+
+      A.   Hamiltonian and phase diagram
+
+
+      We consider the spin- 21 Heisenberg chain with antiferromagnetic exchange between nearest
+and next-nearest neighbors,
+                                       X                    X
+                              H = J1       Si · Si+1 + J2       Si · Si+2 ,                 (1)
+                                       i                    i
+
+
+on an infinite chain, and set J1 = 1 so that J2 denotes the ratio J2 /J1 . The Hamiltonian
+commutes with the total spin. The ground state is therefore an SU(2) singlet throughout
+the parameter range studied here; in the dimerized phase this holds for each of the two
+
+                                                5
+
+=== PAGE 6 ===
+symmetry-broken ground states separately. The phase diagram for 0 ≤ J2 ≤ 0.7 is shown in
+Fig. 1.
+   For J2 < J2c the chain is critical. Its low-energy theory is the SU(2)1 Wess–Zumino–
+Witten model, equivalently a compactified boson with central charge c = 1 at the SU(2)-
+symmetric radius [3, 4]. The leading perturbation is a marginal current–current interaction
+with coupling g, which vanishes at J2c . For J2 < J2c the coupling is marginally irrelevant
+and flows to zero only logarithmically, which produces multiplicative logarithmic corrections
+to all critical quantities [4, 14]. At J2c = 0.241167, determined by level spectroscopy [13],
+the coupling vanishes and these corrections disappear [14]. For J2 > J2c the coupling is
+marginally relevant: a spin gap opens through a Kosterlitz–Thouless (KT) transition, expo-
+nentially small close to J2c , and translation symmetry is spontaneously broken by dimeriza-
+tion. The elementary excitations of the dimerized phase are spin- 12 domain walls between
+the two dimer patterns (spinons), so that excitations with total spin 0 and 1 form two-spinon
+continua [12].
+   At the Majumdar–Ghosh (MG) point J2 = 12 the two ground states are exact products of
+nearest-neighbor singlets and all spin correlations beyond one bond vanish [2, 11]. This point
+also organizes the short-range order of the dimerized phase into three regimes [5, 16, 18].
+For J2c < J2 < J2d correlations decay as a staggered exponential, C(r) ∝ (−1)r e−r/ξ , and
+the static structure factor S(k) is peaked at k = π. At the disorder point J2d [19, 20] the
+asymptotic decay becomes oscillatory, C(r) ∝ cos(qr + φ)e−r/ξ with q < π, while S(k) still
+has its maximum at π. At the Lifshitz point J2L the maximum of S(k) splits and moves
+away from π; beyond it both real-space decay and structure factor are incommensurate,
+and q decreases continuously towards π/2 as J2 grows. In this work we find J2d between
+0.5003 and 0.5005, i.e. at the MG point within our resolution, and J2L = 0.520622(2),
+in agreement with the infinite-system DMRG value 0.52063(6) of Ref. [16] (Sec. IV C).
+The window J2d < J2 < J2L , magnified in Fig. 1(b), is the regime in which real-space and
+momentum-space probes disagree on whether the state is commensurate.
+   The calculations of this work cover two ranges, marked below the axis of Fig. 1: the
+gapless side and the vicinity of the KT point, 0 ≤ J2 ≤ 0.30, where block mutual informa-
+tion is compared with the field-theory prediction on both sides of J2c , and the dimerized
+phase 0.38 ≤ J2 ≤ 0.70, where the commensurate–incommensurate crossover is studied,
+supplemented by fine grids around the MG and Lifshitz points.
+
+                                             6
+
+=== PAGE 7 ===
+                                                                                               Lifshitz point J2L
+Heisenberg                          KT point J2c             Majumdar–Ghosh
+                                                                                               0.520622(2)
+   J2 = 0                          0.241167, g = 0                J2 = 12 , J2d ≃ 12
+                                                                                                dimerized,
+ (a)              gapless, c = 1                  dimerized, commensurate
+                                                                                            incommensurate
+              marginal coupling g > 0                C(r) ∝ (−1)r e−r/ξ
+                                                                                          q < π, split S(k) peak
+       0             0.1           0.2             0.3            0.4               0.5           0.6            0.7
+                                                         J2 /J1
+
+                block MI vs. CFT across J2c                        commensurate–incommensurate crossover
+
+            MG 12 ; onset 0.5003–0.5005                                                               J2L = 0.520622
+ (b)
+           commensurate       incommensurate decay, q < π; S(k) still peaked at k = π                  split peak
+
+   0.495              0.500               0.505          0.510              0.515             0.520              0.525
+                                                         J2 /J1
+
+                              fine grid near MG                                            Lifshitz-point grid
+
+
+FIG. 1. Phase diagram of the spin- 12 J1 –J2 chain for 0 ≤ J2 /J1 ≤ 0.7. (a) Gapless phase with
+a marginally irrelevant coupling g > 0 for J2 < J2c ; Kosterlitz–Thouless transition at J2c =
+0.241167 [13, 14]; dimerized phase with commensurate (orange) and incommensurate (lavender)
+short-range order, separated by the narrow window (red) between the disorder point J2d ≃ 21 , where
+the real-space decay becomes incommensurate, and the Lifshitz point J2L , where the peak of S(k)
+leaves k = π. (b) Magnification of the gray box in (a), 0.495 ≤ J2 ≤ 0.525. Dark red bar: onset
+of incommensurate decay found here (0.5003 < J2d ≤ 0.5005); dashed line: Lifshitz point. Bars
+below the axes indicate the parameter ranges studied in this work (MI: mutual information; CFT:
+conformal field theory).
+
+
+   B.       Mutual information
+
+
+   For a region X with reduced density matrix ρX = TrX̄ |ψ⟩⟨ψ| we use the von Neumann
+                                                                         (2)
+entropy SX = − Tr ρX ln ρX and the Rényi-2 entropy SX = − ln Tr ρ2X . We consider the
+two geometries shown in Fig. 2: (i) two sites i and j = i + r, with I(i:j) = Si + Sj − Sij ; (ii)
+two blocks of equal length l, A1 = [s0 , s0 + l) and A2 = [s0 + l + d, s0 + 2l + d), separated
+by d sites, with
+
+                                          Il (d) = SA1 + SA2 − SA1 ∪A2 .                                            (2)
+
+                                                         7
+
+=== PAGE 8 ===
+In the dimerized phase translation symmetry is broken down to translations by two sites, so
+we evaluate both starting sublattices s0 ∈ {0, 1} and report either both or their average.
+
+                               J1        J2               I(i:j) = Si + Sj − Sij
+                                                     r
+                  (i)
+                                         i                      j =i+r
+                               strong bond           Il (d) = SA1 + SA2 − SA1 ∪A2
+                                       l         d          l
+                  (ii)
+                                         A1               A2      environment
+                                    s0
+
+
+FIG. 2. Geometries used for the mutual information. (i) Two sites i and j = i + r of the J1 –J2
+chain; straight lines are nearest-neighbor (J1 ) bonds and arcs next-nearest-neighbor (J2 ) bonds.
+(ii) Two blocks A1 and A2 of l sites each, separated by d sites, shown for l = 3 and d = 2; the
+rest of the infinite chain (environment) is traced out. Thick lines indicate the strong bonds of one
+dimerization pattern. In the dimerized phase the result depends on whether the first site s0 of A1
+is the left site of a strong bond (s0 even, as shown) or of a weak bond (s0 odd).
+
+
+   Two-site mutual information of SU(2) singlets. SU(2) invariance restricts the two-site
+reduced density matrix of a singlet to a mixture of the singlet projector Ps and the triplet
+projector Pt , i.e. a Werner state [40]:
+
+                         ρij = λs Ps + λt Pt ,   λs = 14 − C,   λt = 41 + C3 ,                  (3)
+
+where C ≡ ⟨Si · Sj ⟩ and λt is threefold degenerate. Each single-site density matrix is ⊮/2.
+Hence
+                                                                 8
+                 I(i:j) = f (C) ≡ 2 ln 2 + λs ln λs + 3λt ln λt ≃ C 2 + O(C 3 )                 (4)
+                                                                 3
+(derivation in Appendix A). Two consequences follow. First, two-site mutual information
+contains no information beyond the spin correlator; any feature it shows is a feature of C(r).
+Second, since f ∝ C 2 for weak correlations, an incommensurate decay C(r) ∝ cos(qr +
+φ)e−r/ξ produces a mutual information ∝ cos2 (qr + φ)e−2r/ξ , i.e. a modulation with wave
+vector 2q and true nodes. Neither statement holds for blocks with l ≥ 2, whose reduced
+density matrices also contain multi-spin (e.g. dimer–dimer) correlations.
+
+                                                 8
+
+=== PAGE 9 ===
+   C.   SU(2) channel decomposition of block mutual information
+
+
+   To identify which correlations block mutual information contains, we decompose the
+correlated part of the two-block density matrix,
+
+                                      G ≡ ρA1 A2 − ρA1 ⊗ ρA2 ,                                 (5)
+
+into irreducible SU(2) channels. The operator G is the correlation density matrix introduced
+by Cheong and Henley [41], whose singular-value structure has been analyzed with DMRG
+for one-dimensional chains, including its symmetry sectors [42]. The new elements here are
+a weighting that turns the channel content into additive shares of the mutual information,
+and its systematic dependence on J2 and on the block geometry. Operators acting on a
+block of l spins decompose into irreducible tensor operators of rank k = 0, 1, . . . , l, which are
+eigenvectors of the adjoint Casimir superoperator C(O) = a [SAa , [SAa , O]] with eigenvalue
+                                                             P
+
+k(k + 1), where SA is the total spin of the block. Rank 1 contains the spin operators and
+rank k ≥ 2 multi-spin operators. Rank 0 is the SU(2)-scalar sector. For the block sizes used
+here it is spanned by explicitly known operators: for l = 2 by the identity and the bond
+energy S1 · S2 only, and for l = 3 by the identity, the three bond energies S1 · S2 , S2 · S3 ,
+S1 · S3 and the scalar chirality S1 · (S2 × S3 ) (Appendix C). For l = 2 the scalar channel
+therefore contains bond-energy correlations only; for l = 3 the chirality, which is odd under
+time reversal, cannot correlate with the bond energies, and its contribution is computed
+separately. For a singlet, G is invariant under global rotations, so only equal ranks on A1
+                         P
+and A2 are paired, G = k Gk with Gk = (Pk ⊗ Pk )G and Pk the projector onto rank k.
+For l = 1 only k = 1 exists, in agreement with Eq. (4).
+   To assign a share of the mutual information to each channel we use I(A1 :A2 ) = S(ρA1 A2 ∥τ )
+with τ = ρA1 ⊗ ρA2 . Expanding the relative entropy to second order in G gives
+
+                                                             1X           2 ln τi − ln τj
+                                      X
+               I ≃ 12 ⟨G, Ωτ (G)⟩ =        Ik ,       Ik =        (Gk )ij                 ,    (6)
+                                       k
+                                                             2 ij              τi − τ j
+
+where Ωτ is the Kubo–Mori metric, written in the eigenbasis of τ with eigenvalues τi . Because
+τ is invariant under independent rotations of A1 and A2 , channels of different rank are
+orthogonal in this metric and the sum is exact at second order. Within the scalar channel the
+bond-energy and chirality parts are not orthogonal in this metric; we report their individual
+contributions and the remaining interference term. The expansion holds when correlations
+
+                                                  9
+
+=== PAGE 10 ===
+                                                        P
+are weak, i.e. at large d; we use only distances where k Ik agrees with the exact I within
+                                 P
+10%, report the shares fk = Ik / k′ Ik′ , and estimate their systematic uncertainty by varying
+this acceptance threshold between 5% and 15% and the range of distances used.
+
+
+   D.   Conformal-field-theory prediction for two intervals
+
+
+   For two intervals of length l separated by d on an infinite line, CFT predicts that the
+Rényi mutual information depends on the four-point cross ratio
+                                                     l2
+                                          x=               ,                              (7)
+                                                  (l + d)2
+through [10, 27]
+                             c      1               1
+                         I (n) = −
+                                1+       ln(1 − x) +      ln Fn (x),                 (8)
+                             6       n               n−1
+where Fn is a model-dependent function; for the compact boson it depends on the compact-
+ification radius through a parameter η and is invariant under η → 1/η [10, 27, 28]. At the
+self-dual radius, which corresponds to the SU(2)-symmetric Heisenberg point, Fn ≡ 1 in the
+normalization of Refs. [10, 27]. With c = 1 this gives the reference values
+                                                        (2)
+                         ICFT = − 31 ln(1 − x),        ICFT = − 14 ln(1 − x).             (9)
+
+We compare the lattice data through the ratio R = I/ICFT at fixed x, choosing d = l, 2l
+and l/2 so that x = 1/4, 1/9 and 4/9 stay fixed while l grows. This removes the explicit l
+dependence of the universal part and isolates the corrections.
+   Corrections and the marginal coupling. Three types of corrections are expected. (a)
+Irrelevant operators of the SU(2)1 theory with scaling dimension 4 generate corrections
+∝ l−2 . (b) Lattice “unusual” corrections, which in Rényi entropies of gapless chains appear
+with alternating sign and decay with exponents set by the Luttinger parameter and the
+Rényi index [31–33]; in the von Neumann quantities used here they are found to be small.
+(c) The marginal current–current coupling g obeys, to leading order, dg/d ln L = −b g 2 , so
+that at length scale L
+                                       1     1
+                                          =     + b ln L,                               (10)
+                                     g(L)    g0
+with g0 > 0 for J2 < J2c [4, 14]. For J2 < J2c this produces corrections that vanish only as
+1/ ln L; at J2c the marginal correction is absent and only (a) and (b) remain. For J2 > J2c ,
+g0 < 0 and |g| grows with the length scale until the gap opens; in the range used here
+(J2 ≤ 0.28, |g0 | ≤ 0.062) the gap is far beyond the ring sizes and |g| remains small.
+
+                                                  10
+
+=== PAGE 11 ===
+   Measuring the marginal coupling. Instead of assuming that the coupling is proportional
+to the bare distance J2c − J2 , we measure it by level spectroscopy on periodic rings of N
+sites [13]. To first order in g the lowest triplet and the lowest excited singlet at momentum π
+have scaling dimensions ∆t = 21 − g4 and ∆s = 21 + 3g
+                                                    4
+                                                      , so that ∆s − ∆t = g while 3∆t + ∆s = 2
+is independent of g. With excitation energies Et,s = 2πv ∆t,s /N the velocity drops out:
+                                                 2 (Es − Et )
+                                       g(N ) =                .                               (11)
+                                                  Es + 3Et
+The zero of g(N ) locates J2c for each N , and Eq. (10) with L = N yields g0 and b; a
+single marginal coupling requires the slope b to be independent of J2 . We write Eq. (10) as
+g0 = g(N )/[1 − b g(N ) ln N ], which is regular through g = 0 and is used unchanged on both
+sides of J2c , and extrapolate g0 linearly in 1/N 2 (Appendix H).
+   Expansion in the coupling at fixed geometry. At fixed block length l, distance d and ring
+size, R is an analytic function of J2 near J2c . We therefore expand
+
+                   R(J2 ; l, x) = F0 (l, x) + F1 (l, x) g0 + F2 (l, x) g02 + O(g03 ),         (12)
+
+with g0 the bare coupling from level spectroscopy, positive below and negative above J2c ;
+data on both sides separate odd and even orders. To first order g0 and g(L) coincide,
+so F1 does not depend on the reference scale of the coupling, whereas F2 changes by a
+multiple of F1 when that scale is changed [Eq. (10)]. A correction of first order in the
+running coupling, R − Rc = Φ(x) g(l), would give F1 → Φ(x) for large l and a second-order
+coefficient F2 ≃ −b Φ(x) ln l that grows logarithmically.
+
+
+   E.   Leading small-x term and the splitting of the SU(2)1 multiplet
+
+
+   For widely separated intervals the mutual information is dominated by the primary fields
+of lowest scaling dimension. A scalar primary O of dimension ∆O contributes [27, 43]
+                                                   √
+                       X
+                                   2∆O               π Γ(2∆ + 1) −2∆
+                    I≃     c(∆O ) x    ,   c(∆) =             3 4    .               (13)
+                        O
+                                                    4  Γ(2∆ + 2
+                                                                )
+
+At the SU(2)1 point the lowest primaries are the four components of the matrix field of
+dimension 21 : the three components of the staggered magnetization and the dimerization [4].
+Since 4c( 21 ) = 31 , Eq. (13) reproduces the leading term x/3 of ICFT [Eq. (9)]; the dimerization,
+the only SU(2) scalar among the four, carries one quarter of it. This is the origin of the
+scalar share 1/4 expected at small x.
+
+                                                 11
+
+=== PAGE 12 ===
+   The marginal coupling splits this multiplet into the singlet (dimerization) and the triplet
+(staggered magnetization) with the dimensions ∆s = 12 + 34 g and ∆t = 12 − 14 g given above
+Eq. (11), so that g = ∆s − ∆t at first order in the normalization used for the measured
+coupling. Inserting these dimensions into Eq. (13) has two consequences. (i) The first-order
+shifts add up to zero over the multiplet, 43 − 3 × 14 = 0, so the leading term of R contains
+no term linear in g. (ii) The scalar share of the leading term, f0 = c(∆s )x2∆s /[c(∆s )x2∆s +
+3c(∆t )x2∆t ], does change at first order,
+
+                         ∂f0    3        3 d ln c     3        5
+                               = ln x +             =   ln x −   ,                              (14)
+                         ∂g g=0 8       16 d∆ ∆= 12   8        8
+
+where d ln c/d∆ = 2ψ(2) − 2ψ( 52 ) − 2 ln 4 = − 10
+                                                3
+                                                   at ∆ = 12 , with ψ the digamma function.
+The same splitting gives a second derivative F2split = 32
+                                                        3
+                                                            (2 ln x − 10
+                                                                                        
+                                                                      3
+                                                                         )2 + d2 ln c/d∆2 of the
+relative mutual information, with d2 ln c/d∆2 = 0.618 at ∆ = 12 , i.e. 3.55, 5.66 and 7.45 for
+x = 1/4, 1/9 and 1/16. Second-order shifts of the dimensions are not included in F2split ,
+which therefore indicates the expected size of F2 but is not a prediction.
+   Statements (i) and (ii) rest on assumptions that we have not proven: that at first order
+the marginal coupling enters the leading term only through the scaling dimensions, i.e. that
+there are no additional O(g) contributions from the branch points of the replica geometry,
+and that the scalar share of the second-order expansion (6) equals the share of the singlet
+in Eq. (13). Both refer to small x; at finite x fields of higher dimension contribute.
+
+
+   F.   Transfer-matrix analysis of correlations
+
+
+   An infinite matrix-product state (iMPS) with a two-site unit cell, written in right-
+                             s      s
+canonical form with tensors B[1] , B[2] , defines the unit-cell transfer map
+
+                                                                 s1 s2 †
+                                           X
+                                                     s1 s2
+                                                                         
+                               T (X) =              B[1] B[2] X B[1] B[2] .                     (15)
+                                           s1 ,s2
+
+
+Its leading eigenvalue is 1; any two-point function decomposes as ⟨O0 O2n ⟩ − ⟨O⟩2 =
+              n−1
+P
+   k≥2 wk (O)λk   , where the weight wk (O) = (ℓO · vk )(uk · rO )/(uk · vk ) is built from the right
+and left eigenvectors vk , uk and the operator-dressed boundary vectors ℓO , rO . Each mode
+thus defines a correlation length and, for complex λk = |λk |eiϕk , a wave vector,
+
+                                            2                         |ϕk |
+                                ξk = −            ,        qk = π −         ,                   (16)
+                                         ln |λk |                      2
+
+                                                      12
+
+=== PAGE 13 ===
+where the branch of q appropriate for q ∈ [π/2, π] has been chosen. Because of U(1)
+symmetry, T is block diagonal in the charge difference ∆S z of its bra and ket indices.
+The sector ∆S z = ±1 contains only spin-flip modes, while the sector ∆S z = 0 contains
+the identity, the S z components of triplet modes, singlet (dimer) modes, and modes that
+couple to neither. We classify every mode of the ∆S z = 0 sector by its weights for O = S z
+and for the bond energy O = h = S0 · S1 : a mode is triplet if its normalized S z weight
+dominates, singlet if its h weight dominates, and dark if both are below 10−7 (Appendix D).
+A label-free classification uses SU(2) symmetry: a spin-S multiplet of the transfer matrix
+appears with the same eigenvalue in the sectors ∆S z = −S, . . . , S. The leading ∆S z = 0
+eigenvalue without a partner in the ∆S z = ±1 sector defines the dimer (singlet) length
+ξs . The ∆S z = ±1 sector contains all vector (rank-1) modes, i.e. besides the spin also the
+vector chirality Si × Sj ; its leading eigenvalue defines the longest triplet length ξt . Which
+operator the leading triplet mode belongs to is read off from its weights for S z and for the
+vector chirality (Appendix D). We use the symmetry-based lengths for all correlation lengths
+quoted below; the weights serve to interpret amplitudes.
+   Disorder point. Below the disorder point the leading triplet mode is real and positive,
+q = π; above it, the leading mode is a complex-conjugate pair and q < π [19, 20]. We
+monitor the ratio |λpair |/|λ1 | of the largest complex pair to the largest triplet mode; the
+decay is incommensurate when this ratio is 1.
+   Finite-χ correlation lengths. At finite bond dimension χ the transfer-matrix spectrum is
+discrete, while the spectrum of the dimerized phase is a two-spinon continuum. The leading
+eigenvalue therefore approaches the continuum edge from below, and ξ(χ) underestimates
+ξ. We extrapolate m1 = 1/ξ linearly in the gap ∆m = m2 − m1 between the two leading
+distinct inverse lengths of the same channel, ∆m → 0 [39], using the three largest χ when
+∆m decreases monotonically with χ.
+
+
+   G.   Structure factor and the Lifshitz point
+
+
+   With the sublattice-averaged correlator C̄(r) = 21 [C0 (r) + C1 (r)], the static structure
+factor of the translation-averaged state is
+                              X                                       X
+              S(k) = 34 + 2         C̄(r) cos(kr),    S ′′ (π) = −2         r2 (−1)r C̄(r).   (17)
+                              r≥1                                     r≥1
+
+
+                                                 13
+
+=== PAGE 14 ===
+For J2 < J2L the maximum is at π and S ′′ (π) < 0; at the Lifshitz point the maximum splits,
+and J2L is the root of S ′′ (π). This definition uses only correlation functions, does not depend
+on a grid in k, and can be interpolated between values of J2 . On a ring of N sites, S(k) exists
+only at k = 2πm/N , and we use either the discrete curvature S(π + 2π
+                                                                   N
+                                                                      ) + S(π − 2π
+                                                                                N
+                                                                                   ) − 2S(π)
+or the ring version of S ′′ (π), with r taken in (−N/2, N/2].
+
+
+
+III.   NUMERICAL METHODS
+
+
+   iDMRG. Ground states are obtained with the two-site iDMRG algorithm [34–36] as
+                                                                           z
+implemented in TeNPy [44, 45], with a two-site unit cell, conservation of Stot , a subspace-
+expansion mixer during a gradual increase of χ, and a singular-value cutoff 10−12 (10−14
+near the MG point). For the dimerized phase (0.38 ≤ J2 ≤ 0.70, 81 values, non-uniformly
+spaced with refinements near the MG and Lifshitz points) we use χ = 48, 64, 96, 128, 192
+and 256; correlation functions are computed up to rmax = max(60, 12ξ). Near the MG point
+we use 25 values of J2 between 0.498 and 0.510, as close as 5 × 10−5 to 21 , with χ = 64, 128,
+192. For the Lifshitz point we use a grid of spacing 10−4 around the root with χ = 64 and
+128. On the gapless side we use 13 values 0 ≤ J2 ≤ 0.30 with χ = 96, 128, 160 and 192.
+The channel decomposition uses χ = 128 at 17 values 0 ≤ J2 ≤ 0.70 with blocks l ≤ 3 and
+d ≤ 16; at 0.32 ≤ J2 ≤ 0.45 it is extended to d ≤ 60 (χ = 128, 192, 256) and d ≤ 200
+(χ = 128), and at J2c and J2 = 0 to l ≤ 6 (χ = 192). The split of the scalar channel into
+bond-energy and chirality parts uses the stored states of the largest bond dimension. In all
+fits we state the number of points and free parameters; χ2 denotes the usual fit statistic.
+   Convergence at criticality. At J2 ≤ J2c the iDMRG change of the half-chain entropy
+between sweeps, ∆S, does not fall below 10−5 –10−4 even when the observables of interest
+are converged. We therefore monitor the block mutual information itself (two probes, I3 (3)
+and I2 (4)) every 100 sweeps and accept a state as converged when the probes vary by less
+than 10−5 over three checkpoints, or as stable when they vary by less than 10−4 after at least
+1500 sweeps; the remaining spread enters the error budget. A second, independent run with
+a slower bond-dimension ramp and a stronger mixer is performed for states that drift and
+for gapless points that show a finite dimerization; the lower-energy state is kept. For every
+(J2 , χ) all available states are compared and states within 2 × 10−8 of the lowest energy per
+site are treated as equivalent; the spread of their mutual information is an additional error
+
+                                              14
+
+=== PAGE 15 ===
+(Appendix E).
+   Finite-χ dimerization. Finite-bond-dimension (finite-χ) iMPS with a two-site unit cell
+can develop a weak spontaneous dimerization at criticality, measured by the dimer order
+parameter D = |⟨h0 ⟩ − ⟨h1 ⟩|. We assess its effect in three ways: by comparing dimerized
+and undimerized states of equal bond dimension, by an explicit bond alternation J1 →
+J1 [1 + η(−1)i ] with η ≤ 2 × 10−3 at χ = 128, 160, 192 (Appendix G), and by periodic rings,
+whose ground states have D = 0 by symmetry.
+   Block reduced density matrices. For a right-canonical iMPS the left environment of site
+s0 is diag(Λ2 ) and the right environment of any site is the identity. We build the open left
+block T [a, a′ , σ, σ ′ ] of A1 , propagate it through the d traced sites, and contract it with an
+open right block of A2 built from the identity; the latter depends only on the sublattice of
+A2 and is computed once. The cost is O(d χ3 4l + χ2 16l ), compared with O(d χ3 16l ) for direct
+contraction, and blocks up to l = 6 are accessible (Appendix B). All block entropies agree
+with an independent TeNPy routine to 4 × 10−15 . For the channel decomposition the SU(2)
+selection rule is satisfied to 4 × 10−4 (relative weight of rank-mismatched components; 10−9
+for most states).
+   Large-χ values of the infinite chain. For χ ≥ 128 the ratio R of the iMPS is flat within
+∼ 10−3 , whereas the largest correlation length ξχ of the iMPS is not monotonic in χ at
+criticality. These plateau values, however, lie systematically below the infinite-size limit
+obtained from periodic rings: at J2c by 0.0005–0.0018 (x = 1/4) and 0.0013–0.0050 (x =
+1/9), at J2 = 0 by 0.0024–0.0046 and 0.0049–0.0096, for l = 2–6. A linear extrapolation in
+1/ξχ agrees with the rings within its larger errors (Appendix E). All quantitative statements
+on the gapless side and at the KT point are therefore based on rings; iMPS are used for the
+dimerized phase and for the channel decomposition at d ≤ 16.
+   Exact diagonalization and finite chains. Level spectroscopy uses exact diagonalization
+of periodic rings with N = 12, 16, 20, 24 at 31 values 0 ≤ J2 ≤ 0.30, in the S z = 0
+and S z = 1 sectors; singlet and triplet levels are separated by comparing the two sectors.
+To relate the Lifshitz point to finite-size estimates we use (i) open chains of N = 40–320
+sites with finite DMRG (χ = 64, 0.517 ≤ J2 ≤ 0.527), with the full-chain structure factor
+S(k) = N −1 ij eik(i−j) ⟨Si ·Sj ⟩ or the bulk correlator of the two central sites, and (ii) periodic
+             P
+
+rings, by exact diagonalization for N ≤ 24 and by DMRG for N = 32, 48, 64 (χ = 160),
+at 0.47 ≤ J2 ≤ 0.56. On a ring the ground state is a translation-invariant superposition of
+
+                                               15
+
+=== PAGE 16 ===
+the two dimer patterns whose interference contributes O(2−N/2 ) to C(r); we therefore also
+compute the dimer partner state (the lowest excited singlet, obtained in DMRG as the lowest
+state orthogonal to the ground state) and use the average of the two correlators, which equals
+the sublattice-averaged correlator of a symmetry-broken state. Near the Lifshitz point the
+DMRG rings N = 48, 64 are also computed on a grid of spacing 10−4 , with χ = 160, and
+for N = 48 also with χ = 240 and 320.
+   Periodic rings for block mutual information. Block mutual information on rings is com-
+                                                             z
+puted with finite DMRG on periodic chains (TeNPy, two-site, Stot conserved), with the
+blocks centered in the matrix-product state and two placements shifted by one site aver-
+aged; their difference enters the error. We use rings of N = 32, 48, 64 at J2 = 0, 0.10–0.22
+(step 0.02), 0.23, J2c and 0.25–0.28 (step 0.01), and in addition N = 80 and 96 at J2c , with
+two or three bond dimensions per ring: χ = 192, 256 for N = 32; 256, 320, 384 for N = 48,
+64; 256, 320 for N = 80; 384, 448 for N = 96. For l = 6 the bond dimension is limited to
+χ = 320 by memory. Geometries are l = 2–6 with d = l/2, l, 2l (x = 4/9, 1/4, 1/9) and, for
+J2 ≥ 0.20, d = 3l (x = 1/16); at J2c we add for every ring the largest possible gap (blocks on
+opposite sides of the ring), which gives the smallest cross ratio a ring allows. On a ring the
+cross ratio is built from chord lengths, x = sin2 (πl/N )/ sin2 [π(l + d)/N ], for which the CFT
+prediction is unchanged. Channel shares are computed for l ≤ 6 at J2c and for l ≤ 4 at the
+other couplings. All values are extrapolated to N → ∞ at fixed l and d; the extrapolation
+and the error budget, which contains the bond dimension, the ring size, the placement and
+the DMRG convergence, are described in Appendix F. Periodic DMRG reproduces exact
+diagonalization of a ring of 16 sites at J2 = 0.26 to 3.5 × 10−14 in the mutual information.
+
+
+
+IV.     RESULTS AND DISCUSSION
+
+
+   Throughout this section, we use J1 = 1, so that J2 denotes the dimensionless ratio J2 /J1 .
+
+
+
+   A.    Correlation lengths and the two correlation channels
+
+
+   Table I and Fig. 3(a) summarize the correlation lengths in the dimerized phase. The
+triplet length ξt is taken from the leading eigenvalue of the ∆S z = ±1 sector of the transfer
+matrix, the dimer (singlet) length from the leading ∆S z = 0 eigenvalue without a partner
+
+                                             16
+
+=== PAGE 17 ===
+in that sector (Sec. II F). The ∆S z = ±1 sector contains the vector modes, spin and vector
+chirality. For J2 ≲ 0.50 its leading mode is the spin mode. For J2 ≥ 0.51 the leading mode
+is a vector-chirality mode in 47 of 48 states at χ = 256; its length differs from that of the
+leading spin mode by −1 to +5%, e.g. 1.406 against 1.376 at J2 = 0.515 and 1.467 against
+1.430 at 0.52. This explains why ξt differs by 2–3% from the weight-based spin length for
+0.515 ≤ J2 ≤ 0.53 (Appendix D); at J2 = 0.495 the symmetry-based identification removes
+an ambiguity between nearly degenerate modes (1.838 instead of 1.625). The extrapolation
+in the transfer-matrix gap matters for J2 ≲ 0.45: at J2 = 0.40 it adds 13% to the largest-χ
+value (ξ = 18.9 ± 1.2), and at J2 = 0.38 we find ξ = 35.6 ± 3.1. Close to and above the MG
+point ξ is short and converged at the largest χ. It has a shallow minimum ξ = 1.35 ± 0.02
+between J2 = 0.502 and 0.511, where the scatter reflects switches between discrete transfer-
+matrix modes, and grows again in the incommensurate regime. The minimum lies about 6%
+below the value ξ ≃ 1.44 obtained as J2 → 21 (Sec. IV B); at J2 = 12 itself the correlations
+beyond one bond vanish because their amplitude, not their decay rate, goes to zero.
+  The singlet (dimer) and triplet correlation lengths agree: for the 80 states of the
+dimerized-phase grid at χ = 256 the median ratio is ξs /ξt = 0.9996, with 10–90% of
+the values within 0.989–1.007; relative to the spin mode alone the median is 0.994 (10–90%:
+0.988–1.001). The largest deviations (0.974 at J2 = 0.38) occur where ξ is long and not
+yet converged in χ. The measured correlators confirm this without the transfer matrix:
+the envelope decay rates of the dimer–dimer correlator and of C(r) over the largest reliable
+distances have a median ratio of 1.02 (10–90%: 0.82–1.21). This is the expected behavior if
+both correlation functions are dominated by two-spinon states: the lowest singlet and triplet
+two-spinon states share the same continuum edge, so the asymptotic decay of spin and dimer
+correlations is set by the same branch point. In the J1 –J2 chain, block mutual information
+therefore reveals no additional asymptotic correlation length beyond the common spin and
+dimer scale; whatever it adds beyond the spin correlator must appear in amplitudes, which
+we analyze in Sec. IV E.
+
+
+
+  B.   Vicinity of the Majumdar–Ghosh point and the disorder point
+
+
+  Exactly at J2 = 12 the iMPS has bond dimension 2 and all correlations beyond the dimer
+vanish. Figure 4 shows the approach to this point from both sides. The spin correlator at
+
+                                            17
+
+=== PAGE 18 ===
+                                                              ξsinglet   1.00                              q/π (decay)                        0.4
+                                                              ξtriplet                                     k * /π (peak of S(k))
+
+
+            20                                                           0.95                                                                 0.2
+
+
+            10                                                           0.90
+ξ (sites)
+
+
+
+
+                                                                                                                                              0.0
+
+
+
+
+                                                                                                                                   S 00(π)
+             5                                                           0.85
+                                                                                                                                             −0.2
+
+
+                                                                         0.80
+             2                                                                                                                               −0.4
+
+                 (a)                                                             (b)                                                                                              (c)
+                                                                         0.75
+                  0.40   0.45   0.50     0.55   0.60   0.65     0.70            0.48   0.50        0.52    0.54            0.56                     0.50   0.51   0.52    0.53    0.54
+                                       J2/J1                                                       J2/J1                                                          J2/J1
+
+
+
+
+FIG. 3. Commensurate–incommensurate crossover in the dimerized phase (infinite chain). Dotted
+lines: MG point (black) and J2L = 0.520622 (red). (a) Triplet (filled) and singlet (open) correlation
+lengths from the weight-based mode labels; the triplet length is extrapolated in the transfer-matrix
+gap. Table I (symmetry-based labels) differs at J2 = 0.495 and by 2–3% for 0.515 ≤ J2 ≤ 0.53.
+(b) Wave vector q/π of the leading complex transfer-matrix pair (circles) and peak position k ∗ /π
+of S(k) (squares); between the dotted lines the decay is incommensurate while S(k) still peaks at
+π. (c) S ′′ (π) [Eq. (17)]; its root defines J2L .
+
+
+distance two vanishes linearly,
+
+                                                                         |C(2)| = 1.169 |J2 − 21 |1.0005 ,                                                                       (18)
+
+over two decades in |J2 − 12 | (5 × 10−5 to 10−2 ), on both sides, and the correlation length is
+continuous: ξ = 1.4455 at J2 − 12 = −5 × 10−5 and ξ = 1.4382 at +5 × 10−5 , identical for
+χ = 128 and 192 (Table II).
+             Real-space structure. Writing δ = J2 − 21 , perturbation theory about the dimer product
+state gives C(r; δ) = δ Φ1 (r) + δ 2 Φ2 (r) + O(δ 3 ), where the first-order profile Φ1 (r) is fixed
+by the excitations of the MG Hamiltonian and is the same on both sides. The even and odd
+parts Ce,o (r) = 21 [C(r; δ) ± C(r; −δ)] isolate the two orders directly in real space, without
+the transfer matrix [Fig. 5]. For eight values 5 × 10−5 ≤ |δ| ≤ 2 × 10−3 , the odd part divided
+by |δ| collapses onto a single curve, within 5% over the first three decades of decay (r ≤ 10);
+its decay length approaches ξ ≃ 1.44 at large r.
+             The ratio |Ce /Co | equals 0.469 |δ| at r = 2 for all δ, as required for a regular expansion,
+and grows with r. At fixed r it is roughly proportional to |δ| (at r = 10, from 0.005 for
+|δ| = 5×10−5 to 0.21 for |δ| = 2×10−3 ), as expected for a second-order correction. The even
+part thus becomes progressively more important in the long-distance tail, but its size there
+
+                                                                                              18
+
+=== PAGE 19 ===
+TABLE I. Correlations in the dimerized phase (infinite chain). ξt : longest triplet (rank-1) corre-
+lation length (∆S z = ±1 sector), extrapolated in the transfer-matrix gap [39]; for J2 ≥ 0.51 it
+belongs to a vector-chirality mode and differs from the spin length by −1 to +5% (Sec. IV A). † :
+unextrapolated χ = 256 values (uncertainty ≈ 0.02 from mode switching for 0.501 ≤ J2 ≤ 0.515).
+ξs /ξt : dimer (singlet) to triplet length ratio at χ = 256, both identified by symmetry. q: wave
+vector of the leading complex pair (π if the leading mode is real). k ∗ : maximum of S(k); S ′′ (π):
+Eq. (17); D = |⟨h0 ⟩ − ⟨h1 ⟩|: dimer order parameter. At J2 = 12 all correlations beyond one bond
+vanish.
+
+J2                  ξt              ξs /ξt          q/π        k ∗ /π         S ′′ (π)         D
+
+0.38           35.6 ± 3.1           0.974            1           1            −233.8          0.421
+0.40           18.9 ± 1.2           0.985            1           1            −70.34          0.507
+0.42          11.08 ± 0.58          0.989            1           1            −26.12          0.579
+0.45           5.64 ± 0.28          0.991            1           1            −7.321          0.663
+0.47           3.65 ± 0.14          1.000            1           1            −3.262          0.705
+0.48          2.733 ± 0.015         1.003            1           1            −2.128          0.722
+0.49          2.119 ± 0.002         1.000            1           1            −1.326          0.737
+0.495            1.838†             1.002            1           1            −1.015          0.744
+0.50                –                 –              –           1            −0.750          0.750
+0.501            1.376†             1.000        0.988           1            −0.702          0.751
+0.505            1.386†             0.997        0.952           1            −0.523          0.756
+0.51             1.360†             1.002        0.922           1            −0.329          0.761
+0.515            1.406†             1.022        0.895           1            −0.161          0.765
+0.52             1.467†             0.999        0.881           1           −0.0166          0.769
+0.525            1.482†             0.999        0.864         0.905          0.109           0.773
+0.53             1.500†             1.000        0.849         0.865          0.218           0.777
+0.54             1.578†             0.994        0.823         0.814          0.396           0.782
+0.55             1.647†             0.992        0.804         0.779          0.533           0.786
+0.60          2.015 ± 0.004         0.996        0.733         0.688          0.891           0.788
+0.65           2.47 ± 0.04          1.000        0.687         0.645          1.040           0.769
+0.70           3.15 ± 0.09          0.989        0.654         0.619          1.147           0.735
+
+
+
+                                               19
+
+=== PAGE 20 ===
+TABLE II. Vicinity of the MG point. Onset bracket of the incommensurate decay and ξ at the
+two grid points closest to 21 (J2 − 12 = ∓5 × 10−5 ). The range of bond dimensions actually used
+is set by the Schmidt spectrum of the nearly product state (cutoff 10−14 ; unchanged for cutoffs
+10−10 –10−14 ). The χ = 64 value below 12 is affected by a mode switch.
+                                                                          −                  +
+χ                  onset bracket                 χused                ξ( 21 )            ξ( 12 )
+
+64                (0.5003, 0.5005]              24–64                (1.3368)            1.4382
+128               (0.5003, 0.5005]              24–75                 1.4454             1.4382
+192               (0.5003, 0.5005]              24–75                 1.4455             1.4382
+
+
+
+
+depends strongly on |δ|: at r = 29 it is 6% of the odd part for |δ| = 5×10−5 and close to unity
+for |δ| ≥ 10−3 . The correlators on opposite sides of the MG point therefore develop different
+long-distance profiles, without a common, sharply defined crossover distance. Since their
+first-order profiles differ only by an overall sign, the asymmetry beyond this sign reversal
+arises at second order in δ and becomes most apparent in the long-distance tail. This
+behavior is consistent with the onset of incommensurate decay identified independently by
+the transfer-matrix analysis below.
+
+     Transfer-matrix onset. The complex pair takes over the leading modulus, i.e. the decay
+becomes incommensurate, between J2 = 0.5003 and 0.5005 for all three bond dimensions,
+and stays leading for all larger J2 . The disorder point thus coincides with the MG point
+to within 5 × 10−4 , in agreement with earlier work [5, 16]. Near 12 the state is close to a
+product state, and the bond dimension actually used (24–64 for χ = 64, 24–75 for χ ≥ 128)
+is set by its Schmidt spectrum rather than by the nominal χ. Varying the singular-value
+cutoff between 10−10 and 10−14 changes neither the bond dimension used nor ξt by more
+than 10−3 , so the values near 12 are converged. Above the onset π − q grows continuously,
+but its onset law cannot be determined with the present method: the finite transfer-matrix
+spectrum discretizes a two-spinon continuum with few modes, and the leading mode switches
+between discrete members of this continuum, producing a jump of π −q near J2 − 12 ≃ 0.0018
+(Appendix D). More fundamentally, close to 12 the modulation wavelength π/(π − q) exceeds
+102 sites while ξ ≃ 1.4, so the correlation functions carry no measurable information about
+q; only their analytic structure does.
+
+                                              20
+
+=== PAGE 21 ===
+           1.8
+                                                             χ = 64          below 12                   10−2   (b)
+                                                             χ = 128         above 12
+           1.7                                               χ = 192
+
+
+
+           1.6
+
+
+
+
+                                                                                               |C(2)|
+                                                                                                        10−3
+           1.5
+ξ
+
+
+
+
+           1.4
+
+                                                                                                                                                     below 12
+           1.3                                                                                          10−4                                         above 12
+                                                                                   (a)                                                               Eq. (18), exponent 1.0005
+
+                        −3         −4                  −4              −3               −2                                 −4                   −3
+                  −10        −10        0         10             10                10                                 10                   10                            10−2
+                                            J2 − 12                                                                                  |J2 − 12 |
+
+
+
+
+FIG. 4. Vicinity of the MG point; triangles down (up): J2 < 12 (> 12 ). (a) Leading triplet correlation
+length versus J2 − 21 (symmetric log axis) for χ = 192 (filled) and 64, 128 (open); ξ is continuous at
+1                                           1            −3 are mode switches. (b) |C(2)| versus
+2 (≃ 1.44). Outliers and the spread at J2 − 2 ≤ −1.5 × 10
+
+|J2 − 12 | (χ = 192); line: Eq. (18).
+
+
+
+
+             100      (a)                                                                                   100                                                  χ = 192
+
+                                                                                                          10−2
+           10−1
+                                                                                                          10−4
+                                                                                               |Co|/|δ|
+ |Ce/Co|
+
+
+
+
+           10−2                                                                                           10−6
+
+                                                                                                          10−8
+           10−3
+                                                        −5                           −4
+                                        |δ| = 5 × 10                  |δ| = 5 × 10
+                                        |δ| = 10−4                    |δ| = 7 × 10−4
+                                                                                                          10−10
+                 −4
+           10                           |δ| = 2 × 10−4                |δ| = 10−3
+                                                                                                          10−12
+                                        |δ| = 3 × 10    −4
+                                                                      |δ| = 2 × 10−3                                  (b)
+
+                              10                 20                    30                                         0             10   20              30          40
+                                                 r                                                                                         r
+
+
+
+FIG. 5. Real-space structure around the MG point (χ = 192), δ = J2 − 12 , with the even and
+odd parts Ce,o (r) = 12 [C(r; δ) ± C(r; −δ)] of the spin correlator. (a) |Ce /Co | versus distance. (b)
+|Co |/|δ|, which to first order in δ is the correlation profile |Φ1 (r)|; the curves for all δ agree within
+5% up to r = 10 and separate gradually at larger r.
+
+
+
+
+                                                                                          21
+
+=== PAGE 22 ===
+   C.   The Lifshitz point
+
+
+   The curvature S ′′ (π) is a smooth function of J2 [Fig. 3(c)] with a simple root. On a
+grid of spacing 10−4 we find J2L = 0.5206218 (χ = 64) and 0.5206226 (χ = 128); linear
+and quadratic interpolation of the root agree to 10−6 . We combine this bond-dimension
+and interpolation uncertainty with the largest deviation of the independent finite-size routes
+discussed below,
+
+  J2L = 0.520622 ± 0.000001 (χ, interpolation) ± 0.000002 (finite size) = 0.520622(2). (19)
+
+The root does not depend on whether S(k) is built from the sublattice-averaged correlator
+or from correlations centered on one site. Consistently, k ∗ leaves π between J2 = 0.52 and
+0.525 (Table I).
+   Equation (19) agrees with the value 0.52063(6) obtained by Bursill et al. [16] with infinite-
+system DMRG and essentially the same criterion, the vanishing second derivative of the
+Fourier-transformed correlator at π; the same value is tabulated in Ref. [22]. Some later
+works quote 0.52036(6) with reference to Ref. [16]; this appears to be a transposition of
+the last two digits. Our calculation thus independently confirms the original estimate with
+a smaller uncertainty, using translation-invariant states. Table III and Fig. 6 show how
+finite-size estimates approach it.
+   Open chains. The bulk correlator of the two central sites reproduces Eq. (19) to 10−6
+for N ≥ 80. The full-chain structure factor contains boundary contributions, and its root
+moves as
+                                                     0.1163 0.515
+                             J2L (N ) = 0.520621 +         +      ,                        (20)
+                                                       N     N2
+obtained by solving for the three coefficients with N = 80, 160, 320 (no degree of freedom
+remains); it predicts 0.523850 for N = 40, compared with the computed 0.523863. Two-size
+extrapolations linear in 1/N converge slowly: 0.52045 from N = 40 and 80, 0.52058 from 80
+and 160.
+   Periodic rings. On a ring the ground state is a translation-invariant superposition of the
+two dimer patterns. For N = 48 and 64 (DMRG, χ = 160, grid spacing 10−4 ) the root of
+the ring version of S ′′ (π) is 0.520628 and 0.520629 from the ground state alone and 0.520636
+for both sizes from the dimer-pair average. The offset of 0.5–1.3 × 10−5 from Eq. (19), the
+same for both ring sizes, is a truncation effect, not a finite-size effect: for N = 48 the root
+
+                                             22
+
+=== PAGE 23 ===
+TABLE III. Lifshitz point. Infinite chain (iDMRG, root of S ′′ (π)); open chains (finite DMRG,
+χ = 64) with the full-chain structure factor or the bulk correlator; periodic rings (DMRG, grid
+spacing 10−4 ) with the ring version of S ′′ (π), from the ground state (gs) or the dimer-pair average
+(pair).
+
+System                                    definition                                    J2L
+
+infinite, χ = 64, 128                     S ′′ (π), Eq. (17)                   0.5206218, 0.5206226
+open, N = 80–320                          bulk                                       0.520622
+open, N = 40, 80, 160, 320                full chain                  0.523863, 0.522156, 0.521368, 0.520990
+open, N → ∞                               full chain, Eq. (20)                       0.520621
+open, N = 40, 80 / 80, 160                full chain, linear in 1/N             0.52045 / 0.52058
+ring, N = 48, 64, χ = 160                 ring S ′′ (π), gs / pair    0.520628, 0.520629 / 0.520636, 0.520636
+ring, N = 48, χ = 240                     ring S ′′ (π), gs / pair             0.520623 / 0.520624
+ring, N = 48, χ = 320                     ring S ′′ (π), gs / pair             0.520621 / 0.520622
+earlier work, infinite-system DMRG [16] second derivative at π                      0.52063(6)
+
+
+
+moves to within 1.9 × 10−6 of Eq. (19) at χ = 240 and within 1.5 × 10−6 at χ = 320, for both
+definitions, with a change of sign between the two bond dimensions. Correspondingly, the
+ring correlator at 6 ≤ r ≤ 16 differs from the infinite-chain correlator by up to 2.6 × 10−7 at
+χ = 160 but by less than 3.6 × 10−8 at χ = 240 and 320. (On a coarser grid, ∆J2 = 0.0025,
+linear interpolation had shifted the roots by a further 3–4 × 10−5 .) The discrete curvature
+of S(k) at π converges more slowly (0.52154, 0.52106, 0.52088 for N = 32, 48, 64; 0.52066
+extrapolated). Small rings behave very differently: for N ≤ 16 the ground state alone
+gives 0.500–0.501, because the interference between the two dimer patterns dominates the
+small correlations near 12 , and extrapolations of the dimer-pair average from N ≤ 24 scatter
+between 0.5175 and 0.5211 depending on the definition and the assumed form.
+   Three regimes. Taken together, the dimerized phase between J2c and 0.7 contains three
+regimes for the short-range order: (i) J2c < J2 < 21 , commensurate decay and S(k) peaked
+at π; (ii) 12 < J2 < 0.520622, incommensurate decay but S(k) still peaked at π; (iii) J2 >
+0.520622, incommensurate decay and a split peak. In regime (ii) the answer to “is the
+state commensurate?” depends on the probe: real-space quantities, including the mutual
+information, already see the incommensurate wave vector, whereas the structure factor does
+
+                                                 23
+
+=== PAGE 24 ===
+            0.5240
+                      (a)                                                                                    (b)         discrete curvature              dimer-pair average
+                                                                                                                         ring S 00(π)                    infinite chain, 0.520622(2)
+                            full-chain S(k)
+            0.5235                                                                                    0.54               ground state                    Bursill et al., 0.52063(6)
+                            fit a + b/N + c/N 2
+                            bulk correlator
+            0.5230          infinite chain, 0.520622(2)                                                            DMRG ED
+                            Bursill et al., 0.52063(6)                                                0.53
+            0.5225
+J2L(N)/J1
+
+
+
+
+                                                                                          J2L(N)/J1
+            0.5220                                                                                    0.52
+                                                      0.52066                                                                                                                N = 48
+                                                                                                                                                         10
+
+
+
+
+                                                                                                                                              106 ΔJ2L
+            0.5215                                    0.52062
+                                                      0.52058                                         0.51                                                0
+            0.5210                                          0.00   0.01    0.02                                                                               160     240       320
+                                                                                                                                                                       χ
+
+            0.5205                                                                                    0.50
+                0.000         0.005           0.010       0.015    0.020     0.025                      0.000 0.001 0.002 0.003 0.004 0.005 0.006 0.007
+                                                      1/N                                                                                1/N 2
+
+
+
+
+FIG. 6. Finite-size estimates of the Lifshitz point. (a) Open chains versus 1/N : full-chain structure
+factor (circles) with Eq. (20) and bulk correlator (open squares); inset: magnification of the region
+of the bulk values. (b) Periodic rings versus 1/N 2 : ED (N ≤ 24) and DMRG (N = 32–64, χ = 160,
+grid spacing 0.0025); circles, discrete curvature; squares, ring S ′′ (π); open symbols and dashed
+lines, ground state only; filled symbols and solid lines, dimer-pair average. Inset: ring S ′′ (π) root
+at N = 48 (grid spacing 10−4 ) minus the infinite-chain root, versus χ. Black line: Eq. (19); gray
+band: value 0.52063(6) of Ref. [16].
+
+
+not.
+
+
+        D.           Mutual information in the dimerized phase
+
+
+        For all states the closed form (4) agrees with the directly computed two-site mutual
+information to machine precision (10−15 in all tests). In the incommensurate regime I(r) =
+f (C(r)) has nodes wherever C(r) changes sign, with spacing π/q, i.e. wave vector 2q.
+        Figure 7(a,b) shows Il (d) for l = 1, 2, 3 at a commensurate (J2 = 0.45) and an incommen-
+surate (J2 = 0.56) point. All block sizes decay with the same exponential rate, 2/ξ. The
+local decay rate approaches this value only slowly, which indicates power-law prefactors.
+Fits of such prefactors depend on the fit window even for the two-site quantity, for which
+I = f (C) holds exactly, so we do not quote exponents.
+        To quantify the incommensurate modulation, we remove the exponential envelope,
+ln Il (d) + 2d/ξ, subtract a linear trend, and use the root-mean-square residual as a measure
+of the modulation depth. Relative to l = 1 we find, over the 36 values J2 ≥ 0.52 (median and
+
+                                                                                     24
+
+=== PAGE 25 ===
+                                  J2 = 0.45                                                           J2 = 0.56
+             10−1                                                           10−1
+                                                         l=1                                                                   l=1
+                                                         l=2                                                                   l=2
+                                                                                                                                                              (c)
+             10−2                                        l=3                                                                   l=3                      2.0
+                                                                                 −3
+                                                                            10
+             10−3
+
+
+
+
+                                                                                                                                     modulation depth
+                                                                            10−5
+             10−4
+I(A1 : A2)
+
+
+
+
+                                                               I(A1 : A2)
+                                                                                                                                                                                           l=1
+                                                                                                                                                        1.0                                l=2
+                                                                            10−7                                                                                                           l=3
+             10−5
+
+             10−6                                                           10−9
+                                                                                                                                                        0.6
+
+             10−7                                                           10   −11
+
+                    (a)                                                                (b)                                                              0.4
+             10−8
+                          3   6   9       12   15   18                                   2   4   6    8   10   12   14   16   18                          0.50      0.55   0.60     0.65   0.70
+                                      d                                                                   d                                                                 J2/J1
+
+
+
+
+FIG. 7. Block mutual information in the dimerized phase (χ = 192, averaged over the two sublat-
+tices). (a) Il (d) at J2 = 0.45 (commensurate) and (b) at J2 = 0.56 (incommensurate) for l = 1, 2, 3;
+values below 10−12 are numerical noise and omitted. (c) Modulation depth of ln Il (d) after removal
+of the exponential envelope, versus J2 ; the red dotted line marks J2L .
+
+
+interquartile range), mod(l = 2)/mod(l = 1) = 0.44 [0.34, 0.53] and mod(l = 3)/mod(l =
+1) = 0.28 [0.25, 0.34] [Fig. 7(c)]. A block of l sites sums correlations over l2 site pairs whose
+phases q(j − i) differ, so the nodes of individual cos2 terms are partially filled in. Block
+mutual information is therefore a much smoother probe of the incommensurate regime than
+two-site quantities, whose nodes make decay-length fits ill-conditioned.
+
+
+
+              E.          What block mutual information adds: SU(2) channels
+
+
+              Table IV and Fig. 8 give the share of block mutual information carried by the scalar
+channel for d ≤ 16 [Eq. (6)], with a systematic uncertainty from varying the acceptance
+threshold of the second-order expansion between 5% and 15% and the range of distances.
+The rank-2 channel carries at most 7 × 10−3 and the rank-3 channel (l = 3) at most 10−5 of
+the mutual information at any valid point, so block mutual information consists of spin and
+scalar contributions only; components with different ranks on the two blocks, forbidden by
+SU(2) symmetry, have a relative weight below 4 × 10−4 .
+              Composition of the scalar channel. For l = 2 the scalar channel contains only bond-
+energy correlations by construction. For l = 3, the chirality part carries at most 2.4 × 10−4
+of the mutual information for J2 ≤ 0.45, i.e. less than 0.1% of the scalar channel, and the
+interference between bond energies and chirality is below 0.5% (below 2% at J2 = 0.48–0.49)
+[Fig. 16]. For the blocks studied here, the SU(2)-scalar channel is therefore dominated by
+
+                                                                                                     25
+
+=== PAGE 26 ===
+bond-energy correlations wherever its contribution is appreciable; we refer to it below as the
+dimer channel. Beyond the disorder point the chirality part grows to 4–20% of the scalar
+channel, which is then small, with a maximum of 2.7% of the total mutual information just
+above 12 . A natural reading is that the incommensurate, spiral-like short-range correlations
+produce local chirality correlations; we have not analyzed this further.
+   Dependence on distance. In the commensurate dimerized regime the dimer share de-
+pends on the distance between the blocks over several correlation lengths, and for l = 2 also
+on the position of the blocks relative to the dimer pattern (Table V, Fig. 9). At J2 = 0.38
+(ξ ≈ 36) the share at the largest distances computed, d ≈ 170–190, is 0.867 when both
+blocks of l = 2 cover strong bonds, 0.795 for one strong and one weak bond, and 0.661 for
+two weak bonds; for l = 3 the position matters little (0.795–0.801). At J2 = 0.40 (ξ ≈ 19)
+the corresponding values at d ≈ 90–110 are 0.801, 0.687 and 0.466 (l = 2) and 0.70–0.71
+(l = 3); at J2 = 0.45 (ξ ≈ 5.6) and d ≈ 32–40 they are 0.630, 0.394, 0.124 and 0.47–0.49.
+The values for χ = 192 and 256 agree within 1.5 × 10−3 , and the share is still increasing
+at the largest distances computed, so these numbers are lower bounds for the long-distance
+shares. At χ = 128 the share passes through a maximum at d ≈ 140 and then decreases;
+this decrease is absent at χ = 192 and 256 and is therefore a finite-χ effect, consistent with
+the stronger finite-χ splitting of singlet and triplet lengths at small χ. Since spin and dimer
+correlations share the same exponential decay, we attribute the rise to different power-law
+prefactors of the two channels. Closer to the transition, at J2 = 0.32–0.36, the share ex-
+ceeds 0.78 at d = 60 and is still rising. Short-distance values (d ≤ 16) underestimate the
+long-distance share in this regime.
+   Dependence on J2 . At fixed short distance (d ≤ 16) the dimer share is small in the
+gapless phase (1–2% at J2 = 0, 4–6% at 0.12), reaches 22–24% at J2c , exceeds one half for
+0.30 ≲ J2 ≲ 0.40, decreases towards the MG point and falls to a few percent beyond the
+disorder point. In the incommensurate regime the shares fluctuate with d because of the
+nodes of the modulation, and only their average is meaningful. Block mutual information
+thus contains no additional asymptotic correlation length (Sec. IV A), but in the commen-
+surate dimerized phase up to J2 = 0.40 bond-energy correlations, which the spin correlator
+does not contain, account for most of it at long distances. The dimer share decreases al-
+ready within the commensurate regime and reaches a few percent between the disorder and
+Lifshitz points, so the onset of incommensurate decay is accompanied by a change in an
+
+                                             26
+
+=== PAGE 27 ===
+amplitude, not only in a wave vector.
+   The critical point. At the SU(2)1 fixed point the three components of the staggered
+magnetization and the dimerization are the four components of a single primary field of
+scaling dimension 21 , which are rotated into each other by the SO(4) symmetry of the fixed
+point [4]. Their equal contributions to the leading small-x term of the mutual information
+[Eq. (13)] imply a scalar share 1/4 for large blocks at small x. Table VI lists the scalar share
+at J2c on periodic rings, extrapolated to N → ∞, for x = 4/9, 1/4, 1/9 and 1/16, and Fig. 10
+shows it. At fixed l the share increases as x decreases. A linear extrapolation in x through
+x = 1/16 and 1/9 gives 0.2504(1), 0.2487(3), 0.2494(5) and 0.2497(36) for l = 3–6, and the
+quadratic through 1/16, 1/9 and 1/4 agrees within 0.0025 (l = 3) and 0.0004 (l ≥ 4). A
+second, independent route avoids the extrapolation in N . In a CFT the share on a ring
+depends on N and d only through the chord cross ratio, and blocks on opposite sides of the
+largest rings reach x = 0.017 (l = 4), 0.027 (l = 5) and 0.054 (l = 6), where the share is
+0.2470, 0.2464 and 0.2455. For l ≥ 4 the values of all rings and distances fall on one curve
+as a function of the chord cross ratio (root-mean-square deviation 0.9–4.6 × 10−4 from a
+quadratic in x for x ≤ 0.3), which extrapolates to 0.2479, 0.2483 and 0.2490 for l = 4, 5 and
+6. For l = 2 and 3 the collapse is poorer (deviation 1.4–1.7 × 10−3 ) and the share at l = 2
+stays near 0.23. Both routes thus give a share within 0.0021 of 1/4 at small x for l ≥ 4,
+with the deviation decreasing with l. At J2 = 0, in contrast, the scalar share of the infinite
+chain at d = 6l is only 0.014–0.031 for l = 2–6 and grows slowly with l, consistent with the
+different multiplicative logarithmic corrections that the marginal coupling produces in the
+spin and dimer channels [4], which suppress the dimer channel as long as g > 0. How the
+share changes at first order in the coupling is discussed in Sec. IV F.
+
+
+
+   F.   Gapless side and KT point: block mutual information versus CFT
+
+
+   Tables VII and VIII list the ratio R = I/ICFT on periodic rings, extrapolated to N → ∞,
+for x = 1/4, 1/9 and 1/16, l = 3–6, and Fig. 11(a) shows it versus l. The errors are bounds
+that contain the bond dimension, the ring size, the placement of the blocks and the DMRG
+convergence (Appendix F); they are correlated between neighboring couplings and block
+lengths, and χ2 values computed with them are used only to reject fit forms. For small
+J2 the mutual information exceeds the CFT value at all accessible l; R = 1 is crossed at
+
+                                             27
+
+=== PAGE 28 ===
+TABLE IV. Scalar (bond-energy, dimer) share f0 of block mutual information for l = 2 and 3 (χ =
+128) at the largest distances d ≤ 16 where the second-order decomposition is valid; uncertainties
+from the acceptance threshold (5–15%) and the distance window. The spin channel carries 1 − f0 .
+Last column: chirality-to-scalar ratio for l = 3. For J2 ≲ 0.45, f0 still grows with d (Table V).
+
+J2                    f0 (l = 2)                  f0 (l = 3)                chirality / scalar (l = 3)
+
+0.00                0.012 ± 0.000               0.020 ± 0.001                        < 0.1%
+0.12                0.043 ± 0.001               0.058 ± 0.001                        < 0.1%
+J2c                 0.217 ± 0.002               0.236 ± 0.001                        < 0.1%
+0.30                0.518 ± 0.009               0.519 ± 0.004                        < 0.1%
+0.38                0.581 ± 0.038               0.603 ± 0.010                        < 0.1%
+0.40                0.515 ± 0.046               0.556 ± 0.016                        < 0.1%
+0.45                0.353 ± 0.022               0.445 ± 0.012                        < 0.1%
+0.48                0.286 ± 0.042               0.418 ± 0.022                         0.3%
+0.49                0.219 ± 0.105               0.441 ± 0.028                         0.7%
+0.505               0.152 ± 0.023               0.210 ± 0.047                         13%
+0.51                0.089 ± 0.002               0.071 ± 0.003                         13%
+0.52                0.057 ± 0.016               0.106 ± 0.022                          9%
+0.53                0.027 ± 0.004               0.117 ± 0.036                         20%
+0.56                0.054 ± 0.010               0.059 ± 0.020                         12%
+0.60                0.029 ± 0.021               0.077 ± 0.017                         10%
+0.65                0.026 ± 0.006               0.042 ± 0.012                          5%
+0.70                0.024 ± 0.006               0.027 ± 0.003                          4%
+
+
+
+
+a coupling that increases with l (Table X). Closer to J2c , R < 1 at these block sizes and
+approaches 1 with increasing l. Above J2c the rings remain free of dimerization (the two
+placements of the blocks, shifted by one site, differ by at most 8 × 10−5 in the extrapolated
+R), so that J2 > J2c can be used quantitatively. At fixed l and x, R has a minimum above
+J2c that moves towards J2c as l grows: for x = 1/4 it lies at J2 = 0.27, 0.26, 0.25, 0.25 for
+l = 3–6, and for x = 1/9 at 0.25 for l = 3, 4 and at the grid point J2c for l = 5, 6. The
+origin of this behavior is the structure of the expansion in the coupling discussed below.
+
+                                                28
+
+=== PAGE 29 ===
+TABLE V. Distance dependence of the dimer share f0 in the commensurate dimerized regime
+(χ = 256). d = 20, 60: sublattice average (l = 2 / l = 3). Largest d: share at the largest distance
+computed (χ = 192 agrees within 1.5 × 10−3 ), for l = 2 by block position (strong–strong / strong–
+weak / weak–weak bonds), for l = 3 the range over positions. In all cases f0 is still increasing at
+the largest distance.
+
+J2      ξ       d = 20         d = 60                largest d, l = 2            largest d, l = 3
+
+0.32    –   0.680 / 0.667 0.808 / 0.800                     –                           –
+0.34    –   0.704 / 0.695 0.822 / 0.819                     –                           –
+0.36    –   0.672 / 0.676 0.781 / 0.789                     –                           –
+0.38 35.6 0.609 / 0.634 0.705 / 0.737 0.867 / 0.795 / 0.661 (d = 170–190) 0.795–0.801 (d = 190)
+0.40 18.9 0.533 / 0.583 0.610 / 0.670 0.801 / 0.687 / 0.466 (d = 90–101)      0.702–0.709 (d = 110)
+0.45 5.6 0.366 / 0.458           –         0.630 / 0.394 / 0.124 (d = 32–38) 0.466–0.491 (d = 38–40)
+
+
+
+TABLE VI. Scalar share at the Kosterlitz–Thouless point on periodic rings, extrapolated to N → ∞,
+for blocks of l sites at four cross ratios. x → 0: linear extrapolation through x = 1/16 and 1/9;
+chord: extrapolation to x = 0 of a quadratic fit to all rings and distances against the chord cross
+ratio (x ≤ 0.3, no extrapolation in N ). Errors in brackets: bounds from Appendix F.
+
+l        x = 4/9           x = 1/4         x = 1/9         x = 1/16        x→0         chord, x → 0
+
+2      0.144019(20)      0.201137(22)   0.220806(23)     0.225436(34)   0.231388(83)        0.2282
+3           –            0.222672(22)   0.234280(34)     0.241320(53)   0.25037(13)         0.2466
+4      0.209885(21)      0.229344(30)   0.240579(48)      0.24413(11)   0.24870(25)         0.2479
+5           –            0.229610(38)   0.240010(92)      0.24410(20)   0.24935(48)         0.2483
+6      0.212694(53)      0.230692(91)     0.24157(53)     0.2451(15)     0.2497(36)         0.2490
+
+
+
+     At the KT point: power law and logarithmic term. Table IX collects fits of 1 − R(l)
+at J2c for l = 3–6 with seven forms that combine an l−2 or l−p term, an even–odd term
+and a logarithm B/ ln l. A form is called acceptable if its χ2 probability exceeds 1%. Only
+the two most rigid forms are rejected, at x = 1/4 and for Q3 also at 1/9. The acceptable
+forms with a free exponent give p = 1.957–2.028 (x = 1/4), 1.996–2.068 (x = 1/9) and
+2.012–2.066 (x = 1/16). The forms with a logarithm give amplitudes that are individually
+
+                                                  29
+
+=== PAGE 30 ===
+                                                                                                                                                                                                                  l=2
+                                                                                 0.6                                                                                                                              l=3
+
+
+                                                                                 0.5
+
+
+
+
+                                                      scalar share f0 (d ≤ 16)
+                                                                                 0.4
+
+
+                                                                                 0.3
+
+
+                                                                                 0.2
+
+
+                                                                                 0.1
+
+
+                                                                                 0.0
+                                                                                           0.0         0.1           0.2            0.3                                       0.4     0.5        0.6              0.7
+                                                                                                                                                                     J2/J1
+
+
+
+
+FIG. 8. Share of block mutual information carried by the scalar (bond-energy, dimer) channel versus
+J2 for l = 2 and 3 at d ≤ 16 (χ = 128). Error bars: systematic uncertainty from the acceptance
+threshold of the second-order expansion (5–15%) and the distance window. Dotted lines mark J2c
+(blue), the MG point (black) and J2L (red).
+
+                                      0.9
+                                                                                                                                                                           0.80
+bond-energy share, l = 2, J2 = 0.38
+
+
+
+
+                                                                                                                                     bond-energy share, l = 3, J2 = 0.38
+
+
+
+
+                                      0.8
+                                                                                                                                                                           0.75
+                                      0.7
+                                                                                                                                                                           0.70
+                                      0.6
+
+                                      0.5                                                                                                                                  0.65
+
+                                      0.4                                                                                                                                  0.60
+
+                                      0.3                                                                                                                                  0.55
+                                                 (0,0), χ = 128                             (0,0), χ = 192         (0,0), χ = 256                                                                (0,0), χ = 128         (0,0), χ = 192         (0,0), χ = 256
+                                                 (0,1), χ = 128                             (0,1), χ = 192         (0,1), χ = 256                                                                (0,1), χ = 128         (0,1), χ = 192         (0,1), χ = 256
+                                      0.2
+                                                 (1,1), χ = 128                             (1,1), χ = 192         (1,1), χ = 256                                          0.50                  (1,1), χ = 128         (1,1), χ = 192         (1,1), χ = 256
+
+
+                                            0   50                                 100                       150                                                                  0         50                    100                    150               200
+                                                                                       d                                                                                                                           d
+
+
+
+
+FIG. 9. Bond-energy (dimer) share versus d at J2 = 0.38 for l = 2 (left) and 3 (right); χ = 128
+(dotted), 192 (dashed), 256 (solid). (s1 , s2 ): sublattices of the first sites of the two blocks [(0, 0):
+both l = 2 blocks on strong bonds; (1, 1): both on weak bonds]. The large-d decrease at χ = 128
+is absent for χ ≥ 192.
+
+
+significant at x = 1/4 but of opposite sign, B = +0.0027(3) and −0.0017(3); the amplitude
+is thus determined by the choice of form, not by the data, and we quote bounds. Taking the
+largest |B| + 2σ over the forms with a logarithm gives |B| ≤ 0.0033, 0.0060 and 0.0099 for
+
+                                                                                                                                    30
+
+=== PAGE 31 ===
+                         0.25                                                            (a)                                                                                       (b)
+                                                                                                                          0.24
+                         0.24
+
+                         0.23
+
+
+
+
+                                                                                                 scalar share f0, N → ∞
+scalar share f0 at J2c
+
+
+
+
+                                                                                                                          0.22
+
+                         0.22
+                                                                                                                          0.20
+                         0.21
+
+                         0.20                                                                                                          1/4
+                                                                                                                          0.18
+                                                                                                                                       linear to x = 0
+                                                                                                                                       l=2
+                         0.19
+                                                                                                                                       l=3
+                                                                                                                          0.16         l=4
+                                       l=2          l=5       N = 32   N = 80
+                         0.18          l=3          l=6       N = 48   N = 96                                                          l=5
+                                       l=4          1/4       N = 64                                                                   l=6
+                         0.17                                                                                             0.14
+                                0.00         0.05         0.10    0.15     0.20   0.25   0.30                                    0.0           0.1        0.2          0.3   0.4
+                                                            chord cross ratio x                                                                          cross ratio x
+
+
+
+
+FIG. 10. Scalar share at the KT point on periodic rings. (a) All rings and distances versus the
+chord cross ratio (x ≤ 0.32, largest χ per ring; color: l, symbol: N ), with quadratic fits for x ≤ 0.3
+extended to x = 0. (b) N → ∞ values at fixed geometry versus x; dashed: linear extrapolation
+through x = 1/16 and 1/9.
+
+
+
+
+x = 1/4, 1/9 and 1/16. At J2 = 0 the same forms give B = −0.260 and −0.264 (x = 1/4)
+and −0.370 and −0.372 (x = 1/9); there the forms with a fixed l−2 term and no logarithm
+(P, Q3, Qq) are rejected (χ2 ≥ 7 × 103 ) and a free power law gives p ≃ 0.31–0.37. The
+logarithmic amplitude at J2c is therefore suppressed by a factor of at least 79 (x = 1/4) and
+62 (x = 1/9) relative to the Heisenberg chain, as expected from the vanishing of the marginal
+coupling. With the rings up to N = 64 only, the exponents are 1.975–2.032, 2.022–2.077 and
+2.053–2.086 and the suppression factors 75 and 42. The even–odd difference of l2 (1 − R),
+0.885, 1.021, 0.905, 1.012 for l = 3–6 at x = 1/4, reflects the parity corrections of the von
+Neumann quantity [31–33]. The Rényi-2 mutual information, in contrast, is dominated by
+strong parity oscillations at these block sizes (Appendix I).
+
+                         The crossing point. For J2 < J2c the approach to the CFT value is much slower: at
+J2 = 0, R(x = 1/4) = 1.164, 1.137, 1.136, 1.121 for l = 3–6. The value of J2 at which
+R = 1 for a given l (Table X, Fig. 11(c)) drifts upwards with l: from 0.132 to 0.175 for
+x = 1/4 and from 0.151 to 0.192 for x = 1/9 as l grows from 3 to 6. Since the l−2 correction
+vanishes faster than the marginal correction, the crossing point should converge to J2c ; with
+four block sizes we can only state that it moves monotonically towards J2c .
+
+                                                                                            31
+
+=== PAGE 32 ===
+TABLE VII. Ratio R = Il /ICFT on periodic rings, extrapolated to N → ∞ at fixed geometry
+[Eqs. (7), (9)]. Errors in brackets, in units of the last digits: bounds from bond dimension, ring
+size, placement and DMRG convergence (Appendix F). Rings: N = 32, 48, 64, and at J2c in
+addition N = 80, 96. Values for x = 1/16 in Table VIII.
+
+                       x = 1/4 (d = l)                                x = 1/9 (d = 2l)
+
+J2        l=3         l=4          l=5         l=6         l=3         l=4        l=5        l=6
+
+0      1.16402(12) 1.13727(20) 1.13573(33) 1.12052(87) 1.22282(41) 1.19906(63) 1.18928(82) 1.1724(26)
+
+0.10 1.03761(15) 1.03974(18) 1.05243(22) 1.04945(60) 1.07117(43) 1.07751(48) 1.08601(59) 1.0822(17)
+
+0.12 1.01385(14) 1.02128(17) 1.03649(15) 1.03567(62) 1.04224(43) 1.05369(47) 1.06538(47) 1.0639(16)
+
+0.14 0.99095(12) 1.00341(13) 1.02102(14) 1.02217(57) 1.01420(44) 1.03025(44) 1.04495(42) 1.0455(14)
+
+0.16 0.969143(67) 0.98640(11) 1.00623(13) 1.00917(48) 0.98744(42) 1.00762(40) 1.02495(47) 1.0273(11)
+
+0.18 0.948776(70) 0.97056(12) 0.99249(15) 0.99695(38) 0.96253(38) 0.98638(37) 1.00610(69) 1.00989(96)
+
+0.20 0.930333(48) 0.956409(98) 0.98029(17) 0.98618(57) 0.94025(20) 0.96735(43) 0.98915(58) 0.9944(18)
+
+0.22 0.914504(61) 0.94471(14) 0.97043(21) 0.97755(55) 0.92201(27) 0.95188(45) 0.97558(56) 0.9819(18)
+
+0.23 0.907865(57) 0.94012(13) 0.96675(20) 0.97447(56) 0.91499(24) 0.94621(44) 0.97083(58) 0.9775(17)
+
+J2c 0.901675(37) 0.936186(66) 0.963806(88) 0.9719(11) 0.909165(96) 0.94172(13) 0.96724(30) 0.9735(34)
+
+0.25 0.897978(62) 0.93448(16) 0.96306(26) 0.97187(50) 0.90701(34) 0.94105(59) 0.96753(79) 0.9748(13)
+
+0.26 0.895194(45) 0.93401(13) 0.96370(25) 0.97317(52) 0.90709(29) 0.94283(66) 0.97047(93) 0.9781(11)
+
+0.27 0.894280(44) 0.93566(12) 0.96665(22) 0.97696(42) 0.91090(24) 0.94879(60) 0.97795(91) 0.98639(65)
+
+0.28 0.895655(59) 0.93999(14) 0.97255(23) 0.98387(51) 0.91956(27) 0.96014(54) 0.99121(86) 1.0008(10)
+
+
+
+
+     The marginal coupling measured by level spectroscopy. Figure 14 and Table XV (Ap-
+pendix H) give g(N ) from Eq. (11). Its zero gives J2c (N ) = 0.24345, 0.24244, 0.24196,
+0.24171 for N = 12–24, converging to 0.241167 [13]. Plotted as 1/g versus ln N , the data
+for different J2 form parallel lines: the fitted slope is b = 0.99 at J2 = 0 and b = 0.99–1.09
+for all J2 ≤ 0.12, with median 1.026, as required for a single marginal coupling [Eq. (10)].
+In the normalization ∆t = 12 − g4 , ∆s = 12 + 3g
+                                               4
+                                                 used here, the logarithmic corrections of the
+Heisenberg chain correspond to g ≃ 1/ ln L [4], i.e. b = 1, in agreement with the measured
+slope. Closer to J2c the apparent slope rises (to 3.9 at J2 = 0.22), because g becomes small
+and higher-order and irrelevant corrections dominate 1/g; we therefore obtain g0 with the
+
+                                                32
+
+=== PAGE 33 ===
+           TABLE VIII. As Table VII, for x = 1/16 (d = 3l), computed for J2 ≥ 0.20.
+
+J2                  l=3                        l=4                       l=5                    l=6
+
+0.20            0.94693(54)              0.97450(64)                  0.9952(12)              1.0002(38)
+0.22            0.92474(51)              0.95578(63)                  0.97825(54)             0.9842(20)
+0.23            0.91644(52)              0.94910(65)                  0.97235(56)             0.9788(18)
+J2c             0.90968(15)              0.94397(42)                  0.96770(84)             0.9737(63)
+0.25            0.90805(65)              0.94400(92)                  0.9690(11)              0.9760(16)
+0.26            0.90967(73)               0.9476(11)                  0.9737(14)              0.9811(13)
+0.27            0.91682(70)               0.9574(11)                  0.9849(12)              0.9934(13)
+0.28            0.93108(62)               0.9751(11)                  1.0049(18)              1.0148(32)
+
+
+
+
+TABLE IX. Fits of 1 − R(l) at J2c for l = 3–6 (rings, N → ∞) at three cross ratios x. ν: number of
+degrees of freedom; the free parameter is the exponent q or p, or the amplitude B of the logarithmic
+term. Forms with fit probability below 1% are marked ∗ .
+
+                                                x = 1/4               x = 1/9              x = 1/16
+form     fit function           ν free    χ2          value    χ2         value      χ2        value
+
+P        A l−2 [1 + a(−1)l ]    2   –    80.1∗         –      0.063         –       0.11         –
+Q3       A l−2 + C(−1)l l−3     2   –    25.3∗         –      11.1∗         –       1.43         –
+
+Qq       A l−2 + C(−1)l l−q     1   q    0.010     2.61(7)    0.029      2.05(26)   0.039      1.7(9)
+Q3p      A l−p + C(−1)l l−p−1 1     p    0.32     2.028(6)    0.27      2.068(21)   0.15      2.07(6)
+Pp       A l−p [1 + a(−1)l ]    1   p    0.53     1.957(5)    0.023     1.996(18)   0.057     2.01(5)
+
+P+log    P + B/ ln l            1   B    0.73     0.0027(3) 0.022 0.0002(10) 0.060 −0.0007(28)
+Q3+log Q3 + B/ ln l             1   B    0.42 −0.0017(3) 0.33 −0.0037(11) 0.17 −0.0036(32)
+
+
+
+
+plateau value b = 1.026 and extrapolate it linearly in 1/N 2 . The extrapolated g0 decreases
+from 1.40 at J2 = 0 to 0.0822 at 0.20 and 0.0204 at 0.23, passes through zero at J2 = 0.24117,
+and reaches −0.0619 at 0.28; it is a concave function of J2c −J2 , with slope dg0 /dJ2 = −1.771
+at J2c . Using g0 of the largest ring alone (N = 24) instead changes the slope at J2c by 0.4%
+and moves the zero to 0.24175.
+
+                                                 33
+
+=== PAGE 34 ===
+TABLE X. Coupling J2 at which I = ICFT for given l (rings; cubic interpolation between the
+computed couplings; range from R ± σ in brackets).
+
+l                                 x = 1/4                                        x = 1/9
+
+3                          0.1320 [0.1319, 0.1321]                        0.1505 [0.1501, 0.1508]
+4                          0.1439 [0.1438, 0.1441]                        0.1670 [0.1666, 0.1673]
+5                          0.1688 [0.1686, 0.1690]                        0.1869 [0.1861, 0.1876]
+6                          0.1748 [0.1742, 0.1755]                        0.1924 [0.1906, 0.1945]
+
+
+
+    First and second order in the coupling. We determine the coefficients of Eq. (12) from
+the eight couplings 0.20 ≤ J2 ≤ 0.28, three below and four above J2c . For every ring size,
+bond dimension, geometry and placement, R is fitted by a polynomial of order 3, 4 or 5 in
+J2c − J2 , the polynomial is converted to a series in g0 with the slope and curvature of g0 (J2 )
+at J2c , and the coefficients are then extrapolated to N → ∞ (Appendix F). Because the fits
+are made at fixed ring size and bond dimension, errors common to all couplings drop out of
+F1 and F2 . A polynomial of order 4 over the full window describes the extrapolated values
+of all geometries (χ2 probability 0.87–1) and is used as the central variant; the spread over
+windows (0.20 or 0.22 ≤ J2 ≤ 0.28) and orders is the model error. A polynomial of low order
+in g0 itself does not describe the data at this precision, because the relation between J2 and
+g0 is curved, and it overestimates F2 by 20–40%. Table XI and Fig. 12 give the results.
+    The first-order coefficient decays as l−2 . The product l2 F1 is constant within its errors,
+e.g. 2.406(4), 2.461(19), 2.461(46), 2.476(85) and 2.43(16) for l = 2–6 at x = 1/4. For l ≥ 3
+the one-parameter form C/l2 is accepted at all cross ratios, with C = 2.461(17), 1.99(4)
+and 2.04(8) for x = 1/4, 1/9 and 1/16 (probabilities 0.996, 0.23, 0.91; C = 2.54 at x = 4/9
+from l = 2, 4, 6); a free exponent gives p = 1.999(46), 1.70(15) and 1.82(26). Adding a
+constant, a + C/l2 , gives a = 0.000(4), 0.020(11) and 0.013(18), i.e. |a| < 0.008 at x = 1/4
+and |a| ≲ 0.04 at the smaller cross ratios. When l = 2 is included, a small l−3 term is needed
+at x = 1/4 (C/l2 + D/l3 with D = −0.28(9)) and no simple form is accepted at x = 1/9,
+where the constant becomes a = −0.022(6); we therefore quote the bounds from l ≥ 3.
+The form a + b/l, which mimics l−2 over a short range with a spurious negative constant, is
+rejected at x = 1/4 (χ2 = 19.5 for 2 degrees of freedom, l ≥ 3) and at all cross ratios when
+l = 2 is included. To first order in the coupling, the marginal perturbation thus changes
+
+                                              34
+
+=== PAGE 35 ===
+only the amplitude of the l−2 correction, 1 − R ≃ [A(x) − C(x) g0 ] l−2 with A(1/4) ≈ 0.95
+and C(1/4) = 2.46; the data give no indication that a first-order term survives for large
+blocks, in agreement with statement (i) of Sec. II E.
+   For x ≤ 1/4 and l ≥ 2 the second-order coefficient is positive and increases with l, by
+decreasing amounts (Table XI). These data are consistent with a finite positive limit, but
+its value depends on the extrapolation form and is not determined uniquely by blocks with
+l ≤ 6: a + b/l2 fitted to l = 2–6 gives 2.55(13), 4.52(32) and 6.21(52) for x = 1/4, 1/9 and
+1/16; a + b/l gives 2.89(39), 4.75(94) and 6.27(156) for l ≥ 3 and 3.57(20), 5.81(47) and
+7.78(80) for l ≥ 2. The extrapolated values thus range over 2.4–3.6, 4.3–5.8 and 5.8–7.8,
+respectively. The values from the first-order splitting alone, F2split = 3.55, 5.66 and 7.45
+(Sec. II E), lie at the upper end of these ranges and follow the same increase with decreasing
+x; since second-order shifts of the dimensions are not included in F2split , this is a consistency
+of size and trend, not a test. No term growing like ln l is visible, as expected when the first-
+order term has no l-independent part, consistent with the bounds on a above. Changing the
+definition of g0 (Appendix H) changes F1 by at most 0.5% and F2 by at most 0.05; these
+changes are common to all geometries and not included in the errors.
+   At fixed x the ring values themselves have a minimum of R(J2 ) above J2c (Table VII).
+Within the quadratic approximation in g0 , the positive values of F2 at all accessible l place
+this minimum at g0 ≃ −F1 /2F2 < 0, i.e. above J2c . For x = 1/4 this gives J2 ≃ 0.265,
+0.255 and 0.250 for l = 4–6, close to the minima of the ring values (0.26, 0.25, 0.25 on a
+grid of spacing 0.01); for l = 3 it gives 0.296, outside the computed range and above the
+minimum of the ring values at 0.27, so that higher orders in g0 are not negligible there.
+Since F1 decreases as l−2 while F2 increases, this minimum moves towards the KT point as
+l grows [Fig. 12, top]. The vanishing of F1 alone would make the KT point a stationary
+point of R(J2 ) for large blocks; that this stationary point is a minimum requires in addition
+that F2 remains positive as l → ∞, which the data support but cannot establish beyond
+l = 6. Restricted to J2 < J2c and to 0.10 ≤ J2 ≤ 0.22, the excess over the KT point is
+dominated by the first-order term for small l and appears nearly linear in g0 with an effective
+l dependence; data on one side alone cannot separate the two orders.
+   The scalar share at first order. The same procedure applied to the scalar share gives
+its first-order coefficient ∂f0 /∂g0 at J2c (Table XII, Fig. 13). Unlike F1 of R, it does not
+vanish for large blocks: it changes by less than 0.012 between l = 3 and 4. Its dependence
+
+                                              35
+
+=== PAGE 36 ===
+TABLE XI. Coefficients l2 F1 and F2 of R = F0 +F1 g0 +F2 g02 +. . . at J2c [Eq. (12)] (rings, N → ∞).
+Central variant: order-4 polynomial in J2c − J2 for 0.20 ≤ J2 ≤ 0.28, converted to the extrapolated
+coupling g0 . Errors include ring extrapolation, convergence and model choice, but not the common
+normalization uncertainty of g0 (0.5% for F1 , ≤ 0.05 for F2 ).
+
+                         l=2               l=3              l=4             l=5              l=6
+
+l2 F1 , x = 4/9        2.5439(23)            –            2.547(18)           –            2.682(61)
+l2 F1 , x = 1/4        2.4064(37)        2.461(19)        2.461(46)       2.476(85)        2.43(16)
+l2 F1 , x = 1/9        2.2424(98)        1.951(49)        2.19(12)        2.10(26)         2.49(58)
+l2 F1 , x = 1/16       2.186(18)         2.022(87)        2.11(24)        2.15(45)         2.46(71)
+
+F2 , x = 4/9          −1.301(24)             –            0.916(70)           –            1.183(99)
+F2 , x = 1/4           0.277(53)          1.62(14)        1.94(19)        2.13(23)         2.25(24)
+F2 , x = 1/9            1.57(14)          3.41(38)        3.74(45)        3.97(50)         4.06(57)
+F2 , x = 1/16           2.61(30)          4.91(59)        5.29(70)        5.46(86)         5.56(98)
+
+
+on x approaches Eq. (14) as x decreases, and much more closely for l = 3 and 4 than for
+l = 2. At l = 4 the deviation from 38 ln x − 58 is 23%, 9.5%, 3.0% and 1.0% for x = 4/9, 1/4,
+1/9 and 1/16, decreasing faster than linearly in x, as expected for contributions of fields of
+higher dimension. A fit ∂f0 /∂g0 = A ln x + B + Cx to the four cross ratios at l = 4 gives
+A = 0.363(7) and B = −0.670(17), compared with 38 and − 58 (χ2 = 1.0 for one degree of
+freedom); with A = 38 fixed and a quadratic in x, B = −0.632(6). At l = 3 (three cross
+ratios) the same fit with A fixed gives B = −0.639(2), whereas at l = 2 the free fit gives
+A = 0.181(3), far from 38 . The data are thus consistent with Eq. (14) at l = 3 and 4, at the
+level of 1.7 and 2.6 standard deviations of the bounds for the slope and the intercept, and
+the agreement is much better than at l = 2; channel shares for l ≥ 5 away from J2c would be
+needed to establish the limit. The normalization uncertainty of g0 (0.5%) is not included.
+
+
+
+   G.    Discussion
+
+
+   The results above differ in status. Two statements are exact consequences of SU(2) and
+time-reversal symmetry: the two-site mutual information is a function of the spin correlator
+[Eq. (4), Sec. II B], and for l = 2 the scalar channel contains only bond-energy correlations,
+
+                                                 36
+
+=== PAGE 37 ===
+TABLE XII. First-order coefficient of the scalar share, ∂f0 /∂g0 at J2c (rings, N → ∞), compared
+with Eq. (14).
+                                      3        5
+x                                     8 ln x − 8                                                    l=2                              l=3                                              l=4
+
+4/9                                    −0.929                                             −0.48439(82)                                                      –                    −0.7190(10)
+1/4                                    −1.145                                             −0.93566(81)                           −1.0247(11)                                     −1.0361(14)
+1/9                                    −1.449                                             −1.30158(90)                           −1.3979(16)                                     −1.4054(28)
+1/16                                   −1.665                                                 −1.5261(17)                        −1.6542(26)                                     −1.6477(63)
+
+
+
+                                                                                                                                                            0.26
+                            (a)                                                               (b)                                                                  (c)
+
+                      1.1                                                               1.1                                                                 0.24
+                                                                                                                                                                                       J2c
+
+
+
+
+                                                                                                                                     J2/J1 at which R = 1
+                                                                                                                                                            0.22
+R = I/ICFT, x = 1/4
+
+
+
+
+                                                                    l 2(1 − R) at J2c
+
+
+
+
+                      1.0                                                               1.0
+                                                                                                                                                            0.20
+
+                      0.9                                                                                                                                   0.18
+                                                                                        0.9
+
+                                                                                                                                                            0.16
+                      0.8                         J2/J1
+                                                                                        0.8
+                                            0             J2c                                       P             x = 1/4
+                                            0.1           0.28                                      Q3p           x = 1/9                                   0.14                        x = 1/4
+                                            0.2                                                     Q3+log        x = 1/16                                                              x = 1/9
+                      0.7
+                                                                                        0.7                                                                 0.12
+                            2     3    4      5                 6                              3             4               5   6                                 3     4        5          6
+                                       l                                                                            l                                                        l
+
+
+
+
+FIG. 11. Block mutual information on periodic rings, N → ∞. (a) R = I/ICFT at x = 1/4 versus
+l for 0 ≤ J2 ≤ 0.28 (blue to red; thick line: J2c ). (b) l2 (1 − R) at J2c for x = 1/4, 1/9 and 1/16
+with the fits P, Q3p and Q3+log of Table IX. (c) Coupling at which R = 1 versus l; the dotted line
+is J2c .
+
+
+
+with no cross-block correlation between chirality and bond energies (Sec. II C). Numerically
+established are the equality of the leading triplet and dimer correlation lengths (Sec. IV A),
+the onset of incommensurate real-space decay at the MG point (Sec. IV B), the Lifshitz
+point (Sec. IV C), the dominance of the dimer channel at the largest distances computed
+for 0.32 ≤ J2 ≤ 0.40, the slope of the marginal coupling, and the scalar share 1/4 at J2c
+(Secs. IV E and IV F). The l−p correction at J2c , the suppression of the logarithmic term
+and the l dependence of the first- and second-order coefficients are established only for l ≤ 6
+(Sec. IV F). The small-x results are derived under stated assumptions (Sec. II E), and the
+origin of the small scalar share at J2 = 0, the growth of the dimer share with distance and
+the chirality contribution are interpretations (Sec. IV E).
+
+                                                                                                             37
+
+=== PAGE 38 ===
+                                                                                             0.06
+                                                                                                                                                                                        0.06                                   l=2                                                                  l=2
+                                                                                                                                                                                                                                                                   0.06
+                                                                                                                                                                                                                               l=3                                                                  l=3
+                   0.04                                                                                                                                                                                                        l=4                                                                  l=4
+                                                                                             0.04                                                                                                                                                                  0.05
+                                                                                                                                                                                                                               l=5                                                                  l=5
+                                                                                                                                                                                        0.04                                   l=6                                                                  l=6
+                   0.02                                                                                                                                                                                                                                            0.04
+
+
+
+
+                                                                                                                                                                                                                                               R − F0, x = 1/16
+                                                                          R − F0, x = 1/4
+R − F0, x = 4/9
+
+
+
+
+                                                                                                                                      R − F0, x = 1/9
+                                                                                             0.02                                                                                                                                                                  0.03
+                   0.00                                                                                                                                                                 0.02
+                                                                                                                                                                                                                                                                   0.02
+                                                                                             0.00
+                                                                                                                                                                                                                                                                   0.01
+                  −0.02                                                                                                                                                                 0.00
+                                                                                                                              l=2
+
+                                                                                            −0.02                             l=3                                                                                                                                  0.00
+                                                              l=2                                                             l=4
+                  −0.04                                       l=4                                                             l=5                                                                                                                                 −0.01
+                                                              l=6                                                             l=6
+                                                                                                                                                                  −0.02
+                                                                                            −0.04                                                                                                                                                                 −0.02
+                          −0.05           0.00       0.05          0.10                             −0.05   0.00       0.05    0.10                                                                       −0.05     0.00       0.05     0.10                                −0.05        0.00       0.05   0.10
+                                           g0 − gc                                                           g0 − gc                                                                                                 g0 − gc                                                              g0 − gc
+
+
+
+                                               3.2       x = 4/9                                                                                                                                                                                                                    x = 4/9
+
+
+
+
+                                                                                                                                                  F2 of R (stars: first-order splitting only)
+                                                         x = 1/4                                                                                                                                                                                                                    x = 1/4
+                                               3.0       x = 1/9                                                                                                                                                                                                                    x = 1/9
+                                                         x = 1/16                                                                                                                               6                                                                                   x = 1/16
+                                               2.8
+
+                                               2.6                                                                                                                                              4
+                                  l 2F1 of R
+
+
+
+
+                                               2.4
+                                                                                                                                                                                                2
+                                               2.2
+
+                                               2.0
+                                                                                                                                                                                                0
+                                               1.8
+
+
+                                                     2                3                             4           5              6                                                                    0.0           0.1          0.2          0.3                           0.4           0.5
+                                                                                                     l                                                                                                                                1/l
+
+
+
+
+FIG. 12. Expansion in the marginal coupling at the KT point (rings, N → ∞). Top: R − F0 versus
+g0 − gc at x = 4/9, 1/4, 1/9 and 1/16 for the couplings 0.20 ≤ J2 ≤ 0.28; lines: fitted polynomials
+of the central variant. As l grows, the minima of the fitted curves move towards g0 = 0. Bottom
+left: l2 F1 versus l, constant for a pure l−2 law. Bottom right: F2 versus 1/l; stars at 1/l = 0: F2split
+from the first-order splitting alone (not a full prediction).
+
+
+                   What mutual information measures across the crossover. Two-site mutual information
+is a function of the spin correlator and therefore follows the real-space correlation function,
+including its nodes. The channel analysis shows that the additional correlations carried by
+blocks are primarily dimer-like, and that they do not introduce a new long-distance scale:
+spin and dimer correlations are governed by the same two-spinon threshold. In the commen-
+surate dimerized regime up to J2 = 0.40 the dimer channel becomes the dominant contribu-
+tion at distances of several correlation lengths, which we attribute to a more slowly decaying
+power-law prefactor. Its suppression, which begins within the commensurate regime and is
+nearly complete between the disorder and Lifshitz points, reflects a redistribution of corre-
+lation content between channels, not the appearance of a new correlation length. Because
+block mutual information is a real-space quantity, it already follows the incommensurate de-
+cay between the disorder point, which marks the onset of incommensurate real-space decay,
+and the Lifshitz point, which marks the splitting of the structure-factor peak.
+
+                                                                                                                                38
+
+=== PAGE 39 ===
+                                                                              3
+                                                                              8
+                                                                                ln x − 58
+                                                                              l=2
+                                                              −0.6
+                                                                              l=3
+                                                                              l=4
+                                                              −0.8
+
+
+
+
+                                             ∂f0/∂g0 at J2c
+                                                              −1.0
+
+
+                                                              −1.2
+
+
+                                                              −1.4
+
+
+                                                              −1.6
+
+
+                                                              −1.8
+                                                                     −3.0                −2.5                  −2.0              −1.5   −1.0                    −0.5
+                                                                                                                         ln x
+
+
+
+FIG. 13. First-order coefficient of the scalar share at J2c versus ln x for l = 2 (squares), 3 (open
+triangles) and 4 (circles) (rings, N → ∞). Line: Eq. (14).
+
+
+        0.3                                                                                   (b)                                                       10    (c)
+                                                                                         25
+
+        0.2                                                                                                                                              8
+                                                                                         20
+                                                                                                    J2/J1 = 0.00
+                     N = 12
+                                                                                                    J2/J1 = 0.06
+                                                                                                                                              slope b
+                                                                                1/g(N)
+
+
+
+
+                     N = 16                                                                                                                              6
+g(N)
+
+
+
+
+        0.1                                                                                         J2/J1 = 0.12
+                     N = 20                                                              15
+                                                                                                    J2/J1 = 0.18
+                     N = 24
+                                                                                                    J2/J1 = 0.22
+                                                                                                                                                         4
+        0.0                                                                              10
+
+
+                                                                                                                                                         2
+       −0.1                                                                               5
+               (a)
+
+              0.00    0.05    0.10   0.15           0.20        0.25   0.30                           2.6               2.8       3.0   3.2                  0.00   0.05   0.10       0.15   0.20
+                                     J2/J1                                                                                ln N                                                J2/J1
+
+
+
+
+FIG. 14. Level spectroscopy on periodic rings (N = 12–24, exact diagonalization). (a) Marginal
+coupling g(N ) of Eq. (11); its zero approaches J2c (dotted line). (b) 1/g versus ln N for selected
+J2 : parallel lines indicate a single marginal coupling. (c) Fitted slope b versus J2 ; it is constant
+(≈ 1.0) for J2 ≤ 0.12 and rises close to J2c , where g is small.
+
+
+       The MG point. Around the MG point, the linear vanishing of C(2) and the collapse of
+the first-order correlation profile show that the two sides share the same leading perturbative
+structure. The distinction between commensurate and incommensurate decay enters only at
+higher order and in the far tail of the correlations. The transfer-matrix results are consistent
+with the disorder point being located at the MG point, but the onset law of π − q cannot
+be determined, because the modulation length diverges while the correlation length remains
+
+                                                                                                                   39
+
+=== PAGE 40 ===
+short. An analytic continuation of the MG spinon dispersion to complex momenta would
+be the natural tool for this question.
+   The KT point as a reference for CFT tests. At J2c the marginal coupling vanishes, so
+the leading finite-block correction is no longer masked by a slowly decaying logarithm. This
+makes the KT point the natural place to compare with the two-interval CFT prediction: on
+dimerization-free rings and for l ≤ 6 the correction follows l−p with p close to 2, as expected
+for the leading irrelevant operators, the logarithmic amplitude is suppressed by more than an
+order of magnitude, and the deviation from R = 1, 3% at l = 6 and decreasing, is consistent
+with F1 ≡ 1 at the self-dual radius. The scalar share at J2c approaches 1/4 at small x, a
+second, independent signature of the SU(2)1 fixed point, and its strong suppression at J2 = 0
+makes the marginal coupling visible in the operator content of the mutual information.
+   How the marginal coupling enters. Data on both sides of J2c indicate that the coupling
+does not enter the two-interval mutual information at first order for large blocks: for l ≤ 6
+the first-order coefficient only modifies the amplitude of the l−2 correction, while the second-
+order coefficient remains positive. Consistently, the minimum of R(J2 ) moves towards J2c as l
+grows, which suggests that for large blocks the KT point becomes a stationary point of R(J2 ),
+and a minimum if F2 stays positive. The leading small-x term of the mutual information
+explains this structure if the coupling enters only through the scaling dimensions: the shifts
+of the four dimension- 21 fields add up to zero, so R has no first-order term, whereas the scalar
+share, which compares the singlet with the triplet, changes at first order by 38 ln x − 85 . The
+measured share coefficients approach this value as x decreases, closely for l = 3 and 4 and
+not for l = 2. Whether the assumption holds, i.e. whether there are additional first-order
+contributions from the branch points of the replica geometry, is a question for field theory;
+the lattice results constrain them to be small at the accessible block sizes. With data below
+J2c only, the same results appear as an excess nearly linear in the coupling with an effective
+l dependence, which does not reveal this structure.
+   Limitations. Three classes of limitations remain. (i) Finite-entanglement and finite-size
+limitations: block sizes are restricted to l ≤ 6, so the asymptotic forms of the corrections are
+constrained by four or five block sizes; away from J2c the rings reach N = 64, and the channel
+shares are available only for l ≤ 4; the long-distance channel shares in the dimerized phase
+are still increasing at the largest distances computed. (ii) Analysis-dependent systematics:
+the ring errors are bounds that combine bond dimension, ring size, placement and DMRG
+
+                                              40
+
+=== PAGE 41 ===
+convergence, and they are correlated between couplings and block lengths, and the bond-
+dimension part may be underestimated by up to a factor 1.5 (Appendix F); the channel
+shares rely on a second-order expansion; the coupling g0 relies on its extraction from level
+spectroscopy, whose normalization uncertainty (0.5% for F1 ) is common to all geometries.
+(iii) Unresolved asymptotics: the limit of the second-order coefficient for l → ∞ depends on
+the extrapolation form; the first-order change of the scalar share is consistent with Eq. (14)
+at l = 3, 4 but its limit is not established; the derivation of Sec. II E rests on assumptions
+that remain to be justified; quantities above J2c are restricted to J2 ≤ 0.28, where the gap
+exceeds all accessible lengths; and the onset law of the incommensurate wave vector is not
+accessible.
+
+
+
+V.     CONCLUSIONS
+
+
+     Taken together, our results show that in the J1 –J2 chain enlarging the subsystems from
+individual sites to finite blocks enriches the correlation content resolved by mutual infor-
+mation without generating an independent long-distance scale. For SU(2)-singlet states,
+symmetry alone reduces the two-site mutual information to the spin correlator, so any new
+content must come from blocks. What blocks add is structural rather than a new spatial
+scale. The dominance of the scalar contribution at the largest distances computed in the
+commensurate dimerized regime up to J2 = 0.40, where the share is still increasing with
+distance, shows that block mutual information resolves substantial bond-energy correlations
+that are inaccessible to the two-site spin correlator, while its decay is still governed by the
+length scale that spin and dimer correlations share.
+     The commensurate–incommensurate crossover illustrates the same point from a differ-
+ent angle. The distinction between the disorder and Lifshitz points shows that mutual
+information follows the real-space correlation structure rather than defining an independent
+crossover scale: the redistribution of its channel content begins within the commensurate
+regime and is largely complete between the onset of incommensurate real-space decay at the
+disorder point and the splitting of the structure-factor peak at the Lifshitz point. Mutual
+information is therefore best viewed here not as a probe of new length scales, but as a way
+to decompose a known correlation structure into physically distinct channels.
+     On the critical side, the vanishing marginal coupling at the KT point provides a controlled
+
+                                              41
+
+=== PAGE 42 ===
+lattice benchmark in which the leading finite-block correction to the two-interval SU(2)1
+CFT prediction can be isolated with minimal contamination from logarithmic corrections:
+on periodic rings with l ≤ 6 it follows l−p with p close to 2, and the scalar share approaches
+the value 1/4 of the SO(4)-symmetric fixed point. Following the mutual information through
+the KT point, with the marginal coupling measured independently by level spectroscopy,
+separates the orders of the coupling: the first-order term only renormalizes the amplitude
+of the l−2 correction, the second-order term stays positive and is consistent with a finite
+limit, whose value the present block sizes do not fix; this suggests that for large blocks the
+KT point becomes a stationary point of the mutual information relative to its field-theory
+value. Under the assumptions stated in Sec. II E, the splitting of the SU(2)1 multiplet by the
+marginal coupling accounts for this structure within the leading small-x term and predicts
+the first-order change of the scalar share; the data for l = 3 and 4 agree with it within a few
+percent at small x, much better than those for l = 2. Larger blocks, channel shares beyond
+l = 4 away from the KT point, and a field-theoretical treatment of the first-order corrections
+on the replica geometry would test whether these features persist in the asymptotic regime.
+
+
+   ACKNOWLEDGMENTS
+
+
+   This research was supported by the Research Grant, Faculty of Science, Prince of Songkla
+University (contract no. SCITUG65001).
+
+
+   Appendix A: Two-site mutual information of SU(2) singlets
+
+
+   Let |ψ⟩ be invariant under global SU(2) rotations. Then ρij commutes with Si + Sj
+and is diagonal in the singlet/triplet basis with equal weights on the three triplet states,
+ρij = λs Ps + λt Pt , λs + 3λt = 1. Since Si · Sj = − 34 Ps + 41 Pt ,
+
+                              C = ⟨Si · Sj ⟩ = − 34 λs + 34 λt = 14 − λs ,                (A1)
+
+which gives Eq. (3). The single-site density matrices are ⊮/2, so Si = Sj = ln 2 and
+
+                            I(i:j) = 2 ln 2 + λs ln λs + 3λt ln λt .          (A2)
+
+Writing λ = 41 +u with us = −C, ut = C/3 and expanding − λ ln λ = ln 4−2 u2 +O(u3 ),
+                                                               P        P
+
+                                       C2               8
+                     I(i:j) = 2 C 2 + 3      + O(C 3 ) = C 2 + O(C 3 ).       (A3)
+                                         9                3
+
+                                                 42
+
+=== PAGE 43 ===
+The identity requires a singlet: for an S = 21 doublet (odd open chains) 3⟨Siz Sjz ⟩ ̸= ⟨Si · Sj ⟩
+and ρij is not of Werner form. Numerically, Eq. (4) agrees with the directly computed I(i:j)
+to 10−15 for all singlet states studied.
+
+
+   Appendix B: Contraction of two-block reduced density matrices
+
+        s
+   Let B[n] be the right-canonical tensors and Λ[n] the Schmidt values on the bond to the
+left of site n. For A1 = [s0 , s0 + l) define the open left block
+
+                                            (0)
+                                          Taa′ = Λ2[s0 ] aa′ ,
+                                                        
+                                                                                                      (B1)
+                                  (k+1)
+                                                   X          (k)      ′
+                                                        s
+                                 Tbb′ ; σs,σ′ s′ =   Bab  Taa′ ;σσ′ Bas′ b′ ,                         (B2)
+                                                  aa′
+
+                                                                 s⊤
+                                                                      T B s∗ (physical indices traced). The
+                                                        P
+and propagate it through the gap with T →                   sB
+
+open right block of A2 is built from the identity on the bond to the right of A2 , adding
+sites from the right. Contracting the two over the shared bond gives ρA1 A2 as a 4l × 4l
+matrix. The right block depends only on the sublattice of A2 and is computed once per
+sublattice. The left block is propagated once through all gaps d, and ρA1 A2 is formed only
+for the requested distances. The cost is O(d χ3 4l ) for the propagation and O(χ2 16l ) per
+distance for the final contraction. The peak memory is ≈ 5 × 8χ2 4l + 3 × 8 · 16l bytes, i.e.
+≈ 3.1 GB for χ = 128, l = 6 (measured 0.9 GB for χ = 64, l = 6). Rényi-2 entropies are
+obtained from Tr ρ2 = ij |ρij |2 . Validation: block entropies of non-contiguous regions agree
+                     P
+
+with TeNPy’s entanglement_entropy_segment to 4×10−15 ; two-point functions agree with
+TeNPy’s correlation_function to 10−12 .
+
+
+   Appendix C: SU(2) channel decomposition
+
+
+   For a block of l spins the total-spin operators SAa are built in the same basis as ρA1 A2 .
+Vectorizing operators row-wise, (XOY ) 7→ (X ⊗ Y ⊤ ) vec(O), the adjoint Casimir acting on
+the 4l -dimensional operator space of a block becomes the matrix C = S2A ⊗ ⊮ − 2 a SAa ⊗
+                                                                                 P
+
+(SAa )⊤ + ⊮ ⊗ (S2A )⊤ , whose eigenvalues are k(k + 1); its eigenvectors give the projectors
+Pk . Reshaping G(s1 s2 ),(s′1 s′2 ) into M(s1 s′1 ),(s2 s′2 ) , the channels are Mkk′ = Pk M Pk⊤′ . For an
+SU(2)-invariant state only k = k ′ survives; the largest relative weight of k ̸= k ′ is 2 × 10−6
+for the l ≤ 3 calculations (10−9 for most points) and 4 × 10−4 for the l ≤ 6 scans at J2c
+
+                                                   43
+
+=== PAGE 44 ===
+and J2 = 0. The second-order shares of Eq. (6) use the eigen-decomposition of ρA1 ⊗ ρA2 ;
+eigenvalues are clipped at 10−15 . Checks: for l = 1 the spin channel carries the full weight;
+at large d, k Ik /I = 1.01 (median); only distances with | k Ik /I − 1| < 0.1 and I > 10−10
+           P                                               P
+
+are used, and the shares quoted are averages over the four largest valid distances of each
+sublattice. Figure 15 shows the distance dependence of the shares at a commensurate and
+an incommensurate point.
+   Robustness against the acceptance criterion. Repeating the analysis with acceptance
+thresholds of 5%, 7.5%, 10% and 15%, and with either the four largest valid distances or
+only the largest one, changes the scalar share by a median of 0.012 (half-range over the
+eight variants). The largest spreads occur just below the MG point (±0.105 at J2 = 0.49,
+l = 2) and in the incommensurate regime (±0.02–0.05), where only a few distances satisfy
+the criterion. The shares at J2 = 0.38, 0.603 ± 0.010 (l = 3) and 0.581 ± 0.038 (l = 2) for
+d ≤ 16, are robust against the criterion; their increase at larger d is discussed in Sec. IV E.
+   Scalar operators and the composition of the scalar channel. We verified that the identity
+and S1 ·S2 span the rank-0 space for l = 2 (dimension 2), and that the identity, the three bond
+energies and K = S1 · (S2 × S3 ) span it for l = 3 (dimension 5). The chirality is Hermitian
+and purely imaginary in the real S z basis, i.e. odd under time reversal, and orthogonal to
+the bond energies; the projector onto the rank-0 space equals the sum of the projectors onto
+the bond-energy and chirality subspaces to 10−10 . Cross terms between bond energies on A1
+and chirality on A2 vanish by time reversal (relative weight 1.5 × 10−17 ). In the Kubo–Mori
+metric the bond-energy and chirality parts of G0 are not orthogonal, so we report each alone
+and the interference. For l = 3 the chirality alone carries 10−7 of the mutual information
+at J2 = 0, rising by five orders of magnitude to 2.7 × 10−2 at J2 = 0.505 and decreasing to
+10−3 at 0.70 [Fig. 16]; the interference is at most 2% of the mutual information.
+
+
+
+   Appendix D: Transfer-matrix channels, extrapolation and mode switching
+
+
+   Channel weights. For the map (15) restricted to ∆S z = 0 we compute right and left
+eigenvectors vk , uk and, for O = S z and O = h, the boundary vectors ℓO (left environment
+with O inserted in the first unit cell) and rO (identity with O inserted). The weight wk (O)
+                                                                      P
+is the contribution of mode k to ⟨O0 O2n ⟩. After normalizing by k |wk (O)|, a mode is
+labeled triplet if |wk (S z )| ≥ |wk (h)|, singlet otherwise, and dark if both normalized weights
+
+                                              44
+
+=== PAGE 45 ===
+                                                                                                                                  J2/J1 = 0.45, l = 3                                                                               J2/J1 = 0.56, l = 3
+                      0.6                                                                                   1.0                                                        scalar, s0 = 0                       1.0
+                            (a)                                                                                   (b)
+                                                                                                                                                                       spin, s0 = 0
+                                   scalar, l = 2                                                                                                                       scalar, s0 = 1
+                      0.5
+                                   rank 2, l = 2                                                            0.8                                                        spin, s0 = 1                         0.8
+share of block MI
+
+
+
+
+                                                                                        share of block MI
+
+
+
+
+                                                                                                                                                                                        share of block MI
+                                   scalar, l = 3
+                      0.4          rank 2, l = 3
+                                                                                                                                                                                                                                                              scalar, s0 = 0
+                                                                                                            0.6                                                                                             0.6   (c)                                         spin, s0 = 0
+                      0.3                                                                                                                                                                                                                                     scalar, s0 = 1
+                                                                                                                                                                                                                                                              spin, s0 = 1
+                                                                                                            0.4                                                                                             0.4
+                      0.2
+
+                      0.1                                                                                   0.2                                                                                             0.2
+
+                      0.0
+                                                                                                            0.0                                                                                             0.0
+                            0.0     0.1      0.2    0.3     0.4   0.5    0.6      0.7                             12         13                    14            15               16                              2         4       6      8         10    12       14
+                                                       J2/J1                                                                                       d                                                                                           d
+
+
+
+
+FIG. 15. SU(2) channel decomposition of block mutual information (χ = 128). (a) Share of the
+scalar (bond-energy) and rank-2 channels versus J2 for l = 2 and 3 (10% acceptance criterion). (b)
+Scalar and spin shares versus d at J2 = 0.45, l = 3, for both sublattices. (c) The same at J2 = 0.56,
+where the shares fluctuate with the incommensurate modulation.
+
+                      0.6         (a)                                                                                                                            (b)
+                                                                                                                                                          10−2
+                                        scalar, l = 2
+                      0.5               bond energies, l = 2
+                                        scalar, l = 3                                                                                                     10−3
+  share of block MI
+
+
+
+
+                                                                                                                                        chirality share
+
+
+
+
+                      0.4               bond energies, l = 3
+
+
+                                                                                                                                                          10−4
+                      0.3
+
+                                                                                                                                                          10−5
+                      0.2
+
+
+                      0.1                                                                                                                                 10−6
+
+                                                                                                                                                                                                                                                          chirality, l = 3
+                      0.0                                                                                                                                 10−7
+                              0.0            0.1        0.2       0.3           0.4            0.5                     0.6   0.7                                 0.0          0.1                    0.2              0.3           0.4        0.5        0.6         0.7
+                                                                        J2/J1                                                                                                                                               J2/J1
+
+
+
+
+FIG. 16. Composition of the scalar channel. (a) Scalar share and the share of the bond energies
+alone for l = 2 (identical by construction) and l = 3. (b) Share of the scalar chirality alone for
+l = 3 (logarithmic scale). Dotted lines mark J2c , the MG point and J2L .
+
+
+are below 10−7 . Modes with negligible weight for both operators (dark modes) occur in both
+sectors. The correlation lengths of the main text use the symmetry-based identification of
+Sec. II F, which is independent of these weights; for 80 of 81 states of the dimerized-phase
+grid it agrees with the weight-based triplet length to better than 0.5%. The exceptions are
+J2 = 0.495, where nearly degenerate modes made the weight-based label ambiguous, and
+0.515 ≤ J2 ≤ 0.53, where the leading mode of the ∆S z = ±1 sector has a small weight in
+⟨S0 · Sr ⟩ and the leading mode with appreciable weight is 2–3% shorter. A classification of
+all modes by their weights for the spin, the dimerization, the vector chirality and the scalar
+
+                                                                                                                                   45
+
+=== PAGE 46 ===
+                                                                                                                                           1.0
+                       (a)                                                          (b)                                                          (c)
+                                                                              1.5
+                                                                                                                                           0.8
+            10−1
+
+
+
+
+                                                       local exponent βloc
+                                                                              1.0
+
+
+
+
+                                                                                                                            |λpair|/|λ1|
+                                                                                                                                           0.6
+(π − q)/π
+
+
+
+
+                                                                              0.5
+                                                                                                                                           0.4
+            10−2
+                                                                              0.0
+                                χ = 64    slope 1/2                                                         χ = 64                         0.2                         χ = 64
+                                χ = 128   slope 1                            −0.5                           χ = 128                                                    χ = 128
+                                χ = 192                                                                     χ = 192                                                    χ = 192
+                 −3
+                                                                                                                                           0.0
+            10
+                      10−4    10−3              10−2                                       10−3                      10−2                          10−4        10−3        10−2
+                             J2/J1 − 12                                                        J2/J1 − 12                                                 J2/J1 − 12
+
+
+
+
+FIG. 17. Onset of the incommensurate wave vector near the MG point (χ = 64, 128, 192): (a)
+(π − q)/π versus J2 − 12 , with guide lines of slope 21 and 1; (b) local exponent; (c) weight ratio
+|λpair |/|λ1 |. The peak in (b) near J2 − 21 ≃ 2 × 10−3 and the scatter below 3 × 10−4 are mode
+switches.
+
+chirality shows that this leading mode belongs to the vector chirality, which is a rank-1
+operator and therefore appears in the ∆S z = ±1 sector; for J2 ≥ 0.51 this is the case in 47
+of 48 states at χ = 256. The transfer-matrix correlation length of the ∆S z = 1 sector agrees
+with TeNPy’s correlation_length to 10−6 .
+            Extrapolation. For each J2 and channel, m1 = 1/ξ(χ) is extrapolated linearly in ∆m(χ)
+to ∆m = 0 through the three largest χ when ∆m decreases monotonically; otherwise the
+largest-χ value is used with the spread of the last two χ as error. The extrapolation is
+essential for J2 ≲ 0.45 and negligible for J2 ≳ 0.48.
+            Mode switching near the MG point. For |J2 − 12 | ≲ 3 × 10−4 the identity of the leading
+triplet mode fluctuates from point to point (real modes, complex pairs, and modes with
+very small weights, including complex pairs below 12 ), and a discrete switch of the leading
+pair at J2 − 12 ≃ 0.0018 produces a jump of π − q from 0.019π to 0.028π at every χ. The
+three-parameter fits A(J2 − J2d )β in windows smaller than 0.01 therefore hit their bounds
+and are discarded; the local exponent d ln(π − q)/d ln(J2 − 12 ) wanders between 0.5 and 0.85.
+
+
+            Appendix E: Convergence, state selection and the large-χ estimate
+
+
+            Observable-based convergence. At J2 = 0 and χ = 32, the mutual-information probe
+I3 (3) changes by 2 × 10−6 over 300 sweeps while ∆S stays at 4 × 10−5 . A criterion based
+on ∆S < 10−5 therefore declares good states unconverged and, conversely, does not detect
+
+                                                                                          46
+
+=== PAGE 47 ===
+TABLE XIII. Dimer order D of the selected iMPS on the gapless side. At J2c and χ = 192 an
+undimerized state (D = 3 × 10−4 ) with an energy lower by 3.6 × 10−9 per site was found later (see
+text).
+
+J2                   χ = 96                   128                    160                    192
+
+0.00                 0.0008                 0.0009                  0.0010                 0.0026
+0.06                 0.0008                 0.0008                  0.0052                 0.0039
+0.10                 0.0013                 0.0024                  0.0017                 0.0001
+0.12                 0.0033                 0.0161                  0.0077                 0.0036
+0.14                 0.0059                 0.0059                  0.0041                 0.0035
+0.16                 0.0221                 0.0039                  0.0223                 0.0006
+0.18                 0.0134                 0.0043                  0.0084                 0.0119
+0.20                 0.0144                 0.0178                  0.0094                 0.0057
+0.22                 0.0155                 0.0177                  0.0007                 0.0107
+J2c                  0.0239                 0.0212                  0.0280                 0.0269
+
+
+
+metastable states. Such a state occurred for J2 = 0, χ = 128 in an early run: its dimerization
+was 0.023 and its energy per site 6.3 × 10−7 above that of the state found later (dimerization
+0.0009); the mutual information differed by up to 3.7 × 10−3 . The state-selection procedure
+of Sec. III removes such states.
+     Finite-χ dimerization. On the gapless side the best finite-χ iMPS with a two-site unit
+cell is sometimes weakly dimerized (Table XIII); at J2c the dimerization is 0.02–0.03 for
+χ = 96–192. A later run at χ = 192 converged to an undimerized state (D = 3 × 10−4 )
+whose energy per site is lower by only 3.6 × 10−9 , below our equivalence threshold; the
+two states differ in R by at most 4 × 10−4 . The dimerization is thus an almost degenerate
+direction of the finite-χ variational space, selected by the history of the run (Appendix G).
+     Large-χ estimate versus extrapolation. Table XIV shows R for x = 1/4 at four bond
+dimensions. Above χ = 128 the values are flat within ∼ 10−3 and at J2c identical to four
+digits for χ = 160 and 192. The largest correlation length ξχ of the iMPS is not monotonic
+in χ (e.g. 299, 299, 573, 647 at J2 = 0.12), so a linear extrapolation in 1/ξχ amplifies noise
+(shifts up to +0.013). The plateau values are the σ-weighted means over χ ≥ 128 with
+an error given by half the range over those χ combined with the statistical error (Fig. 18).
+
+                                              47
+
+=== PAGE 48 ===
+TABLE XIV. R = I/ICFT of the infinite chain (iMPS) at x = 1/4 versus bond dimension; ring
+values for comparison in Table VII.
+
+J2                                               l                    χ = 96                                        128                                                  160                                192
+
+0.00                                             4                    1.1298                                      1.1332                                             1.1330                                1.1343
+0.00                                             6                    1.1109                                      1.1156                                             1.1153                                1.1171
+0.12                                             4                    1.0166                                      1.0182                                             1.0199                                1.0193
+0.12                                             6                    1.0291                                      1.0314                                             1.0339                                1.0330
+0.18                                             4                    0.9686                                      0.9682                                             0.9697                                0.9694
+0.18                                             6                    0.9938                                      0.9936                                             0.9958                                0.9954
+J2c                                              4                    0.9342                                      0.9349                                             0.9352                                0.9352
+J2c                                              6                    0.9689                                      0.9701                                             0.9707                                0.9707
+
+
+
+
+                                           (a) J2/J1 = 0.10                                              (b) J2/J1 = 0.18                                                          (c) J2 = J2c
+                                                                                                                                                             0.973
+                     1.050                                                                                        χ = 96      χ = 160                                                     χ = 96           χ = 160
+                                                                                           0.997                  χ = 128     χ = 192                                                     χ = 128          χ = 192
+
+                                                                                                                                                             0.972
+                     1.048
+R (x = 1/4, l = 6)
+
+
+
+
+                                                                      R (x = 1/4, l = 6)
+
+
+
+
+                                                                                                                                        R (x = 1/4, l = 6)
+
+
+
+
+                                                                                           0.996
+
+                                                                                                                                                             0.971
+                     1.046                                                                 0.995
+
+                                                                                                                                                             0.970
+                     1.044                                                                 0.994
+
+                                 χ = 96        χ = 160
+                                                                                                                                                             0.969
+                     1.042       χ = 128       χ = 192                                     0.993
+                         0.000       0.001       0.002        0.003                            0.000   0.001     0.002      0.003                                0.000     0.001     0.002         0.003      0.004
+                                                 1/ξχ                                                          1/ξχ                                                                   1/ξχ
+
+
+
+
+FIG. 18. R versus 1/ξχ at x = 1/4, l = 6 for J2 = 0.10, 0.18 and J2c (markers as in (a)). Shaded
+band: large-χ estimate used in the text; gray line and square: linear fit in 1/ξχ and its extrapolation
+(diagnostic only).
+
+
+
+
+Compared with the periodic rings extrapolated to N → ∞ (Table VII), the plateau values
+lie systematically low (Sec. III); the extrapolation in 1/ξχ removes most of this bias, at J2c
+to within 0.0016 for all geometries, but with errors of 0.0002–0.001 at J2c and ≈ 0.026 at
+J2 = 0. Of the 30 iMPS on the gapless side with χ ≥ 128, 12 were still drifting at the end
+of the runs, which is a further reason to base the quantitative analysis on rings.
+
+                                                                                                          48
+
+=== PAGE 49 ===
+   Appendix F: Periodic rings: extrapolation, errors and coefficients
+
+
+   Extrapolation in the ring size. For every coupling and geometry the value at N → ∞ is
+the straight line in 1/N 2 through the largest ring N2 and the largest ring N1 ≤ 0.8 N2 , each
+at its largest bond dimension. The condition on N1 keeps the lever arm λ = N12 /(N22 − N12 ),
+with value = (1 + λ)R(N2 ) − λR(N1 ), below 1.8; at J2c , where N = 80 and 96 exist, the line
+goes through N = 64 and 96 for l ≤ 5 and through N = 64 and 80 for l = 6. The size error
+is the difference to the quadratic in 1/N 2 through N2 , N1 and the next smaller ring. The
+ratio of the slopes between consecutive pairs of rings, which is 1 for a pure 1/N 2 law, has
+the median 1.04 (x = 1/4; interquartile range 1.00–1.10), 1.08 (x = 1/9; 0.98–1.24), 1.27
+(x = 1/16; 1.20–1.64) and 1.02 (x = 4/9); the larger deviations at x = 1/16 are captured
+by the size error.
+
+   Bond dimension. The bond-dimension error is the change of the extrapolated value when
+the largest χ of both rings is replaced by the next smaller one (the last step). Where the next
+smaller χ is far away (ratio below 0.74, e.g. 256 against 384 for l ≤ 4 at 0.10 ≤ J2 ≤ 0.18), the
+change is multiplied by the ratio ρ of the last step to the total change, measured on geometries
+with three bond dimensions: ρ = 0.37 overall and 0.34–0.49 for the individual block lengths.
+A term that cannot be formed is set to the median ratio of that term to the extrapolation
+step in geometries of the same coupling and the same d/l. The measured ρ corresponds to a
+ratio of about 0.6 between consecutive changes; for small changes (≲ 3 × 10−5 , mainly l ≤ 3)
+the ratio is dominated by the DMRG convergence noise discussed below. If the convergence
+in χ is geometric with this ratio, the residual beyond the largest χ is about 1.5 times the
+last step. The bond-dimension term, which dominates the error for l ≥ 3 (median 74–93%
+of the squared error), may therefore be underestimated by up to this factor, and the total
+errors by up to a factor 1.5.
+
+   Placement and convergence. The difference between the two placements of the blocks,
+shifted by one site, enters with the weights of the extrapolation, (1 + λ) and λ. Of the
+155 ring calculations, 70 ended at the maximal number of sweeps without meeting the
+stopping criterion (relative energy change 10−11 and entropy change 10−8 between sweeps).
+Continuing two such rings (N = 64, χ = 256, J2 = 0.20 and 0.28) for 60 further sweeps
+changed the energy per site by at most 1.4 × 10−11 and R by at most 7.6 × 10−6 and 9 × 10−8 ,
+respectively. We add u = 7.6×10−6 as the uncertainty of every ring value, which contributes
+
+                                              49
+
+=== PAGE 50 ===
+(1 + 2λ)u to the extrapolated value. Geometries computed twice in independent runs agree
+to 6 × 10−12 . The total error is the quadrature sum of the size, bond-dimension, placement
+and convergence terms. These are bounds rather than standard deviations, and they are
+correlated between neighboring couplings and block lengths.
+   Coefficients of the expansion in the coupling. For every ring size, bond dimension,
+geometry and placement that has all couplings of a window, R (or the scalar share) is
+                                            j
+                                   P
+fitted by an unweighted polynomial    j pj δ in δ = J2c − J2 , of order 3, 4 or 5, for
+
+the windows 0.20 ≤ J2 ≤ 0.28 and 0.22 ≤ J2 ≤ 0.28. With the coupling written as
+g0 (δ) = gc + s1 δ + s2 δ 2 + . . . , the coefficients of R = k Fk (g0 − gc )k follow order by order
+                                                             P
+
+from pj = k Mjk Fk , where Mjk is the coefficient of δ j in (s1 δ + s2 δ 2 + . . . )k ; for exam-
+            P
+
+ple F1 = p1 /s1 and F2 = (p2 − s2 F1 )/s21 . The series of g0 at J2c is obtained from a cubic
+through the five nearest points of the spectroscopy grid, s1 = 1.7709 and s2 = 4.95 for the
+extrapolated coupling (gc = −3 × 10−6 ) and s1 = 1.7787, s2 = 4.92 for the coupling of the
+largest ring (gc = 0.0010); a quartic through seven points changes F1 by less than 10−5 and
+F2 by less than 0.005. The coefficients are then extrapolated in N with the rule above, with
+the convergence term multiplied by the norm of the corresponding row of the fit matrix
+(independent errors at different couplings assumed). A variant is rejected if a weighted fit of
+the extrapolated values with their error bounds has probability below 1%; the model error
+is the largest change among the variants that are not rejected. The central variant (order 4,
+0.20 ≤ J2 ≤ 0.28) is accepted for every geometry.
+
+
+
+   Appendix G: Explicit bond alternation
+
+                                     i                               −5   −4         −4
+                            P
+   At J2 = J2c we add η        i (−1) J1 Si · Si+1 with η = 0, 5 × 10 , 10 , 2.5 × 10   and
+5×10−4 for χ = 128, 160 and 192 (observable-converged iDMRG, blocks l ≤ 6). Because the
+dimerization susceptibility diverges at J2c , these small values induce D = 0.055–0.117, and
+R(D) = R(0) + c D2 describes the data well for D ≤ 0.10 [Fig. 19]. The slopes are similar for
+the three bond dimensions, for example c = −2.18, −2.31, −2.15 (x = 1/4, l = 6) and −5.50,
+−5.86, −5.46 (x = 1/9, l = 6) for χ = 128, 160, 192, and the extrapolations R(0) agree
+with the undimerized χ = 192 state to 6 × 10−4 . Applied to the spontaneous dimerization of
+the production states, however, these slopes overestimate its effect: the dimerized χ = 160
+state (D = 0.028) and the undimerized χ = 192 state differ in R by 4 × 10−4 at l = 6
+
+                                               50
+
+=== PAGE 51 ===
+                                           J2 = J2c                                                                   J2/J1 = 0.12
+                                                                                                1.04
+              0.95
+                                                                                                1.02
+
+              0.90                                                                              1.00
+                                                                                                                                                     l=1
+R (x = 1/4)
+
+
+
+
+                                                                                  R (x = 1/4)
+                                                                                                                                                     l=2
+                                                                                                0.98
+              0.85                                                                                                                                   l=3
+                                                                                                                                                     l=4
+                                                                                                0.96                                                 l=5
+                                                                                                                                                     l=6
+              0.80       l=1      l=4                                                           0.94
+                         l=2      l=5
+                         l=3      l=6
+              0.75                                                     (a)                      0.92                                                 (b)
+
+                                                                                                0.90
+                 0.000   0.005   0.010   0.015 0.020   0.025   0.030   0.035                      0.000   0.002   0.004   0.006      0.008   0.010
+                                              D2                                                                          D2
+
+
+
+
+FIG. 19. Explicit bond alternation (earlier test, χ = 128, larger η): R (x = 1/4) versus the square
+of the induced dimer order, D2 , for l = 1–6 at (a) J2c and (b) J2 = 0.12.
+
+
+(x = 1/4), whereas c D2 predicts 1.8 × 10−3 , and correcting each bond dimension with its
+own slope increases rather than decreases the spread over χ (1.4 × 10−3 against 1.1 × 10−3 ).
+An explicit alternation is a relevant perturbation that opens a gap; a spontaneous finite-χ
+dimerization of nearly the same energy as the undimerized state is not, and the two need
+not affect the mutual information in the same way. We therefore apply no alternation-based
+correction and base the quantitative analysis of the gapless side on periodic rings (Sec. IV F).
+At J2 = 0.12 (earlier test at χ = 128) the slopes are consistent with zero.
+
+
+
+
+              Appendix H: Measured marginal coupling
+
+
+              Table XV lists the quantities from level spectroscopy that enter Sec. IV F: the coupling
+g(24) of Eq. (11) on the largest ring, the slope b of a free fit of 1/g versus ln N (N = 12–
+24) for J2 ≤ 0.22, and the bare coupling with the plateau slope b = 1.026, g0 = g(N )/[1 −
+b g(N ) ln N ], either from the largest ring alone or extrapolated linearly in 1/N 2 over N = 12–
+24. The extrapolation changes g0 by 0.7% at J2 = 0.10 and by up to 6% close to J2c ; its
+zero lies at 0.24117, that of the largest-ring coupling at 0.24175. The extrapolated coupling
+is used throughout; the other one serves to estimate the normalization uncertainty of the
+coefficients Fk (Appendix F). With the bare distance J2c − J2 instead of g0 , the curvature
+of the relation between the two enters the second-order coefficient.
+
+                                                                             51
+
+=== PAGE 52 ===
+                                                                                           (24)
+TABLE XV. Marginal coupling from level spectroscopy (ED, periodic rings N = 12–24). g0            :
+from the largest ring; g0ext : extrapolated in 1/N 2 .
+                                                                  (24)
+J2                     g(24)                   b (free)          g0                     g0ext
+
+0.00                   0.2509                   0.989            1.380                 1.399
+0.06                   0.2088                   1.026            0.654                 0.655
+0.10                   0.1759                   1.063           0.4129                0.4117
+0.12                   0.1576                   1.092           0.3244                0.3230
+0.14                   0.1377                   1.136           0.2501                0.2486
+0.16                   0.1160                   1.215           0.1866                0.1851
+0.18                   0.0921                   1.377           0.1317                0.1303
+0.20                   0.0657                   1.814           0.0836                0.0822
+0.22                   0.0362                   3.868           0.0410                0.0398
+0.23                   0.0201                     –             0.0215                0.0204
+0.24                   0.0031                     –             0.0031                0.0021
+0.25                 −0.0150                      –             −0.0143              −0.0153
+0.26                 −0.0342                      –             −0.0308              −0.0317
+0.27                 −0.0547                      –             −0.0464              −0.0472
+0.28                 −0.0766                      –             −0.0613              −0.0619
+0.30                 −0.1247                      –             −0.0886              −0.0891
+
+
+
+
+     Appendix I: Rényi-2 mutual information
+
+
+                                                          (2)
+     For the Rényi-2 mutual information we use ICFT = − 41 ln(1 − x) [Eq. (9)]. At these block
+                      (2)
+sizes R(2) = I (2) /ICFT is dominated by even–odd oscillations: at J2c (χ = 192, x = 1/4)
+R(2) = 1.06, 1.93, 1.01, 1.86 for l = 3–6, and for x = 4/9 the Rényi-2 mutual information
+can even be negative (R(2) = −0.20 at l = 2). Large alternating corrections are expected for
+Rényi entropies with n > 1 in gapless spin chains [32, 33]; they are much weaker in the von
+Neumann quantity used in the main text. Because the odd-l values (1.06, 1.01) approach 1,
+the data do not contradict F2 ≡ 1 at the self-dual radius, but block sizes l ≤ 6 do not allow
+a quantitative test.
+
+                                                   52
+
+=== PAGE 53 ===
+                            TABLE XVI. Summary of numerical parameters.
+
+Item                             value
+
+Code                             TeNPy 1.1 (iDMRG, finite DMRG, two-site, U(1)); exact diagonal-
+                                 ization in fixed-S z sectors
+Unit cell                        2 sites
+Dimerized phase                  81 values 0.38 ≤ J2 ≤ 0.70; χ = 48–256
+MG vicinity                      25 values 0.498 ≤ J2 ≤ 0.510; χ = 64, 128, 192
+Lifshitz point (infinite)        grid spacing 10−4 around the root; χ = 64, 128
+Gapless side (iMPS)              13 values 0 ≤ J2 ≤ 0.30; χ = 96–192; alternation at J2c for χ = 128,
+                                 160, 192
+Channel decomposition            17 values 0 ≤ J2 ≤ 0.70, χ = 128, l ≤ 3, d ≤ 16; 0.32 ≤ J2 ≤ 0.45:
+                                 d ≤ 60 (χ ≤ 256), d ≤ 200 (χ = 128); J2c , J2 = 0: l ≤ 6
+Level spectroscopy               rings N = 12–24; 31 values 0 ≤ J2 ≤ 0.30
+Rings, block MI                  DMRG N = 32, 48, 64 at J2 = 0, 0.10–0.22, 0.23, J2c , 0.25–0.28;
+                                 N = 80, 96 at J2c ; χ = 192–448 (≤ 320 for l = 6); l ≤ 6, d = l/2, l,
+                                 2l, 3l and largest gap
+Lifshitz, finite size            open N = 40–320 (χ = 64); rings: ED N ≤ 24, DMRG N = 32–64
+                                 (χ = 160; spacing 10−4 for N = 48, 64), N = 48 with χ = 240, 320
+Singular-value cutoff            10−12 (10−14 near MG; 10−10 –10−14 tested)
+Blocks                           l ≤ 3 (dimerized), l ≤ 6 (gapless)
+Convergence                      MI probes stable to 10−5 (10−4 after 1500 sweeps)
+Truncation error                 ≤ 1.4 × 10−8 (dimerized phase)
+SU(2) check                      max |3⟨S z S z ⟩ − ⟨S · S⟩| ≤ 1.3 × 10−5
+
+
+
+   Appendix J: Numerical parameters and checks
+
+
+   Exact checks: the energy per site is −3/8 to 10−12 at the MG point and agrees with the
+Bethe-ansatz value 41 − ln 2 [46] to 2 × 10−5 for J2 = 0, χ = 48; the energy computed from
+correlators agrees with the variational energy to 10−8 . Exact diagonalization reproduces the
+ground-state energy of the N = 12 Heisenberg ring (−5.387390917445) and E/N = −3/8
+at the MG point; DMRG on a ring of N = 12 reproduces the ED correlator to 2 × 10−10 for
+
+                                                  53
+
+=== PAGE 54 ===
+both the ground state and the dimer partner state.
+
+
+
+
+ [1] L. Amico, R. Fazio, A. Osterloh, and V. Vedral, Entanglement in many-body systems, Rev.
+    Mod. Phys. 80, 517 (2008).
+ [2] C. K. Majumdar and D. K. Ghosh, On next-nearest-neighbor interaction in linear chain. I, J.
+    Math. Phys. 10, 1388 (1969).
+ [3] F. D. M. Haldane, Spontaneous dimerization in the S = 12 Heisenberg antiferromagnetic chain
+    with competing interactions, Phys. Rev. B 25, 4925 (1982).
+ [4] I. Affleck, D. Gepner, H. J. Schulz, and T. Ziman, Critical behaviour of spin-s Heisenberg
+    antiferromagnetic chains: analytic and numerical results, J. Phys. A: Math. Gen. 22, 511
+    (1989).
+ [5] S. R. White and I. Affleck, Dimerization and incommensurate spiral spin correlations in the
+    zigzag spin chain: Analogies to the Kondo lattice, Phys. Rev. B 54, 9862 (1996).
+ [6] J. Eisert, M. Cramer, and M. B. Plenio, Colloquium: Area laws for the entanglement entropy,
+    Rev. Mod. Phys. 82, 277 (2010).
+ [7] B. Groisman, S. Popescu, and A. Winter, Quantum, classical, and total amount of correlations
+    in a quantum state, Phys. Rev. A 72, 032317 (2005).
+ [8] M. M. Wolf, F. Verstraete, M. B. Hastings, and J. I. Cirac, Area laws in quantum systems:
+    Mutual information and correlations, Phys. Rev. Lett. 100, 070502 (2008).
+ [9] S. Furukawa, V. Pasquier, and J. Shiraishi, Mutual information and boson radius in a c = 1
+    critical system in one dimension, Phys. Rev. Lett. 102, 170602 (2009).
+[10] P. Calabrese, J. Cardy, and E. Tonni, Entanglement entropy of two disjoint intervals in con-
+    formal field theory, J. Stat. Mech. , P11001 (2009).
+[11] C. K. Majumdar and D. K. Ghosh, On next-nearest-neighbor interaction in linear chain. II, J.
+    Math. Phys. 10, 1399 (1969).
+[12] B. S. Shastry and B. Sutherland, Excitation spectrum of a dimerized next-neighbor antiferro-
+    magnetic chain, Phys. Rev. Lett. 47, 964 (1981).
+[13] K. Okamoto and K. Nomura, Fluid-dimer critical point in S = 12 antiferromagnetic Heisenberg
+    chain with next nearest neighbor interactions, Phys. Lett. A 169, 433 (1992).
+
+                                              54
+
+=== PAGE 55 ===
+[14] S. Eggert, Numerical evidence for multiplicative logarithmic corrections from marginal opera-
+    tors, Phys. Rev. B 54, R9612 (1996).
+[15] R. Chitra, S. Pati, H. R. Krishnamurthy, D. Sen, and S. Ramasesha, Density-matrix
+    renormalization-group studies of the spin-1/2 Heisenberg system with dimerization and frus-
+    tration, Phys. Rev. B 52, 6581 (1995).
+[16] R. Bursill, G. A. Gehring, D. J. J. Farnell, J. B. Parkinson, T. Xiang, and C. Zeng, Numerical
+    and approximate analytical results for the frustrated spin- 12 quantum spin chain, J. Phys.:
+    Condens. Matter 7, 8605 (1995).
+[17] M. Kumar, A. Parvej, and Z. G. Soos, Level crossing, spin structure factor and quantum phases
+    of the frustrated spin-1/2 chain with first and second neighbor exchange, J. Phys.: Condens.
+    Matter 27, 316001 (2015).
+[18] Z. G. Soos, A. Parvej, and M. Kumar, Numerical study of incommensurate and decoupled
+    phases of spin-1/2 chains with isotropic exchange J1 , J2 between first and second neighbors,
+    J. Phys.: Condens. Matter 28, 175603 (2016).
+[19] J. Stephenson, Two one-dimensional Ising models with disorder points, Can. J. Phys. 48, 1724
+    (1970).
+[20] U. Schollwöck, T. Jolicoeur, and T. Garel, Onset of incommensurability at the valence-bond-
+    solid point in the S = 1 quantum spin chain, Phys. Rev. B 53, 3304 (1996).
+[21] N. Chepiga, I. Affleck, and F. Mila, Spontaneous dimerization, critical lines, and short-range
+    correlations in a frustrated spin-1 chain, Phys. Rev. B 94, 205112 (2016).
+[22] R. Roth and U. Schollwöck, Frustrated antiferromagnetic quantum spin chains for spin length
+    s > 1, Phys. Rev. B 58, 9264 (1998).
+[23] C. Holzhey, F. Larsen, and F. Wilczek, Geometric and renormalized entropy in conformal field
+    theory, Nucl. Phys. B 424, 443 (1994).
+[24] G. Vidal, J. I. Latorre, E. Rico, and A. Kitaev, Entanglement in quantum critical phenomena,
+    Phys. Rev. Lett. 90, 227902 (2003).
+[25] P. Calabrese and J. Cardy, Entanglement entropy and quantum field theory, J. Stat. Mech. ,
+    P06002 (2004).
+[26] P. Calabrese and J. Cardy, Entanglement entropy and conformal field theory, J. Phys. A: Math.
+    Theor. 42, 504005 (2009).
+
+
+
+
+                                               55
+
+=== PAGE 56 ===
+[27] P. Calabrese, J. Cardy, and E. Tonni, Entanglement entropy of two disjoint intervals in con-
+     formal field theory II, J. Stat. Mech. , P01021 (2011).
+[28] V. Alba, L. Tagliacozzo, and P. Calabrese, Entanglement entropy of two disjoint intervals in
+     c = 1 theories, J. Stat. Mech. , P06012 (2011).
+[29] F. C. Alcaraz and M. A. Rajabpour, Universal behavior of the Shannon mutual information
+     of critical quantum chains, Phys. Rev. Lett. 111, 017201 (2013).
+[30] F. C. Alcaraz and M. A. Rajabpour, Generalized mutual information of quantum critical
+     chains, Phys. Rev. B 91, 155122 (2015).
+[31] N. Laflorencie, E. S. Sørensen, M.-S. Chang, and I. Affleck, Boundary effects in the critical
+     scaling of entanglement entropy in 1D systems, Phys. Rev. Lett. 96, 100603 (2006).
+[32] P. Calabrese, M. Campostrini, F. Essler, and B. Nienhuis, Parity effects in the scaling of block
+     entanglement in gapless spin chains, Phys. Rev. Lett. 104, 095701 (2010).
+[33] J. Cardy and P. Calabrese, Unusual corrections to scaling in entanglement entropy, J. Stat.
+     Mech. , P04023 (2010).
+[34] S. R. White, Density matrix formulation for quantum renormalization groups, Phys. Rev. Lett.
+     69, 2863 (1992).
+[35] I. P. McCulloch, Infinite size density matrix renormalization group, revisited (2008),
+     arXiv:0804.2509 [cond-mat.str-el].
+[36] U. Schollwöck, The density-matrix renormalization group in the age of matrix product states,
+     Ann. Phys. 326, 96 (2011).
+[37] L. Tagliacozzo, T. R. de Oliveira, S. Iblisdir, and J. I. Latorre, Scaling of entanglement support
+     for matrix product states, Phys. Rev. B 78, 024410 (2008).
+[38] F. Pollmann, S. Mukerjee, A. M. Turner, and J. E. Moore, Theory of finite-entanglement
+     scaling at one-dimensional quantum critical points, Phys. Rev. Lett. 102, 255701 (2009).
+[39] M. M. Rams, P. Czarnik, and L. Cincio, Precise extrapolation of the correlation function
+     asymptotics in uniform tensor network states with application to the Bose-Hubbard and XXZ
+     models, Phys. Rev. X 8, 041033 (2018).
+[40] R. F. Werner, Quantum states with Einstein-Podolsky-Rosen correlations admitting a hidden-
+     variable model, Phys. Rev. A 40, 4277 (1989).
+[41] S.-A. Cheong and C. L. Henley, Correlation density matrix: An unbiased analysis of exact
+     diagonalizations, Phys. Rev. B 79, 212402 (2009).
+
+
+                                                56
+
+=== PAGE 57 ===
+[42] W. Münder, A. Weichselbaum, A. Holzner, J. von Delft, and C. L. Henley, Correlation density
+    matrices for one-dimensional quantum chains based on the density matrix renormalization
+    group, New J. Phys. 12, 075027 (2010).
+[43] J. Cardy, Some results on the mutual information of disjoint regions in higher dimensions, J.
+    Phys. A: Math. Theor. 46, 285402 (2013).
+[44] J. Hauschild and F. Pollmann, Efficient numerical simulations with Tensor Networks: Tensor
+    Network Python (TeNPy), SciPost Phys. Lect. Notes , 5 (2018).
+[45] J. Hauschild, J. Unfried, S. Anand, B. Andrews, M. Bintz, U. Borla, S. Divic, M. Drescher,
+    J. Geiger, M. Hefel, K. Hémery, W. Kadow, J. Kemp, N. Kirchner, V. S. Liu, G. Möller,
+    D. Parker, M. Rader, A. Romen, S. Scalet, L. Schoonderwoerd, M. Schulz, T. Soejima,
+    P. Thoma, Y. Wu, P. Zechmann, L. Zweng, R. S. K. Mong, M. P. Zaletel, and F. Pollmann,
+    Tensor network Python (TeNPy) version 1, SciPost Phys. Codebases , 41 (2024).
+[46] L. Hulthén, Über das Austauschproblem eines Kristalles, Ark. Mat. Astron. Fys. 26A, 1 (1938).
+
+
+
+
+                                              57
+
+=== PAGE 58 ===

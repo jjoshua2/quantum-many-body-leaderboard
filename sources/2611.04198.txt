@@ -1,0 +1,1357 @@
+=== PAGE 1 ===
+                                           Initialization-controlled fault sensitivity and force-balance plateaus in noisy variational
+                                                                              quantum optimization
+                                                                                 Longhui Shen,1 Fangzhou Jin,1 and Bin Guo2, ∗
+                                                                      1
+                                                                      Basic Science Department, Wuchang Shouyi College, Wuhan 430064, China
+                                                                 2
+                                                                     Department of Physics, Wuhan University of Technology, Wuhan 430070, China
+                                                                                             (Dated: November 4, 2026)
+                                                           We study deep variational circuits for a periodic Heisenberg chain under local gate depolarization,
+                                                        at depths where noiseless training is coherently exact. Full-width initializations reach low coherent
+                                                        error faster than circuits with confined transverse generators, but incur a larger noise shift and
+                                                        need an order of magnitude more updates for noisy convergence. In many-body-localization-inspired
+                                                        initialization, bounding the initial transverse generator amplitudes keeps the operator support
+                                                        localized and suffices for low-fragility optimization, so longitudinal disorder and Floquet layer
+                                                        repetition are unnecessary. The fault-erasure fraction, the mean fraction of coherent energy removed
+arXiv:2611.04198v1 [quant-ph] 3 Nov 2026
+
+
+
+
+                                                        per fault, sets the effective visibility through a parameter-free exponential model. Full-width circuits
+                                                        start with delocalized operator support, and once coherent energy builds up, each fault erases nearly
+                                                        all of it. Initially, their noise-induced gradient almost uniformly attenuates the coherent gradient, so
+                                                        coherent descent proceeds at the noiseless rate. They then stall on a high-noise force-balance plateau,
+                                                        where finite coherent and noise-induced gradients cancel to first order. At late times all initializations
+                                                        reach the same fault-erasure fraction and noisy-error band, but operator support contracts more
+                                                        slowly, at a rate set by the plateau residence time.
+
+
+                                                            I.       INTRODUCTION                             converts local gate errors into global energy shifts [17, 34–
+                                                                                                              38], rapid coherent descent could either accelerate noisy
+                                              Variational quantum eigensolvers (VQEs) combine pa-             convergence or generate the fault sensitivity that later
+                                           rameterized state preparation with classical optimization          stalls the optimizer.
+                                           and remain a leading approach to near-term quantum                    It is also unclear which structural feature of MBL-
+                                           simulation [1–4]. Their reach depends on circuit expres-           inspired initialization controls this noisy evolution. MBL-
+                                           sivity and on the competition between gradient train-              inspired schemes combine three priors: small transverse
+                                           ability and gate-level dissipation [3–9]. Deep entangling          rotation angles, strong longitudinal phase disorder, and
+                                           circuits are needed to represent nontrivial many-body              Floquet layer repetition [25, 26, 39, 40]. Studies of small-
+                                           ground states, but generic random initializations suffer           angle and Gaussian initializations [12, 21, 24], together
+                                           from barren plateaus in which gradients vanish exponen-            with MBL-inspired gradient measurements and VQE ex-
+                                           tially with system size [10–14], and hardware noise further        periments on noisy hardware [25, 26], show that such
+                                           flattens the landscape and limits the useful depth [15–            circuits train well, but they do not separate the roles
+                                           19]. Structured initialization is therefore widely used [20].      of the three priors over a long noisy trajectory. Conse-
+                                           Identity-block and layerwise schemes preserve local gradi-         quently, it is unknown whether full-width disorder and
+                                           ents [21–23], and constrained parameter ranges remove              temporal periodicity are needed at all, or whether a sim-
+                                           barren plateaus in Hamiltonian variational ansätze [24].          pler restriction on the generators carries the protection.
+                                           Floquet- and many-body-localization (MBL)-inspired cir-               We address both questions for a periodic Heisenberg
+                                           cuits suppress entanglement growth and retain trainability         chain (N = 8, L ∈ {8, 16}, with an N = 10 reference
+                                           by mimicking slow scrambling in localized phases [25–31].          case) under idealized local gate-level depolarization. A
+                                              A favorable initial gradient, however, does not by it-          five-group hierarchical ablation (Groups A–E) removes
+                                           self guarantee successful optimization, and both the full-         Floquet layer repetition and longitudinal disorder step by
+                                           trajectory dynamics and the structural requirements of             step from the MBL baseline. Each trajectory is decom-
+                                           these designs remain open. Warm-start analyses sepa-               posed into coherent error ϵclean and noise shift δnoise , and
+                                           rate initial trainability from later convergence [32], and         snapshots at seven times record the single-fault energy
+                                           parameter-dependent noise resilience, together with error-         susceptibility, the operator radius of a propagated fault,
+                                           penalized and truncated search strategies, has so far been         and the geometry of coherent and noise-induced gradients.
+                                           established mainly for shallow optimization landscapes             Finally, constrained iso-energetic tangent projections test
+                                           [33]. How coherent energy relaxation and fault amplifi-            whether accumulated fragility can be removed post hoc.
+                                           cation co-evolve over an entire noisy training trajectory          We obtain four results. (i) In the coherently exact regime
+                                           is not known. Because the Heisenberg light cone that               (N = 8, L = 16), fast early coherent descent and slow
+                                           builds multisite correlations to lower the ideal energy also       noisy convergence coexist: full-width circuits cross 5%
+                                                                                                              coherent replay error three times faster along noisy trajec-
+                                                                                                              tories (and about 1.35 times faster in noiseless training)
+                                                                                                              but need an order of magnitude more updates to reach
+                                           ∗ binguo@whut.edu.cn
+                                                                                                              noisy-error targets. (ii) The low-fragility regime requires
+
+=== PAGE 2 ===
+                                                                                                                                2
+
+only bounded initial transverse generator amplitudes; full-         {Xi , Xi Xj , Yi Yj } drive off-diagonal transitions and oper-
+width longitudinal disorder and Floquet layer repetition            ator spreading. Because the Néel flips are deferred to the
+are unnecessary, and narrowing the longitudinal angles              decoder, |0⟩⊗N is a joint eigenstate of all longitudinal gen-
+as well (Group E) even shortens late-stage convergence.             erators; longitudinal gates thus act nontrivially only on su-
+(iii) The fragility is energetic rather than spatial. It is         perpositions created by the magnetization-nonconserving
+governed by the fault-erasure fraction F , which is already         transverse gates. At N = 8 and L = 16, P = 640 exceeds
+near unity in full-width circuits from the first snapshot           the real dimension 2N +1 −2 = 510 of the projective Hilbert
+with appreciable coherent energy. An independent-fault              space, a necessary condition for overparameterization in
+exponential model in F reproduces the exact noisy ener-             the full state space [43], and noiseless full-width training
+gies. It also links the measured gradient geometry—weak             indeed reaches ϵclean ∼ 10−9 %, as shown in Fig. 1(c). Nei-
+early braking in full-width circuits followed by a first-order      ther the L = 8 circuit (P = 320) nor the N = 10, L = 16
+force-balance plateau—to the evolution of the effective             reference case (P = 800 < 211 − 2 = 2046) satisfies this
+visibility. (iv) The average energy response relaxes to             bound.
+a common value within 600 updates, while the spatial                   Every elementary gate (including decoder rotations)
+support of an early-fault probe contracts on a slower,              is followed by a local depolarizing channel [44] on each
+plateau-dependent time scale. Post hoc straight-step tan-           participating qubit,
+gent repair is limited both by √ the small tangential drive
+                                                                                             p
+near force balance and by the τ -bounded second-order                     Ep (ρ) = (1 − p)ρ + (XρX + Y ρY + ZρZ),             (3)
+departure from the coherent-energy level set.                                                3
+    Section II defines the model, ablation design, and diag-                    (i)    (j)
+                                                                    acting as Ep ⊗ Ep after two-qubit gates on (i, j). Each
+nostics. Section III establishes the speed–fragility tradeoff
+                                                                    layer introduces 2N + 6N = 8N single-qubit fault lo-
+and the ablation result. Section IV analyzes the phase-
+                                                                    cations and the decoder adds N/2, for a total of K =
+space trajectories, the fault-erasure mechanism, and the
+                                                                    8N L + N/2 (K = 516 and 1028 for L = 8 and 16 at
+force-balance plateau. Section V presents the tangent-
+                                                                    N = 8). Both the noiseless state |ψ0 (θ)⟩, with noiseless
+projection experiments, and Sec. VI concludes.
+                                                                    replay energy E0 (θ) = ⟨ψ0 |H|ψ0 ⟩, and the noisy den-
+                                                                    sity matrix ρp (θ) [45] are simulated exactly in double
+                                                                    precision. Exact gradients from reverse-mode automatic
+    II.    CIRCUIT MODEL AND DIAGNOSTIC
+                  FRAMEWORK                                         differentiation [46, 47] drive Adam updates [48] (η = 0.03,
+                                                                    β1 = 0.9, β2 = 0.999, ϵAdam = 10−8 ). Throughout, an
+                                                                    update denotes one exact-gradient Adam step, not a mea-
+  A.      Model Hamiltonian and noisy circuit ansatz
+                                                                    surement shot. Reported values are seed medians (with
+                                                                    interquartile ranges, IQRs, where noted), except for the
+  We consider an even-N periodic spin-1/2 chain with                five-seed mean operator radii Rop at N = 8.
+the isotropic antiferromagnetic Heisenberg Hamiltonian
+[41],
+                   X                                                           B.     Hierarchical ablation design
+           H=          (Xi Xj + Yi Yj + Zi Zj ),    (1)
+                  ⟨i,j⟩∈E                                              Table I summarizes the five initialization groups.
+                                                                    Groups A–D form a 2 × 2 factorial design crossing ini-
+and define the cost function as the energy density
+                                                                    tial transverse generator width with layer repetition at
+                               Tr[Hρp (θ)]                          full-width longitudinal angles [−π, π); the pairs A–B and
+                    cp (θ) =               ,                 (2)    C–D isolate the effect of layer repetition at confined and
+                                   N
+                                                                    full transverse widths, respectively. Group E additionally
+where Xi , Yi , Zi are Pauli operators, E denotes the nearest-      narrows the longitudinal angles to [−0.2, 0.2] with inde-
+neighbor ring bonds, and ρp (θ) is the noisy output                 pendent layers, so that the comparison of B and E tests
+state. Exact diagonalization gives the ground-state en-             whether broad longitudinal disorder is still required once
+ergy Egs < 0 (Egs = −14.6044 at N = 8). Starting                    the transverse angles are confined. In the repeated-layer
+from |0⟩⊗N , the circuit applies L parameterized lay-               groups, layer repetition is imposed only on the initial pa-
+ers [42] and a final Néel decoder (Rx (π) on odd sites).           rameters θ(0); all P parameters are subsequently updated
+Each layer sequentially applies single-site Rx and Rz               independently.
+rotations, followed by two-qubit Rxx , Ryy , and Rzz                   Our primary simulations cover N = 8, L ∈ {8, 16}, and
+blocks across E, with Rα (θ) = exp(−iθPα /2) (Pα ∈                  p ∈ {0, 10−3 } with 20 seeds per group. Noiseless and
+{Xi , Zi , Xi Xj , Yi Yj , Zi Zj }). Within each two-qubit block,   L = 8 runs last 300 updates, whereas the noisy runs at
+gates act on odd bonds (1, 2), (3, 4), . . . , (N − 1, N ) then     L = 16, p = 10−3 (Groups A–E) continue for 600 updates
+even bonds (2, 3), (4, 5), . . . , (N, 1), yielding P = 5N L        and are evaluated at t = 300 and t = 600. Microscopic
+independent angles in [−π, π). The longitudinal gen-                diagnostics are computed for seeds 0–4 for Groups A–D
+erators {Zi , Zi Zj } commute and are diagonal in the               at seven snapshots t ∈ {0, 20, 50, 100, 200, 300, 600} (140
+computational basis, whereas the transverse generators              configurations), from which tangent-space projections
+
+=== PAGE 3 ===
+                                                                                                                                   3
+
+
+TABLE I. Five-group hierarchical ablation. Group A is the Floquet–MBL baseline; Group B removes layer repetition; Group E
+further narrows the longitudinal angle range. Groups C and D serve as full-width controls. Initial angles are drawn uniformly
+from the specified intervals.
+Group Transverse (Rx , Rxx , Ryy ) Longitudinal (Rz , Rzz ) Initial layers Role
+A               [−0.2, 0.2]                    [−π, π)          Repeated     Floquet–MBL baseline
+B               [−0.2, 0.2]                    [−π, π)        Independent    Confined transverse generators, independent layers
+C                [−π, π)                       [−π, π)          Repeated     Full-width control with layer repetition
+D                [−π, π)                       [−π, π)        Independent    Full-width random baseline
+E               [−0.2, 0.2]                   [−0.2, 0.2]     Independent    All angles confined (narrow longitudinal range)
+
+
+branch at t = 100 and t = 300. Supplementary runs                 stronger benchmark is the four-singlet dimer product
+comprise noisy training at a smaller learning rate η = 0.01       |Ψdim ⟩ = |ψ − ⟩12 |ψ − ⟩34 |ψ − ⟩56 |ψ − ⟩78 , which has ideal en-
+(five seeds per group, 600 updates), noiseless reachability       ergy Edim = −12 (ϵclean = 17.83%). Each singlet is
+runs for the N = 10, L = 16 reference case (five seeds per                                     (i)        (i,j)              (i)
+                                                                  prepared from |00⟩ by Rx (π), Rxx (π/2), and Rz (π/2),
+group, up to 600 updates), and 50-seed initial-gradient           giving 16 fault locations in total under Eq. (3). Because
+ensembles for shot-resolvability estimates.                       single-site marginals of each noisy pair remain maximally
+                                                                  mixed, inter-pair bonds contribute zero energy, yielding
+                                                                  the exact noisy energy
+    C.   Phase-space coordinates and reference states
+                                                                                     Edim,p = −4(2λ4 + λ3 ),                     (8)
+  At each update, we evaluate both the noisy energy
+Ep (θ) and the noiseless replay energy E0 (θ) to decompose        with λ = 1 − 4p/3, corresponding to ϵp = 18.23% at
+the relative noisy energy error as                                p = 10−3 .
+                                                                     Convergence speed is quantified by first-passage times.
+                     Ep − Egs
+              ϵp ≡            = ϵclean + δnoise ,           (4)   For a target ϵ⋆ ∈ {25%, 30%, 35%}, the first-passage time
+                      |Egs |                                      is the first update with ϵp ≤ ϵ⋆ , and t50 is the update at
+with                                                              which the cumulative hitting fraction across seeds reaches
+                                                                  50%, with unhit runs retained as right-censored. Reported
+                    E0 − Egs                  Ep − E0             endpoint values correspond to the final update (t = 300
+         ϵclean =            ,     δnoise =           ,     (5)
+                     |Egs |                    |Egs |             or 600). The N = 10 noiseless reference runs stop upon
+                                                                  reaching ϵclean ≤ 5% or at t = 600.
+Here ϵclean ≥ 0 is the relative coherent energy error and
+δnoise is the signed noise-induced energy shift at fixed θ
+(which can be negative when E0 > 0).
+                                                                     D.     Microscopic probes and tangent-projection
+   Because Tr H = 0, a state-independent global depolar-                                  protocol
+izing channel [49] would contract the energy uniformly,
+Ep = aE0 with a constant visibility a, so that trajectories
+would lie on the straight line                                      We quantify the energetic sensitivity to isolated faults
+                                                                  by the zero-noise susceptibility, the linear response of the
+                δnoise = (1 − a)(1 − ϵclean ).              (6)   energy to the replay noise rate q of the channel in Eq. (3)
+                                                                  [50]:
+For a general circuit, the departure from this line is mea-
+sured by the instantaneous effective visibility                                                    K
+                                                                                          ∂Eq      X
+                                                                                    χ=           =    ∆Es ,                      (9)
+                           Ep       δnoise                                                 ∂q q=0 s=1
+              aeff (θ) ≡      =1−            .              (7)
+                           E0     1 − ϵclean
+                                                                  with the local mean Pauli-fault response
+The effective visibility is defined for E0 ̸= 0 and lies in
+[0, 1] whenever E0 ≤ Ep ≤ 0, which holds for all analyzed                                1      X
+points with ϵclean < 0.9. Equation (6) serves as a uniform-                     ∆Es =                  (Es,Q − E0 ),            (10)
+                                                                                         3
+attenuation null model; Sec. IV fits it to all 601 points of                                 Q∈{X,Y,Z}
+each seed and uses it for the reference lines a = 0.40 and
+0.78. We define a 20-update interval as an iso-energetic          where Es,Q is the noiseless energy with a single Pauli fault
+denoising window if |∆ϵclean | ≤ 0.1 percentage points (pp)       Q inserted at location s. We estimate χ from a uniform
+while ∆δnoise ≤ −0.1 pp.                                          sample S of m = 24 locations drawn without replacement,
+   Two shallow states calibrate the error scale at N =
+8 and p = 10−3 .           The Néel product state pre-                                KX
+                                                                                  χ
+                                                                                  b=      ∆Es ,            m = 24,              (11)
+pared by the decoder alone yields ϵp = 45.29%. A                                       m
+                                                                                          s∈S
+
+=== PAGE 4 ===
+                                                                                                                                     4
+
+which is an unbiased estimator with finite-population                   g0 = ∇θ ϵclean and gδ = ∇θ δnoise , and define
+standard error K[(1 − m/K)s2∆E /m]1/2 . For E0 < 0, we
+define the fault-erasure fraction                                                                   g0⊤ gδ
+                                                                                          cos ϕ =            ,                     (16)
+                                                                                                  ∥g0 ∥∥gδ ∥
+                            K
+                χ       1   X                          ∆Es                                        ∥gδ ∥
+         F ≡          =       fs ,          fs =             ,   (12)                         r=        ,                          (17)
+               K|E0 |   K s=1                          |E0 |                                      ∥g0 ∥
+                                                                                                   ∥g0 + gδ ∥
+which measures the mean fraction of coherent energy                                           κ=                ,                  (18)
+                                                                                                  ∥g0 ∥ + ∥gδ ∥
+removed per fault (as signed responses, fs and F are
+not restricted to [0, 1]). A fault that drives the state                                               1 + r cos ϕ
+                                                                                          cos ψ = p                   ,            (19)
+to the zero-energy white-noise baseline gives fs = 1, so                                            1 + r2 + 2r cos ϕ
+F ≃ 1 marks the energetic white-noise limit of a scram-
+bling circuit [51]. Because χ and F are evaluated at zero               where κ = [(1+r2 +2r cos ϕ)/(1+r)2 ]1/2 quantifies vector
+noise, they can be compared directly with exact noisy                   cancellation and cos ψ measures the alignment between
+energies at the training rate p and replay noise rates                  the total gradient and g0 . First-order force balance cor-
+q ∈ {10−5 , 10−4 , 10−3 }.                                              responds to cos ϕ → −1, r → 1, and κ → 0 at finite
+   As a spatial diagnostic, we follow the spreading of                  gradient norms ∥g0 ∥, ∥gδ ∥ > 0.
+a single early fault through the full circuit depth. We                    To test whether accumulated noise can be suppressed at
+inject a Pauli fault V ∈ {X, Y, Z} after the first-layer Rx             fixed coherent error, we project the steepest noise-descent
+gate on site j0 = 4 and track its Heisenberg evolution                  direction −gδ onto the tangent space of the constant-ϵclean
+O(ℓ) = Uℓ V Uℓ† (Tr(O† O) = 2N ) through the noiseless                  manifold [53]:
+suffix unitary Uℓ up to layer ℓ (ℓ = 0 at injection, ℓ =
+1, . . . , 16 after subsequent circuit layers, and ℓ = 17 after                                              g0⊤ gδ
+                                                                                              d = −gδ + g0          .              (20)
+the decoder). The spatial support is characterized by the                                                    ∥g0 ∥2
+site-resolved weights
+                                                                        From each snapshot θanchor (t = 100 or 300), we perform
+                                                                        50 projected steps. At step k, a trial update θk + αd
+                          X
+                                ∥[O, Qj ]∥2F
+                       Q∈{X,Y,Z}
+                                                                        (with ∥d∥ capped at 0.3) is tested via backtracking line
+                wj =                           ,                 (13)   search α = 2−n (n = 0, . . . , 15). A step is accepted if
+                               8 2N                                     it satisfies the Armijo condition [54] δnoise (θk + αd) ≤
+and the operator radius                                                 δnoise (θk ) + 10−4 α gδ⊤ d together with one of three co-
+                                                                        herence constraints relative to θanchor : |ϵclean (θk+1 ) −
+                       "P
+                                      2
+                                            #1/2                        ϵclean (θanchor )| ≤ τ with τ = 0.2 pp (tolerant) or 0.02 pp
+                           j d(j, j0 ) wj                               (tight), or ϵclean (θk+1 ) ≤ ϵclean (θanchor ) + 10−12 (strict
+               Rop =         P                     ,             (14)
+                                j wj                                    nondegradation). If all 16 trial lengths are rejected, θk
+                                                                        remains unchanged. Each 50-step branch consumes 100
+where d(j, j0 ) is the ring distance and wj is an out-of-time-          full-gradient evaluations (g0 and gδ ) plus line-search en-
+order-correlator weight [52] averaged over V ∈ {X, Y, Z}                ergy evaluations, and is compared with an unconstrained
+that vanishes if and only if O acts trivially on site j. A              Adam restart with the same budget of 100 gradient eval-
+uniform spatial profile yields the complete-delocalization              uations.
+            unif
+reference Rop     = [(N 2 + 2)/12]1/2 (2.3452 at N = 8 and                 Finally, the single-gate resolvability of the initial gradi-
+2.9155 at N = 10). Because single-site decoder rotations                ents reported in Sec. III C is estimated with the parameter-
+preserve wj , Rop (16) = Rop (17). At the circuit output                shift rule [55, 56]. Splitting M measurement shots
+(ℓ = 17), a fault Q at a general location s with suffix                 per derivative equally between the two shifted circuits
+unitary Ss acts on |ψ0 ⟩ as Ws,Q = Ss QSs† , producing the              (θµ ± π/2) and uniformly across the 3N Pauli bond terms
+energy shift                                                            (M/(6N ) shots per term) yields the estimator
+
+                         †                                                                            3N
+           ∆Es,Q = ⟨ψ0 |Ws,Q HWs,Q − H|ψ0 ⟩                                                        1 X b
+                                                                                          gbµ =         (Pa,+ − Pba,− ),           (21)
+                           †
+                   = ⟨ψ0 |Ws,Q [H, Ws,Q ]|ψ0 ⟩.                  (15)                             2N a=1
+
+Rop therefore measures the state-independent spatial                    with variance
+spreading of an early fault across the full circuit depth,                                 3N
+whereas ∆Es,Q (and hence F ) depends on the commuta-                                    3 X
+                                                                            σgb2µ =            (1 − ⟨Pa ⟩2+ ) + (1 − ⟨Pa ⟩2− ) .
+                                                                                                                              
+                                                                                                                                   (22)
+tor expectation in the instantaneous state |ψ0 ⟩.                                     2N M a=1
+  To characterize the interplay between coherent opti-
+mization and noise amplification in parameter space, we                 A gate derivative at t = 0 is counted as resolved if
+decompose the total gradient as ∇θ ϵp = g0 + gδ , with                  |gµ |/σgbµ ≥ 2.
+
+=== PAGE 5 ===
+                                                                                                                          5
+
+   III.    SPEED–FRAGILITY TRADEOFF AND                         distinct asymptotic noise floors.
+                PRIOR ABLATION                                     First-passage times t50 confirm an order-of-magnitude
+                                                                separation in noisy relaxation speed. For the ϵ⋆ = 30%
+  A.      Separation of coherent and noisy relaxation           target, confined groups reach t50 in 22 (E), 30 (A), and
+                          times                                 31 (B) updates, whereas full-width groups require 270
+                                                                (C) and 343 (D) updates. The resulting full-width-to-
+   As shown in Fig. 1, circuit depths L = 8 and L = 16          confined t50 ratios span 8.7 (C/B) to 15.6 (D/E), with
+probe distinct optimization regimes. At L = 8 (K =              95% nonparametric bootstrap intervals (5000 resamples)
+516) and p = 10−3 , Groups A–C reach noisy errors of            between 6.4 and 16.9. Similarly, t50 at ϵ⋆ = 35% is 10–13
+ϵp = 15.4%–16.3% within 300 updates (Group D: 35.0%),           updates for Groups A, B, and E versus 241–316 for C and
+outperforming both the noisy Néel state (45.29%) and the       D. At ϵ⋆ = 25%, near the late-time band, t50 is 130–279
+singlet-dimer benchmark (18.23%), whereas noiseless L =         versus 471–524 updates, narrowing the ratio to 1.7–4.0
+8 circuits saturate at ϵclean = 0.13%–4.2%. Doubling the        as all trajectories enter slow late-stage denoising. All
+depth to L = 16 renders the full-width circuits coherently      20 seeds in Groups A, B, and E cross every threshold,
+exact (ϵclean ∼ 10−9 % at p = 0) while doubling the             whereas Group C hits 30% and 35% in 19/20 seeds, and
+fault count to K = 1028. Consequently, the 600-update           both C and D reach 25% in only 14/20 seeds. We term this
+noisy endpoints at L = 16 (ϵp = 23.6%–24.6%) lie above          combination of rapid early coherent descent, a shared late-
+the shallow singlet-dimer benchmark, though well below          time noisy energy band, and an order-of-magnitude delay
+the Néel reference. Using the independent-fault relation       in noisy first-passage times the speed–fragility tradeoff.
+δnoise ≃ 1 − e−pKF derived in Sec. IV from Eq. (24),
+the measured L = 16 endpoint value F ≃ 0.26 (and the
+effective F ≃ 0.30 inverted from the L = 8 endpoint                 B.   Transverse generator confinement versus
+medians) accounts for the growth of residual noise shift                      disorder and periodicity
+from ∼14% to ∼23% as Kp doubles. Thus, L = 16 isolates
+the regime where a coherently exact circuit contends               Comparing Groups A, B, and E isolates the structural
+with doubled fault exposure, giving rise to the two-stage       prior responsible for low-fragility training. All three con-
+relaxation dynamics analyzed below.                             fined groups follow closely matched low-noise trajectories,
+   As listed in Table II, coherent convergence exhibits the     reaching ϵp (600) = 24.01%, 23.99%, and 23.56% with
+opposite ordering across initializations. In noiseless train-   t50 (30%) = 30, 31, and 22 updates, respectively. Remov-
+ing (p = 0), full-width circuits (Groups C and D) reach         ing Floquet layer repetition at confined transverse width
+ϵclean ≤ 5% in 30.5–32 updates and ϵclean ≤ 1% in 49.5–51       (Group B vs. A) leaves first-passage times and endpoint
+updates, compared with 41.5–43.5 and 90.5–94.5 updates          noise shifts (22.01% vs. 22.27%) virtually unchanged. Fur-
+for confined circuits (Groups A and B). Full-width circuits     thermore, narrowing the initial longitudinal angle range
+initialize near E0 ≃ 0 with all noncommuting couplings          from [−π, π) to [−0.2, 0.2] (Group E vs. B) preserves the
+strongly active, whereas confined circuits start near the       low-fragility regime while yielding the lowest endpoint
+Néel product state (ϵclean = 54% and 68% at t = 0) and         coherent error (1.12% vs. 1.71%–1.89%) and roughly halv-
+build entanglement gradually through weak transverse            ing the 25% first-passage time (t50 = 130 vs. 254 and
+gates. Along noisy trajectories (p = 10−3 ), the noiseless      279) at comparable noise shift (22.43%). Because |0⟩⊗N
+replay energy of Groups C and D still crosses ϵclean = 5%       is a joint eigenstate of the longitudinal generators, broad
+at 31 and 32 updates—matching their noiseless rate—             longitudinal angles in Groups A and B merely imprint
+whereas Groups A, B, and E are retarded to 104, 104,            random relative phases onto the small transverse excita-
+and 80 updates, respectively. Gate noise thus leaves early      tions, slightly retarding late-stage fine convergence rather
+coherent descent intact in full-width circuits while signifi-   than providing noise protection.
+cantly slowing confined ones, an asymmetry that Sec. IV            Full-width longitudinal disorder and Floquet layer repe-
+traces to the gradient geometry. Despite this 1.35-fold         tition are therefore unnecessary; the essential requirement
+noiseless and threefold noisy-replay speedup in early co-       shared by Groups A, B, and E is bounding the initial
+herent descent, full-width initialization requires an order     transverse generator amplitudes (|θ⊥ | ≤ 0.2). Figure 3
+of magnitude more updates to converge in noisy energy.          corroborates this threshold with a single-parameter scan
+   Figure 2 and Table III summarize the N = 8, L =              of the transverse width W ∈ {0.2, 0.9, 1.4, π} at repeated
+16, p = 10−3 trajectories. At t = 300, median noisy             layers, in which W = 0.2 and π correspond to seeds 0–4
+errors span 21.56 pp across groups: 24.02% (E), 24.72%          of Groups A and C and the independent-layer Group D
+(B), 24.89% (A), 28.21% (C), and 45.58% (D). By t =             serves as a reference. In five-seed medians at L = 16,
+600, all five groups converge into a narrow band between        p = 10−3 , circuits with W = 0.2 and W = 0.9 bypass
+23.56% and 24.64% (a 0.65 pp spread across A–D, with            the high-noise plateau and cross ϵp = 30% at 30 and
+ϵclean ∈ [1.12%, 1.89%] and δnoise ∈ [22.01%, 23.01%]),         51 updates, respectively. By contrast, W = 1.4 stalls
+while continuing to decrease slowly by 0.025–0.136 pp           above 50% error until update 84 (crossing 30% at up-
+over the final 20 updates. The large spread at t = 300          date 145), W = π (Group C) remains on the plateau
+therefore reflects disparate relaxation rates rather than       until update 213 (crossing 30% at update 270), and the
+
+=== PAGE 6 ===
+                                                                                                                                                                 6
+
+  (a)                                                                                  (b)
+               102                              L = 8, p = 0                                    100                              L = 8, p = 10−3
+                                                                                                 80
+               101
+ εclean (%)
+
+
+
+
+                                                                                       εp (%)
+                                                                                                 60
+               100
+                                                                                                 40
+                         A        C
+                         B        D                                                              20
+              10−1
+ (c)                                                                                   (d)
+                                                L = 16, p = 0                                   100                              L = 16, p = 10−3
+               100
+                                                                                                 80
+ εclean (%)
+
+
+
+
+              10−3
+
+
+
+
+                                                                                       εp (%)
+                                                                                                 60
+              10−6
+
+              10−9                                                                               40
+
+
+                     0       50        100       150       200        250        300                  0          50      100        150     200     250        300
+                                               update t                                                                         update t
+
+
+FIG. 1. Depth and noise dependence of Groups A–D over 300 updates at N = 8 (20 seeds per condition; medians and IQRs): (a)
+L = 8, p = 0; (b) L = 8, p = 10−3 ; (c) L = 16, p = 0; (d) L = 16, p = 10−3 . Noiseless panels show ϵclean on a logarithmic axis.
+
+
+TABLE II. Coherent-error first-passage times by protocol: independent noiseless training (300 updates), coherent replay along
+p = 10−3 training (600 updates), and replay along η = 0.01 training (600 updates). Entries give the median first-passage update
+among successful seeds and hits/seeds; unhit runs are censored at the budget. Group E was not run at p = 0 or η = 0.01.
+                                             Noiseless (p = 0)                                                 Replay (p = 10−3 )                         η = 0.01
+Group                                 5%                           1%                                     5%                        1%                      5%
+A                             43.5 (20/20)                     94.5 (20/20)                     104 (20/20)                    519 (3/20)             190 (5/5)
+B                             41.5 (20/20)                     90.5 (20/20)                     104 (20/20)                    419 (1/20)             171 (5/5)
+C                             30.5 (20/20)                     49.5 (20/20)                     31 (20/20)                     55 (16/20)             49 (5/5)
+D                              32 (20/20)                       51 (20/20)                       32 (20/20)                    56 (20/20)             54 (5/5)
+E                                   –                                –                           80 (20/20)                    490 (8/20)                 –
+
+
+five-seed median of independent-layer Group D remains                                   longitudinal gates ([Zi+1 , Zi+1 Zi+2 ] = 0), purely longitu-
+between 52.6% and 61.2% from update 50 to update 300.                                   dinal evolution cannot expand the operator support fur-
+This dynamical crossover reflects the initial-state struc-                              ther. Extending the spatial cascade requires another trans-
+ture at t = 0 listed in Table IV (L = N , p = 0, 50                                     verse rotation to convert Zi+1 back into a noncommuting
+seeds): across N ∈ {4, 6, 8, 10}, W = 0.2 circuits remain                               transverse operator, so each step of operator growth is
+in an N -independent, low-entanglement, computational-                                  suppressed by sin θ⊥ ∼ O(W ). Thus, while longitudinal
+basis-localized regime with half-chain entropy S1/2 ≈ 0.12–                             gates entangle existing superpositions, small transverse
+0.19 nats and inverse participation ratio IPR ≈ 0.39–0.79                               amplitudes bottleneck multistep operator delocalization.
+[57]. Conversely, W = 1.4 already approaches volume-law
+delocalization, with S1/2 within 0.05 nats of the finite-                                  Layer repetition plays a notable role only within the
+                             PD2       −1
+                                                                                        delocalized full-width regime: Group C reaches ϵ⋆ = 30%
+size Page mean SPage =         k=D+1 k     − (D − 1)/(2D)                               73 updates earlier than Group D (t50 = 270 vs. 343),
+        N/2
+(D = 2      ) [58] and IPR near the Haar limit 2/(2N + 1).                              with similar leads at ϵ⋆ = 35% (241 vs. 316) and 25%
+   Physically, this protection stems from finite-depth sup-                             (471 vs. 524), whereas confined Groups A and B show
+pression of operator spreading near the Abelian longi-                                  no such gap. By restricting θ(0) to an L-fold smaller
+tudinal subgroup. Conjugating a single-site transverse                                  submanifold of identical layers, layer repetition provides
+operator by a longitudinal two-qubit gate generates only                                a collective initialization prior that accelerates late-stage
+a nearest-neighbor diagonal tail,                                                       escape from the high-noise plateau analyzed in Sec. IV.
+                  †
+                 Rzz (θ)Xi Rzz (θ) = cos θ Xi − sin θ Yi Zi+1 .               (23)      In short, initial transverse confinement selects the low-
+                                                                                        fragility optimization regime, whereas layer repetition
+Because this diagonal tail commutes with all subsequent                                 acts only as a secondary accelerator within the fragile
+
+=== PAGE 7 ===
+                                                                                                                                                                         7
+
+    (a)                                                                                 (b)
+             100
+                                          A           B     C          D     E                        1.0
+             90
+
+             80                                                                                       0.8
+
+             70
+
+
+
+
+                                                                                        P(εp ≤ 30%)
+                                                                                                      0.6
+    εp (%)
+
+
+
+
+             60
+
+             50                                                                                       0.4
+
+             40
+                                                                                                      0.2
+             30
+
+             20                                                                                       0.0
+                   0       100    200           300       400       500          600                        0   100      200       300        400     500       600
+                                           update t                                                                              update t
+
+
+FIG. 2. Noisy training at N = 8, L = 16, p = 10−3 (20 seeds per group). (a) Median noisy error ϵp with interquartile bands;
+dotted line, t = 300; dashed line, 30% target. (b) Fraction of seeds reaching ϵp ≤ 30% by update t.
+
+
+TABLE III. Endpoint errors and first-passage statistics at N = 8, L = 16, p = 10−3 (20 seeds per group, 600 updates). Here
+t50 is the first update at which the cumulative hitting fraction reaches 50% (retaining unhit runs as right-censored). The
+decomposition ϵp = ϵclean + δnoise holds per seed; group medians are not strictly additive.
+Group              ϵp (300) (%)   ϵp (600) (%)            ϵclean (600) (%)         δnoise (600) (%)             25%: hits, t50       30%: hits, t50     35%: hits, t50
+A                      24.89            24.01                   1.89                    22.27                    20/20, 279               20/20, 30          20/20, 13
+B                      24.72            23.99                   1.71                    22.01                    20/20, 254               20/20, 31          20/20, 13
+C                      28.21            24.43                   1.59                    23.01                    14/20, 471              19/20, 270         19/20, 241
+D                      45.58            24.64                   1.60                    22.96                    14/20, 524              20/20, 343         20/20, 316
+E                      24.02            23.56                   1.12                    22.43                    20/20, 130               20/20, 22          20/20, 10
+
+
+
+full-width regime.                                                                      tion mitigates [21, 24]. Notably, larger individual initial
+                                                                                        derivatives in confined circuits do not produce faster early
+                                                                                        coherent descent at N = 8; as discussed in Sec. III A,
+                                                                                        full-width circuits there benefit from simultaneous non-
+    C.        Robustness of the speed–fragility tradeoff
+                                                                                        commuting couplings across all bonds. Estimating all
+                                                                                        P = 640 derivatives independently at M = 105 would
+   At initialization (t = 0), the dimensionless coherent                                require P M = 6.4 × 107 shots per update.
+gradient norm ∥g0 ∥ = ∥∇E0 ∥/|Egs | is 3.3–3.5 times larger
+                                                                                          The speed–fragility tradeoff is also insensitive to the
+in confined circuits (1.23 and 1.18 for Groups A and B)
+                                                                                        optimizer step size. Retraining at a reduced learning rate
+than in full-width circuits (0.355 and 0.360 for C and
+                                                                                        η = 0.01, shown in Fig. 4(c), preserves the group ordering:
+D). As shown in Fig. 4, this contrast translates directly
+                                                                                        Groups A and B cross ϵp = 30% in 5/5 seeds (median 53
+into single-gate derivative resolvability under parameter-
+                                                                                        and 45 updates; endpoints 24.79% and 24.66%), Group
+shift measurements [55, 59–61]. With M = 105 shots per
+                                                                                        C in 4/5 seeds (t50 = 488; endpoint 26.06%), and Group
+derivative, a middle-layer (ℓ = 8) Rx derivative reaches
+                                                                                        D in 1/5 seeds (median endpoint 48.80%). Moreover, the
+a signal-to-noise ratio SNR ≡ |gµ |/σgbµ ≥ 2 in 50%, 70%,
+                                                                                        early noise-shift peaks of Groups C and D reach 59.67%
+and 70% of seeds for Groups A, B, and E versus 8% and
+                                                                                        and 60.33%, matching the η = 0.03 peaks (59.54% and
+2% for C and D; for a first-layer Rxx gate, the resolved
+                                                                                        59.39%). Lowering η thus stretches the optimization
+fractions are 84%, 82%, and 82% versus 6% and 10%
+                                                                                        timeline without altering the 60% noise excursion or the
+(increasing to 70%–96% vs. 52%–56% at M = 106 ). Con-
+                                                                                        plateau structure.
+sistently, the ensemble variance of the initial middle-layer
+Rx derivative from N = 4 to N = 10 (L = 8, p = 0)                                          Finally, the early coherent-descent advantage of full-
+drops by a factor of ∼130 for full-width circuits but only                              width circuits disappears upon increasing the system size
+∼5 for W = 0.2, so that at N = 10 the W = 0.2 variance                                  to the N = 10, L = 16 noiseless reference case (P = 800 <
+exceeds the full-width value by factors of 24.5 (p = 0) and                             211 −2). Here, confined Groups A and B reach ϵclean ≤ 5%
+44.0 (p = 10−3 ) at L = 8 (Table IV); for square circuits                               in 5/5 seeds (median 37 and 34 updates) while maintaining
+(L = N = 10) the corresponding factors are 21.7 and                                     low fault susceptibility (χ/|Egs | = 334.6 and 336.0) and
+53.0. This rapid finite-size decay in full-width circuits                               localized operator support (Rop = 1.447 and 1.446). By
+reflects standard barren-plateau scaling in delocalized                                 contrast, only one of the ten full-width seeds (in Group C)
+random circuits [10, 12, 13], which small-angle initializa-                             reaches ϵclean ≤ 5% (at update 86, with χ/|Egs | = 620.3
+
+=== PAGE 8 ===
+                                                                                                                                                                             8
+
+  (a)                                                                                           (b)
+               102                                      L = 8, p = 0                                     100                              L = 8, p = 10−3
+                                                                                                          80
+               101
+ εclean (%)
+
+
+
+
+                                                                                                εp (%)
+                                                                                                          60
+                    0
+               10                                                                                         40
+
+                                                                                                          20
+              10−1
+ (c)                                                                                            (d)
+                                                        L = 16, p = 0                                    100                              L = 16, p = 10−3
+               100
+                                                                                                          80
+ εclean (%)
+
+
+
+
+              10−3
+
+
+
+
+                                                                                                εp (%)
+                                                                                                          60
+              10−6              W = 0.2        W = π (C)
+                                W = 0.9        W = π (D, indep.)                                          40
+              10−9              W = 1.4
+
+                        0         50          100        150       200           250     300                   0      50           100     150       200       250      300
+                                                       update t                                                                          update t
+
+
+FIG. 3. Transverse-width scan at N = 8 (seeds 0–4; medians and IQRs) with repeated layers: W = 0.2 (Group A), 0.9, 1.4, and
+π (Group C); the dashed line is the independent-layer Group D (W = π, median only). Panels: (a) L = 8, p = 0; (b) L = 8,
+p = 10−3 ; (c) L = 16, p = 0; (d) L = 16, p = 10−3 . The late-time sawtooth oscillations in (c) occur at ϵclean ≲ 10−4 % and reflect
+fixed-step (η = 0.03) Adam overshooting near the exact minimum; they do not affect the noisy dynamics.
+
+
+TABLE IV. Initial-state and initial-gradient statistics at t = 0 for N ∈ {4, 6, 8, 10} (50 seeds per condition). S1/2 and IPR:
+medians at L = N , p = 0, for transverse width W with repeated layers and longitudinal angles in [−π, π); Page: finite-size
+            P 2
+Page mean D    k=D+1 k
+                       −1
+                          − (D − 1)/(2D) with D = 2N/2 ; Haar IPR 2/(2N + 1). Var: ensemble variance of the middle-layer Rx
+derivative of E/N at L = 8 for W = 0.2 (Group A type) and full-width random angles (Group D type), at p = 0 and p = 10−3 .
+                                    S1/2 (nats)                                        IPR                                   103 Var, p = 0            103 Var, p = 10−3
+N                   W = 0.2               W = 1.4         Page          W = 0.2        W = 1.4                 Haar        W = 0.2        Full       W = 0.2          Full
+4                       0.124              0.880         0.922           0.785          0.120               0.118           17.2          17.0         11.6           10.2
+6                       0.184              1.569         1.589           0.548         0.0307              0.0308           8.06          4.30         5.51           2.10
+8                       0.152              2.230         2.275           0.481         0.0081              0.0078           3.70         0.651         2.51          0.269
+10                      0.188              2.917         2.966           0.388         0.0020              0.0020           3.25         0.132         2.18          0.0495
+
+
+
+and Rop = 2.23); the remaining nine seeds stall at 600-                                          paths. Full-width circuits (Groups C and D) undergo
+update median coherent errors of 16.03% (C) and 16.11%                                           rapid stage-I coherent descent, crossing ϵclean = 5% at 31
+(D) with high susceptibility (χ/|Egs | = 1029.2 and 1014.6)                                      and 32 updates while their noise shift surges to median
+and fully delocalized support (Rop = 2.92). Rapid full-                                          peaks of 59.54% (C, update 49.5) and 59.39% (D, update
+width coherent descent at N = 8, L = 16 is therefore                                             58). Conversely, confined circuits (Groups A, B, and E)
+an artifact of full-Hilbert-space overparameterization; in                                       follow a low-noise path from t = 0, with per-seed noise
+underparameterized larger systems, full-width circuits                                           shifts peaking at 25.44% (A) and 24.71% (B) within the
+stall in delocalized, high-susceptibility regions even at                                        first ten updates before decaying smoothly. Once ϵclean
+p = 0, whereas confined circuits remain trainable.                                               becomes small, the full-width trajectories transition into
+                                                                                                 stage II—a slow, nearly vertical descent along the δnoise
+                                                                                                 axis at nearly constant coherent error. Within the first 300
+IV.             FAULT ERASURE AND FORCE-BALANCE                                                  updates, 18/20 (C) and 20/20 (D) seeds exhibit at least
+                          DYNAMICS                                                               one iso-energetic denoising window, compared with only
+                                                                                                 5/20 (A), 2/20 (B), and 0/20 (E). By update 600, Groups
+                                                                                                 A–D converge to comparable endpoints (ϵclean = 1.89%,
+       A.               Phase-space trajectories and breakdown of
+                                uniform attenuation
+                                                                                                 1.71%, 1.59%, 1.60% and δnoise = 22.27%, 22.01%, 23.01%,
+                                                                                                 22.96%) from opposite directions: confined circuits via a
+                                                                                                 direct low-noise path, and full-width circuits via a high-
+   Figure 5 projects the 600-update trajectories onto the                                        noise detour followed by prolonged iso-energetic recovery.
+(ϵclean , δnoise ) plane and reveals two distinct optimization
+
+=== PAGE 9 ===
+                                                                                                                                                                               9
+
+  (a)                                                                (b)                                                       (c)
+                                                                                                                                        100
+                           Rx , ℓ = 8                                                         Rxx , ℓ = 1                                           η = 0.01
+                                            M = 105       M = 106                                                                                                  A     C
+                     1.0                                                                1.0                                              80
+                                                                                                                                                                   B     D
+ P(|gμ |/σĝμ ≥ 2)
+
+
+
+
+                                                                    P(|gμ |/σĝμ ≥ 2)
+                     0.8                                                                0.8
+
+
+
+
+                                                                                                                               εp (%)
+                                                                                                                                         60
+                     0.6                                                                0.6
+
+                     0.4                                                                0.4
+                                                                                                                                         40
+                     0.2                                                                0.2
+
+                     0.0                                                                0.0                                              20
+                             A          B        C    D      E                                  A       B   C     D      E                    0   200              400       600
+                                                                                                                                                        update t
+
+
+FIG. 4. (a),(b) Fraction of 50 initial seeds per group with resolved single-gate derivatives, |gµ |/σgbµ ≥ 2 [Eqs. (21) and (22)], for
+(a) a middle-layer (ℓ = 8) Rx gate and (b) a first-layer Rxx gate at M = 105 (solid) and 106 (hatched) shots per derivative; error
+bars denote Wilson 95% intervals. (c) Noisy retraining of Groups A–D at learning rate η = 0.01 (five seeds per group; medians
+and IQRs); dashed line, 30% target.
+
+
+   These stage-II trajectories violate the state-independent                                                dichotomy holds in the noiseless N = 10 reference runs
+uniform-attenuation model of Eq. (6). Fitting a single                                                      of Fig. 6(e), where confined seeds converge at Rop ≃ 1.45
+                                                                                                                                                         unif
+constant visibility a to all 601 points of each seed yields                                                 while unhit full-width seeds saturate at Rop      = 2.92. The
+large median root-mean-square residuals of 14.02 pp (C)                                                     vanishing initial susceptibility of full-width circuits follows
+and 14.91 pp (D), versus 0.99 pp (A) and 0.93 pp (B).                                                       directly from χ = KF |E0 | in Eq. (12): because random
+Figure 5(e) compares the groups at matched coherent                                                         initial states sit near E0 ≃ 0 (ϵclean = 99.6% and 100.4%),
+error, upon first entering ϵclean ∈ [3%, 5%], where Groups                                                  individual fault responses ∆Es fluctuate symmetrically
+C and D incur δnoise = 57.94% and 57.73% versus 21.87%                                                      around zero and cancel in the sum. Figure 7(a) shows
+and 21.71% for Groups A and B, representing a 36 pp (2.6-                                                   that, as stage-I optimization lowers E0 , χ grows linearly
+fold) noise penalty. Consistently, the effective visibility                                                 with |E0 | at a nearly constant, near-unity fault-erasure
+aeff (t) in Fig. 5(f) remains near 0.77 throughout training                                                 fraction: F = 0.948 (C) and 0.958 (D) at update 20,
+for Groups A and B, whereas for Groups C and D it                                                           and 0.927 and 0.950 at update 50. Consequently, χ/|Egs |
+drops to 0.400 and 0.399 at update 50, recovers to 0.73                                                     surges to 868 and 849 at update 20 and to 941.5 and
+and 0.56 at update 300 (20-seed medians), and merges                                                        962.0 at update 50—approaching the white-noise limit
+into the shared ∼0.77 band by update 600. Notably, the                                                      K(1 − ϵclean ) ≃ 1016 as the fraction of fault locations with
+stage-I minimum aeff ≈ 0.40 lies close to the zero-fault                                                    ∆Es > 0 reaches unity. By contrast, confined circuits
+survival probability (1 − p)K = 0.358, corresponding to                                                     maintain F ≈ 0.35 and 0.33 at t = 0 and F = 0.25–
+the limit where every single-qubit fault completely erases                                                  0.27 from update 50 onward, keeping χ/|Egs | bounded
+the coherent energy. Thus, full-width circuits behave                                                       between 242 and 281 across t = 20–600. Stage-I fragility
+locally as strongly attenuating circuits during stage I,                                                    in full-width circuits is therefore energetic rather than
+and the global uniform-attenuation model fails because                                                      newly generated spatial spreading: the circuits are spa-
+optimization actively reshapes aeff from ∼0.40 to ∼0.77                                                     tially scrambling from t = 0 (Rop = 2.345), and coherent
+during stage II.                                                                                            energy descent simply builds the negative energy E0 that
+                                                                                                            faults subsequently erase.
+                                                                                                               Spatial operator support relaxes on a slower time scale
+                      B.      Energetic fault erasure versus spatial                                        than energetic susceptibility. In confined Groups A and
+                                       delocalization                                                       B, Rop initially contracts during early descent (from 1.391
+                                                                                                            and 1.467 at t = 0 to 1.199 and 1.329 at t = 50) before
+  Figure 6 tracks the energy susceptibility χ and opera-                                                    expanding to 1.806 and 1.794 at t = 300 and 1.916 and
+tor radius Rop across the seven snapshots. At t = 0,                                                        1.894 at t = 600 as ground-state correlations develop.
+full-width circuits exhibit negligible net susceptibility                                                   In full-width Groups C and D, stage-II escape from the
+[χ/|Egs | = 4.5 (C) and −5.4 (D) vs. 183 (A) and 130 (B)]                                                   plateau is accompanied by spatial contraction: by t = 300,
+despite already having fully delocalized operator support:                                                  Group C has exited the plateau with Rop reduced to 2.114,
+                                                         unif
+Fig. 6(b) gives Rop = 2.345 and 2.346, matching Rop           ,                                             whereas Group D remains on the plateau at Rop = 2.345,
+versus 1.391 and 1.467 for A and B, and the layer-resolved                                                  as seen in Figs. 6(b) and 6(c). Crucially, the fault-erasure
+profiles in Fig. 6(c) show an injected fault spreading across                                               fraction F drops before Rop contracts: in Group D (seeds
+the entire ring within four suffix layers. The same spatial                                                 0–4), F declines from 0.92 to 0.73 between updates 100
+
+=== PAGE 10 ===
+                                                                                                                                                                                                          10
+
+  (a)                                                   (b)                                                                       (c)
+                                                                                                                                                                                                600
+              60                         A                                             60                             B                        60                                C
+
+              50                         median                                        50                                                      50
+                                         a = 0.40
+              40                         a = 0.78                                      40                                                      40                                               500
+ δnoise (%)
+
+
+
+
+                                                      δnoise (%)
+
+
+
+
+                                                                                                                                  δnoise (%)
+              30                                                                       30                                                      30
+
+              20                                                                       20                                                      20
+                                                                                                                                                                                                400
+              10                                                                       10                                                      10
+
+               0                                                                        0                                                       0
+                   0   20   40     60     80        100                                     0       20   40     60     80       100                  0   20     40     60        80       100
+
+
+
+
+                                                                                                                                                                                                      update t
+                            εclean (%)                                                                   εclean (%)                                             εclean (%)                      300
+  (d)                                                 (e)                                                                         (f)
+              60                         D                                                                                                     0.8
+                                                                                       60
+                                                      δnoise (%) at εclean ∈ [3, 5]%
+
+
+
+
+              50                                                                                                                                                                                200
+                                                                                                                                               0.7
+                                                                                       50
+              40
+ δnoise (%)
+
+
+
+
+                                                                                       40                                                      0.6
+
+
+
+
+                                                                                                                                 aeff
+              30
+                                                                                                                                               0.5                                              100
+                                                                                       30
+              20
+
+              10                                                                       20                                                      0.4                      A             C
+                                                                                                                                                                        B             D
+               0                                                                       10                                                      0.3                                              0
+                   0   20   40     60     80        100                                         A        B        C         D                        0        200          400            600
+                            εclean (%)                                                                                                                          update t
+
+
+FIG. 5. (a)–(d) Trajectories of Groups A–D in the (ϵclean , δnoise ) plane over 600 updates (20 seeds per group). Points are
+colored by update t, black curves trace stepwise medians, and gray lines indicate the uniform-attenuation reference [Eq. (6)] at
+a = 0.40 (dashed) and a = 0.78 (dotted). (e) Noise shift δnoise upon first entering ϵclean ∈ [3%, 5%] (points, individual seeds;
+bars, medians). (f) Median effective visibility aeff (t) across trajectory points with ϵclean < 0.9.
+
+
+and 300 while Rop remains saturated at 2.345. For these                                                               F as finite-budget trajectory path memory.
+five seeds the exact visibility at update 300 is aeff = 0.48,                                                           Quantitatively, assuming faults at different locations act
+consistent with e−pKF = 0.47; the larger 20-seed median                                                               independently so that each reduces the surviving coherent
+in Fig. 5(f), 0.56, includes seeds that have already left the                                                         energy by a factor (1 − fs ), the noisy energy factorizes as
+                                                                                                                                 QK
+plateau. This separation reflects the distinct observables                                                            Ep = E0 s=1 (1 − pfs ). Expanding to leading order in
+in Eq. (15): Rop measures state-independent operator sup-                                                             pfs yields the parameter-free exponential visibility model
+                                  †
+port, whereas ∆Es,Q = ⟨ψ0 |Ws,Q      [H, Ws,Q ]|ψ0 ⟩ depends
+                                                                                                                        aeff ≃ e−pKF ,         δnoise ≃ (1 − ϵclean ) 1 − e−pKF ,
+                                                                                                                                                                               
+on the alignment between the propagated fault Ws,Q
+and the state |ψ0 ⟩. Optimization thus reduces energetic                                                                                                                        (24)
+fragility first by reorienting propagated faults relative to                                                          which reduces to the uniform attenuation of Eq. (6) for
+|ψ0 ⟩, and only later contracts the operator light cone.                                                              constant F and to the linear zero-noise estimate δnoise ≃
+By update 600, all four groups converge to a common                                                                   pχ/|Egs | at first order in pKF . As shown in Fig. 7(b),
+fault-erasure fraction F = 0.25–0.27 and susceptibility                                                               across all 130 snapshot configurations with ϵclean < 0.9,
+χ/|Egs | = 255–271, whereas their mean radii Rop are                                                                  Eq. (24) predicts the exact density-matrix visibility aeff
+1.916 (A, IQR 1.91–2.00), 1.894 (B, 1.85–1.93), 1.973                                                                 with a median absolute error of 0.006 and a maximum
+(C, 1.92–2.05), and 2.164 (D, 2.06–2.22). Group C has                                                                 error of 0.046, whereas the linear estimate 1 − pχ/|E0 |
+contracted back into the confined-group range, whereas                                                                deviates by up to 0.40. In replay scans across noise rates q,
+                                                                                                                                                                             model
+Group D—which exited the plateau last—retains a larger                                                                measured via the signed relative residual R = (δnoise        −
+but still rapidly shrinking radius (dropping from 2.345 to                                                            δnoise )/δnoise , the linear approximation overshoots the
+2.164 between t = 300 and 600, mirroring Group C’s con-                                                               exact noise shift at q = 10−3 (Kq = 1.028) by +59.46%
+traction ∼100 updates earlier). We refer to this delayed                                                              (C) and +60.72% (D) at update 50, as plotted in Fig. 6(d),
+spatial contraction at matched noisy energy and matched                                                               where pKF ≃ 1 makes multiplicative fault compounding
+                                                                                                                      essential. Figure 7(c) shows that the exponential model
+
+=== PAGE 11 ===
+                                                                                                                                                                                                      11
+
+ (a)                                                                                 (b)                                                          (c)
+                                                                                           2.4
+                 1000
+                                                                                           2.2                                                              2.0
+                      800
+                                                                                           2.0
+                                                     A               C                                                                                      1.5
+                      600
+
+
+
+
+                                                                                                                                                  Rop (ℓ)
+χ/|Egs |
+
+
+
+
+                                                     B               D                     1.8
+
+
+
+
+                                                                                     Rop
+                                                                                                                                                            1.0
+                      400                                                                  1.6
+
+                      200                                                                                                                                   0.5
+                                                                                           1.4                                                                                              t=0
+                                                                                                                                                                                            t = 300
+                            0                                                              1.2                                                              0.0
+                                0       200          400             600                         0         200                   400   600                        0   4        8       12        16
+                                              update t                                                       update t                                                     suffix layer ℓ
+     (d)                                                                                                          (e)
+                           80                              A               B               C         D                           3.0   εclean ≤ 5% reached
+                                                                                                                                       censored at t = 600
+     || at q = 10−3 (%)
+
+
+
+
+                           60                                                                                                    2.5
+
+
+
+
+                                                                                                                 Rop at N = 10
+                           40                                                                                                    2.0
+
+
+                           20                                                                                                    1.5
+
+
+                            0                                                                                                    1.0
+                                    0   100        200         300             400         500       600                               A                    B              C                D
+                                                           update t
+
+
+FIG. 6. Microscopic diagnostics across seven snapshots (seeds 0–4). (a) Median normalized susceptibility χ/|Egs | estimated
+from m = 24 sampled fault locations. (b) Five-seed mean operator radius Rop ; dotted line, complete-delocalization reference
+  unif
+Rop    . (c) Layer-resolved profile Rop (ℓ) at t = 0 (dotted) and t = 300 (solid). (d) Median relative residual |R| of the linear
+noise estimate at replay noise rate q = 10−3 . (e) Endpoint Rop for the noiseless N = 10 reference case: circles, seeds reaching
+                                                                                      unif
+ϵclean ≤ 5%; crosses, seeds censored at t = 600; bars, subset medians; dotted line, Rop    .
+
+
+reduces these residuals to 2.8% and 2.6%, lowering the                                                           In the second line, aeff is replaced by the model visibility
+median absolute residual across all 130 configurations at                                                        a ≡ e−pKF of Eq. (24), so that ∇θ a = −apK∇θ F . Here,
+q = 10−3 from 17% to 2%. The residual 2%–4% offset                                                               the visibility-gradient force b ≡ gδ + (1 − aeff )g0 = −(1 −
+is nearly independent of q across q ∈ {10−5 , 10−4 , 10−3 }                                                      ϵclean )∇θ aeff drives parameters toward higher visibility
+(e.g., 4.1%, 3.9%, and 2.8% for Group C), consistent with                                                        (lower F ), with relative magnitude
+the 1%–6% finite-population sampling error of the 24-
+location estimator χ b. Finally, substituting the shared                                                             ∥b∥                                            1/2
+                                                                                                                          = r2 + (1 − aeff )2 + 2r(1 − aeff ) cos ϕ
+                                                                                                                            
+                                                                                                                                                                         . (26)
+600-update value F ≃ 0.26 into Eq. (24) yields δnoise ≃                                                             ∥g0 ∥
+1 − e−1.028×0.26 ≃ 23%, quantitatively accounting for the                                                                                                     √
+common late-time noisy energy band.                                                                              Because Adam’s step normalization m   b t /( vbt + ϵAdam ) is
+                                                                                                                 invariant under positive scalar rescaling (up to ϵAdam ),
+                                                                                                                 an attenuation-dominated total gradient ∇θ ϵp ≃ aeff g0
+            C.                  Gradient decomposition and force-balance                                         (where ∥b∥ ≪ ∥g0 ∥ and cos ψ ≃ 1) leaves the optimization
+                                              plateau                                                            trajectory nearly identical to noiseless descent.
+                                                                                                                    Table V shows that full-width circuits operate in this
+                                                                                                                 pure-attenuation regime throughout early stage I. Al-
+  Differentiating the visibility relation δnoise = (1 −
+                                                                                                                 though gδ is large at t = 0 (∥gδ ∥ = 0.22, r = 0.61), it
+aeff )(1 − ϵclean ), which follows from Eq. (7), decomposes
+                                                                                                                 is nearly antiparallel to g0 (cos ϕ ≤ −0.995) with magni-
+the noise-induced gradient into a uniform-attenuation
+                                                                                                                 tude matching the uniform-attenuation factor (r = 0.62
+component opposing g0 and a visibility-gradient force b,
+                                                                                                                 vs. 1 − aeff = 0.61 at t = 20). Because the circuit is al-
+which Eq. (24) links directly to ∇θ F :
+                                                                                                                 ready maximally scrambling (Rop = 2.345, F ≃ 0.95), the
+                                                                                                                 local visibility landscape is flat (∥b∥/∥g0 ∥ = 0.05–0.06
+                                gδ = −(1 − aeff )g0 − (1 − ϵclean )∇θ aeff
+                                                                                                                 at t = 20). The total gradient thus remains collinear
+                                   ≃ −(1 − a)g0 + (1 − ϵclean )apK∇θ F.                              (25)        with g0 (cos ψ ≥ 0.988 through t = 20), explaining why
+
+=== PAGE 12 ===
+                                                                                                                                                                                  12
+
+  (a)                                                      (b)                                                            (c)
+                                              A   C                                                                                      60           linear
+                                                                 0.8
+         1.2                                  B   D                                                                                                   exponential
+                                                                                                                                         50
+         1.0                                                     0.7
+
+
+
+
+                                                                                                                        (%) at t = 50
+                                                                                                                                         40
+         0.8
+                                                                 0.6
+                                                                                                                                         30
+
+
+
+
+                                                          aeff
+ F
+
+
+
+
+         0.6
+                                                                 0.5                                                                     20
+         0.4
+                                                                 0.4                                                                     10
+                                                                                                     e −pχ/|E0 |
+         0.2
+                                                                                                     1 − pχ/|E0 |                         0
+         0.0                                                     0.3
+                   0       200          400       600               0.0       0.2         0.4       0.6       0.8                              10−5         10−4               10−3
+                             update t                                                     amodel                                                             q
+
+
+FIG. 7. (a) Median fault-erasure fraction F (with IQRs) for snapshots with ϵclean < 0.9 (omitting t = 0 for Groups C and
+D where E0 ≃ 0); dotted line, F = 1. (b) Exact visibility aeff at p = 10−3 versus the parameter-free exponential prediction
+amodel = e−pχ/|E0 | and the linear estimate 1 − pχ/|E0 | (open) across all 130 snapshot configurations with ϵclean < 0.9. (c)
+Median signed relative residual R of the linear (dashed, open) and exponential (solid, filled) predictions at t = 50 versus replay
+noise rate q.
+
+
+(a)                                                         (b)                                                             (c)
+                                                                  1.0                                                                    0.5
+        −0.75                                                                                                                                               A              C
+                                                                                                                                                            B              D
+                                                                                                                                         0.4
+        −0.80
+                                                                  0.8
+                                                                                                                                         0.3
+        −0.85
+cos ϕ
+
+
+
+
+                                                                                                                          κ
+                                                           r
+
+
+
+
+        −0.90                                                     0.6                                                                    0.2
+
+        −0.95                                                                                                                            0.1
+                                                                  0.4
+        −1.00                                                                                                                            0.0
+ (d)                                                     (e)                                                         (f)
+                                                                                                                                     100
+          100
+
+
+                                                                                                                                  10−1
+                                                                                                                     ‖g0 + gδ ‖
+ ‖g0 ‖
+
+
+
+
+                                                         ‖gδ ‖
+
+
+
+
+                                                                 10−1
+         10   −1
+                                                                                                                                  10−2
+
+
+
+
+                       0    200             400    600                    0         200            400         600                               0    200            400       600
+                                 update t                                             update t                                                            update t
+
+
+FIG. 8. Gradient geometry across seven snapshots (seeds 0–4; medians and IQRs). (a)–(c) Cosine alignment cos ϕ, norm ratio r,
+and cancellation factor κ . (d)–(f) Gradient norms ∥g0 ∥, ∥gδ ∥, and ∥g0 + gδ ∥ on logarithmic scales.
+
+
+Adam’s scale-invariant updates drive Groups C and D                                        and B) start in a localized regime (F ≃ 0.3) where ∇θ F is
+across ϵclean = 5% in 31–32 updates regardless of noise.                                   appreciable from the outset: by t = 20, r = 0.43–0.51 al-
+Braking sets in only around t = 50, when ∥b∥/∥g0 ∥ rises                                   ready exceeds 1 − aeff = 0.25–0.26, ∥b∥/∥g0 ∥ = 0.27–0.35
+to 0.19–0.25 and r reaches 0.70–0.76, slightly delaying the                                is comparable to the attenuation term, and cos ϕ = −0.83
+ϵclean = 1% crossing from 49.5–51 updates (at p = 0) to                                    to −0.79. By t = 50, b rotates the net gradient by
+55–56 updates. Conversely, confined circuits (Groups A                                     53◦ –63◦ away from g0 (cos ψ = 0.46–0.60), retarding the
+
+=== PAGE 13 ===
+                                                                                                                             13
+
+
+TABLE V. Stage-I gradient geometry (medians over seeds 0–4). Values of F and aeff are omitted for Groups C and D at t = 0
+(ϵclean ≥ 0.9), where E0 ≃ 0 renders the normalized ratios ill-conditioned; ∥b∥/∥g0 ∥ is evaluated via Eq. (26).
+Group          t         ϵclean (%)          F          1 − aeff              r           cos ϕ          cos ψ         ∥b∥/∥g0 ∥
+A              0           53.8             0.35         0.30                0.35        −0.977          0.993           0.10
+A             20             7.8            0.30         0.26                0.43        −0.834          0.936           0.27
+A             50             5.8            0.27         0.24                0.89        −0.923          0.457           0.68
+B             0            68.1             0.33         0.29                0.35        −0.983          0.995           0.08
+B             20            7.9             0.28         0.25                0.51        −0.789          0.887           0.35
+B             50            5.9             0.26         0.23                0.83        −0.925          0.599           0.61
+C              0           99.6               –            –                 0.61        −0.999          0.997             –
+C             20            10.4            0.95         0.61                0.62        −0.995          0.988           0.06
+C             50            1.15            0.93         0.60                0.76        −0.961          0.785           0.25
+D              0           100.4              –            –                 0.62        −0.999          0.998             –
+D             20           13.9             0.96         0.61                0.62        −0.997          0.992           0.05
+D             50           1.33             0.95         0.61                0.70        −0.969          0.878           0.19
+
+
+
+ϵclean = 5% replay crossing from ∼42 to 104 updates as             V.    ISO-ENERGETIC TANGENT PROJECTION
+the optimizer steers parameters to preserve low F .
+
+   Figure 8 shows that by update 100 all groups enter
+                                                                        A.    Constrained noise-descent experiments
+a regime of strong first-order force cancellation, char-
+acterized by cos ϕ = −0.995 (A), −0.992 (B), −0.984
+(C), and −0.986 (D), norm ratios r ≃ 1, and cancel-
+lation factors κ = 0.048–0.089. Setting g0 + gδ = 0                   Because stage-II optimization removes stage-I fragility
+in Eq. (25) yields the exact force-balance condition               at nearly constant ϵclean , we test whether accumulated
+aeff g0 = (1 − ϵclean )∇θ aeff = −b, or within the expo-           noise can be stripped post hoc by stepping along the
+nential model,                                                     tangent direction of the constant-ϵclean manifold defined
+                                                                   in Eq. (20). Figure 9 shows the results of applying the
+                                                                   50-step projection protocol of Sec. II D to the t = 300 snap-
+                                                                   shots, with analogous tests performed at t = 100. Each
+               g0 ≃ −(1 − ϵclean )pK∇θ F.             (27)         branch consumes 100 full-gradient evaluations, matched
+                                                                   to the unconstrained Adam control, plus a median of
+                                                                   103–431 (tolerant), 439–608 (tight), and 765–806 (strict)
+                                                                   line-search energy evaluations at t = 300 (versus 3 for
+Thus, optimization stalls on a quasi-stationary plateau            Adam restarts).
+where further coherent energy descent requires increas-
+ing the fault-erasure fraction F . For Groups C and D,                In the tolerant tier (τ = 0.2 pp), projected branches
+this balance locks the circuit onto a high-noise plateau           at t = 300 reduce δnoise by medians of 0.19, 0.20, 0.31,
+at ϵp ≃ 58%–60% (F ≃ 0.9). Unlike standard or noise-               and 0.36 pp for Groups A–D. For Groups A and B, how-
+induced barren plateaus [10, 15] where individual gradi-           ever, this reduction is offset by coherent-error drift to the
+ents vanish, both g0 and gδ remain finite (∥g0 ∥ = 0.0367          upper tolerance boundary (∆ϵclean ≈ +0.20 pp), yielding
+and 0.0330 at t = 100), but their vector sum cancels               slightly negative net error reductions (−∆ϵp = −0.0053
+to ∥g0 + gδ ∥ = 0.0064 and 0.0052. Operationally, be-              and −0.0046 pp). Even in Groups C and D, the net
+cause hardware measurements access only the net gradient           projected gains (0.105 and 0.299 pp) fall short of uncon-
+∇θ ϵp = g0 + gδ , this cancellation imposes a severe shot          strained Adam restarts (0.163, 0.070, 0.260, and 0.939 pp
+overhead: resolving a typical root-mean-square
+                                        √       derivative         for A–D), which jointly adjust ϵclean and δnoise . Tight-
+component |gµ | ∼ (|Egs |/N )∥g0 + gδ ∥/ P ≃ 3.8 × 10−4            ening the coherence tolerance tenfold to τ = 0.02 pp
+at SNR ≥ 2 in the
+                √ strongly depolarized regime (aeff ≃ 0.4,         reduces the projected noise-shift gains to 0.030, 0.026,
+where σgbµ ≃ 3/ M from Eq. (22)) requires M ≃ 2.5×108              0.083, and 0.078 pp. Under strict coherent nondegrada-
+shots per derivative, or P M ∼ 1.6×1011 shots per update.          tion (∆ϵclean ≤ 10−12 ), the gains collapse by five orders
+In exact-gradient simulation, Adam’s moment normaliza-             of magnitude to (8.08, 6.57, 0.81, 2.25) × 10−6 pp, the col-
+tion rescales the small uncancelled residual component,            lapse summarized in Fig. 9(e), as step acceptance drops
+enabling slow stage-II escape along nearly iso-energetic           from 91% (tolerant) and 76% (tight) to 12% (strict, where
+directions that reduce F (from 0.88 to 0.30 in Group               88% of steps fail all 16 backtracking trials). Branches
+C between t = 100 and 300 at ϵclean ∈ [0.7%, 1.7%]).               from t = 100 exhibit identical scaling, with median
+For t ≥ 300, r relaxes to 0.71–0.81 and κ to 0.22–0.29             −∆δnoise dropping from 0.108–0.287 pp (tolerant) and
+(∥g0 + gδ ∥ = 0.036–0.054), sustaining stage-II denoising,         0.055–0.150 pp (tight) to (3.35–5.39) × 10−6 pp (strict),
+while Groups A and B settle into a tight low-noise force           compared with tens of percentage points removed during
+balance (cos ϕ ≤ −0.992, κ = 0.016–0.060 at t = 600).              unconstrained stage-II training.
+
+=== PAGE 14 ===
+                                                                                                                                                                                                          14
+
+             (a)                                                         (b)                                                                          (c)
+                            8   τ = 0.2 pp                                               τ = 0.2 pp                                                                         τ = 0.02 pp
+                                                                                     8                                                                                0.3
+                                      projected
+                            6         Adam restart
+            −Δδnoise (pp)
+
+
+
+
+                                                                                                                                                      −Δδnoise (pp)
+                                                                                     6
+
+
+
+
+                                                                         −Δεp (pp)
+                                                                                                                                                                      0.2
+                            4                                                        4
+
+                            2                                                        2                                                                                0.1
+
+
+                            0                                                        0
+                                  A          B       C        D                            A          B                           C           D                             A          B   C          D
+
+
+(d)                                                                                                       (e)
+                     1.25                            Δεclean ≤ 0
+                                                                                                                                 10−1
+
+
+
+
+                                                                                                          median −Δδnoise (pp)
+                     1.00
+−Δδnoise (10−5 pp)
+
+
+
+
+                                                                                                                                 10−2
+                     0.75
+                                                                                                                                 10−3
+                     0.50
+                                                                                                                                 10−4
+                     0.25                                                                                                        10−5             A      C
+                                                                                                                                      −6          B      D
+                     0.00                                                                                                        10
+                                  A                  B               C                      D                                              ±0.2 pp                          ±0.02 pp           Δεclean ≤ 0
+
+
+
+
+FIG. 9. Iso-energetic tangent projection from t = 300 snapshots (five seeds per group). (a) Noise-shift reduction −∆δnoise
+in the tolerant tier (τ = 0.2 pp): squares, projected branches; circles, unconstrained Adam restarts; bars, medians. (b) Net
+noisy-error reduction −∆ϵp in the tolerant tier. (c) Projected −∆δnoise in the tight tier (τ = 0.02 pp). (d) Projected −∆δnoise
+under strict nondegradation (∆ϵclean ≤ 10−12√  , in units of 10−5 pp). (e) Median projected −∆δnoise across tiers, showing a
+five-order-of-magnitude drop governed by the τ curvature bound and discrete line-search floor.
+
+
+                                 B.    Geometry of the tangent step                                             a factor of (10−12 /2 × 10−3 )1/2 ≈ 2.2 × 10−5 , pushing
+                                                                                                                the admissible step down to the discrete backtracking
+  This failure of linear tangent projection follows from                                                        floor αmin = 2−15 ≈ 3.1 × 10−5 . Once the first few
+both first-order gradient alignment and second-order level-                                                     minimal steps exhaust the 10−12 margin, all subsequent
+set curvature. For ∥g0 ∥ ≠ 0, the projected direction d of                                                     trials are rejected, explaining the five-decade collapse in
+Eq. (20) satisfies                                                                                              cumulative gain (whereas µd < 0 would decrease ϵclean
+                                                                                                                and permit acceptance). Effective iso-energetic denoising
+            g0⊤ d = 0,                 gδ⊤ d = −∥d∥2 ,       ∥d∥ = ∥gδ ∥| sin ϕ|.              (28)             near a curved level set thus requires nonlinear manifold
+                                                                                                                retraction or second-order curvature corrections, which
+While d is a valid first-order descent direction for δnoise                                                     unconstrained Adam implicitly approximates by alter-
+with directional derivative −∥gδ ∥2 sin2 ϕ, its norm is sup-                                                    nating small coherent-error excursions with restorative
+pressed near force balance (ϕ → π). At t = 300, median                                                          gradient steps.
+| sin ϕ| is only 0.037 (A) and 0.034 (B) versus 0.43 (C)
+and 0.26 (D) (and 0.096–0.18 across groups at t = 100),
+leaving only 3%–4% of ∥gδ ∥ accessible to tangent steps
+                                                                                                                                       VI.     DISCUSSION AND CONCLUSION
+in the confined groups.
+    Furthermore, a straight Euclidean step αd departs from
+the constant-ϵclean manifold at second order:                                                                    We have followed complete trajectories of noisy vari-
+                                                                                                              ational training for a periodic Heisenberg chain under
+                     ∆ϵclean = 12 α2 µd + O(α3 ),                  µd = d⊤ H0 d,               (29)           local gate depolarization. In the coherently exact regime
+                                                                                                              (N = 8, L = 16), fast early coherent descent and fast
+where H0 = ∇2θ ϵclean . For positive directional curvature                                                    noisy convergence work against each other. Full-width
+(µd > 0), satisfying ∆ϵclean ≤ τ restricts the step size                                                      initializations lower the coherent error fastest. They also
+to αmax ≃ (2τ /µd )1/2 . Shrinking the allowance from                                                         build up the largest noise shift and need an order of mag-
+the tolerant tier (τ = 0.2 pp, i.e., 2 × 10−3 in units                                                        nitude more updates to reach target noisy errors. Circuits
+of ϵclean ) to the strict margin 10−12 reduces αmax by                                                        with confined transverse generators descend more slowly
+
+=== PAGE 15 ===
+                                                                                                                        15
+
+in coherent energy but converge far earlier in noisy energy.   diagonal tail, and further growth needs another transverse
+Among the priors of MBL-inspired initialization, bound-        rotation. Small transverse amplitudes therefore keep the
+ing the initial transverse generator amplitudes suffices       initial operator support localized and start the trajectory
+for this low-fragility behavior. Full-width longitudinal       at low F . Initial delocalization places the circuit near
+disorder and Floquet layer repetition are unnecessary.         F ≃ 1 as soon as coherent energy builds up. Initialization
+Within 600 updates, all groups reach the same noisy-error      selects the regime, and F governs the dynamics within it.
+band and the same fault-erasure fraction F ≃ 0.26. The            Several parts of this picture remain open, because our
+operator radius, however, contracts more slowly and still      simulations use exact gradients, a single depolarizing rate,
+differs between groups. Group D stays longest on the           unital noise, and an overparameterized eight-spin chain.
+plateau and keeps the widest operator support. We refer        Each of these choices raises a specific question. Doubling
+to this delayed contraction as finite-budget trajectory        the depth from L = 8 to L = 16 makes the circuit
+path memory.                                                   coherently exact and also doubles pK, and our data cannot
+                                                               separate these two effects. The stage-I minimum aeff ≈
+   We find that three relations explain these observations.    0.40 lies close to the zero-fault survival probability (1 −
+The first relation follows from treating faults as indepen-    p)K = 0.358. We therefore expect the plateau visibility
+dent and gives Ep ≃ E0 e−pKF with no free parameter.           to follow e−pK and the plateau to fade as pK falls well
+This relation reproduces the exact effective visibility at     below unity. A scan of p at fixed L = 16 would test this
+all analyzed snapshots. The noise shift is thus controlled     expectation. The unretarded stage-I descent also depends
+by the product of fault exposure pK and the mean erased        on the optimizer. Under plain gradient descent, uniform
+fraction F . The second relation links visibility to the       attenuation would slow coherent descent by the factor aeff ,
+training dynamics. It splits the noise-induced gradient        and the coherent-speed advantage of full-width circuits
+into a uniform attenuation of g0 and a visibility-gradient     should shrink.
+force b ∝ −∇θ F . Full-width circuits start with saturated        System size raises a sharper question. At N = 10 the
+operator support, and their F sits near unity once co-         circuit is underparameterized, and nine of ten full-width
+herent energy appears. Their b is weak, so noise nearly        seeds stall even without noise. We conjecture that barren-
+uniformly rescales g0 . Scale-invariant Adam updates           plateau gradient decay and fault erasure reinforce each
+absorb this rescaling, and coherent descent keeps its noise-   other as N grows at fixed depth. The transient force-
+less rate. Confined circuits start at low F . Their b is       balance plateau would then become a lasting arrest for
+appreciable from the outset and steers the trajectory          delocalized initializations. Finite-shot measurement adds
+toward low fault sensitivity. The third relation defines       stochastic gradient noise, whose relative size grows as
+the force-balance plateau. Setting g0 + gδ = 0 gives           g0 and gδ cancel. Moderate sampling noise could push
+g0 ≃ −(1 − ϵclean )pK∇θ F . On this plateau, further co-       the trajectory off the force-balance manifold and change
+herent descent must raise F . Both gradients remain finite.    the escape rate, much as thermal noise changes escape
+These finite gradients separate the force-balance plateau      from a metastable state. Nonunital channels such as
+from standard and noise-induced barren plateaus, in which      amplitude damping bias the state toward a polarized ref-
+the gradients themselves vanish. The same balance also         erence. Faults would then stop driving the energy toward
+limits post hoc tangent repair. Near force balance the         zero, and the force-balance condition should acquire a
+tangential drive scales as sin2 ϕ, and the curvature of        directional drift term. Finally, because F requires only
+the constant-ϵclean manifold bounds the size of straight       zero-noise single-fault energy responses, it is a candidate
+tangent steps.                                                 for screening ansätze before noisy training.
+   We combine these relations into a single picture, in
+which fragility in these circuits is an energetic response
+of the current state. The operator radius Rop measures                        ACKNOWLEDGMENTS
+how far a propagated fault spreads. The fault-erasure
+fraction F measures how much coherent energy that fault          This work is supported by the National Natural Science
+removes from |ψ0 ⟩ through the commutator expectation.         Foundation of China (Grant No. 11975175).
+Our data show that the two quantities can decouple.              The authors have no conflicts to disclose.
+Full-width circuits are spatially scrambling at t = 0,
+while their susceptibility stays negligible until coherent
+energy appears. Later in training, Group D lowers F from                       DATA AVAILABILITY
+0.92 to 0.73 while Rop stays saturated. Spatial structure
+enters through the initial condition. Longitudinal gates          There are no publicly available research data or soft-
+commute with each other. When a longitudinal gate acts         ware supporting this manuscript. Requests for further
+on a transverse operator, it adds only a nearest-neighbor      information or data should be sent to the authors.
+
+
+
+
+ [1] A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q.        A variational eigenvalue solver on a photonic quantum
+     Zhou, P. J. Love, A. Aspuru-Guzik, and J. L. O’Brien,
+
+=== PAGE 16 ===
+                                                                                                                               16
+
+     processor, Nat. Commun. 5, 4213 (2014).                           plateaus and limit sets, Quantum 9, 1617 (2025).
+ [2] M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin,         [19] Y. Yan, Z. Du, J. Chen, and X. Ma, Limitations of noisy
+     S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan,            quantum devices in computing and entangling power, npj
+     L. Cincio, and P. J. Coles, Variational quantum algo-             Quantum Inf. 11, 188 (2025).
+     rithms, Nat. Rev. Phys. 3, 625 (2021).                       [20] H. Zou, M. Rahm, A. F. Kockum, and S. Olsson, Gener-
+ [3] J. Tilly, H. Chen, S. Cao, D. Picozzi, K. Setia, Y. Li,           ative flow-based warm start of the variational quantum
+     E. Grant, L. Wossnig, I. Rungger, G. H. Booth, and                eigensolver, npj Quantum Inf. 12, 5 (2025).
+     J. Tennyson, The variational quantum eigensolver: A          [21] E. Grant, L. Wossnig, M. Ostaszewski, and M. Benedetti,
+     review of methods and best practices, Phys. Rep. 986, 1           An initialization strategy for addressing barren plateaus in
+     (2022).                                                           parametrized quantum circuits, Quantum 3, 214 (2019).
+ [4] K. Bharti, A. Cervera-Lierta, T. H. Kyaw, T. Haug,           [22] A. Skolik, J. R. McClean, M. Mohseni, P. van der Smagt,
+     S. Alperin-Lea, A. Anand, M. Degroote, H. Heimonen,               and M. Leib, Layerwise learning for quantum neural net-
+     J. S. Kottmann, T. Menke, W.-K. Mok, S. Sim, L.-C.                works, Quantum Mach. Intell. 3, 5 (2021).
+     Kwek, and A. Aspuru-Guzik, Noisy intermediate-scale          [23] T. Volkoff and P. J. Coles, Large gradients via correlation
+     quantum algorithms, Rev. Mod. Phys. 94, 015004 (2022).            in random parameterized quantum circuits, Quantum Sci.
+ [5] L. Leone, S. F. Oliviero, L. Cincio, and M. Cerezo, On            Technol. 6, 025008 (2021).
+     the practical usefulness of the Hardware Efficient Ansatz,   [24] C.-Y. Park and N. Killoran, Hamiltonian variational
+     Quantum 8, 1395 (2024).                                           ansatz without barren plateaus, Quantum 8, 1239 (2024).
+ [6] M. Cerezo, M. Larocca, D. Garcı́a-Martı́n, N. L. Diaz,       [25] C. Cao, Y. Zhou, S. Tannu, N. Shannon, and R. Joynt,
+     P. Braccia, E. Fontana, M. S. Rudolph, P. Bermejo,                Exploiting many-body localization for scalable variational
+     A. Ijaz, S. Thanasilp, E. R. Anschuetz, and Z. Holmes,            quantum simulation, Quantum 9, 1942 (2025).
+     Does provable absence of barren plateaus imply classical     [26] X. Li and Z.-q. Yin, Improve variational quantum eigen-
+     simulability?, Nat. Commun. 16, 7907 (2025).                      solver by many-body localization, Front. Phys. 20, 023202
+ [7] M. Larocca, P. Czarnik, K. Sharma, G. Muraleedharan,              (2025).
+     P. J. Coles, and M. Cerezo, Diagnosing Barren Plateaus       [27] J. H. Bardarson, F. Pollmann, and J. E. Moore, Un-
+     with Tools from Quantum Optimal Control, Quantum 6,               bounded growth of entanglement in models of many-body
+     824 (2022).                                                       localization, Phys. Rev. Lett. 109, 017202 (2012).
+ [8] R. Wiersema, C. Zhou, Y. de Sereville, J. F. Carrasquilla,   [28] L. Shen, B. Guo, and Z. Sun, Quantum avalanche stability
+     Y. B. Kim, and H. Yuen, Exploring entanglement and                of many-body localization with power-law interactions,
+     optimization within the hamiltonian variational ansatz,           Phys. Rev. B 114, 134205 (2026).
+     PRX Quantum 1, 020319 (2020).                                [29] M. Serbyn, Z. Papić, and D. A. Abanin, Universal slow
+ [9] R. Takagi, S. Endo, S. Minagawa, and M. Gu, Fundamen-             growth of entanglement in interacting strongly disordered
+     tal limits of quantum error mitigation, npj Quantum Inf.          systems, Phys. Rev. Lett. 110, 260601 (2013).
+     8, 114 (2022).                                               [30] R. Nandkishore and D. A. Huse, Many-body localiza-
+[10] J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush,           tion and thermalization in quantum statistical mechanics,
+     and H. Neven, Barren plateaus in quantum neural network           Annu. Rev. Condens. Matter Phys. 6, 15 (2015).
+     training landscapes, Nat. Commun. 9, 4812 (2018).            [31] D. A. Abanin, E. Altman, I. Bloch, and M. Serbyn, Col-
+[11] M. Cerezo, A. Sone, T. Volkoff, L. Cincio, and P. J.              loquium: Many-body localization, thermalization, and
+     Coles, Cost function dependent barren plateaus in shallow         entanglement, Rev. Mod. Phys. 91, 021001 (2019).
+     parametrized quantum circuits, Nat. Commun. 12, 1791         [32] R. Puig, M. Drudis, S. Thanasilp, and Z. Holmes, Varia-
+     (2021).                                                           tional quantum simulation: A case study for understand-
+[12] Z. Holmes, K. Sharma, M. Cerezo, and P. J. Coles, Con-            ing warm starts, PRX Quantum 6, 010317 (2025).
+     necting ansatz expressibility to gradient magnitudes and     [33] J. Kirk and A. Montanaro, Parameter-dependent noise
+     barren plateaus, PRX Quantum 3, 010313 (2022).                    resilience in the quantum approximate optimization algo-
+[13] C. Ortiz Marrero, M. Kieferová, and N. Wiebe,                    rithm (2026), arXiv:2610.11710 [quant-ph].
+     Entanglement-induced barren plateaus, PRX Quantum            [34] E. H. Lieb and D. W. Robinson, The finite group velocity
+     2, 040316 (2021).                                                 of quantum spin systems, Commun. Math. Phys. 28, 251
+[14] M. Larocca, S. Thanasilp, S. Wang, K. Sharma, J. Bia-             (1972).
+     monte, P. J. Coles, L. Cincio, J. R. McClean, Z. Holmes,     [35] D. A. Roberts and B. Yoshida, Chaos and complexity by
+     and M. Cerezo, Barren plateaus in variational quantum             design, J. High Energy Phys. 2017 (4), 121.
+     computing, Nat. Rev. Phys. 7, 174 (2025).                    [36] A. Nahum, S. Vijay, and J. Haah, Operator spreading in
+[15] S. Wang, E. Fontana, M. Cerezo, K. Sharma, A. Sone,               random unitary circuits, Phys. Rev. X 8, 021014 (2018).
+     L. Cincio, and P. J. Coles, Noise-induced barren plateaus    [37] C. W. von Keyserlingk, T. Rakovszky, F. Pollmann, and
+     in variational quantum algorithms, Nat. Commun. 12,               S. L. Sondhi, Operator hydrodynamics, otocs, and en-
+     6961 (2021).                                                      tanglement growth in systems without conservation laws,
+[16] A. A. Mele, A. Angrisani, S. Ghosh, S. Khatri, J. Eisert,         Phys. Rev. X 8, 021013 (2018).
+     D. Stilck França, and Y. Quek, Noise-induced shallow        [38] K. Temme, S. Bravyi, and J. M. Gambetta, Error mitiga-
+     circuits and the absence of barren plateaus, Nat. Phys.           tion for short-depth quantum circuits, Phys. Rev. Lett.
+     22, 751 (2026).                                                   119, 180509 (2017).
+[17] S. Endo, Z. Cai, S. C. Benjamin, and X. Yuan, Hybrid         [39] P. Ponte, Z. Papić, F. Huveneers, and D. A. Abanin,
+     quantum-classical algorithms and quantum error mitiga-            Many-body localization in periodically driven systems,
+     tion, J. Phys. Soc. Jpn. 90, 032001 (2021).                       Phys. Rev. Lett. 114, 140401 (2015).
+[18] P. Singkanipa and D. A. Lidar, Beyond unital noise in        [40] A. Lazarides, A. Das, and R. Moessner, Fate of many-
+     variational quantum algorithms: noise-induced barren              body localization under periodic driving, Phys. Rev. Lett.
+
+=== PAGE 17 ===
+                                                                                                                                 17
+
+     115, 030402 (2015).                                                 white noise, Commun. Math. Phys. 405, 78 (2024).
+[41] H. Bethe, Zur theorie der metalle: I. eigenwerte und           [52] B. Swingle, G. Bentsen, M. Schleier-Smith, and P. Hayden,
+     eigenfunktionen der linearen atomkette, Z. Phys. 71, 205            Measuring the scrambling of quantum information, Phys.
+     (1931).                                                             Rev. A 94, 040302(R) (2016).
+[42] D. Wecker, M. B. Hastings, and M. Troyer, Progress             [53] N. Boumal, An Introduction to Optimization on Smooth
+     towards practical quantum variational algorithms, Phys.             Manifolds (Cambridge University Press, Cambridge, UK,
+     Rev. A 92, 042303 (2015).                                           2023).
+[43] M. Larocca, N. Ju, D. Garcı́a-Martı́n, P. J. Coles, and        [54] L. Armijo, Minimization of functions having Lipschitz
+     M. Cerezo, Theory of overparametrization in quantum                 continuous first partial derivatives, Pacific J. Math. 16, 1
+     neural networks, Nat. Comput. Sci. 3, 542 (2023).                   (1966).
+[44] Z. Cai, R. Babbush, S. C. Benjamin, S. Endo, W. J. Hug-        [55] D. Wierichs, J. Izaac, C. Wang, and C. Y.-Y. Lin, General
+     gins, Y. Li, J. R. McClean, and T. E. O’Brien, Quantum              parameter-shift rules for quantum gradients, Quantum 6,
+     error mitigation, Rev. Mod. Phys. 95, 045005 (2023).                677 (2022).
+[45] E. Fontana, M. S. Rudolph, R. Duncan, I. Rungger, and          [56] A. Mari, T. R. Bromley, and N. Killoran, Estimating
+     C. Cı̂rstoiu, Classical simulations of noisy variational            the gradient and higher-order derivatives on quantum
+     quantum circuits, npj Quantum Inf. 11, 10.1038/s41534-              hardware, Phys. Rev. A 103, 012405 (2021).
+     024-00955-1 (2025).                                            [57] P. Sierant, M. Lewenstein, A. Scardicchio, L. Vidmar,
+[46] T. Jones and J. Gacon, Efficient calculation of gradients           and J. Zakrzewski, Many-body localization in the age of
+     in classical simulations of variational quantum algorithms          classical computing*, Rep. Prog. Phys. 88, 026502 (2025).
+     (2020), arXiv:2009.02823 [quant-ph].                           [58] D. N. Page, Average entropy of a subsystem, Phys. Rev.
+[47] M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Kil-           Lett. 71, 1291 (1993).
+     loran, Evaluating analytic gradients on quantum hard-          [59] R. Sweke, F. Wilde, J. Meyer, M. Schuld, P. K.
+     ware, Phys. Rev. A 99, 032331 (2019).                               Faehrmann, B. Meynard-Piganeau, and J. Eisert, Stochas-
+[48] D. P. Kingma and J. Ba, Adam: A method for stochastic               tic gradient descent for hybrid quantum-classical optimiza-
+     optimization, in 3rd International Conference on Learning           tion, Quantum 4, 314 (2020).
+     Representations (ICLR) (2015) arXiv:1412.6980 [cs.LG].         [60] A. W. Harrow and J. C. Napp, Low-depth gradient mea-
+[49] D. Stilck França and R. Garcı́a-Patrón, Limitations of            surements can improve convergence in variational hy-
+     optimization algorithms on noisy quantum devices, Nat.              brid quantum-classical algorithms, Phys. Rev. Lett. 126,
+     Phys. 17, 1221 (2021).                                              140502 (2021).
+[50] K. Dalton, C. K. Long, Y. S. Yordanov, C. G. Smith,            [61] E. Kaminishi, T. Mori, M. Sugawara, and N. Yamamoto,
+     C. H. W. Barnes, N. Mertig, and D. R. M. Arvidsson-                 Impact of measurement noise on escaping saddles in vari-
+     Shukur, Quantifying the effect of gate errors on variational        ational quantum algorithms, Sci. Rep. 16, 9390 (2026).
+     quantum eigensolvers for quantum chemistry, npj Quan-
+     tum Inf. 10, 18 (2024).
+[51] A. M. Dalzell, N. Hunter-Jones, and F. G. S. L. Brandão,
+     Random quantum circuits transform local noise into global
+
+=== PAGE 18 ===

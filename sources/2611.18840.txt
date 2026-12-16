@@ -1,0 +1,750 @@
+=== PAGE 1 ===
+                                                                     Gapless Nature of Spin Liquid in the S = 1/2 Kagome Heisenberg
+                                                                         Antiferromagnet with Neural-Network Quantum States
+                                                                                Andreas Raikos ,1, ∗ Alessandro Sinibaldi ,2 Riccardo Rende ,3
+                                                                             Giuseppe Carleo ,2 Federico Becca ,4, † and Luciano Loris Viteritti 2, ‡
+                                                                         1
+                                                                            Université de Toulouse, CNRS, Laboratoire de Physique Théorique, Toulouse, France.
+                                                             2
+                                                                 Institute of Physics, École Polytechnique Fédérale de Lausanne (EPFL), CH-1015 Lausanne, Switzerland
+                                                                 3
+                                                                   Center for Computational Quantum Physics, Flatiron Institute, 162 5th Avenue, New York, NY 10010
+                                                                         4
+                                                                           Dipartimento di Fisica, Università di Trieste, Strada Costiera 11, I-34151 Trieste, Italy
+                                                                                                         (Dated: November 17, 2026)
+                                                                      Whether the spin-1/2 kagome Heisenberg antiferromagnet hosts a gapped Z2 or a gapless U (1)
+arXiv:2611.18840v1 [cond-mat.str-el] 13 Nov 2026
+
+
+
+
+                                                                    Dirac spin liquid remains a central open question in frustrated magnetism. Here, we address this
+                                                                    question by directly computing the triplet gap with a neural-network quantum state that does not
+                                                                    presuppose any specific spin-liquid structure. Applying a time-reversal symmetric transformer-
+                                                                    based ansatz to clusters of up to 768 sites, we obtain state-of-the-art variational energies on
+                                                                    two-dimensional lattices with periodic boundary conditions and estimate an energy per site of
+                                                                    −0.43873(12) in the thermodynamic limit. Finite-size scaling of the magnetic order parameter
+                                                                    and triplet excitation gap shows that both extrapolate to zero in the thermodynamic limit. To-
+                                                                    gether, these results provide independent and direct evidence of a gapless spin-liquid ground state,
+                                                                    consistent with the U (1) Dirac spin liquid. More broadly, they demonstrate that neural-network
+                                                                    quantum states can resolve ground-state properties of frustrated quantum magnets that remain
+                                                                    challenging for conventional numerical methods.
+
+
+                                                     Introduction. The S = 1/2 Heisenberg antiferromag-                 of the most intriguing aspects of quantum magnets [14].
+                                                   net on the kagome lattice                                            Series expansions and entanglement-renormalization cal-
+                                                                             X                                          culations favored a valence-bond crystal with a 36-site
+                                                                     Ĥ = J    Ŝ i · Ŝ j          (1)                 unit cell [15, 16]. Subsequent density-matrix renormal-
+                                                                                   ⟨i,j⟩                                ization group (DMRG) calculations found evidence in
+                                                                                                                        favor of a gapped spin liquid [3, 17], further character-
+                                                   represents a paradigm for the geometric frustration and a            ized by the presence of Z2 topological order [18]. Al-
+                                                   prototypical candidate for hosting a quantum spin liquid             ternatively, variational wave functions, constructed by
+                                                   ground state [1–3]. Here, J > 0 is the antiferromagnetic             Gutzwiller-projected Abrikosov fermions, suggested the
+                                                   super-exchange and ⟨i, j⟩ denotes nearest-neighbor pairs             possibility that the spin liquid is gapless, with Dirac
+                                                   on the kagome lattice. The interest in this model was                points in the spinon dispersion and emerging U (1) gauge
+                                                   raised following the discovery of several materials featur-          excitations [19–21]. Further support in favor of the exis-
+                                                   ing localized S = 1/2 moments that interact via super-               tence of gapless excitations was given by tensor-network
+                                                   exchange within quasi-two-dimensional kagome layers.                 states, either by pushing the bond dimension to large val-
+                                                   The most notable example is given by the so-called Her-              ues (working with projected-entangled pair states) [22]
+                                                   bertsmithite ZnCu3 (OH)6 Cl2 in which copper ions host               or by imposing a flux insertion to modify the boundary
+                                                   S = 1/2 moments forming kagome layers [4–6]. Inelas-                 conditions (within the DMRG approach) [23]. The dy-
+                                                   tic neutron scattering has revealed a broad continuum                namical structure factor was also evaluated using DMRG,
+                                                   of spin excitations [7], but the nature of its low-energy            revealing a low-energy continuum of excitations that is
+                                                   spectrum remains debated. Neutron magnetic resonance                 consistent with findings from inelastic neutron scatter-
+                                                   (NMR) and neutron scattering measurements have sup-                  ing [24]. Other candidate ground states have also been
+                                                   ported a finite spin gap [8], whereas later NMR stud-                proposed, including a recent claim of a spinon pair den-
+                                                   ies found evidence for gapless excitations [9]. Related              sity wave [25], which, however, has been challenged due
+                                                   kagome compounds have also shown signatures consis-                  to issues with the underlying Monte Carlo sampling [26].
+                                                   tent with gapless excitations with conical (Dirac) disper-           Still, a direct computation of the spin gap (e.g., for
+                                                   sion [10, 11].                                                       ∆S = 1 excitations) remained out of reach for large-scale,
+                                                      Despite the deceptively simple form of the Hamilto-               high-precision numerical methods. Progress in this direc-
+                                                   nian in Eq. (1), characterizing its ground state remains             tion requires controlling both the variational approxima-
+                                                   a formidable challenge. Exact diagonalizations reveal a              tion and the approach to the two-dimensional thermo-
+                                                   dense low-energy spectrum [12, 13], which represents one             dynamic limit. In this respect, neural-network quantum
+                                                                                                                        states (NQS) [27] offer a unique way to reach very high
+                                                                                                                        accuracy [28, 29] on large clusters [30], since their rep-
+                                                   ∗ andreas.raikos@irsamc.ups-tlse.fr                                  resentational power can be systematically improved, and
+                                                   † fbecca@units.it                                                    the variational state can be optimized directly on two-
+                                                   ‡ luciano.viteritti@epfl.ch
+                                                                                                                        dimensional lattices with fully periodic boundary con-
+
+=== PAGE 2 ===
+                                                                                                                                 2
+
+                  Patch
+
+                                                                                              Transformer
+
+                                                Embedding
+                                                                                        Complex-Valued Output
+
+
+                                                                                             Time-Reversal
+                          Patch
+
+
+Figure 1. Schematic of the transformer neural-network wave function used in this work. A spin configuration σ = (σ1 , . . . , σN )
+with σi = ±1 on the kagome lattice is partitioned into three-site triangular patches, indexed by capital letters. Each patch is
+embedded into a vector xI ∈ Rd on a corresponding triangular lattice. The embedded sequence is processed by a transformer
+with spatial attention mechanism, followed by a complex-valued output layer and a time-reversal-symmetric layer, yielding the
+log-amplitude of the variational wave function Log ΨTR
+                                                    θ (σ), defined in Eq. (2).
+
+
+
+
+ditions. In addition, the implementation of lattice and            cells, so that the input to the transformer is the sequence
+spin symmetries improves the variational accuracy and              (x1 , x2 , . . . , xL2 ) with xi ∈ Rd . Second, this sequence is
+enables a direct control of quantum numbers [31–34],               processed by nl transformer encoder layers with spatial
+so that low-lying excited states can be targeted as the            attention mechanism [30]. Third, the output of the last
+lowest-energy states in different symmetry sectors.                layer is sum-pooled over the patch index and mapped
+  In this Letter, we employ a time-reversal symmetric              by a complex-valued nonlinear layer to the amplitude
+transformer-based NQS [34, 35], optimized within the               Ψθ (σ) ∈ C. Further details on each component of the
+variational Monte Carlo (VMC) framework [36], to study             architecture can be found in Ref. [34].
+the kagome Heisenberg antiferromagnet of Eq. (1) on                   Here, we introduce a simple modification of this ar-
+fully periodic L × L clusters with N = 3L2 spins, up               chitecture that exploits the fact that the Hamiltonian in
+to N = 768. For all clusters with L ≥ 6, we obtain the             Eq. (1) is time-reversal symmetric. Its eigenstates can
+lowest variational energies reported to date, and the vari-        therefore be chosen real, a property not explicitly im-
+ational accuracy remains approximately constant with               posed by the standard complex-valued ansatz. We en-
+system size, as required for a meaningful finite-size scal-        force this condition directly at the network output by
+ing. The magnetic order parameter extrapolates to zero             defining the symmetrized wave function
+in the thermodynamic limit. Our central result is that                                                ∗
+                                                                                   ΨTR
+                                                                                    θ (σ) = Ψθ (σ) + Ψθ (σ) ,                  (2)
+the triplet gap, computed directly on large clusters, de-
+creases systematically with system size and extrapolates           which is real by construction and requires neither ad-
+to zero within error bars in the thermodynamic limit.              ditional parameters nor additional network evaluations.
+  Since the transformer ansatz does not presuppose any             This projection both accelerates optimization and im-
+specific spin-liquid structure, these results provide strong       proves variational accuracy (see End Matter ). The
+numerical evidence for a gapless spin-liquid ground state          complex-valued output layer still encodes the phase
+consistent with the U (1) Dirac state [19–21].                     structure through the representations learned by the
+  Methods. NQS are variational ansätze in which a neu-            transformer [34], while phase deviations from 0 and π,
+ral network parametrizes the amplitudes of a quantum               which a complex-valued ansatz must suppress during op-
+many-body wave function, providing a compact repre-                timization [50, 51], are removed by construction. The
+sentation to approximate the ground state or low-lying             resulting architecture is illustrated in Fig. 1.
+excited states in an exponentially large Hilbert space [37–           The use of patches matching the unit cell, together
+40]. To study the Hamiltonian in Eq. (1), we employ                with translation-equivariant attention and sum pooling
+an NQS based on the Vision Transformer (ViT) archi-                over patches, ensures that the ViT amplitude is in-
+tecture [34, 35], augmented with the spatial attention             variant under Bravais lattice translations of the input
+mechanism [30]. This architecture has been successfully            spin configuration, with the variational state thus be-
+applied to a broad range of strongly correlated spin sys-          longing to the zero-momentum (Γ) sector. Point-group
+tems [28, 30, 34, 41–47]. In general, the ViT maps a spin          and spin-inversion symmetries are instead imposed on
+configuration σ = (σ1 , . . . , σN ), with σi = ±1, to the         the network output through quantum-number projec-
+complex-valued amplitude Ψθ (σ) in three steps, where θ            tion [31, 34], which improves the variational accuracy
+denotes the variational parameters. First, the configu-            and fixes the symmetry sector of the variational state.
+ration is partitioned into patches, each of which is em-           For the ground state, we select the even spin-inversion
+bedded into a vector in a d-dimensional feature space.             sector (P = +1) and the A1 irreducible representation of
+For the kagome lattice, we choose each patch to contain            C6v . For the excited state used to compute the triplet
+the three spins of one of the L2 kagome primitive unit             gap (see below), we select the odd sector (P = −1) and
+
+=== PAGE 3 ===
+                                                                                                                                                   3
+
+                                                                                        This work                                U(1) Dirac
+                                                                                           M2                                          M2
+                  −0.432
+                                                                                  M1                  M3                   M1                 M3
+                  −0.433
+                            DMRG upper bound
+                  −0.434
+                  −0.435
+Energy per site
+
+
+
+
+                  −0.436
+                                                                                             0.0           0.5       1.0         1.5
+                  −0.437                                                                            Spin structure factor S( )
+                           −0.4347
+                  −0.438                                                     Figure 3. Static spin structure factor S(q) (see definition in
+                                                                             the main text) of the transformer (left) and U (1) Dirac (right)
+                           −0.4387
+                  −0.439                                                     wave functions on a torus of N = 768 spins (L = 16). The
+                           −0.4427                                           dashed (dotted) hexagon represents the first (extended) Bril-
+                                                                             louin zone. The white markers indicate the six nearest copies
+                  −0.440                                                     of the Γ point shifted by reciprocal lattice vectors, which coin-
+                           −0.4467
+                                                                             cide with the M points of the extended zone. Three of them,
+                  −0.441          0     0.1    0.2      0.3
+                                         1/L, 1/c                            inequivalent in the extended zone and related by symmetry,
+                                                                             are labeled M1 , M2 , and M3 ; the other three are their oppo-
+                                                                             sites, equivalent to them.
+                      0.00     0.05    0.10     0.15      0.20     0.25
+                                              1/L
+                     This work                       DMRG torus              of kept states (equivalently, the bond dimension) to grow
+                     U(1) Dirac + 2 LS + FN          Extrapolations          exponentially with the system width, and fully periodic-
+                     U(1) Dirac + 1 LS               Exact Diagonalization
+                                                                             boundary conditions impose an additional entanglement
+                                                                             cost [52]. Consequently, on the L = 6 cluster, DMRG
+Figure 2. Energy per site of the transformer wave function                   with 6 000 kept states [49] already yields a substantially
+(blue open circles) as a function of 1/L, compared with the                  higher energy than ours. On the larger clusters, our ener-
+U (1) Dirac spin liquid improved by one Lanczos step (1 LS,                  gies are also lower than those of the U (1) Dirac spin liquid
+orange open triangles) or by two Lanczos steps plus fixed node               improved by one Lanczos step and by two Lanczos steps
+(2 LS + FN, orange squares) [20, 21], DMRG on L = 4 and                      plus fixed node [20, 21]. Table I in the End Matter lists
+L = 6 tori (green open diamonds) [48, 49] and exact diago-
+                                                                             all our energies and variances per site, together with the
+nalization for L = 4 (black star) [13]. Horizontal lines: upper
+bounds on the thermodynamic-limit energy from DMRG [3].                      V-score [53], a measure of variational accuracy. The V-
+Inset: zero-variance extrapolations (filled symbols) of our en-              score remains approximately constant with increasing L,
+ergies, with their constant fit (solid line), and of the U (1)               indicating a size-consistent variational accuracy. Overall,
+Dirac spin liquid [20] versus 1/L, and DMRG energies of in-                  our energies for L ≥ 6 are, to our knowledge, the lowest
+finite cylinders [implemented with full SU (2) spin symme-                   variational energies obtained on finite tori. The lower
+try] versus the inverse circumference 1/c, with their two-                   energies reported for the N = 108 torus in Ref. [25] may
+dimensional extrapolation (dashed line) [17].                                not constitute reliable variational estimates, as a recent
+                                                                             work attributes them to nonergodic sampling [26].
+                                                                                We emphasize that, for every size studied, our energies
+the A2 representation for L ≥ 6 (E2 for L = 4). Details                      already lie below the upper bound on the infinite-system
+on the optimization of the ansatz, including the choice of                   energy obtained with DMRG [3], shown as horizontal line
+the irreducible representations, are reported in the Sup-                    in Fig. 2. To estimate the ground-state energy in the
+plemental Material.                                                          thermodynamic limit, we perform zero-variance extrapo-
+   Results. We first compare our variational ground-                         lations at fixed system size (see End Matter ). As shown
+state energies with previous numerical results, restrict-                    in the inset of Fig. 2, the resulting estimates exhibit only
+ing the comparison to calculations performed on finite                       a weak size dependence and lie below the correspond-
+clusters for consistency, see Fig. 2. On the smallest clus-                  ing zero-variance estimates for the U (1) Dirac state (im-
+ter, L = 4 (N = 48), where exact diagonalizations are                        proved by Lanczos steps) [20]. A constant fit of these
+available [13], our relative energy error is about 10−3                      estimates yields −0.43873(12), compatible within the er-
+(see End Matter for additional calculations), compara-                       ror bar with the DMRG estimate −0.4386(5) obtained
+ble to that of DMRG on the same torus with 19 860                            by extrapolating SU (2)-symmetric calculations on long
+kept states [48]. Beyond this size, however, DMRG be-                        cylinders [17].
+comes increasingly demanding: maintaining a fixed ac-                           We next examine the spin-spin correlations in the
+curacy in two dimensions generally requires the number                       ground state. For an exactly SU (2)-symmetric singlet,
+
+=== PAGE 4 ===
+                                                                                                                                                   4
+
+                  0.035                                                              0.25
+                             0.05                                                               This work
+                  0.030      0.02
+                                                                                                DMRG torus, SU(2)
+                                                                                     0.20       Exact Diagonalization
+                             0.01
+                  0.025    m2
+Order parameter m 2
+
+
+                            0.005                                                    0.15
+
+
+
+
+                                                                    Triplet gap Δ
+                  0.020     0.002
+                                0.05   0.1 0.2                                       0.10   DMRG SU(2)                    3
+                  0.015                  1/L                                                extrapolation
+
+
+
+
+                                                                                                                Vodd /Veven
+                                                                                                                          2
+                                                                                     0.05
+                  0.010                                                                                                   1
+                                                                                     0.00
+                  0.005                            This work                                                              0
+                                                                                                                              0.1         0.2
+                                                   U(1) Dirac                       −0.05                                           1/L
+                  0.000
+                     2.0                                                                 0.00   0.05    0.10       0.15         0.20        0.25
+                     1.5                                                                                       1/L
+Speak
+
+
+
+
+                     1.0                                            Figure 5. Triplet-gap estimate ∆ as a function of 1/L for
+                     0.5                                            the transformer wave function (blue circles), compared with
+                                                                    DMRG [with full SU (2) spin symmetry] on L = 4 and L = 6
+                      0.00 0.05 0.10 0.15 0.20 0.25                 tori (green diamonds) [17] and exact diagonalization for L = 4
+
+                                    1/L
+                                                                    (black star) [13]. The black solid line is a linear fit, extrapo-
+                                                                    lating to ∆ = −0.031(35) in the thermodynamic limit (black
+                                                                    circle), consistent with a vanishing gap. The dashed horizon-
+                                                                    tal line and shaded band indicate the thermodynamic-limit
+ Figure 4. Upper panel: Square magnetic order parameter m2
+                                                                    estimate ∆ = 0.13(1) and its uncertainty, obtained by ex-
+ as a function of 1/L for the transformer wave function (blue
+                                                                    trapolating DMRG calculations on long cylinders [17]. Inset:
+ circles). The solid line is a power-law fit, m2 ∝ L−α , yielding
+                                                                    ratio of the V-scores [53] of the odd-parity Vodd (P = −1) and
+ α = 2.03(2). The inset shows the same data on log-log axes.
+                                                                    even-parity Veven (P = +1) states used to compute the gap.
+ Lower panel: Peak of the spin structure factor Speak as a
+ function of 1/L. The definitions of m2 and Speak are given in
+ the main text. In both panels, the U (1) Dirac state (orange
+ squares) is shown for comparison. Its power-law fit yields         S(M3 )], with M1 , M2 , and M3 denoting the three in-
+ a similar exponent close to 2, and its structure-factor peak       equivalent, symmetry-related M points (see Fig. 3). In
+ shows a similarly weak size dependence.
+                                                                    Fig. 4, we report m2 as a function of 1/L. The ap-
+                                                                    proximately linear behavior of these data on log-log axes
+                                                                    (shown in the inset) suggests an algebraic decay of m2
+ the correlations are identical for all three spin compo-           with the system size. A fit of the form m2 ∝ L−α
+                                            z
+ nents; since our ansatz fixes only Stot        and does not en-    yields an effective exponent α ≈ 2.01(1), consistent with
+ force the full SU (2) symmetry, longitudinal and trans-            m2 vanishing in the thermodynamic limit. This implies
+ verse correlations can differ at finite variational accu-          an approximately constant peak of the structure factor
+ racy. In the following, we restrict our analysis to the            Speak ∝ L2−α ≈ const. Remarkably, this scaling closely
+ longitudinal (zz) correlations rather than the transverse          matches that of the U (1) Dirac spin liquid, shown in the
+ (or isotropic) ones. Indeed, the latter ones exhibit a             same panel as comparison, indicating that our results are
+ strong dependence on the accuracy of the wave function             compatible with such a gapless state.
+ (as measured by its energy variance), converging toward               To probe the excitation spectrum more directly, we
+ the longitudinal values only as the accuracy improves; by          compute the triplet gap ∆, which is the difference of
+ contrast, the longitudinal correlations remain largely in-         the total variational energies of the lowest singlet and
+ sensitive when improving the accuracy (see End Matter ).           triplet states. We target these two states by optimizing
+    We therefore   evaluate the spin structure factor as            wave functions projected onto even (P = +1) and odd
+ S(q) = N3 i,j eiq·(ri −rj ) ⟨Ŝiz Ŝjz ⟩. Fig. 3 shows S(q) on
+            P
+                                                                    (P = −1) spin-inversion parity, respectively. In both
+                                                                                          z
+ the L = 16 cluster, with maxima at the six symmetry-               cases, we consider Stot = 0 and the zero momentum sec-
+ related M points of the extended Brillouin zone. To                tor, while different point-group symmetries are consid-
+ assess whether these peaks signal magnetic long-range              ered, see Supplemental Material. The parity projection
+ order or not, we study the square magnetic order param-            separates even and odd total spins: the two states are or-
+ eter m2 = Speak /N , where Speak = 13 [S(M1 ) + S(M2 ) +           thogonal and share no total-spin sector, even though each
+
+=== PAGE 5 ===
+                                                                                                                        5
+
+may still mix several spin sectors of the same parity.         Dirac spin liquid [20]. By optimizing states in distinct
+   A common alternative is to approximate the lowest sin-      symmetry sectors, we also obtain triplet-gap estimates
+                                     z              z          on clusters containing up to N = 432 spins. The esti-
+glet and triplet by optimizing at Stot  = 0 and Stot   = 1,
+respectively [23, 34]. However, fixing the magnetiza-          mated triplet gap decreases systematically with system
+tion alone does not exclude triplet components from the        size and extrapolates to ∆ = −0.031(35) consistent with
+  z                                                            a vanishing gap. Together, our results provide numerical
+Stot  = 0 state and, therefore, the optimization with
+  z                                                            evidence for a magnetically disordered ground state with
+Stot  = 0 may contain a contribution from the triplet,
+thus strongly underestimating the triplet gap. This risk       gapless excitations, compatible with a U (1) Dirac spin
+is particularly severe on the kagome lattice, where exact      liquid.
+diagonalization studies reveal an unusually dense low-            Our work demonstrates that NQS can characterize
+energy spectrum in each total-spin sector [12, 13].            both ground-state correlations and low-energy excita-
+   The odd-parity energies are reported in Table II in         tions in challenging two-dimensional frustrated magnets.
+the End Matter, together with their variances and V-           Several directions merit further investigation. Alterna-
+scores [53]. Because ∆ is the difference of two varia-         tive methods for capturing excitations that do not require
+tional energies, its accuracy depends on how evenly the        imposing symmetries, such as grassmamian VMC [54, 55]
+two states are approximated. We quantify this balance          and penalty-based approaches [56, 57], are worth explor-
+through the ratio Vodd /Veven of the V-scores of the two       ing. Recent advances in fermionic neural-network wave
+states, shown in the inset of Fig. 5. Since the V-score        functions [58–61] also motivate extending this approach
+is approximately proportional to the relative energy er-       to the kagome Hubbard model. More broadly, experi-
+ror [53], a ratio above one indicates that the triplet is      mental observations of spin-orbit polarons [62, 63] and
+described less accurately than the singlet, so that ∆ is       of charge order intertwined with superconductivity in
+overestimated. This is the case at L = 4, where we ob-         kagome metals [64] make correlated fermionic models on
+tain ∆ = 0.21249(33), compared with the exact value            the kagome lattice a compelling target for future studies.
+∆ED = 0.17505 [13]. There, the V-score ratio is approxi-          Code Availability. The numerical simulations have
+mately 2.3, consistent with the ratio of the relative errors   been performed using the software libraries NetKet [65,
+with respect to exact diagonalization, and this imbalance      66] and tachys [67]. A step-by-step tutorial on the imple-
+accounts for the overestimate (see also End Matter ). For      mentation of the ViT wave function in tachys is available
+L ≥ 6, the ratio is much closer to one, so we expect the       online [68]. The code used to perform the simulations is
+errors of the two energies largely cancel in ∆.                available at https://github.com/tachys-dev/kagome_
+   As shown in the main panel of Fig. 5, the gap decreases     vit.
+systematically with system size, reaching ∆ = 0.0470(16)          Note Added. During the preparation of this work,
+for L = 12 (N = 432). Given the balanced accuracy at           two preprints appeared on arXiv investigating the
+these sizes, this decrease is not an artifact of unevenly      same model using convolutional neural-network quantum
+approximated states. We also report DMRG results for           states [69] and infinite projected entangled-pair states
+L = 4, 6 tori as comparison [17]. Already at L = 12,           (iPEPS), respectively [70]. Both studies report evidence
+our gap is approximately three times smaller than the          for a gapless spin-liquid ground state, consistent with our
+thermodynamic-limit estimate ∆ = 0.13(1) obtained by           conclusions.
+extrapolating SU (2)-symmetric DMRG calculations on
+long cylinders [17]. A linear extrapolation in 1/L yields
+∆ = −0.031(35), consistent with a vanishing gap in the                        ACKNOWLEDGMENTS
+thermodynamic limit. Together with the scaling of the
+magnetic order parameter, which closely follows that of           AR thanks Fabien Alet and Sylvain Capponi for use-
+the U (1) Dirac spin liquid, our result provides direct        ful discussions. We thank Markus Heyl and Zheng-Hang
+evidence for a gapless spin liquid, in agreement with          Sun for comments on the draft. This study has been (par-
+Refs. [20–22] and in contrast with the gapped spin liquid      tially) supported through the grant NanoX n° ANR-17-
+proposed in Refs. [17, 49].                                    EURE-0009 in the framework of the “Programme des In-
+   Conclusions. We have studied the spin-1/2 Heisen-           vestissements d’Avenir” and as part of the “Swiss AI ini-
+berg antiferromagnet on the kagome lattice using a time-       tiative” by a grant from the Swiss National Supercomput-
+reversal-symmetric transformer-based NQS on fully pe-          ing Centre (CSCS) under project ID a117 on Alps. We
+riodic tori containing up to N = 768 spins. Our calcu-         thank CALMIP (Grant No. 2025-P0677 on Olympe clus-
+lations yield state-of-the-art variational energies, while     ter, Project No. M25154 on Turpan cluster) and GENCI
+the approximately size-independent V-score [53] indi-          (Project No. A0190500225) for HPC resources. AS is
+cates comparable variational accuracy across the system        supported by the Google PhD Fellowship 2025. LLV
+sizes studied. The square magnetic order parameter de-         is supported by SEFRI under Grant No. MB22.00051
+creases as a power law, vanishing in the thermodynamic         (NEQS - Neural Quantum Simulation). The Flatiron In-
+limit with a scaling closely matching that of the U (1)        stitute is a division of the Simons Foundation.
+
+=== PAGE 6 ===
+                                                                                                                                 6
+
+
+
+
+ [1] C. Zeng and V. Elser, Numerical studies of antiferromag-      [17] S. Depenbrock, I. P. McCulloch, and U. Schollwöck, Na-
+     netism on a kagomé net, Phys. Rev. B 42, 8436 (1990).             ture of the spin-liquid ground state of the s = 1/2 heisen-
+ [2] P. Lecheminant, B. Bernu, C. Lhuillier, L. Pierre, and             berg model on the kagome lattice, Phys. Rev. Lett. 109,
+     P. Sindzingre, Order versus disorder in the quantum                067201 (2012).
+     heisenberg antiferromagnet on the kagomé lattice using       [18] H.-C. Jiang, Z. Wang, and L. Balents, Identifying topo-
+     exact spectra analysis, Phys. Rev. B 56, 2521 (1997).              logical order by entanglement entropy, Nature Physics 8,
+ [3] S. Yan, D. A. Huse, and S. R. White, Spin-liquid ground            902 (2012).
+     state of the S=1/2 kagome heisenberg antiferromagnet,         [19] Y. Ran, M. Hermele, P. A. Lee, and X.-G. Wen,
+     Science 332, 1173–1176 (2011).                                     Projected-wave-function study of the spin-1/2 Heisen-
+ [4] P. Mendels, F. Bert, M. A. de Vries, A. Olariu, A. Har-            berg model on the kagomé lattice, Phys. Rev. Lett. 98,
+     rison, F. Duc, J. C. Trombe, J. S. Lord, A. Amato, and             117205 (2007).
+     C. Baines, Quantum magnetism in the paratacamite fam-         [20] Y. Iqbal, F. Becca, S. Sorella, and D. Poilblanc, Gapless
+     ily: Towards an ideal kagomé lattice, Phys. Rev. Lett. 98,        spin-liquid phase in the kagome spin- 12 heisenberg anti-
+     077204 (2007).                                                     ferromagnet, Phys. Rev. B 87, 060405(R) (2013).
+ [5] J. S. Helton, K. Matan, M. P. Shores, E. A. Nytko, B. M.      [21] Y. Iqbal, D. Poilblanc, and F. Becca, Vanishing spin
+     Bartlett, Y. Yoshida, Y. Takano, A. Suslov, Y. Qiu,                gap in a competing spin-liquid phase in the kagome
+     J.-H. Chung, D. G. Nocera, and Y. S. Lee, Spin dy-                 heisenberg antiferromagnet, Phys. Rev. B 89, 020407(R)
+     namics of the spin-1/2 kagome lattice antiferromagnet              (2014).
+     ZnCu3 (OH)6 Cl2 , Phys. Rev. Lett. 98, 107204 (2007).         [22] H. J. Liao, Z. Y. Xie, J. Chen, Z. Y. Liu, H. D. Xie, R. Z.
+ [6] M. A. de Vries, K. V. Kamenev, W. A. Kockelmann,                   Huang, B. Normand, and T. Xiang, Gapless spin-liquid
+     J. Sanchez-Benitez, and A. Harrison, Magnetic ground               ground state in the s = 1/2 kagome antiferromagnet,
+     state of an experimental s = 1/2 kagome antiferromag-              Phys. Rev. Lett. 118, 137202 (2017).
+     net, Phys. Rev. Lett. 100, 157205 (2008).                     [23] Y.-C. He, M. P. Zaletel, M. Oshikawa, and F. Pollmann,
+ [7] T.-H. Han, J. S. Helton, S. Chu, D. G. Nocera, J. A.               Signatures of dirac cones in a dmrg study of the kagome
+     Rodriguez-Rivera, C. Broholm, and Y. S. Lee, Fraction-             heisenberg model, Phys. Rev. X 7, 031020 (2017).
+     alized excitations in the spin-liquid state of a kagome-      [24] W. Zhu, S. shu Gong, and D. N. Sheng, Identifying spinon
+     lattice antiferromagnet, Nature 492, 406 (2012).                   excitations from dynamic structure factor of spin-1/2
+ [8] M. Fu, T. Imai, T.-H. Han, and Y. S. Lee, Evidence for a           heisenberg antiferromagnet on the kagome lattice, Pro-
+     gapped spin-liquid ground state in a kagome Heisenberg             ceedings of the National Academy of Sciences 116, 5437
+     antiferromagnet, Science 350, 655 (2015).                          (2019).
+ [9] P. Khuntia, M. Velazquez, Q. Barthélemy, F. Bert,            [25] T. Durić, J. H. Chung, B. Yang, and P. Sengupta, Spin-
+     E. Kermarrec, A. Legros, B. Bernu, L. Messio, A. Zorko,            1/2 kagome heisenberg antiferromagnet: Machine learn-
+     and P. Mendels, Gapless ground state in the archetypal             ing discovery of the spinon pair-density-wave ground
+     quantum kagome antiferromagnet ZnCu3 (OH)6 Cl2 , Na-               state, Phys. Rev. X 15, 011047 (2025).
+     ture Physics 16, 469 (2020).                                  [26] H. Kamal, D. Kufel, D. Vu, C. R. Laumann, and N. Y.
+[10] Z. Feng, Z. Li, X. Meng, W. Yi, Y. Wei, J. Zhang, Y.-C.            Yao, Comment on “spin-1/2 kagome heisenberg antifer-
+     Wang, W. Jiang, Z. Liu, S. Li, F. Liu, J. Luo, S. Li, G.-q.        romagnet: Machine learning discovery of the spinon pair-
+     Zheng, Z. Y. Meng, J.-W. Mei, and Y. Shi, Gapped spin-             density-wave ground state”, arXiv:2605.28861 (2026).
+     1/2 spinon excitations in a new kagome quantum spin           [27] G. Carleo and M. Troyer, Solving the quantum many-
+     liquid compound Cu3 Zn(OH)6 FBr, Chin. Phys. Lett. 34,             body problem with artificial neural networks, Science
+     077502 (2017).                                                     355, 602 (2017).
+[11] Z. Zeng, C. Zhou, H. Zhou, L. Han, R. Chi, K. Li,             [28] A. Chen and M. Heyl, Empowering deep neural quantum
+     M. Kofu, K. Nakajima, Y. Wei, W. Zhang, D. G. Maz-                 states through efficient optimization, Nature Physics 20,
+     zone, Z. Y. Meng, and S. Li, Spectral evidence for                 1476–1481 (2024).
+     Dirac spinons in a kagome lattice antiferromagnet, Na-        [29] R. Rende, L. L. Viteritti, L. Bardone, F. Becca, and
+     ture Physics 20, 1097 (2024).                                      S. Goldt, A simple linear algebra identity to optimize
+[12] P. Sindzingre and C. Lhuillier, Low-energy excitations             large-scale neural network quantum states, Communica-
+     of the kagomé antiferromagnet and the spin-gap issue,             tions Physics 7, 260 (2024).
+     Europhysics Letters 88, 27009 (2009).                         [30] L. L. Viteritti, R. Rende, S. Sachdev, and G. Carleo, Ap-
+[13] A. M. Läuchli, J. Sudan, and R. Moessner, s = 12 kagome           proaching the thermodynamic limit with neural-network
+     heisenberg antiferromagnet revisited, Phys. Rev. B 100,            quantum states, arXiv:2602.02665 (2026).
+     155142 (2019).                                                [31] Y. Nomura and M. Imada, Dirac-type nodal spin liq-
+[14] F. Mila, Low-energy sector of the S = 1/2 kagome anti-             uid revealed by refined quantum many-body solver using
+     ferromagnet, Phys. Rev. Lett. 81, 2356 (1998).                     neural-network wave function, correlation ratio, and level
+[15] R. R. P. Singh and D. A. Huse, Ground state of the spin-           spectroscopy, Phys. Rev. X 11, 031034 (2021).
+     1/2 kagome-lattice Heisenberg antiferromagnet, Phys.          [32] Y. Nomura, Helping restricted boltzmann machines with
+     Rev. B 76, 180407(R) (2007).                                       quantum-state representation by restoring symmetry,
+[16] G. Evenbly and G. Vidal, Frustrated antiferromagnets               Journal of Physics: Condensed Matter 33, 174003 (2021).
+     with entanglement renormalization: Ground state of the        [33] M. Reh, M. Schmitt, and M. Gärttner, Optimizing design
+     spin- 12 heisenberg model on a kagome lattice, Phys. Rev.          choices for neural quantum states, Phys. Rev. B 107,
+     Lett. 104, 187203 (2010).                                          195115 (2023).
+
+=== PAGE 7 ===
+                                                                                                                               7
+
+[34] L. L. Viteritti, R. Rende, A. Parola, S. Goldt, and          [51] L. L. Viteritti, F. Ferrari, and F. Becca, Accuracy of
+     F. Becca, Transformer wave function for two dimensional           restricted Boltzmann machines for the one-dimensional
+     frustrated magnets: Emergence of a spin-liquid phase in           J1 − J2 Heisenberg model, SciPost Phys. 12, 166 (2022).
+     the shastry-sutherland model, Phys. Rev. B 111, 134411       [52] E. M. Stoudenmire and S. R. White, Studying two-
+     (2025).                                                           dimensional systems with the density matrix renormal-
+[35] L. L. Viteritti, R. Rende, and F. Becca, Transformer vari-        ization group, Annual Review of Condensed Matter
+     ational wave functions for frustrated quantum spin sys-           Physics 3, 111 (2012).
+     tems, Phys. Rev. Lett. 130, 236401 (2023).                   [53] D. Wu, R. Rossi, F. Vicentini, N. Astrakhantsev,
+[36] F. Becca and S. Sorella, Quantum Monte Carlo ap-                  F. Becca, X. Cao, J. Carrasquilla, F. Ferrari, A. Georges,
+     proaches for correlated systems (Cambridge University             M. Hibat-Allah, M. Imada, A. M. Läuchli, G. Mazzola,
+     Press, 2017).                                                     A. Mezzacapo, A. Millis, J. Robledo Moreno, T. Neupert,
+[37] J. B. Rigo, B. J. Wurst, R. Nutakki, M. Schmitt,                  Y. Nomura, J. Nys, O. Parcollet, R. Pohle, I. Romero,
+     and D. Kennes, Neural quantum states in condensed                 M. Schmid, J. M. Silvester, S. Sorella, L. F. Tocchio,
+     matter:     advances, best practices, and prospects,              L. Wang, S. R. White, A. Wietek, Q. Yang, Y. Yang,
+     arXiv:2608.21291 (2026).                                          S. Zhang, and G. Carleo, Variational benchmarks for
+[38] H. Lange, A. Van de Walle, A. Abedinnia, and A. Bohrdt,           quantum many-body problems, Science 386, 296–301
+     From architectures to applications: A review of neu-              (2024).
+     ral quantum states, Quantum Science and Technology           [54] D. Pfau, S. Axelrod, H. Sutterud, I. Von Glehn, and
+     9, 040501 (2024).                                                 J. S. Spencer, Accurate computation of quantum ex-
+[39] M. Medvidović and J. R. Moreno, Neural-network quan-             cited states with neural networks, Science 385, eadn0137
+     tum states for many-body physics, The European Phys-              (2024).
+     ical Journal Plus 139, 1 (2024).                             [55] D. Hendry, A. Sinibaldi, and G. Carleo, Grassmann vari-
+[40] J. Hermann, J. Spencer, K. Choo, A. Mezzacapo,                    ational monte carlo with neural wave functions, Phys.
+     W. M. C. Foulkes, D. Pfau, G. Carleo, and F. Noé, Ab             Rev. B 114, 134404 (2026).
+     initio quantum chemistry with neural-network wavefunc-       [56] Z. Schätzle, P. B. Szabó, A. Cuzzocrea, M. Mezera, and
+     tions, Nature Reviews Chemistry 7, 692 (2023).                    F. Noé, Ab initio simulation of excited-state potential
+[41] A. Sinibaldi, L. L. Viteritti, R. Rende, F. Becca,                energy surfaces with transferable deep quantum monte
+     and G. Carleo, Designing strongly correlated quantum              carlo, Nature Computational Science , 1 (2026).
+     phases of matter with foundation neural-network quan-        [57] N. Gao, T. Grutschus, F. Noé, and S. Günnemann, Ex-
+     tum states, arXiv:2609.40209 (2026).                              cited pfaffians: Generalized neural wave functions across
+[42] L. L. Viteritti, R. Rende, G. Bracci-Testasecca,                  structure and state, arXiv:2603.14515 (2026).
+     J. Niedda, R. Moessner, G. Carleo, and A. Scardicchio,       [58] Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang, D. He,
+     Quantum spin glass in the two-dimensional disordered              Y. Wu, T. Xiang, M. Qin, et al., Solving the hubbard
+     Heisenberg model via foundation neural-network quan-              model with neural quantum states, Nature Communica-
+     tum states, arXiv:2507.05073 (2025).                              tions 10.1038/s41467-026-74028-6 (2026).
+[43] S. Roca-Jerat, M. Gallego, F. Luis, J. Carrete, and          [59] C. Roth, A. Chen, A. Sengupta, and A. Georges, Su-
+     D. Zueco, Transformer wave function for quantum long-             perconductivity in the two-dimensional hubbard model
+     range models, arXiv:2407.04773 (2024).                            revealed by neural quantum states, arXiv:2511.07566
+[44] A. Raikos, S. Capponi, and F. Alet, Variational study of          (2025).
+     the magnetization plateaus in the spin- 21 kagome heisen-    [60] R. Rende, L. L. Viteritti, and A. Georges, Su-
+     berg antiferromagnet: An approach from vision trans-              perconductivity in the t-t′ hubbard model from
+     former neural quantum states, Phys. Rev. B 114, 074410            symmetry-preserving neural-network quantum states,
+     (2026).                                                           arXiv:2608.12465 (2026).
+[45] X. Lu, A. Raikos, M. Song, Z. Li, L. Han, S. Li, S. Cap-     [61] A. Chen, J. Gray, S.-J. Du, and G. K.-L. Chan, Extreme
+     poni, Z. Y. Meng, and C. Zhou, Unraveling the kagome              competition between stripes and superconductivity in the
+     antiferromagnetic 3J model and its materials: An inte-            hole-doped hubbard model, arXiv:2610.30321 (2026).
+     grated approach, arXiv:2609.11745 (2026).                    [62] Y. Xing, J. Shen, H. Chen, L. Huang, Y. Gao, Q. Zheng,
+[46] R. Rende, A. Sinibaldi, L. L. Viteritti, R. Wiersema,             Y.-Y. Zhang, G. Li, B. Hu, G. Qian, L. Cao, X. Zhang,
+     A. Georges, and G. Carleo, Scaling laws for neural-               P. Fan, R. Ma, Q. Wang, Q. Yin, H. Lei, W. Ji, S. Du,
+     network quantum states, arXiv:2606.02794 (2026).                  H. Yang, W. Wang, C. Shen, X. Lin, E. Liu, B. Shen,
+[47] R. Rende, L. L. Viteritti, F. Becca, A. Scardicchio,              Z. Wang, and H.-J. Gao, Localized spin-orbit polaron in
+     A. Laio, and G. Carleo, Foundation neural-networks                magnetic weyl semimetal Co3Sn2S2, Nature Communi-
+     quantum states as a unified ansatz for multiple hamil-            cations 11, 10.1038/s41467-020-19440-2 (2020).
+     tonians, Nature Communications 16, 7213 (2025).              [63] H. Chen, Y. Xing, H. Tan, L. Huang, Q. Zheng, Z. Huang,
+[48] The DMRG energy for L = 4 (N = 48) is an unpublished              X. Han, B. Hu, Y. Ye, Y. Li, Y. Xiao, H. Lei, X. Qiu,
+     result by S. R. White (private communication), reported           E. Liu, H. Yang, Z. Wang, B. Yan, and H.-J. Gao,
+     in Ref. [20].                                                     Atomically precise engineering of spin–orbit polarons in
+[49] H. C. Jiang, Z. Y. Weng, and D. N. Sheng, Density ma-             a kagome magnetic weyl semimetal, Nature Communica-
+     trix renormalization group numerical study of the kagome          tions 15, 10.1038/s41467-024-46729-3 (2024).
+     antiferromagnet, Phys. Rev. Lett. 101, 117203 (2008).        [64] C. Mielke, D. Das, J.-X. Yin, H. Liu, R. Gupta, Y.-
+[50] G. Torlai, J. Carrasquilla, M. T. Fishman, R. G. Melko,           X. Jiang, M. Medarde, X. Wu, H. C. Lei, J. Chang,
+     and M. P. A. Fisher, Wave-function positivization via             P. Dai, Q. Si, H. Miao, R. Thomale, T. Neupert,
+     automatic differentiation, Phys. Rev. Res. 2, 032060(R)           Y. Shi, R. Khasanov, M. Z. Hasan, H. Luetkens, and
+     (2020).                                                           Z. Guguchia, Time-reversal symmetry-breaking charge
+
+=== PAGE 8 ===
+                                                                  8
+
+     order in a kagome superconductor, Nature 602, 245–250
+     (2022).
+[65] G. Carleo et al., NetKet: A machine learning toolkit
+     for many-body quantum systems, SoftwareX , 100311
+     (2019).
+[66] F. Vicentini et al., NetKet 3: Machine Learning Toolbox
+     for Many-Body Quantum Systems, SciPost Phys. Code-
+     bases , 7 (2022).
+[67] R. Rende and L. L. Viteritti, tachys: Variational Monte
+     Carlo for quantum many-body systems (2026).
+[68] Vision Transformer Wave Function, Tutorial in
+     the tachys documentation, https://tachys.org/
+     resources/vit_wavefunction.html (2026).
+[69] Z.-H. Sun, C. Roth, A. Chen, and M. Heyl, Evidence for a
+     Dirac spin liquid in the kagome Heisenberg antiferromag-
+     net from high-precision neural-network quantum states,
+     arXiv:2611.05174 (2026).
+[70] X.-Y. Zhang, J. Haegeman, and Y. He, Unraveling square
+     and kagome lattice frustrated magnetism by scalable ten-
+     sor networks, arXiv:2611.09881 (2026).
+[71] L. Capriotti, A. E. Trumper, and S. Sorella, Long-range
+     néel order in the triangular heisenberg model, Phys. Rev.
+     Lett. 82, 3899 (1999).
+[72] S. Sorella, Green function monte carlo with stochastic
+     reconfiguration, Phys. Rev. Lett. 80, 4558 (1998).
+[73] S. Sorella, Wave function optimization in the variational
+     monte carlo method, Phys. Rev. B 71, 241103 (2005).
+[74] Z.-Q. Wan, R. Wiersema, and S. Zhang, Removing nodal
+     and support-mismatch pathologies in variational monte
+     carlo via blurred sampling, Phys. Rev. X 16, 031059
+     (2026).
+[75] G. Goldshlager, N. Abrahamsen, and L. Lin, A
+     Kaczmarz-inspired approach to accelerate the optimiza-
+     tion of neural network wavefunctions, Journal of Compu-
+     tational Physics 516, 113351 (2024).
+[76] I. Loshchilov and F. Hutter, Sgdr: Stochastic gradient
+     descent with warm restarts, arXiv:1608.03983 (2017).
+
+=== PAGE 9 ===
+                                                                                                                                                   9
+
+                                  END MATTER
+                                                                                        Table I. Variational energy per site, variance per site and
+                                                                                        V-score (Veven ) of the ViT states optimized in the (Γ, S z =
+   Time Reversal Symmetry. The Heisenberg Hamilto-                                      0, P = +1) sector, followed by 300 optimization steps in the
+nian in Eq. (1) is time reversal symmetric, which allows                                A1 irrep of the C6v point group. For L = 16, marked by (∗),
+us to choose its eigenstates to be real. We exploit this                                this second stage is omitted due to computational cost.
+property by defining the output of the neural network in
+                                                                                         L      Energy per site     Variance per site        Veven
+the projected form in Eq. (2). In addition, before tak-
+ing the real part in the time-reversal symmetrization, we                                4       −0.438156(4)          0.00139(1)         0.00722(4)
+multiply the ViT output by a fixed phase factor        [71],                             6       −0.436788(4)          0.00268(4)          0.0141(2)
+Ψθ (σ) → eiΦ0 (σ) Ψθ (σ). Here Φ0 (σ) = − 21 i ϕi σi is
+                                                 P
+                                                                                         8       −0.436252(3)          0.00404(2)          0.0212(1)
+the phase of the classical coplanar q = 0 state and                                     10       −0.435947(3)          0.00400(2)         0.0211(1)
+ϕi ∈ {0, 2π/3, −2π/3} is the angle of the spin at site i,                               12       −0.435813(2)          0.00411(2)         0.0216(1)
+which is the same on all sites of a given sublattice. This                              14       −0.435749(2)          0.00390(2)         0.0205(1)
+phase factor is introduced to accelerate convergence and
+                                                                                        16∗      −0.435210(2)          0.00593(2)          0.0313(1)
+does not restrict the variational state, since the network
+can freely modify the sign structure through the phase
+of Ψθ (σ). We have verified that optimizations without it
+eventually converge to the same results.                                                Table II. Variational energy per site, variance per site and
+   Using real amplitudes offers two main advantages.                                    V-score (Vodd ) of the ViT states in the (Γ, S z = 0, P = −1)
+                                                                                        sector after further optimization steps in the A2 (E2 for L =
+First, the logarithmic derivatives with respect to the vari-
+                                                                                        4) irrep of the C6v point group.
+ational parameters are also real. This halves the dimen-
+sion of the sample-space linear system solved by Stochas-                               L       Energy per site     Variance per site         Vodd
+tic Reconfiguration (SR) [72, 73]-based methods to com-                                  4       −0.433729(5)          0.00303(2)          0.0161(1)
+pute the parameter update [28, 29], yielding an empirical
+                                                                                         6       −0.435143(5)          0.00229(3)          0.0121(1)
+three- to four speedup per optimization step.
+                                                                                         8       −0.435677(3)          0.00311(1)          0.0164(1)
+   Second, it improves the variational accuracy achieved
+in practice. To illustrate this, Fig. 6 compares the opti-                              10       −0.435683(3)          0.00386(2)          0.0203(1)
+mization of the same architecture with and without the                                  12       −0.435704(3)          0.00426(2)          0.0224(1)
+time-reversal-symmetric output layer defined in Eq. (2),
+on the L = 4 cluster (N = 48). The real-output net-
+work converges to a lower variational energy while requir-                                Numerical Values of Energies and Variances. Table I
+ing approximately one-third of the time per optimization                                and Table II report the final energy per site, variance
+step.                                                                                   per site, and V-score after point-group restoration for
+                                                                                        states with even (up to L = 14) and odd spin-inversion
+                                                                                        parity, respectively. At L = 16, we report the values
+                  -0.4347                                   A1 restoration
+                                                                                        before the point-group projection, since the cost of
+                                                 -0.4377
+                                                                                        becomes considerable at this size. The corresponding
+Energy per site
+
+
+
+
+                                                 -0.4382
+                  -0.4357                                                               V-scores are denoted by Veven and Vodd . All quantities
+                                                 -0.4387                                are estimated from approximately 106 Monte Carlo
+                                                     −50 0 100 200 300                  samples per state, generated using blurred sampling [74]
+                  -0.4367                              Steps from restoration
+                                                                                        to obtain an unbiased estimate of the energy variance.
+                  -0.4377    Real output
+                                                                                           Variance Extrapolations. In Figure 7, we show how
+                             Complex output                   eED = −0.438704           an extrapolation in the energy variance improves upon
+                  -0.4387
+                                                                                        the variational energies of Table I. For each system size
+                         0   2000        4000     6000           8000           10000
+                                       Optimization step
+                                                                                        we consider transformers with nl = 4, 6 and 8 layers
+                                                                                        (before the point-group projection) and plot their energy
+                                                                                        per site against the variance per site. A linear fit is
+Figure 6. Energy per site during the optimization of real-
+                                                                                        extrapolated to zero variance, and the uncertainty of
+and complex-output transformer with nl = 8 layers, h = 12
+heads and d = 72 embedding dimension on the L = 4 cluster                               the extrapolated energy is estimated by repeating the
+(N = 48). Darker lines show moving averages. The real-                                  fit on Gaussian-distributed replicas of the data within
+output optimization is approximately ×3 faster per step than                            their error bars. For L = 4 we obtain −0.43865(16),
+the complex-output optimization. Dashed horizontal lines                                consistent with the exact value −0.438704, whereas
+mark the exact ground-state energy [13]. Inset: the final 50                            the SU (2) DMRG energy reported in Ref. [17] for
+steps of the real-output optimization and its continuation af-                          the same torus, −0.4383(2), lies two error bars above
+ter projection onto the fully symmetric A1 point-group sector.                          it. For L = 6 the extrapolation gives −0.43947(43),
+The dotted vertical line marks the onset of symmetry restora-                           while the SU (2) DMRG energy of the same torus is
+tion at step zero.                                                                      −0.4383(3) [17]. The extrapolated energies for L = 10
+
+=== PAGE 10 ===
+                                                                                                                                                               10
+
+                  −0.434
+                           L=4                             L=6                                                    0.010
+                                                                                                                          0.008
+Energy per site
+
+                  −0.436
+                                                                                                                          0.006
+                                                                                                                  0.008
+
+
+
+
+                                                                                       Magnetic order parameter
+                  −0.438
+                                                                                                                          0.004
+                                                                                                                               0.00       0.01
+                  −0.440                                                                                          0.006                S 2 /N
+                  −0.434
+                           L = 10                          L = 14
+Energy per site
+
+
+
+
+                  −0.436
+                                                                                                                  0.004
+                                                                                                                          SU(2) extrapolation
+                  −0.438
+                                                                                                                  0.002
+                  −0.440
+                           0         0.004          0.008 0         0.004      0.008
+                                                                                                                                 m2              2
+                                                                                                                                                miso   m2
+                               Variance per site              Variance per site                                       0.000   0.002    0.004 0.006          0.008
+                      nl = 4, 6, 8
+                      Zero-variance extrapolation
+                                                         SU(2) DMRG (extrapolated)
+                                                         Exact Diagonalization
+                                                                                                                                  Variance per site
+                                                                                        Figure 8. Magnetic order parameter computed from the zz
+Figure 7. Energy per site against the variance per site of the                          (m2 ), isotropic (m2iso ) and transverse (m2⊥ ) spin-spin correla-
+even-parity (P = +1) states for L = 4, 6, 10 and 14, obtained                           tions, as a function of the energy variance per site for L = 12.
+with transformers with nl = 4, 6 and 8 layers before the point-                         The three data points of each estimator correspond to trans-
+group projection (open blue circles). Solid lines are linear fits,                      former wave functions with nl = 4, 6 and 8 layers; solid lines
+extrapolated to zero variance (filled blue circles). The error                          are fits to the data. Inset: the same data as a function of
+bars of the extrapolated energies are the standard deviation                            ⟨S 2 ⟩/N . The zero-variance extrapolated value is reported as
+of the intercept over replicas of the data, in which energies                           a red circle.
+and variances are displaced by Gaussian noise with the width
+of their error bars. The star marks the exact ground-state en-
+ergy for L = 4 [13], and the green diamonds the extrapolated                            tematically toward it as the variance is reduced. Accord-
+SU (2) DMRG energies of the L = 4 and L = 6 tori [17].
+                                                                                        ingly, the extrapolations to zero variance, where SU (2)
+                                                                                        symmetry is restored, yield values consistent with m2
+                                                                                        and well below the finite-variance estimates of m2⊥ and
+and 14 are −0.43837(29), and −0.43903(44), respectively.                                m2iso . The inset shows that the deviation of m2⊥ and m2iso
+                                                                                        from m2 decreases together with ⟨Ŝ 2 ⟩/N , confirming that
+   SU (2) extrapolations of the structure factor. Here, we                              it originates from the residual SU (2)-symmetry breaking
+detail the calculation of the spin structure factor, pro-                               of the variational state and is progressively suppressed as
+viding evidence that the zz component yields the best                                   the variational accuracy improves. These results justify
+approximation to the full isotropic value. We compare                                   using m2 as our estimator of the magnetic order param-
+three estimators of the square magnetic order param-                                    eter.
+eter, which differ in the spin components entering the
+peak of the structure factor: the                  P isotropic estimator
+m2iso , obtained from Siso (q) = N1 i,j eiq·(ri −rj ) ⟨Ŝ i · Ŝ j ⟩;
+the transverse estimator m2⊥ , obtained from S⊥ (q) =
+ 3            iq·(r i −r j )
+                             ⟨Ŝix Ŝjx + Ŝiy Ŝjy ⟩; and the longitudinal
+    P
+2N      i,j e
+                  2
+estimator m used in the main                 P text, obtained from the
+zz structure factor S(q) = N3 i,j eiq·(ri −rj ) ⟨Ŝiz Ŝjz ⟩. The
+constant prefactors are chosen such that the three esti-
+mators coincide for an exactly SU (2)-symmetric state.
+Figure 8 shows the three estimators for three variational
+states of increasing accuracy, obtained with transformers
+of different depths, as a function of the energy variance
+per site, which we take as a measure of variational accu-
+racy. For each estimator, we fit the data and extrapolate
+to zero variance. At the finite accuracy reached here,
+m2 is already converged with respect to the variance,
+whereas m2⊥ and m2iso are overestimated and decrease sys-
+
+=== PAGE 11 ===
+                                                                                                                     11
+
+                            Supplemental Material for
+ “Gapless Nature of Spin Liquid in the S = 1/2 Kagome Heisenberg Antiferromagnet
+                      with Neural-Network Quantum States”
+
+                                            OPTIMIZATION DETAILS
+
+   To target the lowest singlet and the lowest triplet within the zero-momentum sector, we project the wave func-
+tion onto even and odd spin-inversion parity, respectively, using the symmetrized variational states Ψ±          θ (σ) =
+ΨTR            TR
+  θ (σ) ± Ψθ (−σ), where −σ denotes the configuration with all spins flipped. The variational parameters θ
+are optimized within the variational Monte Carlo (VMC) framework [36] by minimizing the variational energy
+Eθ± = ⟨Ψ±         ±     ±   ±
+           θ |Ĥ|Ψθ ⟩/⟨Ψθ |Ψθ ⟩, which is estimated via Markov chain Monte Carlo from configurations sampled ac-
+cording to the Born distribution Pθ± (σ) ∝ |Ψ±        2                                               z
+                                                θ (σ)| . All optimizations are performed in the S = 0 sector, which
+is enforced by the transition rule of the Monte Carlo sampling. The energy is minimized with the MARCH opti-
+mizer [58], which builds on SR [72, 73] in the formulation suited to a number of variational parameters much larger
+than the number of samples [28, 29, 75]. We use MARCH parameters µ = 0.95 and β = 0.995, a diagonal shift of
+10−4 , and M = 214 Monte Carlo samples. Unless stated otherwise, all optimizations use a transformer with nl = 8
+layers, h = 12 attention heads, and embedding dimension d = 72.
+   First, we perform an initial optimization of 104 steps with a learning rate decaying from 5 × 10−3 to 5 × 10−4
+following a cosine schedule [76]. We then restore the C6v point-group symmetry by projection. In the following, we
+denote with |ΨP ⟩ the optimized spin-inversion-symmetrized state of either even or odd parity. To select the irreducible
+representation (irrep) Pλ, we compute the weights wλ = ⟨ΨP |P̂λ |ΨP ⟩/⟨ΨP |ΨP ⟩ in all irreps of C6v , where P̂λ is the
+projector onto λ and λ wλ = 1, and project onto the irrep with the largest weight. For all even states, the largest
+weight is in A1 , with wA1 close to one, whereas for Pthe odd states it is in A2 for L ≥ 6 and in E2 for L = 4. The
+point-group-projected state in irrep λ is Ψλ (σ) = g∈C6v χλ (g) ΨP (gσ), where χλ (g) is the character of g in λ and
+gσ denotes the configuration transformed by g. Starting from the parameters obtained in the initial optimization, we
+optimize |Ψλ ⟩ for a further 300 steps at a fixed learning rate of 3 × 10−3 , with all other settings unchanged.
+
+=== PAGE 12 ===
