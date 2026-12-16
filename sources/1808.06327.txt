@@ -1,0 +1,748 @@
+  YITP-18-92
+     Stripe and superconducting order competing in the Hubbard model on a square
+   lattice studied by a combined variational Monte Carlo and tensor network method
+
+                  Andrew S. Darmawan,1, 2  Yusuke Nomura,1  Youhei Yamaji,1, 3  and Masatoshi Imada1
+                                      1Department  of  Applied  Physics,  The  University  of  Tokyo,
+                                            7-3-1  Hongo,  Bunkyo-ku,  Tokyo  113-8656,  Japan
+                                2Yukawa  Institute  for  Theoretical  Physics  (YITP),  Kyoto  University,
+                                     Kitashirakawa  Oiwakecho,  Sakyo-ku,  Kyoto  606-8502,  Japan
+                                 3JST,  PRESTO,  7-3-1  Hongo,  Bunkyo-ku,  Tokyo  113-8656,  Japan
+                                                         (Dated:  November 21, 2018)
+                  The long-studied Hubbard model is one of the simplest models of copper-oxide superconductors.
+               However,  the  connection  between  the  model  and  the  experimental  phase  diagram  is  still  under
+               debate, in particular regarding the existence and extent of thed-wave superconducting phase. Recent
+               rapid  progress  in  improving  the  accuracy  of  numerical  solvers  has  opened  a  way  to  answer  this
+               question  reliably.   Here,  we  study  the  hole-doping  concentration  (δ)  dependence  of  the  Hubbard
+               model in the ground states on a square lattice at strong couplingU/t = 10, for the on-site interaction
+               U and the transfert, using a variational Monte Carlo method.  The method, which combines tensor
+               network and Lanczos methods on top of Pfaﬃan wave functions, reveals a rich phase diagram, in
+               which  many  orders  compete  severely  and  degenerate  within  the  energy  range  of  0.01t.   We  have
+               identiﬁed  distinct  phases  including  a  uniform d-wave  superconducting  phase  for  0.17 ≲ δ ≲  0.22
+               and a stripe charge/spin ordered phase forδ ≲ 0.17 with the stripe period depending onδ, together
+               with presumable spatially coexisting antiferromagnetic and stripe order for δ ≲ 0.07 and coexisting
+               stripe and d-wave superconductivity for 0.07 ≲ δ ≲ 0.17.  The present, improved method revealed
+               a wider region of a charge uniform superconducting phase than the previous studies and shows a
+               qualitative similarity to the phase diagram of the cuprate superconductors.  The superconducting
+               order parameter is largest at doping of aroundδ = 0.17 in the ground state, which undergoes phase
+               transitions from an inhomogeneous to a uniform state.
+
+
+                    I.    INTRODUCTION.                                     diverging charge susceptibility near δ = 0 at a moderate
+                                                                            couplingU/t = 414,34.  At stronger coupling (U/t> 6), it
+  The  mechanism  of  high-temperature  superconductiv-                     has turned out that the charge instability with the criti-
+ity in doped Mott insulators remains a challenging open                     cal divergence at δ = 0 is more expanded and the phase
+issue1–6.    In  such  systems,  superconductivity  severely                separation region occupies the low-doping region22.  By
+competes  with  charge  inhomogeneities7–12,  and  resolv-                  allowing stripe-type charge inhomogeneity with the pe-
+ing the diﬀerent orders requires careful and accurate es-                   riod  of  several  lattice  constants,  a  part  of  phase  sepa-
+timates.   While  a  strong  eﬀective  attractive  interaction              ration  region  at  the  strong  coupling  is  replaced  by  the
+could be responsible for both Cooper pair formation and                     stripe ground state:  A recent paper30  employed various
+charge  inhomogeneity  (or  the  charge  susceptibility  en-                numerical  methods  such  as  density  matrix  embedding
+hancement)4,13–22, a true microscopic origin of these phe-                  theory (DMET)35, constrained path AFQMC16, inﬁnite
+nomena and their relationship is yet to be understood.                      projected  entangled-pair  states  (iPEPS)36,  and  density
+                                                                            matrix renormalization group (DMRG)37,38 to study the
+  For this issue, an analysis of the single-band Hubbard                    ground state at 1/8 doping.  This study mainly consid-
+model on a square lattice oﬀers one of the simplest start-                  ered U/t  = 8,  but  less  comprehensive  results  were  also
+ing points.  Many numerical studies23–31 have shown that                    presented for U/t = 6 and U/t = 12.  All the methods
+the Hubbard model is a unique playground which exibits                      support the stripe ground state with a near degeneracy
+a  large  number  of  strongly  competing  orders  observed                 of stripes with periods from 5 to 8.
+in  the  cuprates,  including d-wave  superconducting  and                     Systematic  doping  dependence  has  been  studied  by
+charge/spin stripe orders.  Despite its simple form with                    the  many-variable  variational  Monte  Carlo  (mVMC)
+only  nearest-neighbor  transfer  (t)  and  on-site  Hubbard                method39,40  (see  also  Refs.   41–44  and  a  review45)  and
+interaction  (U)  terms,  the  ground-state  phase  diagram                 by  various  embedding  methods35,46–51.   Among  embed-
+of the Hubbard model is still under active debate.                          ding methods, DMET was used to investigate the doping
+  Recent advancement of sophisticated numerical tech-                       dependence forU/t≤ 852. However, due to the restricted
+niques  and  growing  computational  power  have  poten-                    size of the embedded clusters used in that study, the roles
+tially brought the phase diagram of the Hubbard model                       of diﬀerent period stripes could not be compared.  An-
+within reach.  The auxiliary-ﬁeld quantum Monte Carlo                       other embedding method, cellular dynamical mean-ﬁeld
+method  (AFQMC)32,33  has  enabled  clariﬁcation  of  the                   theory, was also recently applied to theU/t = 6 model53.
+instability to the charge inhomogeneity signaled by the                     While cluster sizes were allowed to vary to allow consider-
+                                                                                                                                                  2
+
+ation of long stripe periods, certain discrepancies in this                    At large U/t, the low energy space of the model is ex-
+work compared to other works, for instance in the ener-                     pected to host many diﬀerent types of order which must
+getically preferred stripe periods30, suggests that conclu-                 be  accurately  described  by  the  numerical  method.   For
+sive results had not yet been reached.                                      this purpose, we employ a tensor-network method on top
+  The  mVMC  results  for  doping  dependence  suggest  a                   of variational Monte Carlo method.  The wave function
+charge/spin stripe ground state with the period increas-                    can be written as54
+ing with decreasingδ31. However, these ground states are                                    |ψ⟩ =∑      P(x)M(x)ψpair(x)|x⟩,              (2)
+severely competing with superconducting excited states.
+Because  the  energy  diﬀerence  is  tiny  (∼  0.01t  per  site,                                     x
+which  corresponds  to  roughly ∼  50  K  in  the  scale  of                where {|x⟩}   is   a   basis   of   real-space   conﬁgurations,
+the cuprates), improving the accuracy of wave functions                     ψpair(x)  is  a  Pfaﬃan,P(x)  are  correlation  factors,  and
+might lead to diﬀerent conclusions.                                         M(x)  is  a  fat  tree  tensor  network.   Full  details  of  the
+  In this work,  we use a method developed in Ref. 54,                      deﬁnitions  and  roles  of  each  factor  are  included  in  Ap-
+which  combines  the  mVMC  method  with  a  tensor  net-                   pendix  A.  Further  improvement  to  the  wave  function
+work  (TN)  method,  to  study  the  doping  concentration                  is  obtained  using  ﬁrst-step  Lanczos55  where  the  opti-
+dependence of the ground state in the strongly coupled                      mized  variational  wave  function |ψ⟩  is  replaced  with
+U/t = 10 Hubbard model, taking into account both ho-                        |ψ′⟩ = (1 +αH)|ψ⟩ with a single variational parameter
+mogeneous and inhomogeneous orders.  The wave func-                         α.
+tion  is  further  improved  with  ﬁrst-step  Lanczos,  and                    The  ground  state  energy  is  arrived  at  by  extrapola-
+ground  state  energies  are  ﬁnally  obtained  by  extrapo-                tion with respect to the energy variance ∆var := (⟨H2⟩−
+lation  to  zero  energy  variance.   In  this  way,  we  obtain            ⟨H⟩2)/⟨H⟩2, which is zero for the true ground state. Both
+energy estimates that are comparable to state-of-the-art                    the energy and energy variance are calculated for the op-
+calculations at δ = 1/830, and substantially better than                    timized variational wave function with and without the
+the previous mVMC study31. Systems of various sizes are                     tensor  network  factor,  and  with  and  without  ﬁrst-step
+considered, and ﬁnite-size eﬀects are carefully examined                    Lanczos.  Since linear relationship between variance and
+to estimate the thermodynamic limit.                                        energy is shown if the obtained variational wave function
+  One of the most important ﬁndings of the present pa-                      is a good approximation containing substantial portion of
+per is that there is a stable uniform nonmagnetic ground                    the true ground state 41,56–58, we regard the ground-state
+state showing superconductivity in the doping region of                     energy as the y-intercept for this linear ﬁt of the above
+0.17 ≲ δ ≲  0.22,  which  has  not  been  seen  in  the  pre-               described four data points.  See Ref. 57 for the basis of
+vious  study31.   For  the  doping  region  with  concentra-                the linearity.  In almost all of our calculations (as in Fig.
+tion  between  0.07 ≲ δ  ≲  0.17  we  ﬁnd  stripe-ordered                   3 in Appendix A), linear relationship between the energy
+ground states.  The superconductivity of stripe states in                   and variance can been seen,  resulting in a small ﬁtting
+this region appears less robust than for the uniform re-                    error.   The  only  exception  is  seen  close  to  the  critical
+gion.  However, a possible region of phase separation for                   point  in  the  uniform  state.   We  remark  that  any  devi-
+0.12 ≲δ ≲ 0.19 suggests that a uniform state with higher                    ation from this linear behavior that could occur at low
+doping  could  largely  account  for  the  superconductivity                energies  is  not  taken  into  account  in  this  method,  and
+in  the  doping  range  0.12 ≲ δ ≲  0.19,  where  a  mixture                thus the linear approximation is a potential source of er-
+of stripe and superconducting ordered domains could be                      ror not included in ﬁtting error bars.  However, when the
+stabilized.                                                                 variance  is  small  enough,  we  can  expect  that  the  error
+                                                                            from the linear approximation is small.
+                                                                               For  most  of  our  calculations  we  have  used  twisted
+          II.    DEFINITIONS AND METHOD                                     boundary conditions which are periodic in they-direction
+                                                                            and anti-periodic in thex-direction.  This choice appears
+  The target of the present study is the single-band Hub-                   to improve the optimization and resulted in small ﬁnite-
+bard model on a square lattice, given by                                    size eﬀects.  Inhomogeneous charge and spin stripe orders
+                                                                            could be optimized using a unit cell size commensurate
+                                             Ns∑                            with the period of the stripe.  For stripes of odd charge
+             H =−t ∑          c†iσcjσ +U         ni↑ni↓,            (1)     periodλ, a unit cell of sizeλ×2 was used, while for even
+                       ⟨i,j⟩,σ              i=1                             period stripes a 2λ×2 unit cell was used.  This is because
+                                                                            the length of spin period is twice larger than (equal to)
+where  the  ﬁrst  sum  is  taken  over  all  nearest-neighbor               that of charge when the charge period is even (odd)31,59.
+pairs, ciσ  is the annihilation operator for an electron at                 Examples of stripes with odd and even λ are shown in
+sitei with spinσ,niσ =c†iσciσ is the corresponding num-                     Fig. 1(a). Charge density variation is always chosen to be
+ber  operator  and Ns  = LxLy  is  the  number  of  lattice                 in thex direction.  For charge uniform states, a 2×2 unit
+sites.  This study will primarily focus on the strong in-                   cell was used, which can accommodate antiferromagnetic
+teraction regime with U/t = 10 (except for benchmark                        and d-wave superconducting order.
+calculations).                                                                 The system size was varied to examine ﬁnite-size eﬀects
+                                                                                                                                                     3
+
+and extrapolation of physical quantities.  The largest sys-
+tems used in our calculations were 24× 24, 36× 16 and
+72×8 which haveNs = 576 sites, however certain quanti-
+ties converged rapidly to thermodynamic limit (TL) val-
+ues, and so only smaller sizes were required.  Details of
+ﬁnite-size eﬀects are included in Appendix B.
+  We  have  tested  the  accuracy  of  the  method  against
+various  relevant  benchmarks.   Results  of  these  bench-
+marks are provided in Appendix C. At half-ﬁlling with
+U/t  =  8,  a  discrepancy  of  about  0.005t  is  observed  in
+the energy per site, however, this is reduced to less than
+0.001t  if  quantum  number  projections  are  applied.   In
+the following study, however, we do not apply quantum
+number projections due to numerical cost, because, as we
+demonstrate in Appendix D, the eﬀect of quantum num-
+ber projections on other physical quantities is relatively
+small.
+  Away  from  half-ﬁlling,  exact  results  are  not  avail-
+able for comparison, however, the method achieves close
+agreement  with  the  recent  results  from  other  methods
+at  1/8  doping  at U/t  =  8,  a  point  which  was  recently
+intensively studied30.
+
+
+
+                  III.    PHASE DIAGRAM
+
+  The  energies  of  charge  uniform  and  various  stripe                    FIG. 1.  (a) Examples of hole density and⟨Sz⟩ in a 2λ× 2 cell
+states,  with  charge  periods  ranging  from  4  to  9,  were                for an odd and even period stripe obtained by optimization at
+calculated as a function of doping as shown in Fig.  1(b).                    U/t = 10.  Hole density is proportional to the diameter of the
+The strength of the on-site Coulomb repulsion was ﬁxed                        circle, while⟨Sz⟩ is proportional to the length of the arrow.
+to U/t  =  10,  which  is  close  to  ab  initio  estimates  for              (b) Energies of stripe and uniform states per site in units of
+                                                                              t as a function of doping for Ly = 8 systems (U/t = 10). Lx
+cuprates60.   Each  point  represents  the  ground  state  of                 is indicated in the legend.  As ﬁnite-size eﬀects are found to
+an Ly  =  8  system  obtained  by  variance  extrapolation.                   be small (see Appendix B) we note that the result here essen-
+While only ﬁxed system sizes are displayed, we have car-                      tially represents the thermodynamic limit.  A linear function
+ried out a careful analysis of size eﬀects, ﬁnding that fur-                  f(δ) = 1.835δ + 0.4304 has been added to the energy in (b)
+ther increasing the system size makes only a small change                     to  improve  visibility.   (c)  Ground-state  phase  diagram  with
+to energies, and does not change the essential features in                    phase separation (PS), stripe spin and charge order coexist-
+the diagram.  Full details of ﬁnite-size checks are included                  ing  with  weak d-wave  superconductivity  (SO  +  weak  SC),
+in Appendix B.                                                                charge uniform d-wave SC (SC) and charge uniform param-
+  Firstly,  we  remark  that  for  values  of  doping  up  to                 agnetic normal (PM) regions indicated.  Checkerboard region
+δ  = 0.25,  many diﬀerent orders are severely competing                       indicates  a  possible  region  of  phase  separation  between  SO
+                                                                              and uniform SC phases.  (d) Thermodynamic limit extrapo-
+and the ground-state phase is determined by subtle en-                        lations  of  order  parameters  of  the  ground  state  in  diﬀerent
+ergy  balance:   the  energy  diﬀerences  between  diﬀerent                   regions:  peak of charge structure factor is plotted for the SO
+stripe  states  and  uniform  states  is  small,  typically  less             region, and ∆SC is plotted in the PM region. Charge structure
+than 0.01t (∼ 50 K in cuprate energy scale60).  This is                       of several diﬀerent stripe periods is plotted simultaneously as
+smaller by about a factor of two compared to the energy                       diﬀerent stripe periods are near degenerate.
+diﬀerence  observed  using  the  variational  mVMC  ener-
+gies in Ref. 31.  This tendency indicates that improving
+the accuracy of the wave function results in a larger en-                     stripe-type diagonal symmetry-broken states can be rep-
+ergy reduction for the charge uniform (superconducting                        resented  already  by  the  mean-ﬁeld  level  relatively  well
+as  will  be  clariﬁed  later)  state  than  the  stripe  ordered             and the sophisticated wave functions do not improve the
+state.  This was also observed in iPEPS61.  Relative sta-                     energy as much as the charge uniform states.
+bilization of the charge uniform state for a better wave                         The  ground-state  phase  diagram  from δ  =  0  to δ  =
+function may be understood by the fact that the charge                        0.25 is shown in in Fig.  1(c) and the relevant order pa-
+uniform metal and d-wave superconducting oﬀ-diagonal                          rameters determined by TL extrapolation are shown in
+ordered states are subject to larger quantum ﬂuctuations                      Fig.  1(d).
+than simple charge/spin symmetry-broken states and re-                           For large values of doping 0.17 ≲δ ≲ 0.25, the ground
+quire more sophisticated wave functions.  In contrast, the                    state is homogeneous.  The uniform ground state was not
+                                                                                                                                                   4
+
+observed in the less accurate mVMC study for this dop-
+ing range31 and could provide insight into the mechanism
+for high-temperature superconductivity in cuprates.  The
+superconductivity is seen in the region 0.17 ≲ δ ≲ 0.22.
+The staggered antiferromagnetic order, seen at low dop-
+ing of uniform state, happens to disappear continuously
+at δ = 0.17 as we discuss later.
+  In  the  region  0.07 ≲ δ ≲  0.17,  the  ground  state  is
+stripe ordered with very small energy diﬀerences between
+stripes  states  of  diﬀerent  periods.   The  preferred  stripe
+period decreases with increasing doping, as the mean dis-
+tance between the holes decreases.  The extent of this re-
+gion agrees well with experiments on cuprates, in which
+charge inhomogeneities have been observed in the doping
+range 0.05 ≲δ ≲ 0.27,62–73.
+  Although  we  have  used  a  larger  coupling  strength  of
+U/t  =  10,  our  results  qualitatively  agree  with  those  of
+Ref.  30  with U/t  =  8  at  doping  point δ  =  0.125.   We
+observe  near  degeneracy  of  stripes  with  periods  from  5
+to 8, with period 4 stripe and uniform states being about                    FIG. 2.  (a) Peak values of spin structure factor and (b) cor-
+0.01t higher in energy.  Although in agreement with other                    relation ratio as a function of doping δ.  In (a) dots are from
+numerical  methods,  this  deviates  from  the  experimen-                   ﬁnite-size (Ly = 16) calculations, while cross symbols are ob-
+tally observed period of around 4 atδ≈ 1/8 in La-based                       tained as values after the TL extrapolation.  (a) shows results
+cuprates7,62.  As was recently shown in Ref. 31, this dis-                   with the tensor network correlation factor, while (b) is calcu-
+crepancy can be explained by the absence of next-nearest                     lated without it due to computational cost.
+hopping in the simple square-lattice model.
+  In  the  region δ ≲  0.07,  the  energy  follows  a  slightly              where r = (rx,ry) is the site position.  The charge struc-
+downward concave path as the ground state transitions                        ture factor is deﬁned as
+from uniform state to a long period stripe.  This suggests
+that phase separation occurs between the Mott insulator                                          ∑
+at  half-ﬁlling  and  a  long  period  stripe.   We  have  lim-                  Sc(q) =   1Ns       ⟨(ni−n)(nj−n)⟩e−iq·(ri−rj),      (4)
+ited our calculations to a maximum charge period of 9.                                            i,j
+Longer charge periods were not considered due to their                       where n =N/Ns.
+prohibitive computational cost.  Since the period of the                       The peak values ofSs(q) andSc(q) for diﬀerent states
+stripe in the ground state increases with decreasing car-                    as a function of doping are shown in Figs.  1(d) and 2(a),
+rier doping it is conceivable that longer period stripe may                  respectively.   For Ss(q),  results  for  both  ﬁnite-size  sys-
+appear for δ < 0.07, which ﬁlls the phase separation re-                     tems and TL extrapolated values are shown.  Details of
+gion.  This is left for future studies.                                      the TL extrapolation are included in Appendix B 2.
+
+                                                                               In the stripe region we obtain nonzero TL values for
+   IV.    CHARGE AND SPIN CORRELATIONS                                       Ss(q) andSc(q), which conﬁrms that stripe order persists
+                                                                             in the TL.
+  We now discuss the physical properties of the ground                         For  the  charge  uniform  state,  a  transition  from  an
+state in more detail.  We have found that applying ﬁrst-                     anti-ferromagnetic phase to a paramagnetic phase is ob-
+step Lanczos to the variational wave function makes little                   served  at δc≈ 0.17,  where the continuous reduction of
+change to spin, charge and pairing correlations, in agree-                   Ss  to zero is consistent with a continuous or very weak
+ment with Ref. 31 (see Appendix D of that work for more                      ﬁrst-order  transition.    We  establish  the  robustness  of
+details).  Therefore,  unless otherwise speciﬁed,  physical                  anti-ferromagnetic  order  below δc  using  the  correlation
+quantities in the following discussion are obtained using                    ratio74,75, deﬁned as
+the variational wave function which includes the tensor                                          R = 1− Ss(qpeak +δq)
+network correlation factor but without ﬁrst-step Lanczos                                                        Ss(qpeak)                          (5)
+applied.
+  In order to quantify charge and spin correlations,  we                     where qpeak  is  the  point  where Ss  takes  its  maximum
+have calculated structure factors as a function of doping.                   value and qpeak+δq the closest neighboring point.  As the
+The spin structure factor is deﬁned as                                       system size tends to inﬁnity, R→ 1 in an ordered phase,
+                              ∑                                              R→ 0 in a disordered phase andR will be a constant in-
+             Ss(q) =    13Ns      ⟨Si· Sj⟩eiq·(ri−rj),           (3)         dependent ofNs at a critical point.  The correlation ratio
+                              i,j                                            is plotted as a function of doping in Fig.  2(c), in which
+                                                                                                                                                5
+
+the antiferromagnetic quantum critical point is again sug-                 with DMET and iPEPS in Ref. 30, we have shown that
+gested atδ≈ 0.17.  Although the weak ﬁrst-order transi-                    ∆SC is more robust in charge uniform states than stripe
+tion is not excluded, the transition point δ = 0.17 is well                states.  The uniform state is the ground state atδ & 0.17
+determined.                                                                and ∆SC decreases with doping in this region, as seen in
+                                                                           Fig.  1(d).  At lower doping δ ≲ 0.17, this state competes
+                                                                           with  the  stripe  states,  which  are  less  superconducting.
+         V.    SUPERCONDUCTING ORDER                                       Superconductivity in the ground state therefore appears
+                                                                           optimal at around δ≈ 0.17, which is in good agreement
+  Here  we  investigate  superconducting  correlations  in                 with the optimal doping in cuprates of aroundδ≈ 0.1676.
+various  low  energy  states  of  the  Hubbard  model.   We                   Figure 1 hints at an intriguing possibility of phase sep-
+quantify superconductivity with the dx2−y2-wave super-                     aration  between  the  superconducting  state  at δ≈  0.19
+conducting correlation function                                            and  the  stripe  state  at δ ≈   0.12.     This  could  ex-
+                ∑                                                          plain the gradual decrease in critical temperature away
+Pd(r) =    1         ⟨∆†                                                   from  optimal  doping  in  this  region.   In  reality,  this  re-
+           2Ns          d(ri)∆d(ri+r)+∆d(ri)∆†d(ri+r)⟩,                    gion  may  remain  as  the  charge  inhomogeneous  phase
+                 ri                                                        with  the  volume  fraction  of  the  superconducting  states
+                                                                  (6)      Rs  =  (δ− 0.12)/(0.19− 0.12)  and Rc  =  1− Rs  for
+where                                                                      the  stripe  states.   Such  reduction  of  the  volume  frac-
+                    ∑                                                      tion may alter the critical temperature as in the granular
+  ∆d(ri) =   1√2        fd(r)(cri↑cri+r↓−cri↓cri+r↑),    (7)               superconductivity77,78.  However, the existence of phase
+                     r                                                     separation depends on the precise shape of the uniform
+fd(r)  = δry,0(δrx,1  + δrx,−1)− δrx,0(δry,1  + δry,−1)  is                state’s energy curve.  Precise numerical calculations are
+the dx2−y2-wave  form  factor  and δi,j  is  the  Kronecker                challenging  in  this  region  due  to  the  antiferromagnetic
+delta.   In  our  calculations  we  deﬁne  the  superconduct-              quantum critical point at around δ≈ 0.17.  We leave the
+ing  order  parameter  as  ∆SC  = √∑         P∞d  ,  where P∞d    =        detailed study of this feature to future work.
+ 1     r∈APd(r)  is  the  long-range  correlation  function,
+|A|
+which is  averaged over a set A of suﬃciently large dis-                                         VI.    CONCLUSION
+placements to smooth out ﬂuctuations.  For stripe states,
+rather than averaging over all sites ri in Eq.  (6), we mea-
+sure correlations along hole rich stripes, which typically                    In  this  work,  we  have  performed  a  systematic  study
+have stronger correlations.                                                of the hole-doped Hubbard model on a square lattice at
+  The main question that we seek to answer is whether                      strong coupling U/t = 10,  focusing on how the ground
+stable  superconducting  phase  exists  in  the  Hubbard                   state properties vary as a function of doping.  We have
+model  or  not.   In  the  charge  uniform  state,  the  doping            employed a variational wave function which combines a
+dependence of superconducting order has a dome shape                       Pfaﬃan with a tensor network to eﬃciently represent the
+with a maximum at around δ = 0.125.  The dependence                        diﬀerent types of entanglement likely to be present.  Our
+for  a  ﬁnite-sized  system  was  found  to  be  qualitatively             method is substantially more accurate than the previous
+identical  to  that  shown  in  Ref.  31,  so  we  have  not  in-          mVMC study31.  Our improved method has enabled us
+cluded the ﬁgure here.  After the TL extrapolation (see                    to  uncover  a  charge  uniform  and  strong d-wave  super-
+details in Appendix B 2), the superconducting order sur-                   conducting phase near δ≈ 0.2 sandwiched by the para-
+vives  up  to δ ≈  0.22,  as  shown  in  Fig.   1(d).   Below              magnetic  normal  metal  phase  for δ &  0.22  and  stripe
+δ≈ 0.17, superconducting and antiferromagnetic orders                      phase  with  doping-dependent  periodicity  for δ ≲  0.17.
+coexist.                                                                   This region was formerly identiﬁed as the stripe ordered
+  We  also  have  indications  for  nonzero  ∆SC  in  certain              ground state with either period 5 or 831.  However, the
+stripe states,  however,  it is much smaller than the uni-                 present, more accurate method has exposed the existence
+form  state,  and  does  not  have  systematic  size  depen-               of a small window with the superconducting order in the
+dence,  making  TL  extrapolation  diﬃcult.   A  rough  ex-                so-called  overdoped  region.   These  phases  are  severely
+trapolation was performed using the mVMC wave func-                        competing  within  the  energy  scale  of  0.01t  for  all  the
+tion without the TN. We found ∆SC = 0.052± 0.023 in                        doping δ >  0  studied.   The  possible  phase  separation
+a λ  =  7  stripe  at δ  =  0.107  and  ∆SC  =  0.045± 0.018               suggests a coexistence of stripe and superconducting do-
+in a λ = 6 stripe at δ  = 0.125.  We also found nonzero                    mains roughly for 0.12 ≲δ ≲ 0.19.  Possible weak super-
+∆SC  in λ = 8 and λ = 9 stripes for ﬁnite-size systems,                    conductivity is also found in the stripe ground states at
+with similar magnitude to the λ = 6 and λ = 7 stripes.                     low doping.  It is remarkable that the simplest Hubbard
+However, due to computational cost, we were unable to                      model studied here qualitatively reproduces the basic ex-
+estimate TL values for these systems.                                      perimental  phase  diagram  of  the  cuprates  with  various
+  It appears that ∆SC  is a challenging quantity to esti-                  similarities.
+mate, with diﬀerent methods obtaining diﬀerent values in                      However, a very wide region (0.07 ≲δ ≲ 0.17) of stripe
+stripe and uniform states30.  Nevertheless, in agreement                   long-range order with strongly suppressed (or vanishing)
+                                                                                                                                               6
+                                                                                          [                          ]
+d-wave superconducting order is required to be critically                  Pd−h = exp      −∑4m=0α(m)∑ξ(m)              is the doublon-holon
+compared in the future with the experimental phase dia-                    factor,ni =ni↑ +ni↓ is the number of electrons at sitei,
+grams for most of cuprate compounds dominated by the                       andξ(m) is 1 when a doublon (holon) exists at sitei, with
+d-wave superconductivity at lowest temperatures.  An in-                   m holons (doublons) at nearest-neighbor sites. These fac-
+teresting direction for future study would be to observe                   tors are all diagonal in the real-space conﬁguration basis.
+how  physical  properties  change  when  additional  terms                 The  variational  parameters gi, vij,  and α(m)  are  opti-
+are  added  to  the  Hamiltonian  to  more  realistically  de-             mized  by  the  method.   The  Gutzwiller  factor  can  take
+scribe  the  physics  of  cuprates,  for  instance,  terms  ob-            into account local correlation eﬀects,  while the Jastrow
+tained from ab initio studies60. Starting from an accurate                 factor and doublon holon factors can take into account
+ab  initio eﬀective Hamiltonian for the cuprates, its reli-                longer range correlations, which are particularly impor-
+able solution with detailed and quantitative comparison                    tant in describing correlations in Mott insulators80.
+with the cuprates will open the materials design for fur-                     The  combination  of  the  tensor  network M(x)  and
+ther enhancing superconductivity.  For instance, the en-                   P|ψpair⟩ was ﬁrst introduced in Ref. 54, in which a full
+hancement of superconductivity due to laser irradiation79                  description is available.  In this tensor network, entangled
+has recently been investigated using a similar VMC tech-                   plaquettes of four sites are coupled via a binary tree ten-
+nique.                                                                     sor network.  Such a tensor network can ﬂexibly represent
+                                                                           types of area law entanglement that are not captured by
+                  ACKNOWLEDGMENTS                                          P orψpair.  A parameterD speciﬁes the bond dimension,
+                                                                           with largerD resulting in a larger number of parameters,
+  The present work was supported by JSPS KAKENHI                           and a more accurate variational wave function.  Evalua-
+(Grants  Nos.   16H06345  and  17K14336)  from  Ministry                   tion  ofM(x)  for  any  given  real  space  conﬁguration x
+of  Education,  Culture,  Sports,  Science  and  Technology                consists  of  the  contraction  of  a  binary  tree  tensor  net-
+(MEXT),  Japan.   This  research  was  also  supportd  by                  work, which can be performed exactly and eﬃciently in
+MEXT as “Priority Issue on Post-K computer” [Creation                      timeO(D3Ns).  In most of our calculations we setD = 2.
+of New Functional Devices and High-Performance Mate-                       While it is possible to obtain a more accurate wave func-
+rials  to  Support  Next-Generation  Industries  (CDMSI)]                  tion by increasing D, we found it more eﬃcient to apply
+with the project supported by RIKEN Advanced Insti-                        ﬁrst order Lanczos to the D = 2 wave function than to
+tute  for  Computational  Science  (AICS)  through  HPCI                   increase D.
+System Research Project (Grants No.  hp170263 and No.                         In variational Monte Carlo, expectation values of local
+hp180170).  The authors thank the Supercomputer Cen-                       observables are estimated by sampling over the probabil-
+ter, the Institute for Solid State Physics, the University                 ity  distribution p(x)  =⟨ψ|x⟩⟨x|ψ⟩/⟨ψ|ψ⟩  using  Markov
+of Tokyo for the facilities.                                               chain Monte Carlo.  This is possible for the variational
+                                                                           wave  function  in  Eq.    (2),  because P(x), M(x)  and
+                                                                           ψpair(x) can be eﬃciently calculated for anyx.  The dop-
+     Appendix A: Detailed description of method                            ing δ  is  ﬁxed  by  sampling  only  over  conﬁgurations|x⟩
+                                                                           with a ﬁxed number of electrons N.
+  Here  we  provide  a  more  detailed  description  of  the                  Given  that  derivatives  of  the  wave  function  with  re-
+                                                                           spect  to  variational  parameters  can  be  calculated,  the
+method.   The  variational  wave  function  in  Eq  (2),  has              variational  parameters  can  be  optimized  with  respect
+three components: a Pfaﬃanψpair(x), correlation factors                    to the energy using the stochastic reconﬁguration (SR)
+P(x), and a fat tree tensor networkM(x).  The Pfaﬃan                       method41. We use a version of SR that employs conjugate
+term represents a pair-product wave function, deﬁned as                    gradient to avoid constructing the SR matrix explicitly,
+                                          N/2                            allowing a large number of parameters to be simultane-
+                          ∑                                              ously optimized81.
+              |ψpair⟩ =          fijc†i↑c†j↓      |0⟩,           (A1)         Calculating the energy requires time complexity scaled
+                             i,j                                           byO(ns(N 3s +D3Ns log2(Ns))), where ns is the number
+                                                                           of  samples.   The  ﬁrst  term  comes  from  the  calculation
+where fij  are  variational  parameters.   This  wave  func-               of  the  Pfaﬃan,  while  the  second  term  comes  from  the
+tion  can  exactly  represent  various  types  of  states  typi-           tensor network contraction.  The optimization has a time
+cally found in strongly correlated quantum systems, in-                    complexity  ofO(nsnpniter),  where niter  is  the  number
+cluding mean-ﬁeld superconducting, charge-ordered and                      of iterations in solving the SR equation with conjugate
+antiferromagnetic  states,  resonating  valence  bond  solid               gradient andnp is the number of parameters, which scales
+states and many others.  For any real space conﬁguration                   asO(N 2s +NsD3) if a full unit cell is used.
+|x⟩, the overlap ψpair(x) :=⟨x|ψpair⟩ is the Pfaﬃan of a                      The ground state of a ﬁnite-sized system has a number
+matrix, which can be computed eﬃciently.                                   of symmetries which can be exploited to further improve
+  The correlation factors are given byP  =PJPGPd−h∑gini↑ni↓] is the Gutzwiller fac-the energy.  Projections that restore translation, SU(2)
+wherePG  = exp[− 1∑vijninj]  is  the  Jastrow  factor,  and2               and rotationalC4 symmetry, denoted respectively byLK,
+tor,PJ  =  exp[ 12                                                         LS andLC4, can be applied to the ground state by mod-
+                                                                                                                                                  7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.  Variance extrapolation of the energy per site in units
+of t at δ  = 0.0625 on a 16× 8 system at U/t = 10.  Points
+on this plot from highest to lowest energy are the VMC wave
+function without TN, VMC wave function with TN and D =
+2,  VMC  wave  function  without  TN  with  ﬁrst-step  Lanczos
+applied and VMC wave function with D  = 2 TN and ﬁrst-
+step Lanczos.
+
+                                                                            FIG. 4. Comparison of energy per site (in units oft) vs doping
+ifying theM(x) and ψpair(x) terms in Eq.  (2).  Details                     plot  at U/t  =  10  for  two  diﬀerent  system  sizes:   (a)  with
+of  how  such  quantum  number  projections82  are  imple-                  Ly  =  8  and  (b)  with Ly  =  16.   Essential  features  of  the
+mented can be found in Ref. 40.  Since these projections                    diagram appear unaﬀected by increasing size beyond Ly = 8
+                                                                            .  A linear functionf(δ) = 1.835δ + 0.4304 has been added to
+are computationally expensive and result in a relatively                    the energy to improve visibility.
+small improvement for large system sizes, they are used
+only in certain cases.  As we show in Sec.  D, these pro-
+jections  also  have  a  negligible  eﬀect  on  other  physical             of error bars.  The insensitivity supports that the results
+quantities, such as spin and charge correlations.                           obtained by the size Ly = 8 is close to the TL results.
+
+                                                                               We adoptedLy = 8 because we can perform more sta-
+ Appendix B: Finite-size eﬀect and thermodynamic                            ble energy-variance extrapolations for the following rea-
+                                limit                                       son:  although the energy is relatively weakly dependent
+                                                                            on the energy variance,  the improvement of the energy
+  To ensure that the quantities calculated are represen-                    variance obtained from taking ﬁrst-step Lanczos and em-
+tative of the TL values, we have performed a number of                      ploying larger number of tensor dimension in the tensor
+ﬁnite-size checks.  Regarding the energy, our basic obser-                  network part tends to decrease when the system size be-
+vation is that under our calculation conditions, and for                    comes  larger.   Namely,  the  energy  variance  stays  rela-
+suﬃciently large systems, the energies obtained by vari-                    tively higher for larger systems for the same level of Lanc-
+ance extrapolation are largely insensitive to system size.                  zos and tensor-network treatment and remains more dis-
+Since we employ the periodic boundary condition in the                      tant from the limit of the zero-energy-variance extrapo-
+y direction while antiperiodic in the x direction, the two                  lation.  Then the extrapolation causes larger errors in the
+directions are not equivalent.  Then we discuss below the                   extrapolated energy.  This explains why the error bars on
+Lx  and Ly  dependencies  separately.   Of  course,  in  the                theLy = 16 plot are relatively larger than on theLy = 8
+limit of both Lx,Ly→∞, the unique TL values should                          plot in Fig.  4.  Since the energies at Ly = 8 lie more or
+be recovered.                                                               less within the increased error-bar range of Ly = 16, the
+                                                                            size extrapolation is not meaningful.  However, the weak
+                                                                            system size dependence of the energies suggests that the
+                                                                            results atLy = 8 are already close to the TL energies even
+               1.    Size dependence of energy                              for the relative order of energies for diﬀerent periods of
+                                                                            stripes despite their severe competitions.  Therefore, we
+  Let us ﬁrst discuss Ly dependence.  Although we have                      show the result for Ly = 8 as a good estimate of the TL
+presented  only  the Ly  =  8  plot  in  Fig.   1  in  the  main            phase diagram.
+text, we have also calculated energies for diﬀerent sized                      We next discuss theLx dependence.  At certain doping
+systems.   The  entire  plot  for Ly  =  16  is  shown  below               points, system size was also extended in theLx direction,
+the Ly  = 8 plot in Fig.  4.  All essential features of the                 and  we  observe  similar  size  insensitivity.   Energies  ob-
+diagram and even the energy diﬀerences of various stripe                    tained with diﬀerent system sizes at U/t = 10 are shown
+orders and uniform state are preserved within the range                     in Table I. The energies depend very little on the system
+                                                                                                                                                      8
+
+             System size (Lx×Ly)         Energy per site
+                        Stripe λ = 5, δ = 0.2
+                       10× 8                -0.8195(6)
+                      10× 16                -0.8180(8)
+                       20× 8                -0.8165(3)
+                      20× 16                -0.8175(9)
+                      Stripe λ = 6, δ = 0.167
+                       12× 8                -0.7579(5)
+                       24× 8                -0.7589(2)
+                      12× 16                -0.7601(9)
+                      Stripe λ = 7, δ = 0.143
+                       14× 8                -0.7144(3)
+                       28× 8                -0.7150(3)
+                      14× 16                 -0.716(1)
+                      Stripe λ = 8, δ = 0.125
+                       16× 8                -0.6798(5)
+                      16× 16                -0.6813(5)
+                       32× 8                 -0.681(1)
+                         Uniform, δ = 0.125
+                       16× 8                 -0.674(1)                        FIG. 5.  System-size extrapolation for (a) spin structure fac-
+                      16× 16                 -0.676(1)                        tor  peak  and  (b)  charge  structure  factor  peak  for  a λ  =  7
+                       32× 8                 -0.677(2)                        stripe atδ = 0.142 andU/t = 10.  Error bars are smaller than
+TABLE I. Energies per site in units oft obtained for diﬀerent                 marker sizes.  Extrapolated values for inﬁnitely long Ly  = 8
+system sizes at U/t = 10.                                                     systems  and Ly  =  16  systems  are  essentially  indistinguish-
+                                                                              able.   For  these  system  sizes,  the  one  and  two  dimensional
+                                                                              extrapolations with respect to Ns are nearly identical, there-
+size again and the energies of diﬀerent sizes are indistin-                   fore  we  have  taken  the  one  dimensional  extrapolation  with
+guishable within the error bars, if Lx  is larger than 10.                    ﬁxed Ly = 8 as the TL extrapolated values of Ss and Sc.
+
+Even  when  we  perform  the  energy  extrapolation  using
+the  variance,  for  both  stripe  and  uniform  states,  dou-                and  charge  structure  factor  peaks  was  the  same  when
+bling the system size results in only a slight decrease in                    Ly  was  set  to  8  or  16  implying  that  an  inﬁnitely  long
+extrapolated energy of approximately∼ 0.001t to 0.002t                        Ly  =  8  system  is  already  representative  of  the  TL  for
+and  the  relative  energy  diﬀerence  of  various  competing                 spin and charge structure factors.  We note that taking
+orders  hardly  changes.   Therefore  in  the  main  text  we                 the limit asLx→∞ with ﬁxedLy is expected to yeild a
+use 12≤Lx≤ 20.                                                                Tomonaga-Luttinger liquid with vanishing long-range or-
+                                                                              der, i.e. Ss/Ns→ 0.  While this is the expected behavior
+      2.    Size extrapolation of physical quantities                         when Lx≫ Ly, in our calculations, where Lx∼ Ly  the
+                                                                              value ofSs andSc appears largely independent of system
+                                                                              shape whenNs is ﬁxed because the employed system sizes
+  In  this  section,  we  describe  how  TL  values  are  cal-                here are essentially in the two-dimensional scaling region
+culated  for  charge,  spin  and  superconducting  correla-                   and  the  characteristic  one-dimensional  size  dependence
+tion  functions.   As  mentioned  in  the  main  text,  apply-                is expected to appear at much larger aspect ratio.  For
+ing ﬁrst-step Lanczos resulted in little change to physi-                     instance,  the  peak  values  of Ss  are  close  (within 0.5%)
+cal quantities except for the energy.  Physical quantities                    for a 28× 16 system and a 56× 8 system for the λ = 7
+also changed little when the tensor-network bond dimen-                       stripe.  Thus, for the system sizes used in these calcula-
+sion  was  increased  beyond D  =  2.   The  physical  quan-                  tions, the one and two dimensional extrapolations with
+tities described below are therefore calculated using the                     respect to Ns  are comparable, which justiﬁes the use of
+variational wave function without ﬁrst-step Lanczos ap-                       one-dimensional extrapolations.  TL values in Fig.  1 and
+plied,  and  with  the  tensor-network  bond  dimension  set                  Fig.   2  were  therefore  obtained  by  extrapolation  of  an
+to D = 2.                                                                     Ly = 8 strip.
+
+
+       a.    Spin and charge structure factors and orders                                          b.    Superconducting order
+
+  In order to obtain the TL values of structure factors,                         We  now  provide  details  on  how  TL  values  of  ∆SC
+we ﬁrst ﬁx Ly  and extrapolate to inﬁnite Lx, giving the                      were  calculated.    In  Fig.    6  we  plot  ∆SC  vs.    sys-
+structure factor of an inﬁnitely long strip.  This is shown                   tem  size  for  the  charge  uniform  state  at  three  dopings
+for  an λ  =  7  stripe  in  Fig.   5  for Ly  =  4, 8, 16.   We              δ = 0.125, 0.1875, 0.2188.  For δ = 0.125, four sizes were
+observed  that  inﬁnite Lx-extrapolated  values  for  spin                    considered:  12× 12, 16× 16, 20× 20 and 24× 24.  At this
+                                                                                                                                                    9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  Size extrapolation of ∆SC  in charge uniform states.                FIG. 7.  Size dependence of ∆SC in stripe states at U/t = 10.
+Calculations were performed atU/t = 10 and the system size                   Although  ∆SC  does  not  vary  smoothly  with  system  size,  a
+is varied.  At δ  = 0.125 only square systems with Lx  = Ly                  linear  extrapolation  is  plotted,  providing  rough  approxima-
+were used, however at other dopings, non-square lattices were                tions  for  the  TL  values  of  ∆SC.   The  tensor  network  factor
+needed (since square systems could not support the speciﬁed                  is not used in these calculations due to computational cost.
+doping for an integer number of electron pairs).  The system                 Although  the  TL  value  of  ∆SC  is  not  precisely  determined,
+dimension  is  labeled  for δ  =  0.1875.   The  same  dimensions            it  is  clearly  less  than  ∆SC  in  uniform  states  in  the  region
+were used for δ = 0.2188.  For δ = 1875 and δ = 0.2188, val-                 0.125≤δ≤ 0.1875 (see Fig.  6).
+ues obtained with antiperiodic-periodic and periodic-periodic
+boundary  conditions  were  averaged  to  reduce  ﬁnite-size  ef-
+fects. The tensor-network bond dimension was ﬁxed toD = 2,                   selected exibited large ∆SC in ﬁnite-size calculations.  As
+as we observed little change with increasing D beyond this.                  can  be  seen  ∆SC  remains  large  for  large  systems  and
+                                                                             extrapolates to a nonzero value (albeit with large error
+                                                                             bars).  While these calculations suggest superconductiv-
+doping, superconducting order ∆SC  scales linearly with                      ity may be present in stripe states, it is substantially less
+the inverse linear dimension 1/√Ns, and extrapolation to                     robust than in the charge uniform state.
+the TL yields a large nonzero value of ∆SC = 0.172(2).
+  For the other values of doping, diﬀerent system sizes,
+including nonsquare systems, had to be used (since the                                  Appendix C: Benchmark calculations
+method  requires  an  integer  number  of  electron  pairs,  a
+given  doping  can  only  be  supported  on  certain  system                    We  have  performed  a  number  of  benchmark  calcula-
+sizes).  The sizes used in both δ = 0.1875 andδ = 0.2188                     tions to evaluate the accuracy of the method.  At half-
+were  16× 8,  12× 16,  16× 16,  20× 16,  32× 16  and                         ﬁlling we compare our results to quantum Monte Carlo
+24× 24.  The extrapolation was performed with respect                        (QMC) data, which can be regarded as exact within the
+to√Ns  which equals L for square systems.  Some ﬂuc-                         statistical error83. A comparison of our results with those
+tuation in system size was observed, which was reduced                       obtained with QMC atU/t = 8 are shown in Fig.  8.  We
+by  averaging  over  results  obtained  by  periodic-periodic                have performed the calculations both with and without
+and antiperiodic-periodic boundary conditions.  We ob-                       quantum  number  projections  applied  to  the  variational
+served that ∆SC remained robust atδ = 0.1875, although                       wave function.  As seen in the benchmarks in Fig.  8 there
+somewhat smaller than at δ = 0.125.  Superconductivity                       is a discrepancy with the exact energies which decreases
+decreased rapidly to near zero at δ = 0.2188.                                with system size to around 0.005t for a 16× 16 system
+  We  have  also  estimated  ∆SC  in  certain  stripe  states.               when quantum number projections are not applied to the
+We remark that calculating superconductivity in stripe                       wave function.  However,  whenLK  andLS  are applied
+states is challenging and diﬀerent methods do not agree                      to ψpair(x) andLC4  toM(x), the discrepancy decreases
+on  the  value  of  ∆SC.   For  example,  in  Ref.  30,  iPEPS               to less than 0.001t.  Due to the large numerical cost, we
+found nonzero ∆SC  in λ = 5 and λ = 7 stripes at δ  =                        did not apply quantum number projections to obtain the
+0.125  and U/t  =  8,  while  DMET  only  found  nonzero                     results  in  the  main  text.   While  the  quantum  number
+∆SC  in λ  =  9  and  in  a  metastable  excited  stripe  state              projections improve the energy, we show in Appendix D
+with λ = 5.                                                                  that they appear to have a relatively small eﬀect on other
+  We  obtain  some  evidence  for  nonzero  SC  in  stripe                   physical quantities.
+states,  however  it  is  not  conclusive.   In  Fig.  7,  we  plot             Away  from  half-ﬁlling,  exact  results  are  not  avail-
+∆SC  measured along a hole rich stripe as a function of                      able.     However,   the  1/8  doping  point  at U/t   =   8
+system  size  for  a λ  =  6,  and λ  =  7  stripe,  which  was              was  recently  studied  using  the  density  matrix  renor-
+calculated using the mVMC wave function without the                          malization group (DMRG), inﬁnite projected entangled
+tensor-network  factor.   The  stripe  periods  and  dopings                 pair  states  (iPEPS),  auxilliary  ﬁeld  quantum  Monte
+                                                                                                                                                 10
+
+                                                                                      System size      Energy per site    Energy per site
+                                                                                       (unit cell)      TN+Lanczos          Var.  Extrap.
+                                                                                              No quantum number projection
+                                                                                     14× 8 (7× 2)         -0.7456(2)          -0.7539(4)
+                                                                                    14× 16 (7× 2)         -0.7446(2)          -0.7547(1)
+                                                                                     28× 8 (7× 2)         -0.7446(2)          -0.755(1)
+                                                                                               Quantum number projection
+                                                                                     14× 8 (7× 2)         -0.7477(1)          -0.7562(2)
+                                                                                    14× 16 (7× 2)         -0.7449(2)          -0.7560(1)
+                                                                                    14× 8 (14× 8)         -0.7508(1)          -0.7578(2)
+
+                                                                            TABLE  II.  Benchmark  calculations  of  a  period  7  stripe  at
+FIG. 8.  Comparison of extrapolated energies for U/t = 8 at                 δ  = 0.125.  Lowest variational energy (using tensor network
+half-ﬁlling with numerically exact QMC energies for various                 correlation factor and ﬁrst-step Lanczos) and energy obtained
+system sizes in units of t.  The green line is without quantum              by variance extrapolation with and without quantum number
+number projections applied.  The red line is obtained withLK                projections  applied  are  shown  per  site  in  units  of t.   When
+andLS applied toψpair(x) andLK toM(x).  2×2 unit cell is                    quantum number projections are applied,LK andLS are ap-
+used in the calculations without quantum number projections,                plied to ψpair(x) andLK  is applied toM(x).  Diﬀerent unit
+while the full unit cell is used when they are applied.                     cell sizes are indicated in parentheses.
+                                                                                                  Method                  Energy per site
+                                                                                              DMRG (λ = 7)                   -0.762(1)
+Carlo (AFQMC), and density matrix embedding theory                                            DMRG (λ = 8)                   -0.762(1)
+(DMET)30.  The diﬀerent methods provided evidence of                                          iPEPS (λ = 7)                  -0.763(2)
+a stripe ground state with a near degeneracy of stripes                                       iPEPS (λ = 8)                  -0.767(2)
+with periods from 5-8.  We remark that, due to the ex-                                        DMET (λ = 7)                   -0.7704(3)
+                                                                                              DMET (λ = 8)                   -0.7706(1)
+trapolations and approximations used, none of the results                                    AFQMC (λ = 8)                   -0.7656(4)
+from these methods can be regarded as variational upper                              AFQMC (λ = 8, 16× 8 PBC)                -0.7668(2)
+bounds  to  the  true  ground-state  energy.   Therefore,  a                         AFQMC (λ = 7, 14× 8 PBC)                -0.7653(2)
+lower  energy  does  not  imply  a  more  accurate  method.                 TABLE  III.  Energies  per  site,  in  units  of t,  obtained  using
+However, the energies obtained using the diﬀerent meth-                     four methods in Ref. 30 for U/t = 8 at 1/8 doping for λ = 8
+ods are close and varied within the range of 0.01t, indicat-                and λ = 7.  Results represent approximations to TL values,
+ing that the ground-state energy is likely around−0.76t                     except  for  the  ﬁnal  two  AFQMC  entries,  which  correspond
+or−0.77t with the uncertainty of 0.01t.                                     to ﬁnite-size systems with period boundary conditions.  Note
+  To compare with the above methods,  we have calcu-                        that these results are not variational, so lower does not nec-
+lated  the  energy  of  the λ  =  7  stripe  at U/t  =  8  with             essarily imply more accurate.
+δ = 0.125.  The results of these calculations are included
+in  tabular  form  in  Table  II.  We  have  included  results
+with various lattice and unit cell sizes, with and without
+quantum number projections.                                                 5 to 8 lattice spacing is also consistent.  Direct compar-
+  We  observe  a  non-negligible  improvement  in  the  ex-                 ison  of  ﬁnite-size  systems  for  benchmarking  is  diﬃcult
+trapolated energy when quantum number projections are                       due  to,  for  instance,  the  diﬀerent  boundary  conditions
+applied to the variational wave function.  This improve-                    required by diﬀerent methods and other possible biases
+ment  is  around  0.0015t  for  the  14× 16  system.   Finite               (e.g., the constrained path bias for AFQMC). We have,
+size  eﬀects  are  very  small:  after  quantum  number  pro-               nevertheless,  included  ﬁnite-size  results  of  AFQMC  for
+jections are applied, the extrapolated energies of 14× 8                    comparison  in  Table  III.  Additional  benchmarks  of  the
+and 14× 16 systems are within error bars.  Using a full                     method at diﬀerent U/t can be found in Ref. 54.
+lattice for the unit cell, rather than a 7×2 unit cell results
+in a further slight improvement of 0.002t to the energy
+when quantum number projections are applied.                                       Appendix D: Quantum number projections
+  Comparing  the  energy  with  the  results  of  Ref.  30
+(shown in Table III), we see that the lowest energy ob-                        For ﬁnite-size systems, applying quantum number pro-
+tained with our method is close but slightly higher than                    jections  which  restore  translational  symmetry, SU(2)
+those obtained with other methods (about 0.003t above                       symmetry and space groupC4 symmetry can improve the
+the error bars of DMRG and iPEPS). However, by consid-                      energy of the wave function. This improvement is compu-
+ering the variation in the energy estimate among diﬀerent                   tationally expensive, so we have not used it in most of our
+methods and considering the non-variational aspects of                      calculations.  While we have observed an improvement in
+several methods, our energy estimate is within the uncer-                   energy  when  these  projections  are  applied  (see  bench-
+tainty range, 0.01t in the previous study.  In addition, the                marks in Appendix C), the quantum number projections
+severe competition of the stripe states with the period of                  result in very little change in other physical quantities.
+                                                                                                                                                         11
+
+                                                                                The biggest improvement in energy was obtained by ap-
+                                                                                plyingLK  andLS  to ψpair(x), which we test here.  We
+                                                                                have plotted charge structure factor, spin structure factor
+                                                                                and superconducting correlations in stripe and uniform
+                                                                                states with and without quantum number projections in
+                                                                                Fig.  9.  As can be seen, the values of the physical quanti-
+                                                                                ties change little when quantum number projections are
+                                                                                applied to the variational wave function.
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.  Comparisons of diﬀerent physical quantities with and
+without quantum number projectionsLK  andLS  applied to
+ψpair(x),  which  are  denoted  by  “S=0,  k=0”  and  “no  proj”
+in  the  graph  legends,  respectively.   Structure  factor  for  (a)
+charge, (b) spin and (c) superconducting correlations in the
+x direction for a period 7 stripe at U/t = 8 at δ = 0.125 on
+a 14× 8 system.  (d) spin structure factor at half-ﬁlling on a
+8× 8 system at U/t = 8.
+
+
+
+
+
+
+
+
+ 1  P. W. Anderson, Science 235, 1196 (1987).                                   16  S. Zhang,  J. Carlson,   and J. E. Gubernatis, Phys. Rev.
+ 2  F. C. Zhang and T. M. Rice, Phys. Rev. B 37, 3759 (1988).                       Lett. 74, 3652 (1995).
+ 3  C. Gros, D. Poilblanc, T. Rice,  and F. Zhang, Physica C:                   17  F. Becca,  M. Capone,   and S. Sorella, Phys. Rev. B 62,
+   Superconductivity 153, 543 (1988).                                               12700 (2000).
+ 4  V. J. Emery, S. A. Kivelson,   and H. Q. Lin, Phys. Rev.                    18  S. Watanabe and M. Imada, J. Phys. Soc. Jpn. 73, 1251
+   Lett. 64, 475 (1990).                                                            (2004).
+ 5  M. Imada, A. Fujimori,  and Y. Tokura, Rev. Mod. Phys.                      19  C.-C.  Chang  and  S.  Zhang,  Phys.  Rev.  B  78,  165101
+   70, 1039 (1998).                                                                 (2008).
+ 6  P. A. Lee, N. Nagaosa,  and X.-G. Wen, Rev. Mod. Phys.                      20  C.-C. Chang and S. Zhang, Phys. Rev. Lett. 104, 116402
+   78, 17 (2006).                                                                   (2010).
+ 7  J. M. Tranquada, B. J. Sternlieb, J. D. Axe, Y. Nakamura,                   21  S. Sorella, Phys. Rev. B 84, 241110 (2011).
+   and S. Uchida, Nature 375, 561 (1995).                                       22  T. Misawa and M. Imada, Phys. Rev. B 90, 115137 (2014).
+ 8  J. E. Hoﬀman, E. W. Hudson, K. M. Lang, V. Madhavan,                        23  T. A. Maier, M. Jarrell, T. C. Schulthess, P. R. C. Kent,
+   H. Eisaki, S. Uchida,   and J. C. Davis, Science 295, 466                        and J. B. White, Phys. Rev. Lett. 95, 237001 (2005).
+   (2002).                                                                      24  M.  Capone  and  G.  Kotliar,  Phys.  Rev.  B  74,  054513
+ 9  C. Howald, H. Eisaki, N. Kaneko,  and A. Kapitulnik, Proc.                      (2006).
+   Natl. Acad. Sci. U.S.A. 100, 9705 (2003).                                    25  M.  Aichhorn,  E.  Arrigoni,  M.  Potthoﬀ,   and  W.  Hanke,
+10  E.  H.  d.  S.  Neto,  P.  Aynajian,  A.  Frano,  R.  Comin,                    Phys. Rev. B 76, 224509 (2007).
+   E.  Schierle,  E.  Weschke,  A.  Gyenis,  J.  Wen,  J.  Schnee-              26  E.  Khatami,  K.  Mikelsons,  D.  Galanakis,  A.  Macridin,
+   loch, Z. Xu, S. Ono, G. Gu, M. L. Tacon,  and A. Yazdani,                        J.  Moreno,  R.  T.  Scalettar,   and  M.  Jarrell,  Phys.  Rev.
+   Science 343, 393 (2014).                                                         B 81, 201101 (2010).
+11  B. Keimer, S. A. Kivelson, M. R. Norman, S. Uchida,  and                    27  G.  Sordi,  P.  S´emon,  K.  Haule,   and  A.-M.  S.  Tremblay,
+   J. Zaanen, Nature 518, 179 (2015).                                               Phys. Rev. Lett. 108, 216401 (2012).
+12  R. Comin and A. Damascelli, Annu. Rev. Condens. Matter                      28  E. Gull and A. J. Millis, Phys. Rev. B 86, 241106 (2012).
+   Phys. 7, 369 (2016).                                                         29  K.-S.   Chen,   Z.   Y.   Meng,   S.-X.   Yang,   T.   Pruschke,
+13  M. Grilli, R. Raimondi, C. Castellani, C. Di Castro,   and                      J. Moreno,  and M. Jarrell, Phys. Rev. B 88, 245110 (2013).
+   G. Kotliar, Phys. Rev. Lett. 67, 259 (1991).                                 30  B.-X.  Zheng,  C.-M.  Chung,  P.  Corboz,  G.  Ehlers,  M.-P.
+14  Nobuo Furukawa and Masatoshi Imada, J. Phys. Soc. Jpn.                          Qin,  R.  M.  Noack,  H.  Shi,  S.  R.  White,  S.  Zhang,   and
+   61, 3331 (1992).                                                                 G. K.-L. Chan, Science 358, 1155 (2017).
+15  V. J. Emery and S. A. Kivelson, Physica C Supercond 209,                    31  K. Ido, T. Ohgoe,  and M. Imada, Phys. Rev. B 97, 045138
+   597 (1993).                                                                      (2018).
+                                                                                                                                                           12
+
+
+32  S. Sorella, E. Tosatti, S. Baroni, R. Car,  and M. Parrinello,                   Y. J. Kim, Phys. Rev. B 57, 6165 (1998).
+   Int. J. Mod. Phys. B 02, 993 (1988).                                           64  M. H¨ucker, M. v. Zimmermann, Z. J. Xu, J. S. Wen, G. D.
+33  M.  Imada  and  Y.  Hatsugai,  J.  Phys.  Soc.  Jpn. 58,  3752                   Gu,  and J. M. Tranquada, Phys. Rev. B 87, 014501 (2013).
+   (1989).                                                                        65  J.  Fink,  V.  Soltwisch,  J.  Geck,  E.  Schierle,  E.  Weschke,
+34  N. Furukawa and M. Imada, J. Phys. Soc. Jpn. 62, 2557                            and B. B¨uchner, Phys. Rev. B 83, 092503 (2011).
+   (1993).                                                                        66  G.  Ghiringhelli,  M.  L.  Tacon,  M.  Minola,  S.  Blanco-
+35  G. Knizia and G. K.-L. Chan, Phys. Rev. Lett. 109, 186404                        Canosa,  C.  Mazzoli,  N.  B.  Brookes,  G.  M.  D.  Luca,
+   (2012).                                                                           A. Frano, D. G. Hawthorn, F. He, T. Loew, M. M. Sala,
+36  J.  Jordan,  R.  Or´us,  G.  Vidal,  F.  Verstraete,    and  J.  I.              D.  C.  Peets,  M.  Salluzzo,  E.  Schierle,  R.  Sutarto,  G.  A.
+   Cirac, Phys. Rev. Lett. 101, 250602 (2008).                                       Sawatzky, E. Weschke, B. Keimer,  and L. Braicovich, Sci-
+37  S. R. White, Phys. Rev. Lett. 69, 2863 (1992).                                   ence 337, 821 (2012).
+38  S. R. White, Phys. Rev. B 48, 10345 (1993).                                   67  W. Tabis, Y. Li, M. L. Tacon, L. Braicovich, A. Kreyssig,
+39  D. Tahara and M. Imada, J. Phys. Soc. Jpn. 77, 093703                            M.  Minola,  G.  Dellea,  E.  Weschke,  M.  J.  Veit,  M.  Ra-
+   (2008).                                                                           mazanoglu,  A.  I.  Goldman,  T.  Schmitt,  G.  Ghiringhelli,
+40  D. Tahara and M. Imada, J. Phys. Soc. Jpn. 77, 114701                            N.  Barii,  M.  K.  Chan,  C.  J.  Dorow,  G.  Yu,  X.  Zhao,
+   (2008).                                                                           B. Keimer,  and M. Greven, Nat. Commun. 5, 5875 (2014).
+41  S. Sorella, Phys. Rev. B 64, 024512 (2001).                                   68  R.  Comin,  R.  Sutarto,  E.  H.  d.  S.  Neto,  L.  Chauviere,
+42  M. Casula and S. Sorella, J. Chem. Phys. 119, 6500 (2003).                       R. Liang, W. N. Hardy, D. A. Bonn, F. He, G. A. Sawatzky,
+43  M. Casula, C. Attaccalite,  and S. Sorella, J. Chem. Phys.                       and A. Damascelli, Science 347, 1335 (2015).
+   121, 7110 (2004).                                                              69  R. Comin, R. Sutarto, F. He, E. H. da Silva Neto, L. Chau-
+44  M. Bajdich, L. Mitas, G. Drobn`y, L. K. Wagner,  and K. E.                       viere,  A.  Frao,  R.  Liang,  W.  N.  Hardy,  D.  A.  Bonn,
+   Schmidt, Phys. Rev. Lett. 96, 130201 (2006).                                      Y.  Yoshida,  H.  Eisaki,  A.  J.  Achkar,  D.  G.  Hawthorn,
+45  C. Gros, Ann. Phys. (N. Y.) 189, 53 (1989).                                      B.  Keimer,  G.  A.  Sawatzky,    and  A.  Damascelli,  Nat.
+46  W.  Metzner  and  D.  Vollhardt,  Phys.  Rev.  Lett. 62,  324                    Mater. 14, 796 (2015).
+   (1989).                                                                        70  E. M. Forgan, E. Blackburn, A. T. Holmes, A. K. R. Briﬀa,
+47  E. M¨uller-Hartmann, Z. Phys. B 76, 211 (1989).                                  J. Chang, L. Bouchenoire, S. D. Brown, R. Liang, D. Bonn,
+48  U. Brandt and C. Mielsch, Z. Phys. B 75, 365 (1989).                             W.  N.  Hardy,  N.  B.  Christensen,  M.  V.  Zimmermann,
+49  A. Georges, G. Kotliar, W. Krauth,  and M. J. Rozenberg,                         M.  Hcker,   and  S.  M.  Hayden,  Nat.  Commun. 6,  10064
+   Rev. Mod. Phys. 68, 13 (1996).                                                    (2015).
+50  T. Maier, M. Jarrell, T. Pruschke,  and M. H. Hettler, Rev.                   71  Y. Y. Peng, M. Salluzzo, X. Sun, A. Ponti, D. Betto, A. M.
+   Mod. Phys. 77, 1027 (2005).                                                       Ferretti,  F.  Fumagalli,  K.  Kummer,  M.  Le  Tacon,  X.  J.
+51  G.  Kotliar,  S.  Y.  Savrasov,  K.  Haule,  V.  S.  Oudovenko,                  Zhou, N. B. Brookes, L. Braicovich,   and G. Ghiringhelli,
+   O. Parcollet,  and C. A. Marianetti, Rev. Mod. Phys. 78,                          Phys. Rev. B 94, 184511 (2016).
+   865 (2006).                                                                    72  G. Campi, A. Bianconi, N. Poccia, G. Bianconi, L. Barba,
+52  B.-X. Zheng and G. K.-L. Chan, Phys. Rev. B 93, 035126                           G. Arrighetti, D. Innocenti, J. Karpinski, N. D. Zhigadlo,
+   (2016).                                                                           S.  M.  Kazakov,  M.  Burghammer,  M.  v.  Zimmermann,
+53  T.  I.  Vanhala  and  P.  T¨orm¨a,  Phys.  Rev.  B  97,  075112                  M. Sprung,  and A. Ricci, Nature 525, 359 (2015).
+   (2018).                                                                        73  A.  Mesaros,  K.  Fujita,  S.  D.  Edkins,  M.  H.  Hamidian,
+54  H.-H. Zhao, K. Ido, S. Morita,  and M. Imada, Phys. Rev.                         H.  Eisaki,  S.-i.  Uchida,  J.  C.  S.  Davis,  M.  J.  Lawler,
+   B 96, 085103 (2017).                                                              and E.-A. Kim, Proc. Natl. Acad. Sci. U.S.A. 113, 12661
+55  E. S. Heeb and T. M. Rice, Z. Phys. B 90, 73 (1993).                             (2016).
+56  Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev.                        74  R. K. Kaul, Phys. Rev. Lett. 115, 157202 (2015).
+   B 48, 12037 (1993).                                                            75  S. Pujari, T. C. Lang, G. Murthy,  and R. K. Kaul, Phys.
+57  T.  Kashima  and  M.  Imada,  J.  Phys.  Soc.  Jpn. 70,  2287                    Rev. Lett. 117, 086404 (2016).
+   (2001).                                                                        76  S.-i. Uchida, Jpn. J. Appl. Phys. 32, 3784 (1993).
+58  T.  Mizusaki  and  M.  Imada,  Phys.  Rev.  C  65,  064319                    77  K. M. Lang, V. Madhavan, J. E. Hoﬀman, E. W. Hudson,
+   (2002).                                                                           H. Eisaki,  S. Uchida,   and J. C. Davis, Nature 415, 412
+59  S. R. White and D. J. Scalapino, Phys. Rev. Lett. 80, 1272                       (2002).
+   (1998).                                                                        78  Y. Imry and M. Strongin, Phys. Rev. B 24, 6353 (1981).
+60  M.  Hirayama,  Y.  Yamaji,  T.  Misawa,    and  M.  Imada,                    79  K. Ido, T. Ohgoe,  and M. Imada, Sci Adv 3, (2017).
+   arXiv:1708.07498 [cond-mat]  (2017), arXiv:  1708.07498.                       80  M.  Capello,   F.  Becca,   M.  Fabrizio,   S.  Sorella,     and
+61  P. Corboz, T. Rice,  and M. Troyer, Phys. Rev. Lett. 113,                        E. Tosatti, Phys. Rev. Lett. 94, 026406 (2005).
+   046402 (2014).                                                                 81  E. Neuscamman, C. J. Umrigar,  and G. K.-L. Chan, Phys.
+62  J. M. Tranquada, J. D. Axe, N. Ichikawa, A. R. Mooden-                           Rev. B 85, 045103 (2012).
+   baugh, Y. Nakamura,  and S. Uchida, Phys. Rev. Lett. 78,                       82  P. Ring and P. Schuck,       The Nuclear Many-Body Problem
+   338 (1997).                                                                       (Springer-Verlag, Berlin Heidelberg, 2004).
+63  K. Yamada, C. H. Lee, K. Kurahashi, J. Wada, S. Waki-                         83  M. Qin, H. Shi,   and S. Zhang, Phys. Rev. B 94, 085103
+   moto, S. Ueki, H. Kimura, Y. Endoh, S. Hosoya, G. Shi-                            (2016).
+   rane,  R.  J.  Birgeneau,  M.  Greven,  M.  A.  Kastner,   and

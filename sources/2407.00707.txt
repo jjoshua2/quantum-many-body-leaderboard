@@ -1,0 +1,1393 @@
+Article Title
+
+Deep learning quantum Monte Carlo for solids
+
+Article Category
+
+Advanced Review
+
+Authors
+
+
+  Yubing Qian*
+  ORCID iD: 0000-0001-6980-163X
+  Affiliation:
+     1.School of Physics, Peking University, Beijing 100871, People’s Republic of China
+     2.ByteDance Research, Fangheng Fashion Center, No.  27, North 3rd Ring West
+         Road, Haidian District, Beijing 100098, People’s Republic of China
+  Email: phyqyb@pku.edu.cn
+  Xiang Li*
+  ORCID iD: 0000-0001-8572-1875
+  Affiliation:
+     1.ByteDance Research, Fangheng Fashion Center, No.  27, North 3rd Ring West
+         Road, Haidian District, Beijing 100098, People’s Republic of China
+  Email: lixiang.62770689@bytedance.com
+  Zhe Li*
+  ORCID iD: 0000-0002-2493-9229
+  Affiliation:
+     1.ByteDance Research, Fangheng Fashion Center, No.  27, North 3rd Ring West
+         Road, Haidian District, Beijing 100098, People’s Republic of China
+  Email: lizhe.qc@bytedance.com
+
+
+
+
+
+
+
+
+
+
+
+                                                   1
+  Weiluo Ren*
+  ORCID iD: 0000-0002-4276-4856
+  Affiliation:
+     1.ByteDance Research, Fangheng Fashion Center, No.  27, North 3rd Ring West
+         Road, Haidian District, Beijing 100098, People’s Republic of China
+  Email: renweiluo@bytedance.com
+  Ji Chen*
+  ORCID iD: 0000-0003-1603-1963
+  Affiliation:
+     1.School of Physics, Peking University, Beijing 100871, People’s Republic of China
+     2.Interdisciplinary Institute of Light-Element Quantum Materials, Frontiers Science
+         Center  for  Nano-Optoelectronics,  Peking  University,  Beijing  100871,  People’s
+         Republic of China
+  Email: ji.chen@pku.edu.cn
+
+
+Conflicts of interest
+
+The authors declare that they have no conflicts of interest.
+
+Abstract
+
+Deep learning has deeply changed the paradigms of many research fields.  At the heart
+of chemical and physical sciences is the accurate ab initio calculation of many-body wave-
+function, which has become one of the most notable examples to demonstrate the power
+of deep learning in science.  In particular, the introduction of deep learning into quantum
+Monte Carlo (QMC) has significantly advanced the frontier of ab initio calculation, offering
+a universal tool to solve the electronic structure of materials and molecules.  Deep learn-
+ing QMC architectures were initial designed and tested on small molecules, focusing on
+comparisons with other state-of-the-art ab initio methods.  Methodological developments,
+including extensions to real solids and periodic models, have been rapidly progressing and
+reported applications are fast expanding.  This review covers the theoretical foundation of
+deep learning QMC for solids, the neural network wavefunction ansatz, and various of other
+methodological developments. Applications on computing energy, electron density, electric
+
+
+                                                      2
+polarization, force and stress of real solids are also reviewed. The methods have also been
+extended to other periodic systems and finite temperature calculations.  The review high-
+lights the potentials and existing challenges of deep learning QMC in materials chemistry
+and condensed matter physics.
+
+Graphical/Visual Abstract and Caption
+
+
+
+
+
+
+
+
+
+
+
+Caption: The introduction of deep learning into quantum Monte Carlo has significantly ad-
+vanced the frontier of ab initio calculation. The method has been extended from molecular
+systems to real solids and periodic models, showing a great potential for accurate calcula-
+tions of chemical and physical properties, and exploration of intriguing phenomena.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                      3
+1.Introduction
+
+Solving the Schr¨odinger equation for many-electron systems is an essential task of first-
+principle modeling, i.e.  ab initio calculation, of materials and condensed matter systems.
+Although ab initio calculations have been widely employed now in chemistry and physics
+studies, an exact ab initio treatment is impractical and accurate solutions are only available
+for small enough molecules.   The challenge mainly stems from the many-body electron
+correlation effects embedded in the Coulomb interactions between many electrons of such
+systems. To ease the problem and go forward to obtain a reliable solution of real materials,
+there are two different directions. One is to look for deterministic solutions based on neces-
+sary approximations to trade off accuracy for efficiency. Hartree–Fock (HF) approximation
+and post Hartree–Fock wavefunction theories such as coupled cluster and configuration
+interaction  can  systematically  improve  the  accuracy  by  explicit  inclusion  of  higher  level
+electron excitation.  The limitation is that the computational cost scales up so rapidly with
+the number of electrons, which hinders their applications to materials and condensed mat-
+ter systems. In a different direction, the density functional theory achieves a good balance
+between efficiency and accuracy, but the design and choice of the exchange-correlation
+functional cause questions about the reliability of DFT to strongly correlated systems. More
+accurate methods going beyond DFT via e.g.  many-body perturbation are also being ac-
+tively developed, but most of them fall into similar situations that the computational cost
+scales up rapidly.   Nowadays,  there are many comprehensive reviews and textbooks of
+these deterministic approaches, 1–3    and in this review we focus on the latest development
+of another type of approach, namely quantum Monte Carlo (QMC), in which the main idea
+is to look for stochastic solutions to maintain accuracy with the cost of introducing statistical
+errors.
+
+An attractive feature of QMC is the possibility of obtaining direct and accurate treatment
+of many-body correlation effects with a favorable scaling.  The accuracy of QMC can also
+be systematically improved with an increased number of Monte Carlo samples. Significant
+progress has made in the past few decades to expand the capability of QMC, e.g.   the
+developments  in  optimization  methods, 4–6     interatomic  force  evaluation, 7–10     and  phonon
+calculation, 11,12     to name a few.  However, there are still some challenges for QMC simula-
+tion for materials and condensed matter systems. For example, the required computational
+
+
+
+                                                       4
+resource is large, and thus the simulation size is limited, which gives rise to the finite size
+problem. Just as importantly, the accuracy in large systems is still to be improved.
+
+Since the seminal review of Foulkes et al. 13  in 2001,  VMC and DMC remains state-of-
+the-art for accurate calculation of solid materials, with methodological contributions from a
+diverse community. 14–17      Among all the developments, the past few years have witnessed
+an explosion in the application of deep learning techniques in the development of wave-
+function ansatz for VMC. The neural network takes in Monte Carlo samples of electron
+coordinates, and outputs the value of the wavefunction, requiring no external data. Initially,
+these are applied in spin model systems, 18,19     and molecule systems. 20–25      Later, they are
+generated to real solids 26,27     and other condensed matter systems such as the electron
+gas 28–30      by encoding periodicity into the neural network.  The employment of neural net-
+works not only improves the accuracy, but also offers new opportunities to re-visit other
+aspects and techniques used in traditional QMC for materials and condensed matter sys-
+tems.   In  this  advanced  review,  we  would  like  to  discuss  the  recent  developments  and
+applications of deep learning QMC for solids.  We note that although the currently work-
+ing architectures for solids are extended from existing architectures for molecules or lattice
+models, unique aspects in modeling solids, such as periodicity and finite-size errors, should
+be clarified.  In addition to the technical differences, the properties of interest go beyond
+simply energies, and properties like susceptibility, stress tensors, and phonon spectra are
+also of significant interest. Therefore, we aim to provide a complementary review article to
+the seminal review articles of traditional QMC and the latest review on deep learning QMC,
+which mostly focuses on molecules and lattice models. The readers are recommended to
+read the previous reviews  13,15     for a comprehensive understanding of traditional QMC, and
+to read the article of Hermann et al. 31 for details about different flavors of machine learning
+architectures for many-body wavefunction ansatz. In section2we briefly introduce the key
+aspects of QMC theory and detail the developments of deep learning QMC for solids.  In
+section3we discuss the applications of deep learning QMC for solids including real solid
+materials and other condensed matter systems such as electron gas.
+
+
+
+
+
+
+
+
+
+                                                        5
+2.Methodological developments
+
+2.1Many-electron Schr     ¨odinger equation in solids
+
+The starting point of QMC and other ab initio methods is the time-independent Schr¨odinger
+equation.  Considering nucleus masses are significantly larger than electrons, it is advan-
+tageous to decouple their movements with Born–Oppenheimer approximation, treating the
+coordinates of the nuclei RI as fixed parameters when solving the Schr¨odinger equation of
+the electrons:
+
+                                   ˆHΨ(x1, . . . , xN) = EΨ(x1, . . . , xN),                                       (1)
+
+                N∑          N∑ Natom∑    ZI             N∑   N∑      1           Natom∑Natom∑   ZIZJ
+    ˆH = −1        ∇2i −
+            2  i=1         i=1  I=1  |ri − RI| + 12    i=1  j=1  |ri − rj| + 12   I=1  J=1   |RI − RJ|,     (2)
+                                                            j̸=i                       J̸=I
+
+where  ZI  is  the  charge  of  the  nucleus  I,  xi  =  (ri, si)  is  the  spatial  and  spin  coordi-
+nates of the electron i,  and Ψ is the antisymmetric wavefunction under the permutation
+of (x1, . . . , xN).
+
+Given  the  substantial  number  of  electrons  in  real  solids,  exact  calculations  become  in-
+tractable, and the supercell approximation is introduced to simplify the problem which en-
+forces the translational symmetry. A supercell is constructed by tiling multiple primitive cells,
+and the Coulomb interaction between particles in different supercells is approximated by
+the interaction between particles and their periodic images in other supercells. In essence,
+supercell Hamiltonian can be expressed in the following form
+
+
+                N∑          N∑ Natom∑∑           ZI
+   ˆHs = −12       ∇2i −                  |ri − RI + Ls|
+
+               i=1         i=1  I=1   Ls
+                                  N∑   N∑   ′∑         1               Natom∑Natom∑ ′∑        ZIZJ
+                            + 12               |ri − rj + Ls| + 12                     |RI − RJ + Ls|,    (3)
+                                 i=1  j=1  Ls                          I=1   J=1   Ls
+
+where {Lp}, {Ls} denotes the lattice vectors of primitive cell and supercell respectively.
+And the summation with a prime means that the Ls  = 0 term is excluded when i = j or
+I = J. It should be pointed out that the summation of the Coulomb potentials is conditional
+convergent, and should be treated specially, usually through the Ewald summation. 13,32,33
+
+
+
+
+
+
+                                                        6
+2.2Variational Monte Carlo method
+
+Variational Monte Carlo is a QMC method that employs the variational principle to solve the
+Schr¨odinger equation Eq. (1).  The variational principle asserts that the expectation value
+of energy Ev for any ΨT  is always greater or equal to the ground state energy E0:
+                                           ∫ Ψ∗T (X) ˆHΨT (X) dX
+                                   Ev =      ∫ Ψ∗T (X)ΨT (X) dX  ≥ E0,                                        (4)
+
+and  the  equal  sign  is  taken  if  and  only  if  ΨT  is  exactly  the  same  as  the  ground  state
+wavefunction Ψ0.
+
+Given a trial wavefunction ΨT , the above integration can be calculated using Monte Carlo
+algorithms.  Specifically, a large number (M) of samples {Xi} obeying the probability dis-
+tribution
+                                       pT (X) =      Ψ∗T (X)ΨT (X)∫ Ψ∗T (X)ΨT (X) dX                                            (5)
+
+can be obtained with the Markov-chain Monte Carlo and the Metropolis–Hastings algo-
+rithm. 13,34    The energy Ev is represented by the average local energy EL = [ ˆHΨT (X)]/ΨT (X),
+                                         ∫                                    1   M∑
+                  Ev = ⟨EL(X)⟩ =            pT (X)EL(X) dX =   limM→∞        M        EL(Xi),                   (6)
+                                                                                  i=0
+
+where ⟨·⟩ means the expectation value under the probability distribution pT (X).
+
+Afterward, the trial wavefunction ΨT  is optimized variationally. The Monte Carlo integration
+and optimization process are repeated until the energy Ev converges to a satisfactory level,
+and  the  final  wavefunction ΨT  is  considered  a  good  approximation  of  the  ground  state
+wavefunction Ψ0, within the limitation of the chosen ansatz.
+
+2.3Wavefunction ansatz
+
+The  choice  of  an  ansatz  for  the  trial  wavefunction  is  of  great  importance  in  VMC,  as  it
+ultimately determines the achievable accuracy. In this section, we will discuss the symmetry
+requirements, as well as various forms of ansatz, including traditional ones and more recent
+neural network–based ones.
+
+2.3.1Symmetry requirements
+Firstly, a valid ansatz for a many-electron wavefunction must satisfy the fundamental re-
+quirement of antisymmetry under the exchange of any two electrons, reflecting the fermionic
+
+
+
+                                                         7
+nature of electrons:
+
+                              Ψ(. . . , xi, . . . , xj . . . ) = −Ψ(. . . , xj, . . . , xi . . . ).                              (7)
+
+
+Furthermore, the supercell Hamiltonian  ˆHs is invariant with a simultaneous translation of
+all electrons by a vector in {Lp} as well as a translation of any electron by a vector in {Ls},
+
+
+
+                                    ˆHs(r1 + Ls, . . . , rN) =  ˆHs(r1, . . . , rN),                                   (8a)
+
+                                 ˆHs(r1 + Lp, . . . , rN + Lp) =  ˆHs(r1, . . . , rN),                               (8b)
+
+
+Correspondingly, wavefunctions can be labeled by two quantum numbers kp, ks and trans-
+form as below
+
+                                 Ψ(r1 + Ls, . . . , rN) = eiks·LsΨ(r1, . . . , rN),                                (9a)
+
+                             Ψ(r1 + Lp, . . . , rN + Lp) = eikp·LpΨ(r1, . . . , rN),                           (9b)
+
+where kp, ks are constrained in the Brillouin zone of primitive cell and supercell respectively.
+
+It is also worth noting that  ˆHs possesses spatial group symmetry of solids, and each quan-
+tum  state  will  transform  according  to  the  specific  representations.   However,  it  is  often
+challenging to specify the exact representation of the ground state and associated trans-
+form law a priori. As a solution, ground state wavefunctions can be built without constraint
+under spatial group transform, and are ensured to approach the ground truth via energy
+minimization.
+
+2.3.2Traditional ansatz
+Slater–Jastrow ansatz is one of the most widely employed trial wavefunctions in VMC: 13–17,35
+                                                          ⏐⏐⏐⏐⏐⏐⏐⏐⏐                       ⏐⏐⏐⏐⏐⏐⏐⏐⏐
+                                                           ψ1(x1)   ···    ψN(x1)
+                                ΨSJks,kp(X) = eJ(X)            ...         ...          ...,                              (10)
+
+                                                           ψ1(xN)   ···   ψN(xN)
+
+where we define X = (x1, . . . , xN), and ψj(xi) are spin orbitals.  The determinant part is
+antisymmetric under electron exchange, while the Jastrow factor eJ  is symmetric, and is
+designed to capture the correlations and satisfy the cusp condition. 36  It is convenient to
+
+
+
+                                                             8
+remove the spin variables in Eq. (10) by rewriting it as        13
+                             ⏐⏐⏐⏐⏐⏐⏐⏐⏐                        ⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐                             ⏐⏐⏐⏐⏐⏐⏐⏐⏐
+                               ϕ1(r1)    ···     ϕN↑(r1)          ϕN↑+1(rN↑+1)   ···   ϕN(rN↑+1)
+    ΨSJks,kp(R) = eJ(R)            ...         ...           ...·          ...              ...            ... ,     (11)
+
+                              ϕ1(rN↑)   ···   ϕN↑(rN↑)               ϕN↑+1(rN)     ···      ϕN(rN)
+
+where R = (r1, . . . , rN), and the first N↑ electrons are assumed to spin up. And ϕj(ri) are
+spatial parts of the spin orbitals.
+
+The  translational  symmetry  can  be  achieved  by  taking  the  spatial  orbitals ϕj(ri)  with  a
+Bloch form:
+                                              ϕj(ri) = eikj·riuj(ri),                                                (12)
+
+where uk is invariant with a simultaneous translation of all electrons by a vector in {Lp} as
+well as a translation of any electron by a vector in {Ls}, and kj lies on the grid of supercell
+reciprocal lattice vectors {Gs} offset by ks within the first Brillouin zone of the primitive cell.
+
+If the determinant part is fixed, the nodes of the wavefunction, namely points where Ψ(X) =
+0, are unchanged during optimization, putting a limitation on the accuracy.  A popular ap-
+proach is using the backflow transformation, 13,14,37–39            replacing the electron coordinates in
+the determinant with quasiparticle coordinates.  Another approach is to replace the Slater
+determinant with more general ones, for example Pfaffian 40,41     or antisymmetrized geminal
+power wavefunctions, 42,43     empowering the expressiveness of the wavefunction ansatz.
+
+2.3.3Neural network–based ansatz
+Inspired by the backflow approach, the wavefunction can be constructed from the ground
+up with expressive neural networks, having a better treatment of electron correlation and
+obviating  the  need  for  Hartree–Fock  or  DFT  starting  points.   The  key  idea  is  to  rewrite
+Eq. (12) with
+                                      ϕj(ri,{r/i}) = eikj·riuj(ri,{r/i}),                                       (13)
+
+where contributions from all other electrons {r/i} are included in a permutation-equivariant
+way, keeping the wavefunction antisymmetric. The simplest permutation-equivariant oper-
+ation for a neural network layer is to pass all individual inputs through the same function. To
+incorporate electron-electron correlation, it is also helpful to append the average outputs of
+the previous layer to the inputs of the next. That is the essence of FermiNet. 21 Regarding
+Jastrow factors, however, they are not an essential part of the wavefunction because the
+
+
+                                                           9
+Figure 1:  Illustration of the neural network architecture for solids according to DeepSolid. 26
+Periodicity is imposed on the electron-nucleus and electron-electron distance, forming the
+input features. These features are then passed through multiple equivariant hidden layers
+to construct a set of complex-valued orbitals.  A phase factor is also included.  In the end,
+the value of the wavefunction is calculated as the weighted summation of the determinants,
+where each element is a product of a phase factor and a complex-valued orbital.
+
+
+neural network-based orbitals are already powerful enough and can well approximate the
+cusp conditions.
+
+Fig.1illustrates the architecture of DeepSolid, which is a good example of incorporating
+periodicity into neural network ansatz. Neural networks can represent the periodic function
+uk(r) by generalizing input coordinate r and distance r  = |r| to periodic ones ˜r and  ˜r.
+And  it  is  desirable  for  ˜r  to  be  proportional  to  r  when r  →  0,  reflecting  the  isotropy  of
+the interactions and ensuring the representation of cusp conditions.  With supercell lattice
+vectors {a1, a2, a3} and corresponding reciprocal lattice vectors {b1, b2, b3}, an arbitrary
+vector r can be decomposed as r = s1a1 +s2a2 +s3a3, where sα = r·bα/(2π). The square
+of the Euclidean distance is then
+                             (   3∑       )                
+                                                   3∑               3∑   3∑
+                      r2 =          aαsα     ·       aβsβ =               sαsβaα · aβ.                      (14)
+
+                               α=1               β=1              α=1  β=1
+
+                                                       10
+A typical periodic generalization is to replace sαsβ with Mαβ(sα, sβ):
+
+                                              3∑   3∑
+                                     ˜r2 =            Mαβ(sα, sβ)aα · aβ,                                        (15)
+                                            α=1β=1
+
+where Mαβ is a smooth periodic function satisfying
+
+                                        lim   Mαβ(sα, sβ)
+                                       sα→0       sαsβ       = constant.                                         (16)
+                                       sβ→0
+
+Various forms of Mαβ  can be chosen, and here we focus on two of them, which we dub
+“nu” 26 and “sin” 29
+
+              M nuαβ(sα, sβ) = f(sα)2δαβ + g(sα)g(sβ)(1 − δαβ),                                        (17a)
+
+              M triαβ(sα, sβ) = [1 − cos(2πsα)][1 − cos(2πsβ)] + sin(2πsα) sin(2πsβ),          (17b)
+
+where f(s) = |s|(1 − 2|s|3) and g(s) = s(1 − 3|s| + 2|s|2).  As for the generalized vector ˜r,
+there is no such restriction, and it can be chosen as aαg(sα), 26 or a set of cos(2πsα) and
+sin(2πsα). 29
+
+Apart from the neural network structure used in FermiNet and DeepSolid, the permutation-
+equivariant neural network can have many other forms, evolving through an interplay be-
+tween physics-inspired designs and black-box-like ones. 20–22,26,44–48                 While most of these
+advancements have been showcased on molecules and clusters, they can be transferred
+to solid systems.  Early works utilized sophisticated architecture to outperform traditional
+methods. 20–22,44         However, recent transformer-based architectures have demonstrated bet-
+ter  performance  with  an  even  simpler  design. 47  A  latest  development  in  architecture  is
+the  development  of  LapNet,  combined  with  a  new  computational  framework  called  for-
+ward Laplacian, achieving state-of-the-art accuracy and improving the efficiency of VMC by
+dozens of times. 48 Yet, despite these advancements, it remains an intriguing research chal-
+lenge to design neural networks so that the search space is broad while the optimization
+landscape is friendly to the training process, especially for systems with strong electron-
+electron correlations.
+
+2.4Wavefunction optimization
+
+In addition to the expressiveness of the ansatz, it’s also important to have the ability to be
+efficiently optimized with respect to loss function L(θ).
+
+
+                                                         11
+For traditional ansatz, the stochastic reconfiguration (SR) approach 4,5   can efficiently opti-
+mize the wavefunction.  Consider a subspace of the Hilbert space spanned by {|ΨT (θ)⟩ ,
+|∂θ1ΨT (θ)⟩ ,|∂θ2ΨT (θ)⟩ , . . .}, where |ΨT (θ)⟩ is the trial wavefunction at the current step,
+and θi are parameters. Inspired by imaginary time evolution, the operator (1−τ ˆH) is applied
+to the state |ΨT (θ)⟩, where τ  is a small imaginary time.  The updated state |ΨT (θ + δθ)⟩
+is expanded to x0 |ΨT (θ)⟩ + ∑j xj |∂θjΨT (θ)⟩, where generally x0 ̸= 1 because the wave-
+function is unnormalized. The coefficients x0, x1, . . .  are determined by projecting the state
+(1 − τ ˆH)|ΨT (θ)⟩ back to the subspace:
+                  ⟨     ⏐⏐⏐ (1 − τ ˆH)⏐⏐⏐ ΨT⟩          ⟨ΨT   ⏐⏐ ∂θjΨT⟩ xj + ⟨ΨT | ΨT⟩ x0,                  (18a)
+                    ΨT                         = ∑
+                                                   j
+              ⟨         ⏐⏐⏐ (1 − τ ˆH)⏐⏐⏐ ΨT⟩          ⟨∂θiΨT   ⏐⏐ ∂θjΨT⟩ xj + ⟨∂θiΨT | ΨT⟩ x0,         (18b)
+                ∂θiΨT                          = ∑
+                                                   j
+The solution of Eq. (18) specifies the parameters should be updated following
+
+                                                  δθ ∝ −S−1f,                                                       (19)
+
+where
+                    ⟨∂ log Ψ∗T (X)     ∂ log ΨT (X)    ⟩     ⟨∂ log Ψ∗T (X)     ⟩⟨∂ log ΨT (X)⟩
+             Sij =           ∂θi             ∂θj          −           ∂θi                  ∂θj          ,         (20)
+                                ⟨                           ⟩         ⟨∂ log Ψ∗T (X)⟩
+                          fi =    EL(X)∂ log Ψ∗T (X)∂θi       − Ev            ∂θi          .                         (21)
+
+
+Putting the same things in the language of deep learning, the parameters are optimized in
+the Riemannian manifold instead of a Euclidean space, and the distance is
+
+                                          ∥dθ∥2 = ∑Gij(θ)dθidθj,                                            (22)
+                                                      i,j
+where Gij  is the metric tensor of the space.  Following the steepest descent direction on
+the Riemannian manifold, we obtain the natural gradient descent scheme: 49
+
+                                              δθ ∝ −G−1∇θL(θ).                                                 (23)
+
+If the wavefunction is real-valued, we can choose G as the Fisher information metric F: 50,51
+                                              ⟨∂ log p(X)      ∂ log p(X)⟩
+                                      Fij =          ∂θi           ∂θj         ,                                        (24)
+
+where p(X) is the normalized probability defined in Eq. (5).  Such a choice is equivalent
+to SR. 18,21     In the case of a complex-valued wavefunctions,  Fubini–Study metric can be
+
+
+                                                         12
+utilized, and we take G  = S. 51,52     Yet, calculating G−1  is impractical for neural networks
+as the number of parameters is huge.   Instead,  approximate G−1  is used with the help
+of Kronecker-factored approximate curvature (K-FAC). 53 Moreover, modifications to K-FAC
+are needed for handling unnormalized distribution and Fubini–Study metric. 21,26
+
+A few alternative optimization methods are available.   One such approach is the conju-
+gate gradient–based method 6 which can avoid constructing and storing the large S matrix,
+and  has  been  successfully  applied  to  neural  network–based  ansatz. 45  Another  notable
+optimization  technique  is  the  linear  method,  which  resembles  an  approximate  Newton
+method. 16,54,55         These strategies together form a diverse toolkit for addressing the chal-
+lenges of variational wavefunction optimization.
+
+2.5Diffusion Monte Carlo
+
+Besides VMC, Diffusion Monte Carlo is another QMC method that leverages imaginary
+time projection to obtain accurate ground states.   Given a linear combination of ground
+and excited states, the imaginary time evolution decays the coefficients of the excited state
+exponentially, leaving only the ground state. With the absence of the potential energy term,
+the imaginary time evolution driven by the kinetic term resembles a diffusion process:
+                                      ∂                   N∑
+                                      ∂τ Φ(X, τ) = 12         ∇2i Φ(X, τ).                                         (25)
+                                                          i=1
+To get stable result with the presence of the potential term, a mixed distribution should be
+used instead of plain Ψ(X, τ):
+
+                                        f(X, τ) = Φ(X, τ)ΨT (X),                                             (26)
+
+where ΨT (X) is the guiding wavefunction which is often obtained from the VMC process,
+and further modifications to the diffusion simulation is needed accordingly. 13,56,57
+
+With traditional wavefunction ansatz, due to its limited expressiveness, the VMC process
+fails to give an accurate-enough wavefunction, and a subsequent DMC process is needed
+to  project  out  the  ground  state.   But  the  DMC  process  can  still  produce  biased  results
+because of the fixed-node approximation based on inaccurate guiding wavefunction from
+VMC.  With  deep  learning  VMC,  high-quality  guiding  wavefunctions  can  be  obtained  for
+DMC simulation, and a higher accuracy in energy can be reached. 58 Nevertheless, since
+the wavefunction from deep learning VMC is already accurate-enough, and many physical
+
+                                                       13
+quantities, for example, the force 8 and susceptibility, 59 are harder to evaluate in DMC as
+opposed to VMC, the DMC process is not always necessary for deep learning VMC.
+
+2.6Pseudopotential
+
+Up  to  this  point,  our  discussions  have  focused  on  all-electron  QMC  simulations.   How-
+ever, for systems involving heavy atoms, this can be inefficient.  The computational cost
+scales rapidly with the number of electrons. The core electrons have a negligible impact on
+the properties of the solid, but they contribute a large part of the energy, hence the most
+computational effort is spent on capturing the complicated behavior of the core electrons.
+Pseudopotential, also known as effective core potential (ECP), is extremely useful for the
+simulation of heavy atoms. 60 It replaces the core electrons with an effective potential which
+mimics their influence on valence electrons.  The reduction of the number of electrons en-
+ables the simulation of larger systems.  It also benefits the convergence of the neural net-
+work by removing the overwhelming energy contributions of the core electron.  Therefore,
+different kinds of pseudopotentials have been developed for QMC during the past decades,
+including Burkatzki-Filippi-Dolg (BFD) ECP. 61  and correlation consistent (cc) ECP 60  The
+pseudopotential technique has been implemented into neural network QMC in ref. 62to
+study transitional metal atoms and oxides.
+
+2.7Finite-size error
+
+The supercell approximation used in calculations for solid systems results in the finite-size
+error (FSE) concerning the thermodynamic limit.  To reduce FSE on the energy, the most
+straightforward approach is to perform calculations with different system sizes and extrap-
+olate the energy to the infinite-size limit. 63 However, this approach is usually inapplicable
+due to large computational costs,  hence several more efficient methods to correct FSE
+have been proposed.
+
+One of the most popular techniques is twist averaging, 64 which reduces FSE while retaining
+high computational efficiency.   Its main point is to average results of different twists ks,
+which ensures a more thorough sampling of the supercell Brillouin zone and therefore faster
+convergence towards the thermodynamic limit. Specifically, the twist averaged expectation
+value of the observable  ˆO reads:
+                                      ∫                                  ∑
+                  ⟨ ˆO⟩twist =   Ωs(2π)3 dks ⟨Ψks| ˆO|Ψks⟩ ≈    1Ntwist       ⟨Ψks| ˆO|Ψks⟩ ,                (27)
+                                                                          ks
+
+                                                       14
+where Ωs is the supercell volume, and the integral is practically approximated using a dis-
+crete sum of the Monkhorst-Pack k-point grid. 65 Compared with simply increasing supercell
+size, twist average shows a much more efficient linear complexity to reduce FSE. To further
+reduce the cost of reaching the thermodynamic limit, there are many attempts to approx-
+imate the twist averaged integral in Eq. (27) with the result of a single special point      k0,
+which reads
+                                          ⟨ ˆO⟩twist ≈ ⟨Ψk0| ˆO|Ψk0⟩ .                                               (28)
+
+Baldereschi proposed some special points according to the spatial symmetry of solids and
+achieved better TDL convergence in insulators. 66 Later, more special points were proposed
+by different groups 67–69     from analyzing mean-field level results, which further broaden the
+applicable range of the single-point method.
+
+Apart from the twist averaging method, the structure factor–correction scheme can be fur-
+ther employed to reduce the FSE in Coulomb interactions. 70 The main contribution of FSE
+in Coulomb energy origins from the difference between the Ewald summation and the orig-
+inal integral, and can be removed via
+
+                                         ∆VN = N 2π             S(k)
+                                                      Ωs  limk→0 k2  ,
+                S(k) =  1N [⟨ρ(k)ρ∗(k)⟩ − ⟨ρ(k)⟩⟨ρ∗(k)⟩] , ρ(k) = ∑               exp(ik · ri),               (29)
+                                                                               i
+where N is the number of particles and S(k) is the structure factor. In practical calculations,
+S(k) is usually calculated with finite supercell, the k → 0 limit is estimated via extrapolation.
+
+3.Applications
+
+Having established the fundamental framework of deep learning QMC methods, we now
+turn our attention to a review of the simulation results obtained using these techniques in
+various systems.
+
+3.1Real solids
+
+3.1.1Energy
+The cohesive energy and the equation of state are fundamental properties of solids. They
+can be measured in experiments, and results with a wide range of accurate ab initio meth-
+ods are also available, making them perfect benchmarks for new computational methods.
+
+
+                                                       15
+Figure 2:  Energy results for different systems from DeepSolid 26  (labeled as “Net”) and
+other  methods.   (a)  Hydrogen  chain  dissociation  curve.   (b)  Hydrogen  chain  energy  of
+different size N, extrapolated to TDL. The bond length is fixed at 1.8 Bohr.  LR-DMC and
+VMC results 71 use the cc-pVTZ basis and DFT orbitals with the local density approximation
+(LDA) functional. The AFQMC result 71 is extrapolated to the complete basis set limit, and
+is considered as the current state-of-the-art.  (c) Structure of graphene.  The equilibrium
+length is 1.421  ˚A. (d) Graphene cohesive energy per atom of Γ point and finite-size error
+corrected result.  The experimental data are taken from ref. 72.       (e) Structure of rock-salt
+lithium hydride crystal. The depth of color represents the distance of the points. (f) Equation
+of state of lithium hydride crystal, fitted with the Birch–Murnaghan equation of state. 73 The
+experimental data are taken from ref. 74.  Hartree–Fock based corrections are applied to
+correct the finite-size error. Adapted from ref.26,CC BY 4.0.
+
+
+
+
+
+
+
+
+                                                        16
+Employing deep learning QMC, Li et al. 26 carried out calculations on various systems, in-
+cluding hydrogen chain, graphene, and lithium hydride crystal, as shown in Fig.2. For the
+hydrogen chain, the equation of state from neural networks nearly coincided with the ac-
+curate lattice-regularized diffusion Monte Carlo (LR-DMC) 75 results, and significantly out-
+performed traditional VMC. The cohesive energy after extrapolating to the thermodynamic
+limit (TDL) was also comparable to the state-of-the-art results from LR-DMC and auxiliary
+field quantum Monte Carlo (AFQMC). 76 However, the finite-size error was significant with a
+limited supercell size when comparing the energy results on graphene and lithium hydride
+with the experimental data.  The authors corrected the energies with the twist averaged
+boundary condition (TABC) in conjunction with the structure factor correction, 70 and then
+the cohesive energy and equation of state were in excellent agreement with the experimen-
+tal results.
+
+Apart from the finite-size error, the convergence error also plays an important part in relative
+energies.  Fu et al. 77 proposed an empirical scheme using the training data to extrapolate
+energies  to  zero-variance.   By  employing  the  scheme  based  on  the  original  DeepSolid
+training data, the cohesive energy of the hydrogen chain and the graphene were greatly
+improved.
+
+3.1.2Electron density
+Electron density is also a crucial property in solid systems, characterizing features of dis-
+tinct solids. Li et al. 26 calculated the electron density of the diamond-structured silicon and
+rock-salt sodium chloride, which are the typical covalent and ionic crystals, and success-
+fully revealed their characters.  Besides, electron density also indicates whether the solid
+is a metal or insulator.  As an example, electron densities of hydrogen chains with various
+bond lengths were calculated by Li et al. 26 with deep learning QMC. The calculated elec-
+tron density is rather uniform in a compressed hydrogen chain, and becomes much more
+localized for a stretched chain, indicating the existence of the metal–insulator transition.
+
+3.1.3Electric polarization
+Dielectric response, as one of the fundamental properties of materials, is instrumental in
+many electromagnetic phenomena.  However, a proper microscopic theory of polarization
+was not established until the 1990s, which is called the modern theory of polarization. 78–80
+Within this theoretical framework, the electric polarization is closely related to the Berry
+
+
+                                                       17
+phase. However, the currently most used methods such as DFT and Hartree–Fock neglects
+electron  correlations,  leading  to  considerable  errors  in  susceptibility  results. 81  Although
+a  self-consistent  DMC  workflow  for  susceptibility  was  proposed  by  Umari  et  al. 59,82    ,  its
+computational complexity hindered further application.
+
+In contrast, within the deep learning VMC framework, an accurate calculation of dielectric
+properties becomes feasible.  Given a finite electric field E, the parameters of the wave-
+function are optimized against the electric enthalpy F: 59,83
+
+                                              F = Ev − ΩsE · P,
+                                          ∑              ⟨       (               )⟩
+                             P = −  1          aα           exp    ibα · ∑    ri      ,                              (30)
+                                      Ωs   α   2π Im ln                    i
+
+where P is the polarization density calculated with the modern theory of polarization.
+
+Li  et  al. 84  applied  deep  learning  QMC  to  dielectric  constant  calculations,  where  neural
+networks played an important role in incorporating electron correlations and enhance the
+expressiveness  of  the  wavefunction  ansatz.   The  accuracy  of  deep  learning  QMC  was
+demonstrated on various systems by comparing with the most accurate methods and ex-
+perimental data.  For example, the dielectric constant results for alkali metal hydrides are
+listed in Table.2, and results from DeepSolid are very close to the experimental results.
+
+
+Table 2: High-frequency dielectric constants ϵ∞ of alkali metal hydrides. HF and DeepSolid
+results are calculated in ref.84. DFT results with LDA and Perdew–Burke–Ernzerhof (PBE)
+functionals come from ref.85, and experimental data come from ref.86–88.
+                    System       LDA    PBE     HF     DeepSolid      Experiment
+                    LiH          4.92    4.28    3.03      3.391(2)       3.61, 3.939
+                    NaH          3.35    3.12    2.37      2.556(1)            2.161
+                    KH           2.94    2.69    2.21      1.967(1)            2.111
+                    RbH          3.07    2.73    2.25      1.818(1)      Not Available
+                    CsH          3.45    2.98    2.41      1.695(1)            1.638
+
+
+
+3.1.4Force and stress
+For further application of deep learning QMC to solid systems, the interatomic force and
+stress tensor are essential physical quantities that are needed for structural optimization,
+
+
+                                                        18
+phonon calculation, molecular dynamics, etc.  However, for interatomic force, a straight-
+forward VMC evaluation will lead to an infinite variance. 8,89    Over the past decades,  the
+infinite variance problem has motivated many researchers developing better force estima-
+tors in traditional VMC. 7,8,90,91         Qian et al. 92,93     implemented various force estimators and
+tested their accuracy and efficiency for both solid and molecular systems. Compared with
+traditional VMC, force calculations benefited from the quality of the neural network–based
+wavefunction, demonstrating the power of deep learning QMC by providing a better wave-
+function.
+
+Traditionally,  the force estimators are often designed with DMC in mind.   Consequently,
+designing a force estimator specially for deep learning VMC can potentially accelerate cal-
+culation and improve accuracy.  Qian et al. 93 proposed a new force estimator called fast-
+warp estimator, which is a modification based on the space warp coordinate transformation
+(SWCT) estimator. 7,9,10,94         Within the deep learning QMC framework, the fast-warp estima-
+tor produced smaller variance while being more computationally efficient compared with
+the SWCT estimator, making it the preferred estimator for force calculation.  The authors
+also analyzed the performance of periodic input features for force calculations,  showing
+unstable results of the SWCT estimator and highlighting the advantage of the fast-warp
+estimator.
+
+The calculation of stress tensor in VMC does not suffer from the infinite variance problem,
+and the underlying quantum mechanics theory is well established. 95,96     Qian et al. 93 imple-
+mented the stress tensor estimator and tested it on the lithium hydride crystal. The diagonal
+component of the stress tensor fits very well with the equation of state curve, validating the
+stress calculation.
+
+3.2Other periodic systems
+
+3.2.1Superfluid
+Superconductivity and superfluidity are two famous microscopic quantum phenomena and
+are intricately interconnected like two sides of one coin.  Both phenomena can be under-
+stood with regard to condensation of bosons or paired fermions.  In these exotic phases,
+couples of fermions are bound together by attractive interactions, which are absent in nor-
+mal solids.  The weak pairing regime is known as the Bardeen-Cooper-Schrieffer (BCS)
+state, associated with superconductivity, while the Bose-Einstein condensate (BEC) repre-
+
+
+                                                      19
+sents the state of tightly bound fermion pairs, characterizing superfluidity.  The BCS-BEC
+crossover, a transition followed by increasing interaction strength, illustrates the continuity
+within these two limits.  The unitary Fermi gas (UFG) system modulated by an adjustable
+interaction serves as an ideal platform to simulate BCS-BEC crossover both experimentally
+and numerically, which has drawn a lot of attention.
+
+Recently, the deep learning QMC was applied to the unitary Fermi gas (UFG) system 97,98    .
+The Hamiltonian for this system incorporates a short-range, strongly attractive interaction
+between particles of opposite spins:
+
+                                                N∑        N/2∑
+                                    ˆH = −12       ∇2i +       U(r↑i − r↓j),                                       (31)
+
+                                                i           ij
+
+where U  is  the  modified  P¨oschl-Teller  interaction U(r)  =  −2ν0µ2/ cosh2(µr).   To  more
+accurately  capture  the  electronic  structure  of  the  UFG  system,  wave  function  ansatzes
+incorporating pairing features, such as the antisymmetric geminal power singlet (AGPs) 97
+and a more generalized Pfaffian form 98, were employed:
+                                                         [                     ]
+                                ΨAGPs(Pfaffian) = Pf      ϕ(r↑(↑,↓)i      , r↓(↑,↓)j      ),                                  (32)
+
+where AGPs specifically pairs electrons of opposite spins, whereas the Pfaffian accounts
+for  the  pairing  of  any  two  electrons.   The  emergence  of  pairing  was  suggested  by  gap
+analysis for these pairing-structured ansatzes. In contrast, the Slater-Jastrow type ansatz,
+even when augmented with backflow, did not adequately capture such correlations.  Fur-
+thermore, the specially designed ansatz combined with deep learning achieved the lowest
+energy and outperformed the state-of-the-art results from fixed node diffusion Monte Carlo.
+
+3.2.2Electron gas
+Homogeneous electron gas (HEG) is one of the simplest model systems with electron–
+electron correlation in condensed matter physics, yet has proven to exhibit a wide range
+of phenomena.   Different groups,  such as Wilson et al. 28,  Cassella et al. 29,  Li et al. 26,
+and Pescia et al., 99  applied deep learning QMC to study the energy of HEG. Wilson et
+al. 28 found that by adding a backflow process where the coordinated are generated from
+the neural network, the energy can be significantly lowered, and is comparable or better
+than the fixed-node iterative backflow DMC (IB-DMC) results. Pescia et al. 99 built a neural
+network–based backflow ansatz with orders of magnitudes fewer parameters and carried
+
+
+                                                       20
+Figure 3: N = 27 spin polarized HEG. (a) Plane wave (gas) and Gaussian orbital (crystal)
+single-determinant Slater–Jastrow backflow (SJB) ground-state energies per electron rela-
+tive to FermiNet results. (b) One-electron density results from FermiNet with rs = 10 (left)
+and rs = 70 (right). (c) Order parameter for the Wigner crystal state, averaged over crystal
+axes.  The order parameter rises sharply to a finite value at rs  = 2, corresponding to the
+emergence of a crystalline state. Reprinted from ref.29,CC BY 4.0.
+
+
+out calculation with N = 128 electrons, enabling future work on finite-size extrapolations to
+the thermodynamic limit.
+
+Besides the energy calculation, the HEG system is of particular interest for hosting Wigner
+crystal phases. As the electron density decreases, HEG systems are expected to transition
+from a Fermi-liquid phase to a Wigner crystal phase, where electrons spontaneously orga-
+nize into crystals. Despite this phenomenon being predicted years ago, accurately locating
+the critical density for this phase transition remains a significant challenge.  In traditional
+Quantum Monte Carlo (QMC) methods, different ansatzes are typically constructed for the
+Fermi-liquid and Wigner crystal phases based on a priori knowledge, and the ground state
+is determined by comparing the energies of these different ansatzes.  However, with the
+flexibility of neural networks,  a single form of neural network-based ansatz can capture
+different phases, providing a unified description of the phase transition and yielding more
+accurate results.
+
+Specifically, Cassella et al. 29 extended FermiNet with periodic input features Eq. (17b), and
+allowed representation of symmetry broken Wigner crystal state by rewriting Eq. (13) with
+
+                              ϕj(ri,{r/i}) = ∑        νjmeikm·riuj(ri,{r/i}),                                (33)
+                                                  m
+
+                                                       21
+where kj  are supercell reciprocal lattice vectors up to the Fermi wave vector of the non-
+interacting electron gas, and νjm are learnable parameters.  Thus, the symmetry Eq. (9b)
+can be broken, while symmetry Eq. (9a) is still satisfied to keep the ansatz valid. The neu-
+ral network was applied to 27-electron spin-polarized HEG with different densities, and the
+results are shown in Fig.3.  The energy accuracy of the neural network was very close to
+traditional DMC using single-determinant Slater–Jastrow with backflow. By calculating the
+order parameter, i.e.  the Fourier component of the one-electron density, they found that
+the neural network was capable of expressing both the Fermi liquid phase and the Wigner
+crystal phase, with the phase transition occurring around rs = 2.  Overall, neural network
+wavefunctions show great potential in discovering novel quantum phases and other emer-
+gent phenomena in condensed matter.
+
+3.3Dense hydrogen at finite temperature
+
+Besides  solving  electronic  properties  under  zero  temperature,  deep  learning  QMC  can
+also be used in conjunction with other methods to compute finite temperature properties.
+Although molecular dynamics is one of the most commonly used methods to calculate the
+properties under finite temperatures, we have to first converge the electron wavefunction
+and get the Born–Oppenheimer potential energy surface before moving the nucleus, which
+is very expensive.
+
+Xie et al. 100 developed a neural network–based variational free energy approach for dense
+hydrogen, using a neural network to represent the wavefunction under a specific proton
+configuration, and another normalizing flow network to model the proton distribution. These
+two neural networks are optimized simultaneously by minimizing free energy,
+
+                                  F =    E
+                                        S∼p(S) [kBT log p(S) + Ev(S)] ,                                      (34)
+
+where Ev(S) stands for the energy at given proton coordinates S, and the overall expecta-
+tion is taken under the proton probability density p(S). With this framework, the free energy,
+energy, entropy, and pressure of high-temperature dense hydrogen can be calculated with
+minimal physical constraints.
+
+
+
+
+
+
+
+
+                                                      22
+Conclusion
+
+Neural networks can serve as a universal, powerful and flexible ansatz for QMC, offering
+accurate treatment of electron correlations.   By obtaining high-quality many-body wave-
+function within the VMC framework, the neural network enables accurate QMC calculations
+of many observables that are otherwise difficult to compute in projection-based QMC ap-
+proaches. With the flexibility of the neural network, wavefunction ansatz can be constructed
+without a priori knowledge of the ground state, enabling future studies of many interesting
+phenomena, including a diversity of phase transitions, quantum Hall physics, topological
+materials, etc.
+
+Going forward, it is necessary to further reduce the high computational cost that is currently
+limiting the application of neural network QMC. Employing pseudopotentials is a natural op-
+tion, but the computational cost arising from the nonlocal integration is still intractable. One
+potential solution is to transform the nonlocal potentials into local pseudo-Hamiltonian by
+modifying the kinetic energy operator. 101,102      Although this may result in a loss of accuracy, it
+
+is still acceptable when compared to the efficiency gain. In addition, applying more sophis-
+ticated and efficient optimization schemes,  such as the Wasserstein QMC approach 103,
+offers potential acceleration in convergence and reduction in computational cost for solid
+systems. Another favorable strategy is to use the embedding scheme, which involves treat-
+ing  the  strongly-correlated  parts,  such  as  the  defects,  with  neural  network  QMC,  while
+employing more cost-effective methods such as HF or DFT for other parts.
+
+The flexibility of neural networks also enables modeling wavefunctions of multiple atomic
+configurations,  which  has  been  achieved  for  molecular  systems  and  the  applicability  to
+solid systems is yet to be explored. Specifically, neural networks for different systems can
+be simultaneously trained with a large portion of parameters shared, drastically reducing
+the total computational time compared to separate optimizations. 25 An even more promis-
+ing approach involves using a meta neural network to extract the atomic information and
+reparametrize  the  neural  network  for  electron  wavefunction. 45,104–107           This  approach  not
+
+only saves computational time but also enables the development of a transferable wave-
+function  model.   After  pretraining  this  model  on  smaller  fragments,  it  can  be  effectively
+applied to more extensive systems. Moreover, it is feasible to pretrain a foundational wave-
+function model, which can yield highly accurate energy results with only minimal compu-
+
+
+                                                       23
+tational effort.  Given their ability to handle diverse atomic configurations and the transfer-
+ability to larger systems, neural networks hold great promise for performing more efficient
+finite-size error corrections and ensuring a reasonable computational for tasks requiring
+a substantial amount of atomic configurations, such as phonon calculation and force field
+training.
+
+Funding Information
+
+JC is supported by the National Key R&D Program of China under Grant No. 2021YFA1400500,
+the Strategic Priority Research Program of the Chinese Academy of Sciences under Grant
+No.  XDB33000000,  the National Natural Science Foundation of China under Grant No.
+12334003, and the Beijing Municipal Natural Science Foundation under Grant No. JQ22001.
+
+References
+
+   [1]Jensen F.  Introduction to Computational Chemistry.  3rd ed. Chichester, UK ; Hobo-
+       ken, NJ: Wiley; 2017.
+
+   [2]Sholl DS, Steckel JA.  Density Functional Theory:  A Practical Introduction.  1st ed.
+       Wiley; 2009.
+
+   [3]Leng X, Jin F, Wei M, Ma Y. GW Method and Bethe–Salpeter Equation for Calculating
+       Electronic Excitations. WIREs Computational Molecular Science. 2016;6(5):532-50.
+
+   [4]Sorella S.  Green Function Monte Carlo with Stochastic Reconfiguration.  Physical
+       Review Letters. 1998 May;80(20):4558-61.
+
+   [5]Sorella  S.   Generalized  Lanczos  Algorithm  for  Variational  Quantum  Monte  Carlo.
+       Physical Review B. 2001 Jun;64(2):024512.
+
+   [6]Neuscamman E, Umrigar CJ, Chan GKL.  Optimizing Large Parameter Sets in Vari-
+       ational Quantum Monte Carlo. Physical Review B. 2012 Jan;85(4):045103.
+
+   [7]Filippi C, Umrigar CJ.  Correlated Sampling in Quantum Monte Carlo:  A Route to
+       Forces. Physical Review B. 2000 Jun;61(24):R16291-4.
+
+   [8]Assaraf R, Caffarel M.  Zero-Variance Zero-Bias Principle for Observables in Quan-
+       tum Monte Carlo:  Application to Forces.   The Journal of Chemical Physics. 2003
+       Nov;119(20):10536-52.
+
+
+                                                     24
+ [9]Sorella S, Capriotti L.  Algorithmic Differentiation and the Calculation of Forces by
+     Quantum Monte Carlo. The Journal of Chemical Physics. 2010 Dec;133(23):234111.
+
+[10]Nakano K, Raghav A, Sorella S. Space-Warp Coordinate Transformation for Efficient
+     Ionic Force Calculations in Quantum Monte Carlo. The Journal of Chemical Physics.
+     2022 Jan;156(3):034101.
+
+[11]Nakano K, Morresi T, Casula M, Maezono R, Sorella S.  Atomic Forces by Quantum
+     Monte Carlo:  Application to Phonon Dispersion Calculations.   Physical Review B.
+     2021 Mar;103(12):L121110.
+
+[12]Ly K, Ceperley D.  Phonons of Metallic Hydrogen with Quantum Monte Carlo.  The
+     Journal of Chemical Physics. 2022 Jan;156(4):044108.
+
+[13]Foulkes WMC, Mitas L, Needs RJ, Rajagopal G. Quantum Monte Carlo Simulations
+     of Solids. Reviews of Modern Physics. 2001 Jan;73(1):33-83.
+
+[14]Kim J, Baczewski AD, Beaudet TD, Benali A, Bennett MC, Berrill MA, et al.  QMC-
+     PACK: An Open Source Ab Initio Quantum Monte Carlo Package for the Electronic
+     Structure of Atoms, Molecules and Solids.  Journal of Physics:  Condensed Matter.
+     2018 Apr;30(19):195901.
+
+[15]Needs RJ, Towler MD, Drummond ND, L      ´opez R´ıos P, Trail JR.  Variational and Dif-
+     fusion Quantum Monte Carlo Calculations with the CASINO Code.  The Journal of
+     Chemical Physics. 2020 Apr;152(15):154106.
+
+[16]Nakano K, Attaccalite C, Barborini M, Capriotti L, Casula M, Coccia E, et al.  T        UR-
+
+      BORVB : A Many-Body Toolkit for Ab Initio Electronic Simulations by Quantum Monte
+     Carlo. The Journal of Chemical Physics. 2020 May;152(20):204121.
+
+[17]Wheeler  WA,  Pathak  S,  Kleiner  KG,  Yuan  S,  Rodrigues  JNB,  Lorsung  C,  et  al.
+     PyQMC: An All-Python Real-Space Quantum Monte Carlo Module in PySCF.  The
+     Journal of Chemical Physics. 2023 Mar;158(11):114801.
+
+[18]Nomura Y, Darmawan AS, Yamaji Y, Imada M. Restricted Boltzmann Machine Learn-
+     ing  for  Solving  Strongly  Correlated  Quantum  Systems.   Physical  Review  B.  2017
+     Nov;96(20):205152.
+
+[19]Carleo G, Nomura Y, Imada M.   Constructing Exact Representations of Quantum
+
+
+                                                   25
+      Many-Body Systems with Deep Neural Networks.   Nature Communications. 2018
+      Dec;9(1):1-11.
+
+[20]Han J, Zhang L, E W.   Solving Many-Electron Schr      ¨odinger Equation Using Deep
+      Neural Networks. Journal of Computational Physics. 2019 Dec;399:108929.
+
+[21]Pfau D, Spencer JS, Matthews AGDG, Foulkes WMC. Ab Initio Solution of the Many-
+      Electron Schr¨odinger Equation with Deep Neural Networks.   Physical Review Re-
+      search. 2020 Sep;2(3):033429.
+
+[22]Hermann  J,  Sch      ¨atzle  Z,  No´e  F.   Deep-Neural-Network  Solution  of  the  Electronic
+      Schr¨odinger Equation. Nature Chemistry. 2020 Oct;12(10):891-7.
+
+[23]Entwistle MT, Sch      ¨atzle Z, Erdman PA, Hermann J, No´e F.  Electronic Excited States
+      in Deep Variational Monte Carlo. Nature Communications. 2023 Jan;14(1):274.
+
+[24]Choo  K,  Mezzacapo  A,  Carleo  G.   Fermionic  Neural-Network  States  for  Ab-Initio
+      Electronic Structure. Nature Communications. 2020 May;11(1):2368.
+
+[25]Scherbela M, Reisenhofer R, Gerard L, Marquetand P, Grohs P.  Solving the Elec-
+      tronic  Schr¨odinger  Equation  for  Multiple  Nuclear  Geometries  with  Weight-Sharing
+      Deep Neural Networks. Nature Computational Science. 2022 May;2(5):331-41.
+
+[26]Li X, Li Z, Chen J.  Ab Initio Calculation of Real Solids via Neural Network Ansatz.
+      Nature Communications. 2022 Dec;13(1):7895.
+
+[27]Yoshioka N, Mizukami W, Nori F. Solving Quasiparticle Band Spectra of Real Solids
+      Using Neural-Network Quantum States. Communications Physics. 2021 May;4(1):1-
+      8.
+
+[28]Wilson M, Moroni S, Holzmann M, Gao N, Wudarski F, Vegge T, et al. Neural Network
+      Ansatz for Periodic Wave Functions and the Homogeneous Electron Gas.  Physical
+      Review B. 2023 Jun;107(23):235139.
+
+[29]Cassella G, Sutterud H, Azadi S, Drummond ND, Pfau D, Spencer JS, et al. Discov-
+      ering Quantum Phase Transitions with Fermionic Neural Networks. Physical Review
+      Letters. 2023 Jan;130(3):036401.
+
+[30]Pescia  G,  Han  J,  Lovato  A,  Lu  J,  Carleo  G.    Neural-Network  Quantum  States
+
+
+
+                                                    26
+     for  Periodic  Systems  in  Continuous  Space.     Physical  Review  Research.  2022
+     May;4(2):023138.
+
+[31]Hermann J, Spencer J, Choo K, Mezzacapo A, Foulkes WMC, Pfau D, et al. Ab Initio
+     Quantum Chemistry with Neural-Network Wavefunctions.   Nature Reviews Chem-
+     istry. 2023 Oct;7(10):692-709.
+
+[32]Ewald PP.   Die Berechnung Optischer Und Elektrostatischer Gitterpotentiale.   An-
+     nalen der Physik. 1921;369(3):253-87.
+
+[33]Toukmaji AY, Board JA.   Ewald Summation Techniques in Perspective:  A Survey.
+     Computer Physics Communications. 1996 Jun;95(2-3):73-92.
+
+[34]Thijssen  JM.   Computational  Physics.   Cambridge:  Cambridge  University  Press;
+     1999.
+
+[35]Jastrow R. Many-Body Problem with Strong Forces. Phys Rev. 1955 Jun;98:1479-84.
+     Available from: https://link.aps.org/doi/10.1103/PhysRev.98.1479.
+
+[36]Kato T.   On the Eigenfunctions of Many-Particle Systems in Quantum Mechanics.
+     Communications on Pure and Applied Mathematics. 1957;10(2):151-77.
+
+[37]Kwon Y.  Effects of Three-Body and Backflow Correlations in the Two-Dimensional
+     Electron Gas. Physical Review B. 1993;48(16):12037-46.
+
+[38]Kwon  Y.   Effects  of  Backflow  Correlation  in  the  Three-Dimensional  Electron  Gas:
+     Quantum Monte Carlo Study. Physical Review B. 1998;58(11):6800-6.
+
+[39]L      ´opez R´ıos P, Ma A, Drummond ND, Towler MD, Needs RJ.  Inhomogeneous Back-
+     flow Transformations in Quantum Monte Carlo Calculations. Physical Review E. 2006
+     Dec;74(6):066701.
+
+[40]Bajdich M, Mitas L, Drobn      ´y G, Wagner LK, Schmidt KE. Pfaffian Pairing Wave Func-
+     tions in Electronic-Structure Quantum Monte Carlo Simulations.   Physical Review
+     Letters. 2006 Apr;96(13):130201.
+
+[41]Bajdich M, Mitas L, Wagner LK, Schmidt KE.  Pfaffian Pairing and Backflow Wave-
+     functions for Electronic Structure Quantum Monte Carlo Methods.  Physical Review
+     B. 2008 Mar;77(11):115112.
+
+
+
+                                                   27
+[42]Casula  M,  Sorella  S.   Geminal  Wave  Functions  with  Jastrow  Correlation:  A  First
+      Application to Atoms. The Journal of Chemical Physics. 2003 Oct;119(13):6500-11.
+
+[43]Raghav A, Maezono R, Hongo K, Sorella S, Nakano K.  Toward Chemical Accuracy
+      Using the Jastrow Correlated Antisymmetrized Geminal Power Ansatz.  Journal of
+      Chemical Theory and Computation. 2023 Apr;19(8):2222-9.
+
+[44]Gerard  L,  Scherbela  M,  Marquetand  P,  Grohs  P.   Gold-Standard  Solutions  to  the
+      Schr¨odinger Equation Using Deep Learning:  How Much Physics Do We Need?  In:
+      Koyejo S, Mohamed S, Agarwal A, Belgrave D, Cho K, Oh A, editors. Advances in
+      Neural Information Processing Systems. vol. 35. Curran Associates, Inc.;  2022. p.
+      10282-94.
+
+[45]Gao N, G      ¨unnemann S.  Ab-Initio Potential Energy Surfaces by Pairing GNNs with
+      Neural Wave Functions.  In: International Conference on Learning Representations.
+      arXiv; 2021. .
+
+[46]Lin J, Goldshlager G, Lin L. Explicitly antisymmetrized neural network layers for vari-
+      ational Monte Carlo simulation. Journal of Computational Physics. 2023;474:111765.
+
+[47]von  Glehn  I,  Spencer  JS,  Pfau  D.   A  Self-Attention  Ansatz  for  Ab-Initio  Quantum
+      Chemistry. In: The Eleventh International Conference on Learning Representations,
+      ICLR 2023, Kigali, Rwanda, May 1-5, 2023. OpenReview.net; 2023. .
+
+[48]Li R, Ye H, Jiang D, Wen X, Wang C, Li Z, et al.   A computational framework for
+      neural network-based variational Monte Carlo with Forward Laplacian.  Nature Ma-
+      chine  Intelligence.  2024  Feb;6(2):209-19.   Available  from:   https://doi.org/10.
+      1038/s42256-024-00794-x.
+
+[49]Amari Si. Natural Gradient Works Efficiently in Learning. Neural Computation. 1998
+      Feb;10(2):251-76.
+
+[50]Ly A, Marsman M, Verhagen J, Grasman RPPP, Wagenmakers EJ.   A Tutorial on
+      Fisher Information. Journal of Mathematical Psychology. 2017 Oct;80:40-55.
+
+[51]Facchi P, Kulkarni R, Man’ko VI, Marmo G, Sudarshan ECG, Ventriglia F.  Classical
+      and Quantum Fisher Information in the Geometrical Formulation of Quantum Me-
+      chanics. Physics Letters A. 2010 Nov;374(48):4801-3.
+
+
+
+                                                   28
+[52]Aniello P, Marmo G, Volkert GF.  Classical Tensors from Quantum States.  Interna-
+      tional Journal of Geometric Methods in Modern Physics. 2009 May;06(03):369-83.
+
+[53]Martens J, Grosse R.  Optimizing Neural Networks with Kronecker-factored Approx-
+      imate Curvature.  In: Proceedings of the 32nd International Conference on Machine
+      Learning. PMLR; 2015. p. 2408-17.
+
+[54]Nightingale  MP,  Melik-Alaverdian  V.    Optimization  of  Ground-  and  Excited-State
+      Wave  Functions  and  van  Der  Waals  Clusters.    Physical  Review  Letters.  2001
+      Jul;87(4):043401.
+
+[55]Toulouse J, Umrigar CJ.  Optimization of Quantum Monte Carlo Wave Functions by
+      Energy Minimization. The Journal of Chemical Physics. 2007 Feb;126(8):084102.
+
+[56]Umrigar CJ, Nightingale MP, Runge KJ. A Diffusion Monte Carlo Algorithm with Very
+      Small Time-step Errors. The Journal of Chemical Physics. 1993 Aug;99(4):2865-90.
+
+[57]L      ¨uchow A.  Quantum Monte Carlo Methods:  Quantum Monte Carlo Methods.  Wi-
+      ley Interdisciplinary Reviews: Computational Molecular Science. 2011 May;1(3):388-
+      402.
+
+[58]Ren W, Fu W, Wu X, Chen J.  Towards the Ground State of Molecules via Diffusion
+      Monte Carlo on Neural Networks. Nature Communications. 2023 Apr;14(1):1860.
+
+[59]Umari P, Willamson AJ, Galli G, Marzari N.   Dielectric Response of Periodic Sys-
+      tems  from  Quantum  Monte  Carlo  Calculations.    Physical  Review  Letters.  2005
+      Nov;95(20):207602.
+
+[60]Annaberdiyev A, Wang G, Melton CA, Bennett MC, Shulenburger L, Mitas L. A New
+      Generation of Effective Core Potentials from Correlated Calculations:  3d Transition
+      Metal Series. The Journal of Chemical Physics. 2018 Oct;149(13):134108.
+
+[61]Burkatzki  M,  Filippi  C,  Dolg  M.    Energy-Consistent  Pseudopotentials  for  Quan-
+      tum   Monte   Carlo   Calculations.       The   Journal   of   Chemical   Physics.   2007
+      Jun;126(23):234105.
+
+[62]Li X, Fan C, Ren W, Chen J. Fermionic Neural Network with Effective Core Potential.
+      Physical Review Research. 2022 Jan;4(1):013021.
+
+
+
+
+                                                    29
+[63]Drummond ND, Needs RJ, Sorouri A, Foulkes WMC. Finite-Size Errors in Continuum
+      Quantum Monte Carlo Calculations. Physical Review B. 2008 Sep;78(12):125106.
+
+[64]Lin C, Zong FH, Ceperley DM.  Twist-Averaged Boundary Conditions in Continuum
+      Quantum Monte Carlo Algorithms. Physical Review E. 2001 Jun;64(1):016702.
+
+[65]Monkhorst HJ, Pack JD.  Special Points for Brillouin-zone Integrations.  Physical Re-
+      view B. 1976 Jun;13(12):5188-92.
+
+[66]Baldereschi A.   Mean-Value Point in the Brillouin Zone.   Physical Review B. 1973
+      Jun;7(12):5212-5.
+
+[67]Rajagopal G, Needs RJ, Kenny S, Foulkes WMC, James A.  Quantum Monte Carlo
+      Calculations for Solids Using Special $k$ Points Methods.  Physical Review Letters.
+      1994 Oct;73(14):1959-62.
+
+[68]Dagrada  M,  Karakuzu  S,  Vildosola  VL,  Casula  M,  Sorella  S.     Exact  Special
+      Twist  Method  for  Quantum  Monte  Carlo  Simulations.    Physical  Review  B.  2016
+      Dec;94(24):245108.
+
+[69]Mihm TN, Sch      ¨afer T, Ramadugu SK, Weiler L, Gr¨uneis A, Shepherd JJ.  A shortcut
+      to the thermodynamic limit for quantum many-body calculations of metals.  Nature
+      Computational Science. 2021;1(12):801-8.
+
+[70]Chiesa  S,  Ceperley  DM,  Martin  RM,  Holzmann  M.    Finite-Size  Error  in  Many-
+      Body  Simulations  with  Long-Range  Interactions.    Physical  Review  Letters.  2006
+      Aug;97(7):076404.
+
+[71]Motta M, Ceperley DM, Chan GKL, Gomez JA, Gull E, Guo S, et al.  Towards the
+      Solution of the Many-Electron Problem in Real Materials:  Equation of State of the
+      Hydrogen Chain with State-of-the-Art Many-Body Methods. Physical Review X. 2017
+      Sep;7(3):031059.
+
+[72]Dappe YJ, Oszwaldowski R, Pou P, Ortega J, P      ´erez R, Flores F. Local-Orbital Occu-
+      pancy Formulation of Density Functional Theory: Application to Si, C, and Graphene.
+      Physical Review B. 2006 Jun;73(23):235124.
+
+[73]Birch  F.   Finite  Elastic  Strain  of  Cubic  Crystals.   Phys  Rev.  1947  Jun;71:809-24.
+      Available from: https://link.aps.org/doi/10.1103/PhysRev.71.809.
+
+
+                                                    30
+[74]Nolan SJ, Gillan MJ, Alf      `e D, Allan NL, Manby FR.  Calculation of Properties of Crys-
+      talline Lithium Hydride Using Correlated Wave Function Theory.  Physical Review B.
+      2009 Oct;80(16):165109.
+
+[75]Casula M, Filippi C, Sorella S.  Diffusion Monte Carlo Method with Lattice Regular-
+      ization. Physical Review Letters. 2005 Sep;95(10):100201.
+
+[76]Motta M, Zhang S.  Ab Initio Computations of Molecular Systems by the Auxiliary-
+      Field  Quantum  Monte  Carlo  Method.   WIREs  Computational  Molecular  Science.
+      2018;8(5):e1364.
+
+[77]Fu W, Ren W, Chen J. Variance Extrapolation Method for Neural-Network Variational
+      Monte Carlo. Machine Learning: Science and Technology. 2024 Jan;5(1):015016.
+
+[78]King-Smith RD, Vanderbilt D.  Theory of Polarization of Crystalline Solids.  Physical
+      Review B. 1993 Jan;47(3):1651-4.
+
+[79]Resta R.  Macroscopic Polarization in Crystalline Dielectrics: The Geometric Phase
+      Approach. Reviews of Modern Physics. 1994;66(3):899-915.
+
+[80]Resta R, Vanderbilt D.   Theory of Polarization:  A Modern Approach.   In:  Physics
+      of Ferroelectrics. vol. 105. Berlin, Heidelberg:  Springer Berlin Heidelberg; 2007. p.
+      31-68.
+
+[81]Kirtman  B,  Lacivita  V,  Dovesi  R,  Reis  H.     Electric  Field  Polarization  in  Con-
+      ventional  Density  Functional  Theory:   From  Quasilinear  to  Two-Dimensional  and
+      Three-Dimensional  Extended  Systems.    The  Journal  of  Chemical  Physics.  2011
+      Oct;135(15):154101.
+
+[82]Umari P, Marzari N.  Linear and Nonlinear Susceptibilities from Diffusion Quantum
+      Monte Carlo:  Application to Periodic Hydrogen Chains.   The Journal of Chemical
+      Physics. 2009 Sep;131(9):094104.
+
+[83]Souza  I,       ´I˜niguez  J,  Vanderbilt  D.   First-Principles  Approach  to  Insulators  in  Finite
+      Electric Fields. Physical Review Letters. 2002 Aug;89(11):117602.
+
+[84]Li X, Qian Y, Chen J. Electric Polarization from a Many-Body Neural Network Ansatz.
+      Physical Review Letters. 2024 Apr;132(17):176401.
+
+
+
+
+                                                     31
+[85]Barrera  GD,  Colognesi  D,  Mitchell  PCH,  Ramirez-Cuesta  AJ.    LDA  or  GGA?  A
+      Combined Experimental Inelastic Neutron Scattering and Ab Initio Lattice Dynam-
+      ics Study of Alkali Metal Hydrides. Chemical Physics. 2005 Oct;317(2):119-29.
+
+[86]Staritzky Eugene, Walker DI. Crystallographic Data. 124. Lithium Hydride, LiH; 125.
+      Lithium Deuteride, LiD. Analytical Chemistry. 1956 Jun;28(6):1055-5.
+
+[87]Ghandehari K, Luo H, Ruoff AL, Trail SS, DiSalvo FJ.  Band Gap and Index of Re-
+      fraction of CsH to 251 GPa. Solid State Communications. 1995;95(6):385-8.
+
+[88]Batsanov SS, Ruchkin ED, Poroshina IA. Refractive Indices of Solids. SpringerBriefs
+      in Applied Sciences and Technology. Singapore: Springer Singapore; 2016.
+
+[89]Hammond BL, Lester WA, Reynolds PJ. Monte Carlo Methods in       Ab Initio Quantum
+      Chemistry. vol. 1 of World Scientific Lecture and Course Notes in Chemistry. WORLD
+      SCIENTIFIC; 1994.
+
+[90]Chiesa  S,  Ceperley  DM,  Zhang  S.     Accurate,   Efficient,   and  Simple  Forces
+      Computed  with  Quantum  Monte  Carlo  Methods.    Physical  Review  Letters.  2005
+      Jan;94(3):036404.
+
+[91]Badinski A, Haynes PD, Trail JR, Needs RJ.  Methods for Calculating Forces within
+      Quantum Monte Carlo Simulations.   Journal of Physics:  Condensed Matter. 2010
+      Feb;22(7):074202.
+
+[92]Qian  Y,  Fu  W,  Ren  W,  Chen  J.    Interatomic  Force  from  Neural  Network  Based
+      Variational  Quantum  Monte  Carlo.      The  Journal  of  Chemical  Physics.  2022
+      Oct;157(16):164104.
+
+[93]Qian Y, Li X, Chen J. Force and Stress Calculation with Neural Network Wavefunction
+      for Solids. Faraday Discussions. 2024 Apr.
+
+[94]Umrigar  CJ.   Two  Aspects  of  Quantum  Monte  Carlo:   Determination  of  Accurate
+      Wavefunctions and Determination of Potential Energy Surfaces of Molecules.   In-
+      ternational Journal of Quantum Chemistry. 1989;36(S23):217-30.
+
+[95]Nielsen OH, Martin RM. Quantum-Mechanical Theory of Stress and Force. Physical
+      Review B. 1985 Sep;32(6):3780-91.
+
+
+
+
+                                                    32
+ [96]Martin  RM.   Electronic  Structure:  Basic  Theory  and  Practical  Methods.   2nd  ed.
+       Cambridge University Press; 2020.
+
+ [97]Lou  WT,  Sutterud  H,  Cassella  G,  Foulkes  WMC,  Knolle  J,  Pfau  D,  et  al.   Neural
+       Wave Functions for Superfluids.  Phys Rev X. 2024 May;14:021030.  Available from:
+       https://link.aps.org/doi/10.1103/PhysRevX.14.021030.
+
+ [98]Kim J, Pescia G, Fore B, Nys J, Carleo G, Gandolfi S, et al.  Neural-network quan-
+       tum states for ultra-cold Fermi gases. Communications Physics. 2024 May;7(1):148.
+       Available from: https://doi.org/10.1038/s42005-024-01613-w.
+
+ [99]Pescia   G,   Nys   J,   Kim   J,   Lovato   A,   Carleo   G.   Message-Passing   Neu-
+       ral  Quantum  States  for  the  Homogeneous  Electron  Gas.  American  Physical
+       Society;    2023.      Available   from:     https://journals.aps.org/prb/accepted/
+       74075Y28S541258187421f85c8b6f701fa59efc39.
+
+[100]Xie H, Li ZH, Wang H, Zhang L, Wang L. Deep Variational Free Energy Approach to
+       Dense Hydrogen. Physical Review Letters. 2023 Sep;131(12):126501.
+
+[101]Bachelet GB, Ceperley DM, Chiocchetti MGB. Novel Pseudo-Hamiltonian for Quan-
+       tum Monte Carlo Simulations. Physical Review Letters. 1989 May;62(18):2088-91.
+
+[102]Foulkes  WMC,  Schluter  M.    Pseudopotentials  with  Position-Dependent  Electron
+       Masses. Physical Review B. 1990 Dec;42(18):11505-29.
+
+[103]Neklyudov K, Nys J, Thiede L, Alvarez JFC, Liu Q, Welling M, et al.  Wasserstein
+       Quantum  Monte  Carlo:   A  Novel  Approach  for  Solving  the  Quantum  Many-Body
+       Schr¨odinger Equation.   In:  Thirty-Seventh Conference on Neural Information Pro-
+       cessing Systems; 2023. .
+
+[104]Gao N, G        ¨unnemann S.  Sampling-Free Inference for Ab-Initio Potential Energy Sur-
+       face Networks.  In: The Eleventh International Conference on Learning Representa-
+       tions; 2022. .
+
+[105]Gao N, G        ¨unnemann S.  Generalizing Neural Wave Functions.  In:  Krause A, Brun-
+       skill E, Cho K, Engelhardt B, Sabato S, Scarlett J, editors. Proceedings of the 40th
+       International Conference on Machine Learning. vol. 202 of Proceedings of Machine
+       Learning Research. PMLR; 2023-07-23/2023-07-29. p. 10708-26.
+
+
+
+                                                     33
+[106]Scherbela M, Gerard L, Grohs P. Variational Monte Carlo on a Budget – Fine-tuning
+       Pre-Trained Neural Wavefunctions. In: NeurIPS 2023; 2023. .
+
+[107]Scherbela M, Gerard L, Grohs P.  Towards a Transferable Fermionic Neural Wave-
+       function for Molecules. Nature Communications. 2024 Jan;15(1):120.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                    34

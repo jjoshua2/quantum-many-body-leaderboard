@@ -1,0 +1,760 @@
+Hydrodynamic Backflow for Easing the Fermion Sign in Finite-Temperature Electron
+                                                     Path Integral Simulations
+
+                                                               Ingvars  Vitenburgs
+                                           Department  of  Chemistry,  Imperial  College  London,
+                                           South  Kensington  Campus,  London,  SW7  2AZ,  UK.
+
+                                                              Jarvist  Moore  Frost∗
+                                           Department  of  Chemistry,  Imperial  College  London,
+                                        South  Kensington  Campus,  London,  SW7  2AZ,  UK.  and
+                                             Department  of  Physics,  Imperial  College  London,
+                                           South  Kensington  Campus,  London,  SW7  2AZ,  UK.
+                                                              (Dated:  July 24, 2026)
+                   Some notable technology systems,  such as high-temperature superconductors and materials for
+                controlled  nuclear  fusion,  require  an  accurate  description  of  finite-temperature  quantum  matter.
+                Stochastic  path  integral  methods  are  finite-temperature  and  numerically  exact,  but  scale  poorly
+                with  system  size due  the  notorious Fermion sign  problem.   To  somewhat  mitigate  this,  we  use  a
+                hydrodynamical backflow coordinate transformation.  Our first approach was a continuous normal-
+                izing flow machine learning optimisation.  We found this to roughly halve the statistical uncertainty
+                at  medium  sign  severity.   Numerical  issues  challenged  training  effectively.   Thus,  a  semi-analytic
+                analogue  was  developed  to  estimate  the  optimal  parameters.   We  do  this  by  using  a  derived  ex-
+                pression dependent on a Bosonic observable.  Hence, the calculation of these values does not have
+                a sign problem.  The resulting backflow transformations reduce the problem by multiple orders of
+                magnitude in the specific case of a harmonically trapped, two-dimensional, electron gas at finite-
+                temperature.  The total energy of the system agrees with previous, backflow untransformed, studies
+                and we calculate energies for up to 32 electrons.  The limiting factor is found to be, primarily, the
+                O(N      3) calculation of the Jacobian, stemming from the coordinate transformation of the backflow.
+                A more thorough implementation may further improve this scaling.  Even without this, a route for
+                simulating electron systems at currently unreachable regimes is obtained.
+
+
+                     I.    INTRODUCTION                                           Here  we  apply  the  most  simple  (hydrodynamical)
+                                                                               backflow   coordinate   transformation[11]   to   a   finite-
+  Accurate numerical solution of the Schr¨odinger equa-                        temperature  path  integral  molecular  dynamics  simula-
+tion is at the centrepiece of modern development of ma-                        tion of electrons.
+terials  and  molecules.    All  exact  methods  fundamen-
+tally scale exponentially in the number of electrons.  In                                      ˜r(r) =r+       ∑   A      r−r     i(|r−r      i|)3 .              (1)
+stochastic methods based upon Monte Carlo integration,
+this scaling appears as the Fermion sign problem, where                                                      ri̸=r   1 +        l
+taking the arithmetic mean of an increasingly oscillatory                      We move from the particle positionrto a quasi-position
+integrand leads to an exploding variance.                                      ˜rbased on a collective transformation with a strengthA,
+  Stochastic    path    integral    methods    are    finite-                  a backflow decay length ofland all of the other particle
+temperature  and  numerically  exact,  but  scale  poorly[1]                   coordinate{r                 i}values.  Though this backflow has a sim-
+with system size due to the Fermion sign problem.  Some                        ple closed-form, it has been shown to reduce the errors in
+notable  technical  systems,  such  as  room-temperature                       zero temperature electron gas simulations[12].  We came
+superconductors[2]   and   materials   for   controlled   nu-                  across  this  form,  and  the  understanding  that  it  could
+clear  fusion[3],  require  such  an  accurate  description  of                be implemented as a simple modification of independent
+finite-temperature quantum matter.                                             position to a dependent quasi-position, in the context of
+  In  recent  decades,  stochastic  path  integral  methods                    its use in describing asymptotic behaviour of the Fermi
+for  Fermionic  matter  have  been  relatively  neglected.                     liquid when modelling non-interacting Fermions[13].
+Recent algorithmic improvements for Bosonic matter[4]                             Modifying the open-source path integral molecular dy-
+and extrapolation from Bosonic to Fermionic matter via                         namics  (PIMD)  code  of  Xiong  and  Xiong[5]  to  include
+a  fictitious  non-integer  sign[3, 5]  have  rekindled  inter-                this  backflow  wavefunction  as  a  direct  quasi-position
+est.   Simultaneously,  machine-learning  approaches  have                     transformation in the path integrals, we then developed
+been  developed  which  offer  a  more  sophisticated  trial                   methods to optimise the backflow wavefunction parame-
+wavefunction[6–10].                                                            ters.
+
+                                                                                  Chronologically, our first approach was based on a neu-
+                                                                               ral  ordinary  differential  equation  representation  of  the
+∗ jarvist.frost@imperial.ac.uk
+                                                                               transform[14], but we found our training implementation
+                                                                                                                                                          2
+
+fragile and numerically unstable.  Our second, analogous,                       the expression of an observable average, defined by
+approach directly optimises the backflow parameters us-                                             ∫ ∏
+ing a gradient from a linear expansion (a mismatch term)                                  ⟨O⟩=       ∫ ∏i dr  i O|J[{       ˜r(r    i)}]|e     −S[{      ˜r(r   i)}]
+which we can write down in closed form.  Our approach                                                      i dr  i |J[{    ˜r(r    i)}]|e     −S[{      ˜r(r   i)}]     .      (2)
+is somewhat similar to previous work[15,16], in that we                         HereS[{          ˜r(r    i)}]  is  the  action,  used  in  the  Monte  Carlo
+semi-analytically describe the sign error.  Our key contri-                     sampling,J[{                  ˜r(r    i)}] is the Jacobian and the integrand is
+bution is that we use a simple approximate form of the                          permuted  over  the  relevant  quantum  statistics.   Hence,
+gradientto  optimise  the  backflow  parameters;  the  ap-                      it is possible for a−1→e             ln(−1)       coefficient to appear in
+proximation does not enter the final energy expression.                         front  of  the  exponent  in  the  case  of  Fermion  statistics,
+We compare this approach to standard gradient-free vari-                        with the ln(−1) causing the action then to be complex.
+ational optimisation, and show that for our test systems                        We can extract this imaginary phase term by using the
+the results converge to the same basin.                                         identitye  a+ib      =e   ib|e a+ib   | and  infusing  it  into  the  ob-
+   We demonstrate the method on a two-dimensional elec-                         servables  via⟨O⟩ → ⟨Oe            ib⟩.   Note  that  this  causes  an
+tron  gas  in  a  harmonic  trap  at  finite-temperature  with                  additional  measurement  of⟨e     ib⟩from  the  denominator
+reference data provided by Dornheim[17]. Overall we find                        to  be  calculated  as  well.   Since  the  Jacobian  modulus
+that  a  simple  optimised  hydrodynamic  backflow  wave-                       |J[{    ˜r(r    i)}]|in Eq.2denominator is positive definite and
+function offers a significant improvement in the average                        fairly smooth, we choose to minimise the phase fluctua-
+sign at finite temperature.                                                     tions only, and so define the average-sign as
+                                                                                                            ∫  ∏
+                                                                                                    ⟨σ⟩=            dr  i e−S[{      ˜r(r   i)}]   .                 (3)
+                                                                                                                 i
+  II.    HYDRODYNAMIC BACKFLOW IN PATH                                          This phase view of the sign-problem is used in the twist-
+       INTEGRAL MOLECULAR DYNAMICS
+                                                                                averaged  boundary  conditions  approach[19].   If  there  is
+   The  computational  cost  of  sampling  the  Fermionic                       no sign problem, the average sign⟨σ⟩approaches unity.
+wavefunction  has  exponential  scaling  due  to  the  alter-                   Our aim is to maximise the average sign without biasing
+nating  sign  in  the  estimator[1],  a  fundamental  prop-                     the  simulation,  to  have  the  best  signal-to-noise  in  the
+erty   of   Fermion   exchange,ψ(. . . , r                  1, . . . , r2, . . .)    =Monte Carlo estimators.
+−ψ(. . . , r        2, . . . , r1, . . .).    For  Bosonic  systems  the  sign     Previous work[20–22] shows that that there indeed ex-
+does  not  change  under  exchange,  and  therefore  Monte                      ists  an  optimal  maximum  phase,  found  along  the  best
+Carlo  estimators  converge  well.   Recently,  an  approach                    contour  for  complex-integration.   However,  finding  this
+has been developed based on a fictitious partial sign[3,5]                      integration contour is challenging, and so far the imple-
+which extrapolate the behaviour from Boson, to sign-free                        mentations  have  been  limited  to  quantum  field  theory
+Boltzmann, and into the Fermion regime. However, these                          and lattice models.
+
+are interpolation based approaches: efforts to directly re-
+duce the Fermionic sign enables one to collect more unbi-                                          A.    Computational details
+ased data-points from further into the Fermionic region.
+   Our  work  was  originally  motivated  by  the  observa-                        We adapt the open-source implementation[5] of path
+tion that the sign problem grows as a function of inverse                       integral  molecular  dynamics[23]  by  Xiong  and  Xiong
+temperature (also particle number; interaction strength),                       to implement the hydrodynamical backflow sampling in
+and that the complexity of the nodal surface[13] grows as                       Eq.1.    We  also  use  this  code  to  generate  backflow-
+a function of the backflow strength.  Rather than directly                      untransformed  learning  data{(r            i, σi, Ti)},  in  order  to
+try  and  learn  the  ground-state  wavefunction,  we  posit                    find  a  backflow  transformation  to  maximise  the  aver-
+that it is more tractable to learn the development of nodal                     age  phase⟨σ⟩,  as  defined  in  Eq.3.   Custom  software
+complexity  along  the  progression  from  non-interacting                      was written in PyTorch[24] to process data and optimise
+to  fully-interacting  system.   Thefractalnature  of  the                      the parameters.  The codes used to produce the results
+wavefunction[13,18] suggests that there may be a simple                         reported  in  this  paper  are  available  on  GitHub[25]  as
+equation  of  motion  which  generates  the  nodal  surface,                    Frost-group/CNF-Sign-Problem.
+the  parameters  of  which  could  potentially  be  inferred                       We  consider  the  well-studied  two  dimensional  har-
+from  simulations  in  a  relative  benign  region  of  param-                  monic trap with Coulomb interaction.  The Hamiltonian
+eter space.                                                                     for this system is
+   We therefore set out to gradually learn a general co-                                             ∑              ∑                      γ
+ordinate transformation ˜r(r) corresponding to the least                                 H=−      12      ∇2i + 12       r2i + ∑     |r i −r   j|α .     (4)
+noisy average phase⟨σ⟩value.  These type of adjustment                                                 i              i         i<j
+coefficients are required for calculating any Fermionic ob-                     Here the energy scale is the oscillator energyℏω, which
+servable by the process of reweighting due to the presence                                                                                          √
+of complex numbers.  More specifically, it can be seen in                       effectively describes the width of the trap, and a                       ℏ
+                                                                                                                                                       mω
+                                                                                                                                                                 3
+
+TABLE I.   Comparison of the average sign⟨σ⟩we calculate                               The  formalism  was  designed  to  describe  change  in
+with the PIMD codes of Xiong and Xiong[5] for 2D trapped                            probability distributions, which Lawrence and co-workers
+electrons,  described  by  Eq.4,  compared  to  those  reported                     have  shown  makes  them  apply  well  to  quantum  many-
+from  PIMC  by  Dornheim[17].   The  two  codes  agree  within                      body wavefunctions[29].  In our case, the evolution of the
+the statistical errors of our sampling.                                             probability distribution can be shown to yield
+                                                                                                  dlog(p[r(σ, T)])                       (dfn    )
+       Parameters     ⟨σ⟩           ⟨σ⟩Dornheim[17]                                                                                   Tr            .          (6)
+N= 3, T= 1.0, α= 1           0.47(1)                 0.4746(2)                                             dσ            =−  ∑n              dr
+N= 4, T= 1.0, α= 1           0.24(1)                 0.2453(1)                      This can be used in acostfunction, after integrating over
+N= 5, T= 1.0, α= 1           0.11(1)                 0.1085(1)                      σ,  to  perform  maximum  likelihood  estimation  between
+N= 6, T= 1.0, α= 1           0.04(1)                0.04184(8)                      the model in Eq.5and the data{r                   i(σ, T)}with respect
+N= 6, T= 0.3, α= 1           0.65(1)                 0.6580(2)                      to parameters of the{f        n}representation function set.
+N= 6, T= 0.5, α= 1           0.36(1)                 0.3616(2)                         Previous  continuous  normalizing  flow  approaches  for
+N= 6, T= 0.8, α= 1           0.11(1)                 0.1079(1)                      solving quantum many-body systems, struggle to choose
+N= 6, T= 1.0, α= 1           0.04(1)                0.04184(8)                      an  appropriatef                      n  in  Eq.5that  does  not  constrain
+N= 6, T= 1.0, α= 3           0.51(1)                 0.5070(1)                      the number of nodes (spatial manifolds where the wave-
+                                                                                    function changes sign).  This is the problem that quan-
+                                                                                    tum  mechanical  wavefunctions  can  only  be  considered
+length scale.  For the Coulomb interaction,α= 1.  Even                              quasi-probabilities.   Hydrodynamic  backflow  wavefunc-
+at medium couplingγand temperatureTthe sign prob-                                   tions were introduced by Feynman[11] for dense Fermion
+lem is quite significant[26].  We use the same settings as                          systems, and are now understood as being useful for more
+reported  in  the  original  paper  for  the  codes[5]:  a  total                   general  nodal  properties  of  Fermion  systems[30].   They
+of  5·10    6  steps  ofh=  0.0025  time  increment,  simulat-                      have been demonstrated to house a rich,  fractal,  nodal
+ing four particles atT= 1.0 temperature, described by                               structure,  with  the  number  of  nodes  changing  continu-
+the  Hamiltonian  in  Eq.4withγ=  0.5  coupling.   At                               ously as a function of backflow strength.  These backflow
+N= 4 particles this requires roughly 6 minutes of single-                           forms  have  also  been  shown[12]  to  stabilise  variational
+core compute time, increasing polynomially to 30 minutes                            and diffusion quantum Monte Carlo studies on electron
+with double the particles and 12 minutes—linearly—with                              gases.
+half the temperature.  To cross-check the equivalence of                               To  derive  the  required  expressions  for  this  optimi-
+PIMD and path integral Monte Carlo (PIMC) approach,                                 sation,   we  start  from  the  approach  of  Kruger  and
+a comparison is given in Tab.Iwhich displays numeri-                                Zaanen[13].  In a periodic box the non-interacting eigen-
+cally exact correspondence.                                                         states are plane waves,ϕ(k         n)∼e     ik n·r .  These correspond
+                                                                                    to  a  point{r    i}distribution  in  coordinate  space,  after
+                                                                                    converting  via  Fourier  transform.   This  is  required  for
+                                                                                    application to PIMD methods, which are defined in real
+  B.    Parameters by a neural network optimisation                                 space.  As an example in one dimension,r, and ignoring
+                                                                                    normalisation factors, this can be shown via
+   Machine  learning  techniques  have  been  applied  with                                   ϕ(r) =F         d[e iknr]
+some  success[27, 28]  to  directly  represent  the  (high-                                              ∞∑
+dimensional, ground-state) wavefunction as a neural net-
+work,  optimised  variationally,  and  thereby  significantly                                        ∝       ei 2πjL  re−i    2πjL  r0  L≫r        0= δ(r       0 −r).            (7)
+improve  the  accuracy  of  variational  Monte  Carlo  cal-                                             j=1
+culations  for  small  molecules  and  simple  periodic  ma-                        Here we have removed the periodic constraint by apply-
+terials.   Recently[6–9]  the  continuous  normalizing  flow                        ingL≫r              0, since it is not present, for example, in the
+method[14] has been shown to be able to solve a few sim-                            quantum dot system above.
+ple quantum many-body systems in their ground states                                   These points are then shifted by a collective coordinate
+as well.                                                                            transformation via{f        n}from Eq.5and Eq.1yielding
+   This approach has the advantage of inferring the so-                                                      ∫  σ
+lution, via fitting a neural-network differential equation,                              ˜r(r) =r+       ∑        fn(r(σ, T))dσ
+thus being easier to analyse analytically, rather than re-                                               n     σ0
+sulting  from  a  black-box  neural  network.   In  this  case,                                                       r−r     i     ∫  σ                       (8)
+the  dynamic  of  a  single  pointr(σ, T)  of  some  distribu-                                 =r+     ∑              (|r−r      i|)3    an(σ, T)dσ.
+tionp[r(σ, T)], with respect to the sign valueσ, can be                                                 n,r   i̸=r1 +                 σ0
+expressed via a representation function set{f       n}with                                                               ln(T)
+
+                    dr(σ, T)                                                        Hereσ         0  is the average phase corresponding to distribu-
+                                         fn(r(σ, T)).                 (5)           tion data{r          i(σ  0, T)}when no coordinate transformation
+                        dσ      = ∑n                                                has  been  applied—˜r(r)  =rand        ∫ σσ0 an(σ, T)dσ=  0.
+                                                                                                                                                                 4
+
+                                                                                       The  details  of  this  process  is  given  in  AppendixA
+                                                                                    and  the  main  result  depicted  in  Fig.1—the  learned
+                                                                                    optimal  sign  backflow  strength  and  length  scale  val-
+                                                                                    ues{A=−15.83, l =  0.05374}of  a  single  backflow
+                                                                                    match quite closely the global maximum located by grid-
+                                                                                    search  at{A=−16.7, l =  0.055}.   A  sign  increase  of
+                                                                                    ⟨σ⟩= 0.2(1)→0.5(1) is found as well, with the energy
+                                                                                    being  left  unchanged.   Hence,  we  have  shown  that,  in
+                                                                                    principal,  the  sign  problem  can  be  improved  by  imple-
+                                                                                    menting a hydrodynamical backflow transformation.
+                                                                                       Interestingly, applying multiple backflows (i.e.n >1
+                                                                                    in Eq.8summation) did not seem to improve this value
+                                                                                    further.
+                                                                                       Unfortunately, this process, in terms of large-scale ap-
+                                                                                    plication, was found to be unstable in training (see Ap-
+                                                                                    pendixAfor further details), and inefficient—batches of
+                                                                                    converged molecular dynamics coordinate samples were
+FIG. 1.     Interpolated 8 by 8 uniform grid sampling of the                        required  for  learning.   Hence,  based  on  our  experience,
+average  sign⟨σ⟩with  respect  to  the  lengthl and  strength                       we therefore turned to developing a semi-analytic opti-
+Ascales  of  a  single  applied  backflow  in  Eq.1.    This  is                    misation approach.
+displayed  as  a  red  contour,  whilst  the  blue  dot  denotes  the
+global  maxima  of  a  sign  value  of  0.5(1),  obtained  by  the
+machine  learning  approach  at{A=−15.83, l =  0.05374}                                   C.    Semi-analytical optimisation of backflow
+described in  AppendixA. In comparison,  by this  grid  sam-                                                       transforms
+pling, a value of 0.4(1) is obtained very close to this point at
+{A=−16.7, l= 0.055}.  Here the two-dimensional trapped                                 Our  aim  here  was  to  find  an  approximate  gradient
+electron Hamiltonian in Eq.4was simulated with backflow-                            to power standard gradient descent optimisation of the
+modified path integral molecular dynamics codes of Xiong and
+Xiong[5].  TemperatureT= 1.0, electron coupling parameter                           the  backflow  parameters.   This  is,  effectively,  a  semi-
+γ= 0.5 andN= 4 particle parametrisation was used.                                   analytic  analogue  to  the  machine-learning  optimisation
+                                                                                    undertaken in the previous section.
+                                                                                       To explain our derivation, we start with a two-particle
+It  can  also  be  seen  that  it  is  more  useful  to  represent                  Fermion  system  in  one  dimension.   The  wavefunction,
+the integral ∫ σσ0 an(σ, T)dσ=A              n(σ, T) as a neural net-               with  an  applied  backflow  and  centred  at  the  origin,  is
+work rather than thea      n(σ, T) function itself.  Hence, the                     defined as             ⏐⏐⏐⏐⏐                                    ⏐⏐⏐⏐⏐ ,
+backflow strengths{A                   n(σ, T)}and length scales{l                     n(T)}                eik1(x  1+η[−x           21])  eik1(x  2+η[x       21])
+are now neural networks describing the continuous nor-                                    ψ(x     1, x2) =  eik2(x  1+η[−x           21])  eik2(x  2+η[x       21])
+malizing  flow  in  Eq.5.   Their  architecture  is  detailed
+in  AppendixA,  they  are  learned  by  back-propagating                                                  η[x    21] =A        x21    ,                      (10)
+over individual samples and characterize the nodal sur-                                                                  1 + |x 21|3l3
+face structure of the Fermionic system.  Furthermore, the                                                     x21 =x    2 −x    1.
+summation  is  over  all  of  the  other  particle  coordinate
+points{r     i(σ  0, T)}at  the  same  imaginary  time  step—                       HereAandl are  the  strengths  and  lengths  of  a  single
+bead number, in stochastic path integral terminology—of                             backflow  transformation,  as  discussed  previously.   The
+the untransformed distribution.                                                     discretised  momentumk        i  =   2πn  iL    withn         1  <  n2  and
+   While there are[31] more sophisticated forms of back-                            n1, n2 ∈Zrepresents  a  periodic  box  with  the  unit  cell
+flow transformations, their use would make the analysis                             atx∈[−           L2 , L2 ].  As our work in Sec.II Byielded a very
+too complex, whilst perhaps not being more expressive.                              smalll length,  we  take  a  linear  (short-range)  approxi-
+In combination with Eq.6we now have a cost function                                 mation with respect to the expansion coefficient,l   3 ≪1.
+∑                                                                                                                                              )3 ≈ ( x1−x    2)3
+   i log(p[r     i(σ, T)])  for  performing  maximum  likelihood                    This results in an adjustment of 1+( x1−x    2l                        l
+estimation on{r       i(σ, T)}data where                                            to the wavefunction, producing alinearcorrection of the
+                                      ∫  σ ∑         (dfn    )                      wavefunction,ψ(x                         1, x2) =ψ    0(x  1, x2) +ψ    1(x  1, x2), where
+         log(p([r(σ, T)])) =−                    Tr              dσ.     (9)        ψ0(x  1, x2) is the unperturbed—null,l→0,  backflow—
+                                        σ0   n           dr                         case.   This,  specifically  first-order  case,  corresponds  to
+                                                                                    the form used by Feynman[11] to describe correlations in
+Here the prior probability distribution of the simulation                           He4  and  since  been  analytically  studied[13]  to  produce
+data log(p([r(σ           0, T)])) has been neglected, as it is a nor-              up to two-particle interactions.
+malisation constant and does not affect the optimisation                               The  corresponding  energy  is  from  solving  the  deter-
+process.                                                                            minant and then integrating the kinetic energy operator
+                                                                                                                                                                5
+
+
+1
+2∂2x1 +  12∂2x2  in coordinate space,
+
+    E0 +E    1 =12k21 + 12k22+
+
+                    iAl3(3−2γ         E)L2         (k  1 −k    2)2(k  1 +k    2).     (11)
+                    |                    {z                      }
+                                  Exchange term
+Hereγ         E is the Euler–Mascheroni constant (≈0.5772) and
+the conventionk        2 > k1 was used to simplify the algebra.
+   Note  that  there  is  also  adivergentenergy  contribu-
+tion,  proportional  to  limδ→0    [log(δ(k      2 −k    1)),  which  has
+been  omitted.    Our  expression  was  obtained  by  mak-
+ing  the  integral,  required  for  deriving  Eq.11,  finite
+via  introducing  ax  2  =x    1 +δshift  of  the  integration
+variables.   Most  likely  the  divergence  is  caused  by  the
+presence  of  ax  1 −x    2  →0  first-order  approximation
+l−3  [l 3 + (x  1 −x    2)3]≈l    −3  [(x   1 −x    2)3]  which  effectively       FIG.  2.     Background  is  the  average  sign,  for  given  length
+removes a cut-offl             3 for the backflow transformation.  We              l and  strengthAof  a  single  applied  backflow.   The  quan-
+expect this to be compensated for by higher order terms,                           tity  log|δAl        3| =|⟨      ˜Al3⟩ −Al    3| is  plotted  as  a  red  contour.
+but, due to the complexity of these calculations, we could                         The  green  solid,  dashed  and  dotted  curves  are  plotted  us-
+not verify this even at second order. We really would need                         ing Eq.16and Eq.13gradients from{A=−10, l= 0.1},
+theAl      6 term in Eq.11in closed form.                                          {A=−20, l= 0.08}and the origin, respectively.  The near-
+   Because  we  have  disregarded  this  ultraviolet  diver-                       intersection of the green lines is close to the blue dot, which
+gence, our linear expansion is no longer a rigorous phys-                          is the{A=−15.83, l= 0.05374}machine learning optimised
+ical energy.  Instead, we only use it as an empirical gra-                         parameterization  described  in  AppendixA.  This  in  turn  is
+dient to optimise the backflow parametersAandl, to a                               close to the basin around{A=−17, l= 0.05}of the red con-
+region of minimal Fermion sign.                                                    tour, which is the global optimum.  Here the two-dimensional
+   The exchange term flips sign in the Boson case, there-                          trapped  electron  Hamiltonian  in  Eq.4was  simulated  with
+fore thedeterminantin Eq.10would be replaced by a                                  backflow-modified path integral molecular dynamics codes of
+                                                                                   Xiong and Xiong[5].  TemperatureT= 1.0 and electron cou-
+permutant.                                                                         pling parameterγ= 0.5 parametrisation was used.
+   The sign can be defined[5] as the exponentiated imag-
+inary difference between the BosonE           b  and FermionE             f
+energies.  After a Fourier transform to coordinate space,                              It  is  worth  noting  that  the  final  expression  ends  up
+similar to the procedure in Eq.7and derived in Appendix                            being  independent  of  the  hard-confinement  lengthL,
+B,  extension  to  the  many-particle  and  two-dimensional                        which  is  physically  sensible  for  non-periodic  and  non-
+case, our final, first-order, sign expression is                                   confined systems.  To calculate any higher order—more
+                                     (                                             long-range—energy corrections, perturbation theory can
+        σ=e      iβ(E     b−E   f ) = cosAl3β(3−2γ            E)                   be used by expanding with respect to the expansion co-
+                                                2π  2       ×                      efficientl  3.  More specifically, the effects of the backflow
+            [                                                ])                    can be interpreted as a perturbationδH, without needing
+    ×∑        2|r   j|3 + 2|r   i|3 +|r    j −r   i|2|r j +r   i|+
+                               |r j|4|r i|4                                        the expression in closed form.  Even if possible, such an
+       i<j                                                                         algebraic  manipulation  would  most  probably  not  yield
+                           (                                            (12)       a  useful  form  for  physical  understanding  of  the  under-
+                   +isin      Al3β(3−2γ            E)                              lying  processes.   Therefore  we  use  some  ideas  from  the
+                                     2π  2       ×                                 recursive approach[33].  In this case a low order approxi-
+             [                                               ])                    mation, such as the one derived in Eq.12above, can be
+     ×∑        2|r   j|3 + 2|r   i|3 +|r    j −r   i|2|r j +r   i|.
+                                |r j|4|r i|4                                       applied successively to further optimize the nodal surface
+        i<j                                                                        sampling, rather than just once (we consider a double ap-
+Note that the presence of stand-alone coordinates is due                           plication).  Hence, the strength and length minima of the
+to  this  essentially  being  a  linear  expansion  of  a  much                    second  backflow  can  be  used  to  find  these  optimal  pa-
+more complex interaction.  For example, the expansion of                           rameters for the first one.
+(x  2 −x    1)−1   =x   −12   +x    1x−22   +O(x         21) is a trivial example      More specifically, the ideal (least noisy) wavefunction
+of what we are attempting.                                                         samples are taken when⟨σ⟩is at a saddle point of the
+   The  appearance  of  an  imaginary  energy  contribu-                           complex rotation in Eq.12.  This means it is either fully
+tion from a Hermitian  operator is  surprising,  but simi-                         real  or  imaginary  with  no  phase  present  when  measur-
+lar  complex  shifts  appear  in  other  methods  to  improve                      ing observables via Eq.2and therefore no sign (phase)
+sampling[16], and describing[32] phase transitions.                                problem.  Hence, the condition forAl      3  can be shown to
+                                                                                                                                                                 6
+
+be
+                             ⟨
+                  ⟨Al  3⟩=      −        π3β(3−2γ            E)×
+     (∑                                                     )−1  ⟩      (13)
+  ×          2|r   j|3 + 2|r   i|3 +|r    j −r   i|2|r j +r   i|     .
+        i<j                    |r j|4|r i|4
+
+Note  that  there  is  a  saddle  point  atAl    3  =  0  as  well,
+but we neglect it here.  This is because it represents the
+trivial case when the Fermionic and Bosonic energies are
+the same, which is not the situation we are interested in.
+Hence, we use the first possible saddle point for Eq.12
+at a sign value of
+                              (π  )           (π)
+                   σ= cos       2    +isin       2    =i.             (14)
+                                                                                    FIG. 3.  The improved sign sampling distribution of the two
+   As an initial test,  we calculate the observable in Eq.                          dimensional  nodal  surface,  learned  from  the  machine  learn-
+13for  the  system  studied  previously.   Indeed,  a  calcu-                       ing  process.   The  green  dots  represent  the  position  of  the
+lation  of  this  value  from  a  simulation  with  an  applied                     other three particles whilst the location of the fourth one is
+backflow  parameterization{A=−15.83, l =  0.05374},                                 varied  to  calculate  the  imaginary  part  of  the  sign  from  Eq.
+                                                                                    12with parameters{A=−15.83, l= 0.05374}described in
+obtained from the machine learning approach, converged                              AppendixA.  The  blue  denotes  a  negative  sign,  whilst  the
+in the same fashion as in Fig.9and yielded an estimate                              red  denotes  a  positive  one.   This  corresponds  to  the  two-
+of⟨     ˜Al3⟩=−2.6·10            −3   ≈Al    3  =−2.4·10           −3    with both  dimensional  trapped  electron  Hamiltonian  in  Eq.4.   Tem-
+being quite close to each other.                                                    peratureT= 1.0,  electron coupling parameterγ= 0.5 and
+   To  confirm  that  we  are  converging  to  the  global                          N= 4 particle parametrisation was used.
+minimum,  direct  grid  sampling  was  conducted  for  the
+log|Al       3 − ⟨  ˜Al3⟩|observable in an identical approach to                    by first-order expansion at the origin via
+Fig.1at  various  strength  and  scale  values  and  is  dis-
+played  in  Fig.2.    We  can  see  that  there  is  a  global                                   δ(Al    3)≈δA     ˜l3 +  ˜A δl3 +δA δl    3 =
+minimum,  subject  to  a  small  binning  deviation,  as  be-                             = ( ˜A−0)0 + 0(     ˜l3 −0) + (    ˜A−0)(     ˜l3 −0)→
+fore,  further  supporting  this  statement,  where  the  ma-                                                                                                (15)
+chine learned results have been depicted by a blue dot.                                                       →  ˜A=    δ(Al    3)
+Hence,  this  provides  for  a  gradient  descent,  using  the                                                              ˜l3    .
+first-order perturbation (l  3 ≪1) from Eq.13, where the                            Note that we expand the two-dimensional Taylor series
+valueδAl        3 =⟨     ˜Al3⟩−Al    3 states the optimising direction.             for, both,δAandδl                   3 separately, rather than treating the
+   Because  the  gradient  is  Bosonic,  finding  the  mini-                        composite  termδAl          3  as  a  single  one-dimensional  vari-
+mum  is  sign-problem  free.   The  calculation  of  the  sign                      able.  This is so we decouple these variables, in order to
+⟨σ⟩itself—which is the reweighting adjustment to Fermi                              find undertake a gradient search in each one.  Repeating
+statistics—is not required.  The addition of a single back-                         the same procedure, to obtain a non-origin expansion at
+flow transformation has a polynomialO(N                         3) cost scaling,    {A, l}backflow parametrisation, yields
+but  this  could  be[34]  improved  by  using  more  efficient
+algorithms  for  Jacobian  estimation.   For  our  naive  im-                                                  ˜A=     δ(Al    3)
+plementation, the calculation as at the start of Sec.II A                                                            (˜l3 −l    3) +A.                    (16)
+with backflow takes 15 minutes, and 6 minutes without.
+   As  an  example  of  this  gradient  descent  method,  in                           After plotting all three lines, discussed above, it can be
+Fig.2the  magnitudes  of  the  stepsδAl                    3  are  evaluated        immediately seen that this results in an agreement with
+at three arbitrarily chosenAandlvalues{A=−20, l=                                    the values obtained from the machine learning and direct
+0.08}, {A=−10, l =  0.1}and  the  origin.   The  sug-                               grid sampling approaches.  We believe that the imperfect
+gested shifts, from calculating the Bosonic observable in                           character of the intersect for the three curves is caused by
+Eq.13,  wereδAl                 3  =−1.0·10           −3  , δAl 3  =  6.0·10     −3 the small deviations of Eq.13observable measurements,
+andδAl       3 =−3.0·10           −3  , respectively.  The corresponding            but nevertheless, a relatively accurate and useful result is
+sets  of  valid  backflow  parameter  values  are  then  plot-                      still given.  Additionally, theδAl       3 values not sampled at
+ted via green dashed, solid and dotted lines, respectively,                         origin—closer to the final solution—can be seen to yield
+with  the  near-intersection  denoting  the  solution.   The                        a closer estimate to the one produced numerically from
+line equation  ˜A[   ˜l] for satisfying this condition are found                    the machine learning and grid sampling approaches,  as
+                                                                                                                                                         7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.  Mean signs,  standard deviations from the backflow
+simulations  (blue,  dots)  and  PIMC  values[17]  of  Dornheim
+(red,  squares).   Note  the  dip  in  our  average  sign  atN=                 FIG. 5.  Per-particle mean energies, standard deviations from
+16,  and  the  differing  gradients  above  and  below  this  point.            our backflow simulations (blue, dots) and the PIMC values[17]
+Here  the  two-dimensional  trapped  electron  Hamiltonian  in                  of  Dornheim  (red,  squares).    Note  the  kink  in  energy  at
+Eq.4was simulated with modified path integral molecular                         N=  16  in  our  data,  and  the  difference  in  gradient  above
+dynamics codes of Xiong and Xiong[5].  TemperatureT= 1.0                        and below this point.  Here the two-dimensional trapped elec-
+and electron coupling parameterγ= 0.5 parametrisation was                       tron  Hamiltonian  in  Eq.4was  simulated  with  backflow-
+used.                                                                           modified  path  integral  molecular  dynamics  codes  of  Xiong
+                                                                                and  Xiong[5].   TemperatureT=  1.0  and  electron  coupling
+                                                                                parameterγ= 0.5 parametrisation was used.
+expected from a first-order approximation.  Hence, it can
+be suggested to conduct subsequent measurements of Eq.
+13closer to previous intersects.                                                ning 128 simulations with different seeds, only a few are
+   We  also  plot  the  nodal  surface  sampling  distribu-                     run, with the amount of steps conducted corresponding
+tion  corresponding  to  the  optimised  parameters{A=                          to  just  enough  to  reach  convergence  for  each  individ-
+−15.83, l =  0.05374}described  in  AppendixAvia  Eq.                           ual  case,  as  in  a  practical  scenario.   The  resulting  sign
+12.   This  is  displayed  in  Fig.3by  fixing  three  of  the                  and per-particle energy values, with their respective stan-
+four particles and moving the remaining one around to                           dard deviations, are compared, partially, with a previous
+calculate the imaginary partI(σ) of the sign.  The back-                        study[17]  and  shown  in  Fig.4and  Fig.5,  respectively,
+flow produces sensitive fractal patterns supporting more                        with the backflow parameters displayed in Fig.6.  Fur-
+complex  sampling  of  the  nodal  surface,  which  is  hypo-                   thermore,  it  was  verified  that  at  the  predicted  optimal
+thetically more appropriate for Fermionic systems.  The                         backflow  parametersδAl                      3  ≪Al     3  held  and  it  is  worth
+lack  of  smoothness  is  probably  part  of  the  reason  why                  noting that quite often an initial guess around the first
+continuous normalizing flows, and other machine learn-                          curve satisfied this condition already, thus not requiring
+ing techniques, struggle to learn this structure.                               a second simulation run.
+                                                                                   It is immediately visible that the exponential decay of
+                                                                                the sign value⟨σ⟩is significantly suppressed, reaching its
+                          III.    RESULTS                                       most severe value ofσ= 0.07(1) at 16 electrons.
+                                                                                   A crossover of behaviour can observed in this region:
+A.    Average sign for a finite temperature quantum                             most clearly in the average sign, but also in the energy
+                       harmonic oscillator                                      and backflow parameters.
+                                                                                   This observation is most likely dominated by the shell-
+   Studying the Hamiltonian in Eq.4is of general inter-                         closure (in a spin-polarised harmonic trap, the shells are
+est,  as  it  models  trapped  strongly  correlated  electrons,                 N= 1,3,6,15,21 withN= 15 being close to where we
+properties of which have been speculated to yield better                        observe  this  crossover).   However  this  could  also  be  a
+understanding  of  some  notable  systems,  such  as  room-                     Wigner localisation effect.  We can roughly estimate the
+temperature  superconductors[2]  and  materials  for  con-                      respective critical particle number for this using the Lin-
+trolled nuclear fusion[3], among others.                                        demann melting criterion, which has been shown[35] to
+   Hence, the backflow sampling procedure, derived in the                       be relevant for quantum systems as well.  It postulates a
+last section, is utilized to reach particle number regimes                      general condition when quantum or thermal fluctuations
+too noisy for current approaches.  Now,  instead of run-                        overcome  the  distance  between  neighbouring  particles,
+                                                                                                                                                       8
+
+hence allowing a phase transition to occur.  It has been
+recently shown to be valid in two dimensions[36] as well,
+and states that at the critical point the root-mean-square
+displacement of the electrons⟨ξ                    2⟩is related to the char-
+acteristic  interparticle  distanceavia  a            √⟨ξ  2⟩ ≃0.24a
+relation.  As an estimate, we takeato be the length scale
+√
+    ℏ
+   mω  of the Eq.4Hamiltonian.  Since, the quantum dot
+system, of which the Hamiltonian is defined in Eq. 4, is
+centred at the origin, the root-mean-square displacement
+is easily calculated as the average of this value over all of
+the particles.  More specifically,
+
+                         ⟨ξ  2⟩=  ∑⟨|r   i|2⟩.                        (17)
+                                    i
+
+   In addition, we also study the sign values and backflow                     FIG.  6.   Dependence  of  the  optimised  backflow  parameters
+parameters for two additional cases below, even though                         on  the  particle  number.    Backflow  strengthA(blue  dots,
+this energy range is well explored already.                                    and  interpolated  spline)  and  lengthl (red  dots,  and  inter-
+   Firstly, to investigate the underlying physics a bit fur-                   polated spline) are shown.  Here the two-dimensional trapped
+ther, the power of the two-body interaction is modified                        electron Hamiltonian in Eq.4was simulated with backflow-
+in Eq.4, whilst keeping all of the other parameters fixed,                     modified path integral molecular dynamics codes of Xiong and
+via|r       i −r   j|  →  |r i −r   j|α,  whereα=  1  corresponds              Xiong[5].  TemperatureT= 1.0 and electron coupling param-
+to  the  Coulomb  case  mostly  studied  here.   The  effect                   eterγ= 0.5 parametrisation was used.
+of this is displayed in Fig.7on the sign value and the
+backflow—Aandl—parameters.   The  particle  number                             l∼0.01 with severe sign problem, tol∼0.1 where there
+is  set  toN=  6  as  well  and,  hence,  available  compari-                  is no such issue.  It is the strengthAof the backflow that
+son data[17] is present for the former, withα= 3, rep-                         varies by orders of magnitude depending on the param-
+resentative  of  a  dipole-dipole  interaction  andα=  0  to                   eter range,A∼ −10 for particle number,A∼ −0.1 for
+a  non-interacting  system.   It  can  be  immediately  seen                   interaction type andA∼ −0.001 for temperature varia-
+that the approach developed above is only beneficial for                       tions. Additionally, each of the three cases see an approx-
+cases  with  a  strong  or  medium  sign  problem,  basically                  imate fourfold decrease of the strengthAas the sign prob-
+adding not needed complexity in the weak sign problem                          lem becomes worse.  The significant magnitude changes
+case.  In all dependencies there is a sort of a change of                      of this parameter can be possibly explained by the ma-
+dependence  slope  that  occurs  in  theα∈(1; 2)  range,                       jor  differences  in  bead  cluster—converged  PIMD  sam-
+possibly  indicative  again  of  some  sort  of  a  crossover  in              pling configuration—sizes for each of the three variables.
+the physical behaviour.  Interestingly, an increase of the                     Specifically, this has been observed before[17] when visu-
+interaction  order,  which  is  known  to  decrease  the  sign                 alising PIMC simulation data.
+problem,  actually  makes  the  algorithm  in  Eq.13pre-
+dict a stronger backflow.  This could be suggestive of the
+two-dimensional  backflow  parameter  grid,  one  example                                            IV.    CONCLUSION
+of which was displayed in Fig.2, being too flat, most re-
+alistically caused from the gradient being negligible due a
+significant increase of theσsign value not being present                          We have shown that the simple hydrodynamic backflow
+from variations inAandlvalues.                                                 transformation  significantly  reduces  the  Fermion  sign
+   Secondly,  we  also  vary  the  inverse  temperatureβ=                      problem in path integral molecular dynamic simulations
+T−1    with the parameters above and find a significantly                      of a harmonically trapped two-dimensional electron gas
+reduced  sign  problem  too.   This  is  displayed  in  Fig.8.                 at finite temperature. These simple wavefunctions[13,30]
+Surprisingly, the magnitude of this effect has quite com-                      can support a rich, fractal, nodal structure, and by scal-
+plex behaviour.  The worst performance is present at the                       ing  arguments  have  been  suggested  to  be  good  models
+high temperature regime—again we think we are intro-                           for the Fermi liquid.  We found that directly incorporat-
+ducing noise into a situation with no sign problem. There                      ing the quasi-position coordinate transform of the back-
+is some sort of crossover in the physical behaviour at an                      flow wavefunction into a path integral molecular dynam-
+intermediate temperature case where the mitigation per-                        ics  code  led  to  improved  convergence  and  unbiased  es-
+formance of the backflow takes a small dip before recov-                       timators of the energy.  We emphasize that this can be
+ering as the system becomes colder.                                            implemented on any other software of this type with mi-
+   Generally,  in  all  three  sign  problem  cases  of  particle              nor effort.
+number, temperature and interaction type we find that,                            Our first attempt to optimise parameters of these back-
+roughly,  the  length  scalel is  the  same—ranging  from                      flows was a continuous normalizing flow approach which
+                                                                                                                                                         9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7. Sign values (a, blue dots and interpolated spline) with                 FIG. 8. Sign values (a, blue dots and interpolated spline) with
+the corresponding errors for different interaction powers from                  the corresponding errors for different temperatures from the
+the backflow transformed simulation runs.  A partial compar-                    backflow transformed simulation runs.  A partial comparison
+ison (b, red dots and interpolated spline) with previous study                  (a, red dots and interpolated spline) with previous study data
+data  of  Dornheim[17]  with  no  applied  backflow  is  given  as              of  Dornheim[17]  with  no  applied  backflow  is  given  as  well.
+well.  Interaction power influence (b) on the backflow param-                   Temperature influence (b) on the backflow parameters.  The
+eters.  The backflow strengthA(b, blue dots and interpolated                    backflow  strengthA(b,  blue  dots  and  interpolated  spline)
+spline) and lengthl(b, red dots and interpolated spline) are                    and lengthl(b, red dots and interpolated spline) are present.
+present.  Here a modified version of two-dimensional trapped                    Here the Hamiltonian in Eq.4was simulated with backflow-
+electron Hamiltonian in Eq.4was simulated with backflow-                        modified path integral molecular dynamics codes of Xiong and
+modified path integral molecular dynamics codes of Xiong and                    Xiong[5].  Electron coupling parameterγ= 0.5 andN= 4
+Xiong[5].  TemperatureT= 1.0, electron coupling parameter                       particle number parametrisation was used.
+γ= 0.5 andN= 6 particle number parametrisation was used.
+
+                                                                                this limitation and enable scaling beyond 32 particles.
+was found to reduce the relative error of the total energy,                        Overall we reduced the sign-problem by orders of mag-
+approximately, three times at medium sign severity, from                        nitude in the more severe cases (⟨σ⟩= 0.07(1) at mini-
+⟨σ⟩= 0.2(1) to⟨σ⟩= 0.5(1) respectively.  Overall, whilst                        mum). The total energy of our backflow-transformed sys-
+we could learn directly from the path integral molecular-                       tem matched with available data.  We successfully calcu-
+dynamic samples, the method was inefficient, numerically                        lated the energy of a 32 electron system, where previous
+unstable and brittle.                                                           calculations at this couplings only stretched to 10 elec-
+   We therefore developed a semi-analytic analogue to di-                       trons.  A crossover in the physics at 16 trapped particles
+rectly optimise the backflow parameters with the aid of                         was  identified  directly  from  the  energy  versus  particle
+a closed-form solution for first order improvement of the                       number curve, and a similar change in the average sign,
+sign, and used this as the gradient for a standard opti-                        among other parameter variations.  The Lindemann cri-
+misation algorithm.  The resulting transformation agreed                        teria for Wigner crystallisation was calculated to be at
+with the previous continuous normalizing flow approach.                         N=  18  electrons;  but  also  the  two-dimension  electron
+The computationally limiting factor of our semi-analytic                        shell  is  filled  atN=  15  electrons.   Overall  the  opti-
+method was theO(N            3) calculation of the Jacobian, stem-              mal decay length for electron backflow was found to be
+ming from the coordinate transformation of the backflow.                        l∼0.01−0.1, while the backflow strength varied 4 orders
+Approximate  Jacobians,  using  more  compute  time,  or                        of magnitude withA∼10            −3   −10    1 values.
+even just a careful and optimised algorithm, may improve                           As  a  final  note,  though  the  Hamiltonian  in  Eq.4is
+                                                                                                                                                     10
+
+abstract, it is often studied as a model[37] for two dimen-
+sional quantum dots, which have a number[38] of techni-
+cal applications, such as in[39] supercapacitors.  During
+the writing of this article we found that the parameters
+used here describe[40–42] graphene quantum dots quite
+well, but this has been left to be studied in future work.
+
+
+               V.    ACKNOWLEDGEMENT
+
+  The authors gratefully acknowledge fruitful discussions
+with Matthew Foulkes, Yunuo Xiong and Frank Kruger.
+J.M.F.  is  a  Royal  Society  University  Research  Fellow
+(URF-R1-191292).    I.V.  is  supported  by  a  Royal  So-
+ciety  doctoral  studentship  from  the  same  grant.   The
+authors gratefully acknowledge access to computing re-
+sources provided by the Imperial College Research Com-                        FIG. 9.  Convergence of the average sign⟨σ⟩with respect to
+puting Service[43].  Derivations in this work were carried                    the sizeNof the backflow untransformed simulation dataset.
+out with the help of the Mathematica[44] symbolic ma-                         Here the Hamiltonian in Eq.4was simulated with path in-
+nipulation software.                                                          tegral  molecular  dynamics  codes  of  Xiong  and  Xiong[5]  for
+                                                                              generating learning data.  TemperatureT= 1.0, electron cou-
+                                                                              pling parameterγ= 0.5 andN= 4 particle parametrisation
+        Appendix A: Neural Network Approach                                   was used.
+
+  Each of the PIMD simulations, used for learning, were                       and not yield a better description of the backflows at the
+run separately with a unique random number generator                          same time.
+seed and a single sign value and particle bead configura-                        In the case of a single backflow, the learned strength
+tion extracted for the learning process.  This was done in                    scale is displayed in Fig.10with respect to the sign.  It
+order to remove auto-correlation effects and random gen-                      can be seen that the zero intercept of the strength scale
+erator seed dependence as much as possible and yielded                        approximately crystallizes out the average sign value of
+an  average  sign  value  of⟨σ⟩=  0.2(1)  for  the  backflow
+untransformed case, as seen in Fig.9.  Additionally, an                       the  untransformed  simulation⟨σ                0⟩=  0.2(1),  as  previ-
+energy  value  ofE=  13(1)  was  obtained,  hence  both                       ously discussed and expected.  The strengths can be seen
+observable  values  being  in  agreement  with  the  original                 to be dependent on the sign with a form similar to the
+study[5] as well.  Note that the optimal size of the sim-                     tanhfunction, which is most likely due to the fact that
+ulation dataset was estimated to beN= 128 by looking                          the sign values of the individual samples tend to be either
+at the convergence of the average sign⟨σ⟩, displayed in                       σ≈ ±1 and not often anything in between.
+Fig.9, with respect to its size.                                                 Moving on, this backflow was implemented on top of
+  In order to further perform minimization for the learn-                     the stochastic path integral ring polymer molecular dy-
+ing process, a step size of 10−3    was used together with                    namics software.  Specifically,  theRelativeDistanceand
+theAdamWsolver  and  it  was  stopped  when  the  rela-                       Distancefunctions were modified using Eq.8in order to
+tive difference of the cost function reached 10−5    between                  make the simulation sample the backflow transformed co-
+steps.  The learning process itself required a careful ap-                    ordinate space with a strength ofA    1(T= 1.0, σ= 1.0) =
+proach,  since any significant instability would just pro-                    −15.83 and scalel                   1(T= 1.0) = 0.05374.  This did require
+duce a backflow representing a constant coordinate shift                      a decrease of the time step toh= 0.00125—half its orig-
+of the whole simulation independent of the sign, mean-                        inal value, otherwise most of the simulation runs would
+ing that no nodal structure had been extracted.  Hence,                       fail.  This yielded an average sign value of⟨σ⟩= 0.5(1),
+in  order  to  remedy  this,  the  neural  networks  were  first              in a very similar fashion as in Fig.9, and an energy value
+trained on a very small dataset size ofN   s = 4 and, fur-                    ofE=  13(1),  hence  agreeing  with  the  energy  value  of
+ther, the weights of these networks were used as an initial                   the untransformed simulation dataset and showing an in-
+guess to converge them for higher dataset sizes of, first,                    creased average sign value, signifying a better sampling
+Ns = 16 and, finally,N s = 128 sizes.  Additionally, the                      of the Fermionic nodal surface.  Note that, since the neu-
+neural networks{A          n(σ, T)}and{l                 n(T)}themselves were ral network{A        n(σ, T)}has no bounds onσ, it was never
+found to be of satisfactory composition with one hidden                       expected for the simulation to yield the perfect average
+linear class layer and four neurons, enough to describe a                     sign value of⟨σ⟩value of unity, but rather depict how to
+few cycles of asin(x)trigonometric function with relative                     achieve  its  maximum  value  instead,  as  discussed  previ-
+deviations within a percent.  More complex forms were                         ously.
+found  to  introduce  instabilities  in  the  learning  process                  The above learning process was repeated for the case
+                                                                                                                                                              11
+
+                                                                                   pected that the small deviation from the simulation val-
+                                                                                   ues, present in the figure, is caused by finite size effects,
+                                                                                   since 64 square bins were used here with approximately
+                                                                                   128 simulation values of the average sign⟨σ⟩for each one.
+                                                                                   This was of identical amount to the previous discussion,
+                                                                                   summarised by Fig.9, in order to achieve convergence.
+                                                                                    Appendix B: Backflow Energy in Momentum Space
+
+                                                                                      Here we show for reference, in one spatial dimension,
+                                                                                   how  the  exchange  energy  term  of  the  hydrodynamical
+                                                                                   backflow  in  Eq.11is  converted  into  coordinate  space.
+                                                                                   This is done via the Fourier transform in two dimensions
+                                                                                   just  like  in  Eq.7but  now  two  momenta  components
+                                                                                   kn =  π nL   andk       m =  π mL   are considered corresponding to
+                                                                                   each particle.  This results in ax  1 andx       2 dependency via
+
+                                                                                        ∞∑    ∞∑
+FIG. 10.  Learned backflow transformation strength scaleA                                         [k 3m −k   nk2m −k    2nkm +k    3n]e 2ix  1kme2ix  2kn =
+dependence on the signσin the case of a single backflow. Here                          n=1   m=1                        )                      )
+the Hamiltonian in Eq.4was simulated with path integral                                                              L                     L
+molecular  dynamics  codes  of  Xiong  and  Xiong[5]  for  gener-                                 =−   π3 csc4 ( πx18L  3       − π3 csc4 ( πx28L  3      −
+ating learning data.  TemperatureT= 1.0, electron coupling                                                                ) csc4 ( πx1   )
+parameterγ= 0.5 andN= 4 particle parametrisation was                                                   −π3 cos( 2πx  1L              L
+used.                                                                                                                  16L     3            −) csc4 ( πx2)
+                                                                                                       −π3 cos( 2πx  2L              L
+of four backflows.  One of these resulted in having neg-                                                               16L     3               +) csc4 ( πx1)
+ligible impact and the rest were of practically identical                                              +iπ3 cot( πx2L                L
+lengthl             1,2,3     (T= 1.0)≈0.0346 and strengthA                                    1,2,3     (T=            8L  3                +) csc4 ( πx2)
+1.0, σ =   1.0)≈  −13.8  scale  characterization,  hence                                               +iπ3 cot( πx1L                L
+showing  that,  in  this  case,  a  single  backflow  function                                           ( π(x     1+x    2))8L  3             −
+is  enough  for  obtaining  the  best  sampling  description                                   iπ3 sin                   csc3 ( πx2) csc3 ( πx1     )
+of  the  Fermionic  nodal  surface.    This  fact  is  further                              −                   L                 L             L
+supported  by  comparing  both  simulation  strengths  via                                                          ) cot( πx216L     3                           +) csc4 ( πx1)
+A1l31 ≈A    1l31 +A    2l32 +A    3l33 +A    4l34 which shows that both                                         L             L              L
+results yield the same coordinate transformation effect.                                        +iπ3 cos( 2πx  1       16L     3                       +
+This  agrees  with  previous  VMC  studies[12]  that  used                                                           ) cot( πx1   ) csc4 ( πx2   )
+an  arbitrary  8th  order  polynomial  and,  by  energy  min-                                    +iπ3 cos( 2πx  2L             L             L
+imization,  found a result very similar to the form used                                                                16L     3                      .   (B1)
+here.  In an interesting manner, the values of these four                          Finally, we remove the periodic constraint which is not
+backflows  yielded  a  slightly  lower  average  sign  value  of                   present, for example, in the quantum dot system above.
+⟨σ⟩=  0.4(1),  most  probably  caused  by  the  noise  from                        This is done by applyingL≫x                         1, x2 and results in
+over-representation, in comparison with the single back-
+flow  case.    A  further  direct  grid  sampling  of  varying                                    iL2 (x  1 +x    2)(3x  21 −4x      2x1 + 3x  22)
+length and strength scales is displayed in Fig.1.  It can
+be reaffirmed that the above stated values,  represented                                                           16π     2x41x42                   .         (B2)
+by  a  blue  dot,  do  indeed  represent  a  maximum  on  the
+⟨σ⟩(A        1, l1) map and it is interesting to note that at cer-                 Note that it can be easily seen from Eq.11that the box
+tain  values  the  average  sign  value  can  actually  become                     lengthLdrops out of the final energy and,  hence,  sign
+small and, therefore, be more costly to evaluate.  It is ex-                       expression in Eq.12.
+
+
+
+
+
+ [1]D.  M.  Ceperley,  Fermion  nodes,Journal  of  Statistical                       [3]T. Dornheim, T. Doppner, P. Tolias, M. P. Bohme, L. B.
+     Physics63, 1237 (1991).                                                             Fletcher, T. Gawne, F. Graziani, D. Kraus, M. J. Mac-
+ [2]W.  E.  Pickett,  Colloquium:  Room  temperature  super-                             Donald, Z. A. Moldabekov, S. Schwalbe, D. O. Gericke,
+     conductivity:  The roles of theory and materials design,                            and  J.  Vorberger,  Unraveling  electronic  correlations  in
+     Reviews of Modern Physics95, 021001 (2023).                                         warm dense quantum plasmas,Nature Communications
+                                                                                                                                                             12
+
+     16, 5103 (2024).                                                              [22]A. Alexandru, G. Basar, and P. F. Bedaque, Monte carlo
+ [4]B. Hirshberg, V. Rizzi, and M. Parrinello, Path integral                             algorithm for simulating fermions on lefschetz thimbles,
+     molecular dynamics for bosons,Proceedings of the Na-                                Physical Review D93, 014504 (2015).
+     tional Academy of Sciences116, 21445  (2019).                                 [23]B. Hirshberg, M. Invernizzi, and M. Parrinello, Path in-
+ [5]Y. Xiong and H. Xiong, On the thermodynamic proper-                                  tegral molecular dynamics for fermions:  Alleviating the
+     ties of fictitious identical particles and the application to                       sign problem with the bogoliubov inequality.,The Jour-
+     fermion sign problem.,The Journal of Chemical Physics                               nal of Chemical Physics, 171102 (2020).152
+     157, 094112 (2022).                                                           [24]A.  Paszke,  S.  Gross,  F.  Massa,  A.  Lerer,  J.  Bradbury,
+ [6]L.   A.   Thiede,   C.   Sun,   and   A.   A.   Guzik,   Wave-                       G. Chanan, T. Killeen, Z. Lin, N. Gimelshein, L. Antiga,
+     flow:   Boundary-conditioned  normalizing  flows  applied                           A.  Desmaison,  A.  Kopf,  E.  Yang,  Z.  DeVito,  M.  Rai-
+     to fermionic wave functions,APL Machine Learning2,                                  son,  A.  Tejani,  S.  Chilamkurthy,  B.  Steiner,  L.  Fang,
+     046106 (2022).                                                                      J.  Bai,  and  S.  Chintala,  Pytorch:  An  imperative  style,
+ [7]S.     Lawrence,      A.     Shelby,     and     Y.     Yamauchi,                    high-performance  deep  learning  library,  inAdvances  in
+     Quantum    states    from    normalizing    flows,    arXiv                         Neural Information Processing Systems(2019).
+     10.48550/arXiv.2406.02451(2024).                                              [25]I. Vitenburgs and J. M. Frost,Hydrodynamic Backflow
+ [8]H. Xie, L. Zhang, and L. Wang, Ab-initio study of inter-                             for Easing the Fermion Sign in Finite-Temperature Elec-
+     acting fermions at finite temperature with neural canon-                            tron Path Integral Simulations, GitHub (2026).
+     ical transformation,Journal of Machine Learning1, 38                          [26]T. Dornheim and Y. Yan, Abnormal quantum moment
+     (2022).                                                                             of inertia and structural properties of electrons in 2d and
+ [9]D.  Schuh,  J.  Kreit,  E.  Berkowitz,  L.  Funcke,  T.  Luu,                        3d quantum dots:  an ab initio path-integral monte carlo
+     K.  A.  Nicoli,  and  M.  Rodekamp,  Simulating  correlated                         study,New Journal of Physics24, 113024 (2022).
+     electrons   with   symmetry-enforced   normalizing   flows,                   [27]J.  Hermann,   Z.  Schatzle,  and  F.  Noe,  Deep-neural-
+     Physical Review Research8, L012071 (2026).                                          network solution of the electronic schrodinger equation,
+[10]J.-L.  Wynen,  E.  Berkowitz,  S.  Krieg,  T.  C.  Luu,  and                         Nature Chemistry12, 1 (2019).
+     J.  Ostmeyer,  Machine  learning  to  alleviate  hubbard-                     [28]D.  Pfau,  J.  S.  Spencer,  A.  G.  D.  G.  Matthews,  and
+     model  sign  problems,Physical  Review  B103,  125153                               W. M. C. Foulkes, Ab initio solution of the many-electron
+     (2021).                                                                             schrodinger equation with deep neural networks,Physical
+[11]R. P. Feynman and M. Cohen, Energy spectrum of the                                   Review Research2, 033429 (2020).
+     excitations in liquid helium,Physical Review102, 1189                         [29]S. Lawrence and Y. Yamauchi, Normalizing flows and the
+     (1956).                                                                             real-time sign problem,Physical Review D103, 114509
+[12]P. L. Rios, A. Ma, N. D. Drummond, M. D. Towler, and                                 (2021).
+     R. J. Needs, Inhomogeneous backflow transformations in                        [30]N. Kaplis, F. Kruger, and J. Zaanen, Entanglement en-
+     quantum  monte  carlo  calculations.,Physical  Review  E                            tropies and fermion signs of critical metals,Physical Re-
+     74, 066701 (2006).                                                                  view B95, 155102 (2016).
+[13]F.  Kruger  and  J.  Zaanen,  Fermionic  quantum  critical-                    [31]Y.  Kwon,  D.  M.  Ceperley,  and  R.  M.  Martin,  Effects
+     ity and the fractal nodal surface,Physical Review B78,                              of  three-body  and  backflow  correlations  in  the  two-
+     035104 (2008).                                                                      dimensional  electron  gas.,Physical  Review  B48  16,
+[14]T. Q. Chen, Y. Rubanova, J. Bettencourt, and D. K. Du-                               12037 (1993).
+     venaud, Neural ordinary differential equations, inNeural                      [32]R. He, J.-X. Zeng, S. Yang, C. Wang, Q.-J. Ye, and X.-Z.
+     Information Processing Systems(2018).                                               Li, Fermion sign problem and the structure of lee-yang
+[15]M. Holzmann, D. M. Ceperley, C. Pierleoni, and K. Esler,                             zeros:   The  form  of  the  partition  function  for  indistin-
+     Backflow  correlations  for  the  electron  gas  and  metallic                      guishable particles and its zeros at 0 k.,Physical Review
+     hydrogen.,Physical Review E68, 046707 (2003).                                       E113, 024115 (2025).
+[16]C. Gantgen, E. Berkowitz, T. C. Luu, J. Ostmeyer, and                          [33]M. M. Taddei, M. Ruggeri, S. Moroni, and M. Holzmann,
+     M. Rodekamp, Fermionic sign problem minimization by                                 Iterative backflow renormalization procedure for many-
+     constant path integral contour shifts,Physical Review B                             body  ground-state  wave  functions  of  strongly  interact-
+     109, 195158 (2023).                                                                 ing normal fermi liquids,Physical Review B91, 115106
+[17]T.  Dornheim,  Fermion  sign  problem  in  path  integral                            (2015).
+     monte carlo simulations: Quantum dots, ultracold atoms,                       [34]A.  Griewank  and  A.  Walther,  Evaluating  derivatives
+     and  warm  dense  matter.,Physical  Review  E100  2-1,                              -  principles  and  techniques  of  algorithmic  differentia-
+     023307 (2019).                                                                      tion, second edition, inFrontiers in Applied Mathematics
+[18]J. Zaanen, F. Kruger, J. huang She, D. Sadri, and S. I.                              (2000).
+     Mukhin, Pacifying the fermi-liquid:  battling the devious                     [35]K. J. Runge and G. V. Chester, Solid-fluid phase tran-
+     fermion signs,Iranian Journal of Physics Research8, 39                              sition of quantum hard spheres at finite temperatures.,
+     (2008).                                                                             Physical Review B38, 135 (1988).
+[19]C.  Lin,  F.  Zong,  and  D.  M.  Ceperley,  Twist-averaged                    [36]S. A. Khrapak, Lindemann melting criterion in two di-
+     boundary conditions in continuum quantum monte carlo                                mensions,Physical Review Research2, 012040 (2020).
+     algorithms.,Physical Review E64, 016702 (2001).                               [37]S. M. Reimann and M. Manninen, Electronic structure
+[20]S. Lawrence and Y. Yamauchi, Convex optimization of                                  of  quantum  dots,Reviews  of  Modern  Physics74,  1283
+     contour  deformations,Physical  Review  D110,  014508                               (2002).
+     (2023).                                                                       [38]Y. R. Kumar, K. Deshmukh, K. kumar Sadasivuni, and
+[21]A. Alexandru, G. Basar, P. F. Bedaque, and N. C. War-                                S. K. K. Pasha, Graphene quantum dot based materials
+     rington,  Complex  paths  around  the  sign  problem,Re-                            for sensing, bio-imaging and energy storage applications:
+     views of Modern Physics94, 015006 (2022).                                           a review,RSC Advances10, 23861  (2020).
+                                                                                                                                                             13
+
+[39]S. Zhang, L. Sui, H. Dong, W. He, L. Dong, and L. Yu,                               tive mass of electron in monolayer graphene:  Electron-
+     High-performance  supercapacitor  of  graphene  quantum                            phonon  interaction,Journal  of  Applied  Physics113,
+     dots with uniform sizes.,ACS Applied Materials and In-                             043708 (2013).
+     terfaces10 15, 12983 (2018).                                                  [42]J. Guttinger, T. Frey, C. Stampfer, T. Ihn, and K. En-
+[40]A.  H.  C.  Neto,   F.  Guinea,   N.  M.  R.  Peres,   K.  S.                       sslin,  Spin  states  in  graphene  quantum  dots.,Physical
+     Novoselov,  and  A.  Geim,  The  electronic  properties  of                        Review Letters105 11, 116801 (2010).
+     graphene,Reviews of Modern Physics81, 109 (2007).                             [43]Imperial College London,Research Computing Service.
+[41]E. Tiras, S. Ardali, T. Tiras, E. Arslan, S. Cakmakyapan,                      [44]W. R. Inc.,Mathematica, Version 14.1, champaign, IL,
+     O. Kazar, J. ul Hassan, E. Janzen, and E. Ozbay, Effec-                            2024.

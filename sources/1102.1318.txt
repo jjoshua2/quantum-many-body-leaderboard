@@ -1,0 +1,706 @@
+    Quantum Monte Carlo calculation of the zero-temperature phase diagram of the
+                        two-component fermionic hard-core gas in two dimensions
+
+                                                               N.  D.  Drummond
+                      TCM  Group,  Cavendish  Laboratory,  University  of  Cambridge,  J.  J.  Thomson  Avenue,
+                                 Cambridge  CB3  0HE,  United  Kingdom  and  Department  of  Physics,
+                                      Lancaster  University,  Lancaster  LA1  4YB,  United  Kingdom
+
+                                                      N.  R.  Cooper  and  R.  J.  Needs
+                                     TCM  Group,  Cavendish  Laboratory,  University  of  Cambridge,
+                                    J.  J.  Thomson  Avenue,  Cambridge  CB3  0HE,  United  Kingdom
+
+                                                              G.  V.  Shlyapnikov
+                                       Laboratoire  de  Physique  Th´eorique  et  Mod`eles  Statistiques,
+                                        Universit´e  Paris  Sud,  CNRS,  91405  Orsay,  France  and
+                                      van  der  Waals-Zeeman  Institute,  University  of  Amsterdam,
+                                    Valckenierstraat  65/67,  1018  XE  Amsterdam,  The  Netherlands
+                                                           (Dated:  November 7, 2021)
+                   Motivated  by  potential  realizations  in  cold-atom  or  cold-molecule  systems,  we  have  performed
+                quantum Monte Carlo simulations of two-component gases of fermions in two dimensions with hard-
+                core interactions.  We have determined the gross features of the zero-temperature phase diagram, by
+                investigating the relative stabilities of paramagnetic and ferromagnetic ﬂuids and crystals.  We have
+                also examined the eﬀect of including a pairwise, long-range r−3 potential between the particles.  Our
+                most important conclusion is that there is no region of stability for a ferromagnetic ﬂuid phase, even
+                if  the  long-range  interaction  is  present.   We  also  present  results  for  the pair-correlation  function,
+                static structure factor, and momentum density of two-dimensional hard-core ﬂuids.
+
+                PACS numbers:  67.85.Lm, 02.70.Ss, 67.10.Db
+
+
+                    I.    INTRODUCTION                                        of Stoner ferromagnetism.10 However, these systems are
+                                                                              limited by an intrinsic instability to molecule formation,
+  Ultracold gases of fermionic atoms and molecules have                       which  results  in  a  short  lifetime  for  the  ferromagnetic
+been the subject of a large number of experimental and                        state and may also complicate the interpretation of ex-
+theoretical  studies1,2  in  the  last  decade.   The  interest               perimental features.11,12 It is therefore of interest to ex-
+in  these  systems  arises  from  the  fact  that  the  atoms                 plore other forms of interaction that might give rise to
+or  molecules  obey  quantum  statistics  rather  than  clas-                 ferromagnetism in the absence of nearby bound states.
+sical  statistics  and  exhibit  interesting  and  novel  quan-                  An interesting class of experimental system in this re-
+tum phases at suﬃciently low temperatures. Unlike elec-                       gard  is  provided  by  gases  of  fermionic  polar  molecules
+tron  systems,  it  is  possible  to  manipulate  the  interac-               (e.g., 40K87Rb or 7Li40K). Polar molecules that are con-
+tion  between  the  atoms  or  molecules  to  some  extent,                   ﬁned  to  two-dimensional  (2D)  layers  and  dressed  by  a
+e.g.,  by  Feshbach  resonances3  and/or  by  applying  mi-                   circularly  polarized  microwave  ﬁeld  experience  a  long-
+crowave ﬁelds.4–7 The ability to control the interactions                     range potential that falls oﬀ as r−3, where r is the inter-
+can be used to gain insight into the physics of phase tran-                   molecular  distance.5–7  Furthermore,  the  dressed  states
+sitions and the nature of correlation eﬀects in these quan-                   have the  feature  that  there  is  a  very  sharp increase  in
+tum phases.  Celebrated examples are the experimental                         the potential energy at short distances, preventing close
+studies of the Mott transition for bosons8 and of the su-                     approach.   Hence  such  molecules  can  be  modeled  as  a
+perﬂuid  pairing  in  the  unitary  (strong-coupling)  Fermi                  gas  of  fermionic  hard-core particles  with  an  additional
+gas.1,2  Finally,  ultracold atomic gases may play an im-                     long-range potential varying as r−3.  The hard-core po-
+portant role in future quantum computing devices.                             tential  prevents  the  formation  of  shallow  bound  states
+  Recently,  interest  has  turned  towards  the  use  of  ul-                even for (weakly) attractive long-range interactions.  It
+tracold atomic systems to investigate ferromagnetism in                       has been suggested that a single-component gas of such
+Fermi  gases.   Itinerant  ferromagnetism in  electron  sys-                  fermionic molecules will exhibit a topological superﬂuid
+tems  is  poorly  understood,  and  it  is  possible  that  in-               p-wave pairing phase, of direct relevance to possible topo-
+sights  might be  gained by  studying  ferromagnetic ﬂuid                     logically protected quantum computing devices.7,13
+states  in  cold-atom  systems.9  Experimental  studies  of                      Here  we  consider  the  case  of  a  two-component  gas
+strongly  repulsive  Fermi  gases  close  to  Feshbach  reso-                 of  such  fermionic  molecules.    We  have  applied  quan-
+nances  have found  behavior consistent with  the  forma-                     tum Monte Carlo (QMC) methods to address the issue
+tion of (local) ferromagnetic correlations in the manner                      of whether  or not  the hard-core interactions cause this
+                                                                                                                                                2
+
+system to  exhibit a  region of itinerant ferromagnetism.                  When we refer to “high density,” we mean that the value
+In particular we have used the variational and diﬀusion                    of D  is  large (comparable with  the  radius  of the  circle
+quantum Monte Carlo (VMC and DMC) techniques14,15                          that  contains one particle on average).  In  our calcula-
+to  establish  the  ground-state  phase  diagram  of  two-                 tions we used ﬁnite numbers N of particles in cells subject
+component  gases  of  fermionic  hard-core  particles  mov-                to periodic boundary conditions.  From these we extrap-
+ing in 2D.  QMC methods are widely acknowledged to be                      olated to inﬁnite system size, as discussed in Sec. IV.
+the most accurate ﬁrst-principles techniques available for                    The potential energy is zero throughout the permitted
+studying condensed matter. In the VMC method, Monte                        region  of  conﬁguration  space.   Hence  the  expected  po-
+Carlo integration is used to evaluate expectation values                   tential  energy  is  zero,  and  the  system  only  has  kinetic
+with respect to an explicitly correlated many-body trial                   energy. Nevertheless, the hard-core interaction has a sig-
+wave function.   In  the  DMC  method,  the  ground-state                  niﬁcant eﬀect on the energy, since it deﬁnes the boundary
+component of a trial wave function is projected out by a                   conditions on the solution of the Schr¨odinger equation.
+stochastic algorithm. Fermionic symmetry is maintained                     Hence the system does not behave like a noninteracting
+by the ﬁxed-node approximation.16                                          Fermi gas:  the magnetic behavior is nontrivial and the
+  Some of the earliest applications of QMC methods were                    system must crystallize at a suﬃciently high density.
+to  study  the  ground-state  properties  of  bosonic  hard-                  Hard-core systems have a maximum density: the close-
+sphere  ﬂuids,  as  a  model  for  the  behavior  of  4He.17–19            packing limit. In 2D the triangular lattice has the highest
+More recently,  QMC methods have been used to study                        packing fraction, with the maximum hard-core diameter√
+3D fermionic systems in which there is a hard-sphere re-                   being Dmax =         2π/√3.
+pulsion between opposite-spin particles.20,21 To the best
+of  our  knowledge,  however,  QMC  methods  have  never
+previously been used to study the phase diagram of 2D                           B.    Qualitative features of the phase diagram
+gases of fermionic hard-core particles
+  This  paper  is  arranged as  follows.   In  Sec.  II  we  de-
+scribe  the  model  Hamiltonian  that  we  study.   In  Sec.                  For inﬁnitesimal D, the system resembles a noninter-
+III  we  discuss  the  form  of  trial  wave  function  that  we           acting Fermi gas.  The momentum density is a unit step
+use.  In Sec. IV we consider the issue of ﬁnite-size errors                function.   The paramagnetic ﬂuid phase is  favored, be-
+and explain how we extrapolate to the thermodynamic                        cause it has the lowest kinetic energy. The crystal is not
+limit.  In Sec. V we present our results for the phase di-                 even stable as an excited state for small D.
+agram of fermionic hard-core particles and in Sec. VI we                      As  D  is  increased,  the  energy  of  the  paramagnetic
+present results  for  the  pair-correlation function  (PCF),               ﬂuid  rises  more rapidly  than  that  of  the  ferromagnetic
+static structure factor, and momentum density of hard-                     ﬂuid, because wave-function antisymmetry already keeps
+core ﬂuids.  In Sec. VII we investigate whether the inclu-                 parallel-spin particles apart.  The hard-core interactions
+sion of weak, long-range interactions aﬀects the phase di-                 have a greater eﬀect on the distribution of antiparallel-
+agram. Finally, we draw our conclusions in Sec. VIII. All                  spin particles, with the short-range PCF being forced to
+our QMC calculations were performed using the casino                       go to zero, as shown in Sec. VI A.  The momentum den-
+code.22                                                                    sity of a  hard-core ﬂuid with D > 0 is not a unit step
+                                                                           function, but it retains a discontinuity at the Fermi wave
+                                                                           vector kF .  The crystal becomes stable as D is increased,
+               II.    HARD-CORE MODEL                                      but with a higher energy than that of the ﬂuid.
+                                                                              At large D, the energies of the ferromagnetic and (frus-
+                A.    Hard-core Hamiltonian                                trated)  antiferromagnetic crystals  are  very  similar.   At
+                                                                           some value of D the ferromagnetic ﬂuid is lower in energy
+  Suppose we have a system of interacting, circular hard-                  than the paramagnetic ﬂuid, but at some other value of
+core particles moving in two dimensions. Throughout, we                    D the crystal becomes more stable than either of the ﬂuid
+use units (a.u.) in which the Dirac constant, the mass of                  phases.  It is a nontrivial problem to determine which of
+the particles, and the radius of the circle that contains                  these transitions occurs ﬁrst. The crystal orbitals become
+one particle on average are unity.  We assume the par-                     delta functions in the close-packing limit.
+ticles  to be fermions with spin s = 1/2.  Let D  be the
+diameter of the particles. In these units the Hamiltonian
+is                                                                                     III.    TRIAL WAVE FUNCTIONS
+
+                 ˆH = ∑    −12∇2i + ∑      vH(rij),                (1)           A.   Slater-Jastrow-backﬂow wave functions
+
+                        i              i>j
+where                                                                         We   used   trial   wave   functions   of   Slater-Jastrow-
+                             { 0    if r > D                               backﬂow  form  Ψ  =  exp(J)S↑S↓.    The  Jastrow  expo-
+                  vH(r) =                                                  nent J  included polynomial and plane-wave functions of
+                                ∞  otherwise  .                   (2)      the  interparticle  distances23  together  with  a  two-body
+                                                                                                                                                   3
+
+term  to  impose  the  hard-core  boundary  conditions,  as                                           2.    Parallel spins
+described  in  Sec.  III B,  and  a  three-body  term.24  The
+backﬂow function consisted of a polynomial expansion in                         Suppose the two hard-core particles have parallel spins.
+the interparticle distance.25 The terms in the Jastrow ex-                   In the lowest-energy state the diﬀerence-coordinate wave
+ponent and backﬂow function arising from parallel-spin                       function  is  of  the  form  Ψ  =  W(r)r cos(θ)  and  the  en-
+and  antiparallel-spin  pairs  of  particles  were  allowed  to              ergy eigenvalue is zero in the limit that the region over
+diﬀer.                                                                       which  the  wave function  is  normalized is  large.   Hence
+  Plane-wave orbitals exp(ik · r) were used in the Slater                    the Schr¨odinger equation for the radial part is
+determinants  S↑  and  S↓  for  the  ﬂuid  phases.     The
+ﬂuid phases suﬀer from momentum quantization eﬀects                                                − d2W           dW
+(single-particle  ﬁnite-size  errors).   To  reduce  these,  we                                         dr2  − 3r   dr  ≈ 0.                      (6)
+performed twist averaging in the canonical ensemble.26                       The general solution over a range of r values that is small
+  We used Gaussian orbitals exp(−C|r − Rp|2) centered                        compared with the region over which the wave function is
+on hexagonal lattice sites {Rp}, where the exponent C in                     normalized is W(r) ≈ A+Br−2.  Applying the boundary
+the crystal orbitals is an optimizable parameter, for the                    condition W(D) = 0, one obtains W(r) ∝ 1−D2/r2. So,
+crystal phases.                                                              for small r,
+  These  calculations  are  similar  to  the  QMC  calcula-                                            (           )
+tions  that  have  been  performed  to  establish  the  zero-                                    Ψ ∝      1 − D2      r cos(θ),                    (7)
+temperature phase diagram of the three dimensional ho-                                                         r2
+mogeneous electron gas (HEG)14,27,28 and 2D HEG.29–31                        suggesting the parallel-spin two-body Jastrow factor in a
+
+                                                                             hard-core gas should be 1 − D2/r2.
+
+            B.    Hard-core two-body behavior
+                                                                                            C.    Hard-core Jastrow factor
+                      1.    Antiparallel spins
+                                                                                The wave function of a hard-core system must go lin-
+  Let us rewrite the Schr¨odinger equation for two hard-                     early  to  zero  as  the  separation of  any  pair  of  particles
+core particles in terms of the center-of-mass and diﬀer-                     approaches D.   To  impose  this  behavior,  the  following
+ence coordinates.  We assume the center of mass is in its                    term was  included  between  all pairs  of  particles  in  the
+zero-energy ground state.  The Schr¨odinger equation for                     Jastrow exponent J  (in addition to the polynomial and
+the diﬀerence coordinate r is                                                plane-wave terms):
+                                                                                         −∞                                 if r ≤ D
+                           − ∇2Ψ = EΨ.                           (3)                            [       (    r/D−1      )]
+                                                                             uH(r) =      log   tanh    α(1−r/LWS)         if D < r < LWS        ,
+For the boundary conditions we assume that Ψ = 0 at                                         0                                      if r ≥ LWS
+r  =  D  and  Ψ  =  0  at  r  =  R,  where  R  is  very  large.                                                                                  (8)
+By increasing R,  the ground-state eigenvalue E  can be                      where  LWS  is  the  radius  of  the  circle  inscribed  in  the
+made arbitrarily close to 0.  Ψ is circularly symmetric in                   Wigner-Seitz cell of the simulation cell.  The parameter
+the ground state for antiparallel-spin particles, so                         α was ﬁxed at 1. uH goes smoothly to zero at LWS.  The
+                                                                             other terms in the Jastrow factor are analytic at r = D.
+                       − ∂2Ψ          ∂Ψ                                        exp(uH) ≈ tanh[(r−D)/D] is not of the form log(r/D)
+                           ∂r2  − 1r  ∂r  ≈ 0,                       (4)     or  1 − D2/r2   suggested  by  the  analytic  results  for
+                                                                             opposite-spin  or  same-spin  hard-core  particles,  respec-
+with general solution Ψ ≈ A+B log(r).  This approxima-                       tively, but the short-range behavior is correct [linear in
+tion is valid over any range of r that is small compared                     (r − D) in the vicinity of r = D].  When optimized, the
+with R − D.  However, we are interested in particle sepa-                    polynomial and plane-wave terms in the Jastrow expo-
+rations of the order D and slightly larger.  Applying the                    nent describe all two-body correlations.  Optimized two-
+boundary condition Ψ(D) = 0 gives                                            body  Jastrow  factors  are  plotted  in  Fig.  1,  conﬁrming
+                                                                             that the simple theory of two-body correlations described
+                        Ψ(r) ∝ log(r/D),                          (5)        in Sec. III B is approximately valid.
+
+suggesting the antiparallel-spin two-body Jastrow factor
+in a hard-core gas should be log(r/D).                                                           D.    Free-particle limit
+  The two-body behavior of hard-core gases was studied
+in Ref. 32, but this work did not give the two-body Jas-                        It is interesting to consider the approach to the free-
+trow factor for the 2D gas and did not consider parallel-                    particle limit as the diameter D tends to zero. In a three-
+spin pairs.                                                                  dimensional  hard-core  gas,  similar  arguments  to  those
+                                                                                                                                                    4
+
+                                                                             coordinate is
+         1                                                                   EL12  =  −∇212Ψ
+       0.8                                                                                    Ψ
+                                                                                     =  |∇12J12|2 + ∇212J12 + 2∇12J12 · ∇12SS    + ∇212SS
+       0.6                          Antiparallel (optimised)                                              (                      )
+                                    Parallel (optimised)                             =           1r12(r12 − D)1 + 2r12 · ∇12SS      + ∇212SS   .   (9)
+       0.4                          Antiparallel [log(r/D)]
+                                    Parallel [1-D2/r2]                       The  local energy diverges when  hard-core particles  ap-
+       0.2                                                                   proach one another, and the sign of the divergence de-
+                                                                             pends  on  the  positions  of  all  the  particles.   Hence  one
+         00          1          2          3          4          5          6cannot remove the divergence using a two-body Jastrow
+                                   r (a.u.)                                  factor.   By  contrast,  when  two  charged  point  particles
+                                                                             approach one another, the divergence in the local energy
+FIG.  1:  (Color  online)  Two-body  Jastrow  factors  exp[u(r)]             can  be  removed by  imposing  the  Kato  cusp  conditions
+for N  = 50  paramagnetic  hard-core  particles  with D  =  0.5              via the two-body Jastrow factor.33
+a.u.                                                                            The divergence is in principle no worse than that which
+                                                                             occurs at any other node. However, there are many extra
+                                                                             nodes introduced by the hard-core potentials, on which
+                                                                             the local kinetic energy diverges. These nodes can cause
+                                                                             DMC  population  explosions,34  especially  if  three-body
+given in Secs. III B 1 and III B 2 show that the two-body                    terms are omitted from the Jastrow factor.
+Jastrow factors are approximately 1−D/r and 1−D3/r3
+for  antiparallel and parallel spins,  respectively,  both of                        F.    Need for a three-body Jastrow term
+which tend to unity as D → 0.  Hence a Slater-Jastrow
+wave function for a three-dimensional hard-core ﬂuid re-                        Physically, it is obvious that at high densities  multi-
+duces to a Slater determinant of plane-wave orbitals in                      body correlation eﬀects will be important: motion is only
+the  limit  of  zero  particle  diameter.    In  the  2D  hard-              possible  if  the  particles  move  collectively.   In  fact,  as
+core gas the two-body Jastrow factors are approximately                      shown  in  Table  I,  three-body  Jastrow  terms  lower  the
+log(r/D) and 1−D2/r2 for antiparallel and parallel spins,                    VMC energy more than backﬂow.  This diﬀers from the
+respectively. The antiparallel-spin two-body Jastrow fac-                    behavior  found  in  the  HEG.35  We  have  therefore  used
+tor is the marginal case in which two-body correlations                      three-body  terms  in  all  our  calculations.   If  the  range
+become  negligible  over  any  given  length  scale  as  D  is               of the three-body terms is restricted then the wave func-
+made small so that free-particle behavior is recovered in                    tion becomes signiﬁcantly poorer, as can be seen in Table
+the  D  →  0  limit.   In  one  dimension,  however,  the  in-               I.  Unfortunately, the need to include long-range three-
+ﬁnite  contact  potential  that  remains  when  the D →  0                   body terms in the Jastrow factor makes the calculations
+limit is taken prevents the hard-core gas from exhibiting                    expensive.
+free-particle  behavior,  unless  the  system  is  fully  ferro-
+magnetic.
+                                                                                  G.    Spin-dependence in paramagnetic phases
+
+                                                                                We  used  separate  two-body  Jastrow  and  two-body
+                                                                             backﬂow  terms  for  parallel-spin  and  antiparallel-spin
+                                                                             pairs of particles in all our calculations.  We considered
+                                                                             two possible spin-dependences for the three-body terms:
+    E.    Behavior of the local energy as hard-core                          either (A) using the same three-body term for all triples
+                         particles collide                                   of particles or (B) using separate three-body terms for (i)
+                                                                             triples involving three particles of the same spin and (ii)
+                                                                             triples involving two particles of one spin and one par-
+  Suppose two antiparallel-spin hard-core particles 1 and                    ticle of the opposite spin.  VMC results obtained using
+2 approach each other, i.e., their separation approaches                     these two diﬀerent possibilities are shown in Table II.  It
+D.  Their contribution to the Jastrow exponent is J12 =                      is clear that allowing diﬀerent three-body terms for dif-
+log(r12 − D).   Let  us  write  the  trial  wave  function  as               ferent  spin  conﬁgurations  lowers the  variational energy
+Ψ = exp(J12)S, where S is well-behaved as the particles                      signiﬁcantly (although not by nearly as much as lifting
+approach.   Suppose  that  all  coordinates  in  the  system                 the restriction on the range of the three-body terms) and
+are frozen, apart from the separation of particles 1 and                     hence we have used spin-dependence B in all our produc-
+2.  The contribution to the local energy arising from this                   tion calculations.
+                                                                                                                                                                5
+
+
+   Meth.   WF   SR BF  SR 3BJ E (a.u./part.)  Var. (a.u.)                                      D (a.u.)        Phase        Var. per part. (a.u.)
+   VMC     SJ        –           –          4.8242(4)            286                           1               Para. ﬂuid                2.49
+   VMC   SJB       F           –          4.7172(9)            242                             1               Ferro. ﬂuid               1.76
+   VMC  SJB3      T           T          4.6360(2)            160                              1             Ferro. crystal             0.736
+   VMC  SJB3      F           T          4.6272(1)            158                              0.88          Para. ﬂuid                1.34
+   VMC    SJ3       –           F         4.58672(8)            89                             0.88          Ferro. ﬂuid               0.616
+   VMC  SJB3      T           F          4.5201(2)             70                              0.88        Ferro. crystal             0.494
+   VMC  SJB3      F           F          4.5072(6)             65                              0.63          Para. ﬂuid                0.385
+   DMC    SJ        F           F          4.4157(6)              –                            0.63          Ferro. ﬂuid               0.147
+   DMC   SJB       F           –          4.4058(7)              –                             0.63        Ferro. crystal             0.228
+   DMC  SJB3      F           F          4.3930(8)              –
+                                                                                    TABLE  III:  Non-twist-averaged  VMC  results  for  paramag-
+TABLE  I:  Non-twist-averaged  VMC  and DMC  results  with                          netic  ﬂuids  with N  =  26  hard-core  particles  and  ferromag-
+diﬀerent wave functions (“WF”) for a paramagnetic ﬂuid of                           netic ﬂuids with N = 25 hard-core particles.
+N  =  26  hard-core  particles  of  diameter  D  =  1  a.u.   The
+“SR BF” column speciﬁes whether or not the backﬂow func-
+tion was restricted to be short-ranged (cutoﬀ length 2.5 a.u.),                                     I.    Nature of phase transition
+while the “SR 3BJ” column speciﬁes whether or not the three-
+body Jastrow terms were restricted to be short-ranged (cut-
+oﬀ  length  2.5  a.u.).   Where  the  cutoﬀ  lengths  were  not  re-                   We  have  looked  for  a  ﬁrst-order  phase  transition  by
+stricted, they approached the radius of the circle inscribed in                     comparing ﬁxed-node DMC energies with ﬂuid and crys-
+the Wigner-Seitz cell of the simulation cell.  “T” and “F” de-                      tal orbitals, relying on the ﬁxed-node approximation to
+note true and false, while “Var.” is the variance of the local                      impose  the  symmetry  of  the  phase  on  the  wave  func-
+energy.                                                                             tion.   However,  it  is  possible  that  there  could  actually
+                                                                                    be a continuous transition from ﬂuid to crystal behavior.
+                                                                                    The fact that the “ﬂuid” wave function tries to become
+  Spin-dep.  SR BF & 3BJ  Energy (a.u./part.)  Var.  (a.u.)                         crystal-like at high density and the “crystal” wave func-
+  A                        T                    4.640(1)                 165        tion tries to become ﬂuid-like at low density (see Sec. VI)
+  B                        T                    4.6360(2)               160         supports this view.  Nevertheless, even if this is the case,
+  A                        F                    4.534(1)                   76       our  calculations determine  the  region in  which  crystal-
+  B                        F                    4.5072(6)                 65        lization is expected to take place, and demonstrate that
+                                                                                    a ferromagnetic ﬂuid phase is unlikely to occur.
+
+TABLE  II:  Non-twist-averaged  VMC  results  with  diﬀerent
+spin dependences for  a paramagnetic  ﬂuid of N  = 26  hard-                                        IV.    FINITE-SIZE EFFECTS
+core particles of diameter D  = 1 a.u.  The “SR BF & 3BJ”
+column  speciﬁes  whether  or  not  the  backﬂow  function  and                        According  to  the  simple  theory  given in  Sec.  III B 2,
+three-body Jastrow terms were restricted to be short-ranged                         the long-range parallel-spin two-body Jastrow exponent
+(cutoﬀ  length  2.5  a.u.).   Where  the  cutoﬀ  lengths  were  not
+restricted, they approached the radius of the circle inscribed                      is approximately given by
+in the Wigner-Seitz cell of the simulation cell.  “T” and “F”
+denote true and false, while “Var.” is the variance of the local                        uαα(r) = log(1 − D2/r2) ≈ −D2/r2 + O(r−4).     (10)
+energy.
+                                                                                    The 2D Fourier transform of the leading term does not
+                                                                                    have a power-law behavior.  In fact numerical tests show
+                                                                                    that limα→0 ∫ r−2 exp(ik·r−αr) dr diverges logarithmi-
+      H.    Relative accuracy of wave functions for                                 cally at small k.  So, for small k, uαα(k) may be written
+                           diﬀerent phases                                          as −cD2 log(k), where c is a positive constant.
+                                                                                       The  Chiesa-Holzmann-Martin-Ceperley36  approxima-
+   The variance of the energy is zero if the trial wave func-                       tion to the long-range two-body ﬁnite-size correction to
+                                                                                    the kinetic energy in 2D is
+tion is an eigenfunction of the Hamiltonian. As shown in                                                                  ∫  Q
+Table III, the variance per particle is signiﬁcantly lower                                  ∆T   =  −∑            Nα
+for the ferromagnetic ﬂuid than the paramagnetic ﬂuid,                                                          4(2π)2      0   2πk × k2uαα(k) dk
+indicating that the trial wave function is more accurate                                                    α  ∫  Q
+for the former than the latter.  The variance per parti-                                           =  − N
+cle  is  similar  for  ferromagnetic ﬂuids  and  crystals near                                            8π    0   k3uαα(k) dk,                         (11)
+the transition density. Hence, if anything, our results are
+biased in favor of ferromagnetic phases.                                            where Q = 2√π/A is the radius of the circle in k-space
+                                                                                                                                                   6
+
+with area (2π)2/A and A = πN  is the area of the simu-
+lation cell.  Inserting uαα(k) = −cD2 log(k) gives                                     1.55
+
+                             [     (          )
+        ∆T  ≈  πNcD22A2        log   2√π/A       − 4π2/A2]                             1.50
+              =  O[D2N−1 log(N)].                             (12)                                                   (a) D = 0.5 a.u.
+                                                                                       1.45
+Hence, ignoring the logarithmic factor, the leading-order
+correction to the energy per particle due to the neglect                               1.94                          (b) D = 0.63 a.u.
+of long-range two-body correlations falls oﬀ as O(N−2).                                1.92
+This  is  much  more rapid than  the  analogous result for
+the 2D HEG.37 The leading-order correction is positive.                                1.90
+Unsurprisingly,  however, two-body  ﬁnite-size errors get                              1.88
+rapidly more severe as D increases.
+  We have carried out numerical tests which show that                                  1.86
+the  bias  due  to  twist  averaging  in  the  canonical  en-
+semble  in  two  dimensions  falls  oﬀ  as  O(N−3/2),  but                             2.44                          (c) D = 0.88 a.u.
+with a small prefactor.  Residual single-particle errors in
+the canonical-ensemble twist-averaged ﬂuid energies are
+small compared with  the  eﬀect  of  twist  averaging, and
+the diﬀerence between the twist-averaged and non-twist-                                2.42
+averaged energies is only about 0.02 a.u. per particle at
+D = 1 a.u. for N = 10 and 26. Hence the O(N−2) behav-
+ior due to the neglect of long-range two-body correlations                             2.40
+dominates the systematic error for all the hard-core di-                                                             (d) D = 0.88 a.u.
+ameters D that we have studied, as can be seen in Fig.
+2.                                                                                                                        Para. fluid
+  Several data points  in Fig. 2  are outliers.  This  non-                            3.24                               Para. fluid (hex.)
+systematic  behavior appears  to  be  a  genuine  ﬁnite-size                                                              Ferro. fluid
+eﬀect.   The  ﬁnite-size “noise” in  the  crystal energies  is                                                            Ferro. fluid (hex.)
+                                                                                                                          Antiferro. crystal
+more severe at  low densities,  while  the  ﬁnite-size  noise                          3.22                               Ferro. crystal
+in  the  ﬂuid  energies  is  more severe at very  high  densi-
+ties.  The theory of two-body ﬁnite-size eﬀects developed
+above breaks down for ﬂuids at high density and crystals
+at low density: the sign of the bias is wrong. These cases                               4.4
+are pathological in various respects.  At very high den-
+sities, the ﬂuid energies obtained with the same number                                  4.3
+of  particles  in  diﬀerent-shaped  cells  disagree,  although                                                          (e) D = 1 a.u.
+they extrapolate to the same value in the limit of inﬁnite
+system  size.   In  fact  at  very  high  density  it  is  geomet-                       4.2
+rically impossible to ﬁt ﬁnite ﬂuids in some cell shapes.                                    0                    0.005                  0.01
+As can be seen in Fig. 3, the Gaussian exponent C of the                                                           N -2
+crystal is not well-behaved for D ≤ 0.75, suggesting that
+the crystal is becoming unstable.  As shown in Fig. 14,                      FIG. 2:  (Color online) DMC energy E against the reciprocal
+the momentum density is developing an edge, leading to                       of the square of the system size N−2 for (a) D = 0.5 a.u., (b)
+substantial single-particle ﬁnite-size errors.                               D = 0.63 a.u., (c) D = 0.75 a.u., (d) D = 0.88 a.u., and (e)
+  As shown in Table I, restricting the range of the three-                   D = 1 a.u.
+body  term  raises  the  variational  energy  signiﬁcantly.
+Three-body  correlations  are  therfore  long-ranged.    So
+there  must  be  three-body  ﬁnite-size  errors  in  the  ﬂuid                                 V.    PHASE DIAGRAM
+and  crystal  energies  obtained  in  ﬁnite  simulation  cells.
+We assume they are a “random” error about the system-
+atic ﬁnite-size bias due to two-body ﬁnite-size eﬀects. We                      The energies of the  diﬀerent phases are compared in
+have therefore obtained several E(N) data points for each                    Fig. 4 and are plotted relative to the energy of the para-
+phase at each density in order to average out the “noise”                    magnetic  ﬂuid  phase  in  Fig.  5.   The  continuous  curves
+when extrapolating to inﬁnite system size.                                   shown are Akima spline interpolations between the DMC
+                                                                                                                                                      7
+
+                                                     D = 0.5 a.u.                      0.5
+           1                                         D = 0.63 a.u.                                                    Para. fluid
+                                                     D = 0.75 a.u.                     0.4                            Ferro. fluid
+                                                     D = 0.88 a.u.                                                    Antiferro. crystal
+        0.8                                          D = 1 a.u.                        0.3                            Ferro. crystal
+
+        0.6                                                                            0.2
+        0.4                                                                            0.1
+                                                                                         0
+        0.2                                                                           -0.1
+
+          00        0.02     0.04     0.06     0.08       0.1                         -0.20           0.2         0.4         0.6         0.8           1
+                                      N -1                                                                  Diameter D (a.u.)
+
+FIG. 3:  (Color online) Optimal Gaussian exponent C for the                   FIG.  5:  (Color  online)  DMC  energy  of  the  diﬀerent  phases
+ferromagnetic  crystal phase against the reciprocal of system                 relative to the energy of the paramagnetic ﬂuid.
+size N−1.
+
+
+
+                                                                                 VI.    OTHER PROPERTIES OF HARD-CORE
+                                                                                                             GASES
+         4         Para. fluid
+                   Ferro. fluid                                                               A.    Pair-correlation function
+                   Antiferro. crystal
+         3         Ferro. crystal
+                                                                                 We have calculated the PCFs of the ﬂuid phases of the
+                                                                              hard-core gas, and our results are shown in Fig. 6.  The
+         2                                                                    PCFs, which were obtained without twist averaging, are
+                                                                              not  well-converged with  respect  to  system  size  at  high
+         1                                                                    density:  the ﬁnite-size errors are oscillatory.  Neverthe-
+                                                                              less, we can make some qualitative comments about the
+                                                                              physics revealed by the PCF.
+         00           0.2         0.4         0.6         0.8           1        The distance between the peaks of the PCF obtained
+                            Diameter D (a.u.)                                 in square cells at D = 1 a.u. is √π, which arises from the
+                                                                              square-cell geometry.  The diﬀerence between the PCFs
+FIG. 4:  (Color online) DMC energy E  against hard-core di-                   in hexagonal and square cells is still signiﬁcant at D =
+ameter D.  Note that, when D = 0 the energies of the param-                   0.88 a.u. and N = 26. The antiparallel-spin PCF evolves
+agnetic and ferromagnetic ﬂuids are 0.5 and 1 a.u. per particle,              slowly towards g(r) = 1 (the free-particle result) as D is
+respectively.                                                                 reduced.  The size of the exchange-correlation hole and
+                                                                              the ripples  in  the  parallel-spin PCF are determined by
+                                                                              the Fermi wave vector kF  when D is small.
+
+
+
+energies.   (Akima  spline  interpolation  is  stable  to  the
+presence of  outliers in  the data.38)  It  can be  seen that                                   B.   Static structure factor
+crystallization takes place when D  = 0.83 a.u.,  leaving
+no region of stability for a ferromagnetic ﬂuid.  (Recall                        The static structure factor of a paramagnetic ﬂuid at
+that our calculations are, if anything, biased in favor of                    D = 0.63 a.u. for various values of N  is plotted in Fig.
+the ferromagnetic ﬂuid.)  Thus our calculations rule out                      7.  The structure factor is well converged with respect to
+the possibility of an itinerant ferromagnetic ﬂuid phase                      N.
+in a 2D gas of particles with only hard-core interactions.
+For those values of D for which the crystal has the lowest                       VMC-calculated  structure  factors  for  paramagnetic
+energy, the energy diﬀerence between the antiferromag-                        and ferromagnetic hard-core gases are shown in Figs. 8
+netic  and  ferromagnetic states  is  insigniﬁcant,  showing                  and  9,  respectively.   Finite-size  “noise”  is  much  worse
+that  exchange  interactions  in  the  crystalline  phase  are                for ferromagnetic phases. The ﬂuid and crystal structure
+negligible.                                                                   factors are similar, especially at low densities.
+                                                                                                                                                                                                8
+
+
+              1.2                                         (a) D = 0.5 a.u.
+                 1                                                                                                1
+
+              0.8                                                                                              0.8
+
+              0.6                                 Para., N = 42, parallel                                     0.6                                                  N = 18
+                                                  Para., N = 42, antipar.                                                                                          N = 26
+              0.4                                 Ferro., N = 21, parallel                                    0.4                                                  N = 26 (hex.)
+                                                  Para. (free), parallel                                                                                           N = 42
+              0.2                                 Para. (free), antipar.                                      0.2                                                  N = 50
+                                                  Ferro. (free), parallel                                                                                          N = 58
+                 00           1          2           3          4          5                                     0
+                                              r (a.u.)                                                             0                1                2                3                4k / kF
+              1.4                                        (b) D = 0.75 a.u.
+              1.2                                                                                   FIG. 7:  (Color  online) VMC  structure factor  of  the param-
+                 1                                                                                  agnetic ﬂuid at D = 0.63 a.u. for a range of system sizes N.
+
+              0.8
+              0.6                                 Para., N = 18, parallel
+                                                  Para., N = 18, antipar.                                        2
+              0.4                                 Ferro., N = 25, parallel                                                     D = 0
+              0.2                                                                                                              D = 0.5 a.u.
+                                                                                                               1.5             D = 0.63 a.u.
+                 0                                                                                                             D = 0.75 a.u.
+                  0              1              2              3              4                                                D = 0.88 a.u.
+                                              r (a.u.)                                                                         D = 1 a.u.
+              1.4                                        (c) D = 0.88 a.u.                                        1
+
+              1.2
+                 1                                                                                             0.5
+
+              0.8
+              0.6                                Para., N = 26, parallel                                         00                1                2                3                4
+                                                 Para., N = 26, antipar.
+              0.4                                Para., N = 26 (hex.), parallel                                                                    k / kF
+                                                 Para., N = 26 (hex.), antipar.
+              0.2                                Para., N = 58, parallel
+                                                 Para., N = 58, antipar.                            FIG. 8: (Color online) VMC structure factors of paramagnetic
+                00        1        2        3        4        5        6        7                   ﬂuids.  For D = 0 the analytic result for a paramagnetic free-
+                                             r (a.u.)                                               particle gas is given.
+
+             1.5                                          (d) D = 1 a.u.
+                                                                                                                 2           Fluid, D = 0
+                                                                                                                             Fluid, D = 0.5 a.u.
+               1                                                                                                             Fluid, D = 0.63 a.u.
+                                                                                                                             Fluid, D = 0.75 a.u.
+                                                                                                               1.5           Fluid, D = 0.88 a.u.
+                                                         Para., N = 10, parallel                                             Fluid, D = 1 a.u.
+                                                         Para., N = 10, antipar.                                             Crystal, D = 0.63 a.u.
+             0.5                                         Para., N = 50, parallel                                             Crystal, D = 0.88 a.u.
+                                                         Para., N = 50, antipar.                                  1
+                                                         Ferro., N = 13, parallel
+                                                         Ferro., N = 49, parallel
+               00          1          2          3          4          5          6                            0.5
+                                              r (a.u.)
+
+FIG. 6:  (Color online) VMC PCFs g(r) of hard-core systems                                                       00        0.5         1        1.5        2        2.5        3
+at (a) D = 0.5 a.u., (b) D = 0.75 a.u., (c) D = 0.88 a.u., and                                                                                     k / kF
+(d) D = 1 a.u., for diﬀerent system sizes N.
+
+                                                                                                    FIG.  9:  (Color  online)  VMC  structure  factors  of  ferromag-
+                                                                                                    netic  ﬂuids  and  crystals.   The D  =  0  result  is  the  analytic
+                                                                                                    structure factor for a ferromagnetic free-particle gas.
+                                                                                                                                                        9
+
+        0.4                                        N = 18                                 1                                      D = 0
+                                                   N = 26                                                                        D = 0.5 a.u.
+                                                   N = 26 (hex.)                        0.8                                      D = 0.63 a.u.
+        0.3                                        N = 42                                                                        D = 0.75 a.u.
+                                                   N = 50                                                                        D = 0.88 a.u.
+                                                   N = 58                               0.6                                      D = 1 a.u.
+        0.2
+                                                                                        0.4
+        0.1                                                                             0.2
+
+
+          00                1                2                3                4          00        0.5         1        1.5        2        2.5        3
+                                     k / kF                                                                         k / kF
+
+FIG. 10:  (Color online) VMC momentum density of the para-                     FIG. 12:  (Color online) VMC momentum densities of ferro-
+magnetic ﬂuid at D = 0.88 a.u. at diﬀerent system sizes N.                     magnetic ﬂuids at diﬀerent hard-core diameters D.
+
+
+                                                                                          1
+           1                                     D = 0
+                                                 D = 0.5 a.u.
+        0.8                                      D = 0.63 a.u.
+                                                 D = 0.75 a.u.
+                                                 D = 0.88 a.u.
+        0.6                                      D = 1 a.u.                             0.1
+
+        0.4
+
+        0.2                                                                                                                        Para. fluid
+                                                                                                                                   Ferro. fluid
+          0                                                                            0.010           0.2         0.4         0.6         0.8           1
+            0                1                2                3                4k / kF                      Diameter D (a.u.)
+
+FIG. 11:  (Color online) VMC momentum densities of param-                      FIG. 13:  (Color online) Renormalization factor Z against D,
+                                                                               from ﬁts to the momentum density.
+agnetic ﬂuids at diﬀerent hard-core diameters D.
+
+
+                                                                                                      3.    Results for crystals
+                    C.   Momentum density
+                                                                                  The  momentum  densities  of  ferromagnetic  hard-core
+                        1.    Results for ﬂuids                                crystals  are  shown  in  Fig.  14.    This  ﬁgure  strongly
+                                                                               conﬁrms  the  conclusion  that  the  crystal  is  unstable  at
+   The momentum density shown in Fig. 10 is reasonably                         D = 0.63 a.u.: the “crystal” momentum density develops
+well converged with respect to N.  VMC results for the                         a near-discontinuity at the Fermi wave vector.
+momentum densities of paramagnetic and ferromagnetic
+hard-core systems are shown in Figs. 11 and 12, respec-
+tively.                                                                          VII.    WEAK, LONG-RANGE INTERACTIONS
+
+
+                                                                                                A.    Form of the interaction
+                   2.    Renormalization factors
+                                                                                  Our results show that, close to the transition from ﬂuid
+   The renormalization factor—the discontinuity Z in the                       to  crystal,  the  energies  of  the  paramagnetic and  ferro-
+momentum density at the Fermi edge—is plotted against                          magnetic ﬂuids are very ﬁnely balanced, albeit with the
+hard-core diameter in Fig. 13.  The ﬁnite-size errors in                       paramagnetic ﬂuid always lying lower in energy. It is in-
+Z  are oscillatory,  so  we  have averaged over the  results                   teresting to ask whether a small change in the two-body
+obtained for diﬀerent system sizes N.                                          potential might alter the relative stabilities of these two
+                                                                                                                                                   10
+
+          1                                 Free particle                               1        DMC
+                                            D = 0.63 a.u., N = 16                                VMC (reopt.)
+        0.8                                 D = 0.63 a.u., N = 25                                VMC (no reopt.)
+                                            D = 0.63 a.u., N = 36                    0.5
+                                            D = 0.63 a.u., N = 49
+                                            D = 0.88 a.u., N = 16
+        0.6                                 D = 0.88 a.u., N = 25
+                                            D = 0.88 a.u., N = 36                       0
+                                            D = 0.88 a.u., N = 49
+        0.4
+                                                                                    -0.5
+        0.2
+                                                                                       -1
+          00        0.5         1        1.5        2        2.5        3              -1.5       -1       -0.5        0        0.5         1        1.5
+                                    k / kF                                                          Interaction strength Λ (a.u.)
+
+FIG. 14:  (Color online) VMC momentum densities of ferro-                    FIG. 15:  (Color online) Change in energy resulting from the
+magnetic crystals.                                                           inclusion  of  a  Λr−3  interaction  for  a  paramagnetic  ﬂuid  of
+                                                                             N = 18 hard-core particles of diameter D = 0.88 a.u.
+
+
+ﬂuid  phases  and allow a  region of  stable ferromagnetic
+ﬂuid.                                                                                 B.    Convergence of the real-space sum
+  As  explained  in  Sec.  I,   it  can  be  arranged  that
+fermionic  molecules  conﬁned  to  a  plane  experience  an                     We have chosen RS  such that 119 stars of lattice vec-
+additional  long-range,  pairwise  interaction  varying  as                  tors are summed over explicitly in square cells (for ﬂuid
+Λr−3, where r is the interparticle separation and Λ is a                     phases) and 86 stars are summed over in hexagonal cells
+constant.5,7 In a ﬁnite, periodic cell, the two-body inter-                  (for crystal phases). The error in the Madelung constant
+action between one particle and all the images of another                    is about 2 × 10−7 a.u. per particle for N  = 18 particles
+particle that is at a distance r from the ﬁrst is                            (and smaller at larger N).  The error in the additional
+vA(r)  =  ∑           Λ                                                      interaction per particle due to the ﬁnite number of stars
+
+              R   |r + R|3                                                   of R vectors should therefore be much smaller than 10−6
+                       Λ             ∫            dR                         a.u.  The error made in truncating the real-space sum is
+         ≈  ∑      |˜r + R|3 + ΛA             |˜r + R|3                      therefore negligibly small compared with the statistical
+             R∈S                      R>RS                                   error bars on our QMC energies.
+                       Λ                 (            )
+         ≈  ∑      |˜r + R|3 +  2πΛARS     1 +  3˜r24R2S + O(R−5S  ),
+             R∈S
+                                                                   (13)                  C.   Validity of perturbation theory
+
+where S is a circular region of radius RS centered on the                       To a very good approximation we can describe the ef-
+origin, and ˜r is the minimum image of r.  By making RS                      fect  of  the  Λr−3  interaction using  perturbation  theory.
+suﬃciently large, the approximation to the inﬁnite sum                       The change in the energy resulting from the additional in-
+can be made arbitrarily good.                                                teraction is approximately given by the expectation of the
+  The “Madelung” term (the interaction of each particle                      interaction operator with respect to the previously opti-
+with its own images) is                                                      mized wave function for the unperturbed system, which
+           vM   =  ∑        Λ                                                can be evaluated using VMC.  For −1 < Λ < 1, this ap-
+                           |R|3                                              proximation reproduces the full DMC energy diﬀerence
+                     R⁄=0                    ∫                               to within about 0.002 a.u. at D = 0.88 a.u., as shown in
+                 ≈     ∑          Λ                    dR                    Fig. 15.
+                     R∈S−{0}    |R|3 + ΛA      R>RS    |R|3
+
+                 ≈     ∑          Λ
+                     R∈S−{0}    |R|3 +  2πΛARS .                     (14)                          D.   Finite-size errors
+
+  The Hamiltonian for the ﬁnite, periodic cell is therefore                     As with total energies, ﬁnite-size errors in the expec-
+  ˆH = −1    ∑   ∇2i +∑[vH(|˜rij|) + vA(˜rij)]+ NvM                          tation value of the extra interaction are larger and quasi-
+          2                                                 2   .  (15)      random for the unstable phases.  We extrapolate to inﬁ-
+              i         i>j                                                  nite system size in each case, as shown in Fig. 16.
+                                                                                                                                                   11
+
+         0.930                                                                the phase diagram.
+
+
+         0.928                                                                                   VIII.    CONCLUSIONS
+
+         0.926                                                                   Gases  of  hard-core  particles  are  a  natural  model  for
+                                                                              ultracold-atom systems.  Correlation eﬀects in 2D hard-
+         0.924                                                                core  systems  are  surprisingly  long-ranged.   Our  QMC
+                       Para. fluid                                                     0.02
+         0.922         Ferro. fluid
+                       Ferro. crystal                                                     0
+                0      0.01   0.02    0.03   0.04   0.05   0.06
+                                        N -1                                          -0.02
+
+FIG.  16:   (Color  online)  VMC-evaluated  expectation  value                        -0.04
+of ∑i>j r−3ij   with respect to the non-reoptimized VMC wave                                           Para. fluid
+function.                                                                             -0.06            Ferro. fluid
+                                                                                                       Ferro. crystal
+                                                                                      -0.08-10             -5              0               5              10
+E.    Eﬀect of weak interactions on the phase diagram                                                Interaction strength Λ (a.u.)
+
+  At  D  =  0.88  a.u.,  combining  the  VMC  results  for                    FIG. 17:  (Color online) Energy of the ferromagnetic ﬂuid and
+⟨∑i>j r−3ij  ⟩ with the DMC energies in the absence of the                    crystal relative to the energy of the paramagnetic ﬂuid against
+additional interaction, we ﬁnd that                                           the strength of the r−3  interaction for hard-core particles of
+                                                                              diameter D = 0.88 a.u.
+                   EPF  =  3.2559 + 0.9296Λ
+                   EFF  =  3.251 + 0.928Λ
+                   EFC  =  3.2305 + 0.9244Λ,                 (16)             results show that there is  no  regime in which  itinerant
+where EPF, EFF, and EFC are the energies in a.u. per par-                     ferromagnetism occurs in a 2D hard-core ﬂuid.  As  the
+ticle for the paramagnetic ﬂuid, ferromagnetic ﬂuid, and                      hard-core diameter D is increased, the system undergoes
+ferromagnetic crystals, respectively, as a function of Λ.                     a  transition  from  a  paramagnetic  ﬂuid  to  a  crystal  at
+The resulting oﬀset in the energy relative to the energy                      D  =  0.83 a.u.   The absence of a  region of stability  for
+of the paramagnetic ﬂuid phase at a density close to the                      a ferromagnetic ﬂuid resembles the situation in the 2D
+crystallization density is shown in Fig. 17.  The changes                     HEG.31  Including  a  weak r−3  tail  in  the  two-body  in-
+in the energies of the three phases due to the inclusion                      teraction between hard-core particles does not lead to a
+of the Λr−3 tail are very similar. As one would expect, a                     signiﬁcant revision of the phase diagram.  We have pre-
+repulsive potential (Λ > 0) favors phases where the parti-                    sented QMC results for the PCFs,  static structure fac-
+cles are kept apart (i.e., ferromagnetic over paramagnetic                    tors, and momentum densities of the ﬂuid phases of the
+phases,  and crystals over ﬂuids),  whereas an attractive                     hard-core gas.
+interaction (Λ < 0) favors a paramagnetic ﬂuid the most
+and a ferromagnetic crystal the least.  There is no region                                            Acknowledgments
+of stability for the ferromagnetic ﬂuid, although it comes
+close at  Λ ≈ −5.   However, this  is  a  regime where the
+interaction  is  strongly  attractive,  so  that  perturbation                   We  acknowledge  ﬁnancial  support  from  the  Lever-
+theory is no longer valid, and a trial wave function that                     hulme Trust and the UK Engineering and Physical Sci-
+includes the possibility of superﬂuid pairing is required                     ences Research Council (EPSRC).  Computing resources
+for  accurate QMC  calculations.   It  therefore seems  un-                   were provided by the Cambridge High Performance Com-
+likely  that  a  weak  interaction will  have much  eﬀect  on                 puting Service.
+
+
+
+
+
+
+
+ 1  I. Bloch,  J. Dalibard,  and W. Zwerger,  Rev. Mod. Phys.                  3  C.  Chin,  R.  Grimm,  P.  Julienne,  and  E.  Tiesinga,  Rev.
+   80, 885 (2008).                                                               Mod. Phys. 82, 1225 (2010).
+ 2  S. Giorgini,  L. P. Pitaevskii, and S. Stringari,  Rev. Mod.               4  D. J. Papoular, G. V. Shlyapnikov, and J. Dalibard, Phys.
+   Phys. 80, 1215 (2008).                                                        Rev. A 81, 041603, (2010).
+                                                                                                                                                          12
+
+
+ 5  A. Micheli, G. Pupillo, H. P. B¨uchler, and P. Zoller, Phys.                     R´ıos, J. Phys.: Condens. Matter 22, 023201 (2010).
+   Rev. A 76, 043604 (2007).                                                     23  N. D. Drummond, M. D. Towler, and R. J. Needs, Phys.
+ 6  A. V. Gorshkov, P. Rabl, G. Pupillo, A. Micheli, P. Zoller,                      Rev. B 70, 235119 (2004).
+   M.  D.  Lukin,  and  H.  P.  B¨uchler,  Phys.  Rev.  Lett. 101,               24  R.  J.  Needs,  M.  D.  Towler,  N.  D.  Drummond,  and  P.
+   073201 (2008).                                                                    L´opez  R´ıos,  CASINO  version  2.1  User  Manual,  Univer-
+ 7  N.  R.  Cooper  and  G.  V.  Shlyapnikov,  Phys.  Rev.  Lett.                    sity of Cambridge, Cambridge (2008).
+   103, 155302 (2009).                                                           25  P.  L´opez R´ıos,  A. Ma,  N.  D. Drummond,  M.  D. Towler,
+ 8  M.  Greiner,  O.  Mandel,  T.  Esslinger,  T.  W.  Hansch,  I.                   and R. J. Needs, Phys. Rev. E 74, 066701 (2006).
+   Bloch, Nature 415,39 (2002).                                                  26  C. Lin, F. H. Zong, and D. M. Ceperley, Phys. Rev. E 64,
+ 9  R. A. Duine and A. H. MacDonald, Phys. Rev. Lett. 95,                            016702 (2001).
+   230403 (2005).                                                                27  F. H. Zong, C. Lin, and D. M. Ceperley, Phys. Rev. E 66,
+10  G.-B. Jo, Y.-R. Lee, J.-H. Choi, C. A. Christensen, T. H.                        036703 (2002).
+   Kim, J. H. Thywissen, D. E. Pritchard, and W. Ketterle,                       28  N. D. Drummond,  Z. Radnai,  J.  R. Trail,  M.  D. Towler,
+   Science 325, 1521 (2009).                                                         and R. J. Needs, Phys. Rev. B 69, 085116 (2004).
+11  D. Pekker, M. Babadi, R. Sensarma, N. Zinner, L. Pollet,                     29  B.  Tanatar  and  D.  M.  Ceperley,  Phys.  Rev.  B 39,  5005
+   M. W. Zwierlein, and E. Demler, arXiv:1005.2366 (2010).                           (1989).
+12  M.  Babadi,  D. Pekker, R. Sensarma,  A. Georges,  and E.                    30  F.  Rapisarda  and  G.  Senatore,  Aust.  J.  Phys.  49,  161
+   Demler, arXiv:0908.3483 (2009).                                                   (1996).
+13  C. Nayak, S. H. Simon, A. Stern, M. Freedman, and S. Das                     31  N. D. Drummond and R. J. Needs, Phys. Rev. Lett. 102,
+   Sarma, Rev. Mod. Phys. 80, 1083 (2008).                                           126402 (2009).
+14  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566                     32  M. Li, H. Fu, Y.-Z. Wang, J. Chen, L. Chen, and C. Chen,
+   (1980).                                                                           Phys. Rev. A 66, 015601 (2002).
+15  W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal,                   33  T. Kato, Commun. Pure Appl. Math. 10, 151 (1957);  R.
+   Rev. Mod. Phys. 73, 33 (2001).                                                    T. Pack and W. B. Brown, J. Chem. Phys. 45, 556 (1966).
+16  J. B. Anderson, J. Chem. Phys. 65, 4121 (1976).                              34  C.  J.  Umrigar,  M.  P.  Nightingale,  and  K.  J.  Runge,  J.
+17  K. S. Liu, M. H. Kalos, and G. V. Chester, J. Low Temp.                          Chem. Phys. 99, 2865 (1993).
+   Phys. 13, 227 (1973).                                                         35  N.  D.  Drummond  and  R.  J.  Needs,  Phys.  Rev.  B  79,
+18  C.  De Michelis,  G. Masserini,  and L. Reatto,  Phys. Rev.                      085414 (2009).
+   A 18, 296 (1978).                                                             36  S.  Chiesa,  D.  M.  Ceperley,  R.  M.  Martin,  and  M.  Holz-
+19  L. Xing, Phys. Rev. B 42, 8426 (1990).                                           mann, Phys. Rev. Lett. 97, 076404 (2006).
+20  S.-Y.  Chang,  M.  Randeria,  and  N.  Trivedi,  Proc.  Natl.                37  N. D. Drummond, R. J. Needs, A. Sorouri, and W. M. C.
+   Acad. Sci. USA 108, 51 (2011).                                                    Foulkes, Phys. Rev. B 78, 125106 (2008).
+21  S. Pilati,  G.  Bertaina,  S. Giorgini,  and M.  Troyer,  Phys.              38  H. Akima, J. Assoc. Comput. Math. 17, 589 (1970).
+   Rev. Lett. 105, 030405 (2010).
+22  R. J. Needs, M. D. Towler, N. D. Drummond, and P. L´opez

@@ -1,0 +1,359 @@
+                 A minimal and universal representation of fermionic wavefunctions
+                                                     (fermions = bosons + one)
+
+                                                                      Liang  Fu1
+
+                   1Department  of  Physics,  Massachusetts  Institute  of  Technology,  Cambridge,  MA  02139,  USA
+
+                   Representing fermionic wavefunctions efficiently is a central problem in quantum physics, chem-
+                istry  and  materials  science.   In  this  work,  we  introduce  a  universal  and  exact  representation  of
+                continuous antisymmetric functions by lifting them to continuous symmetric functions defined on
+                an enlarged space.  Building on this lifting,  we obtain aparity-graded  representationof fermionic
+                wavefunctions, expressed in terms of symmetric feature variables that encode particle configuration
+                and antisymmetric feature variables that encode exchange statistics.  This representation is both
+                exact and minimal:  the number of required features scales asD∼N             d  (dis spatial dimension) or
+                D∼Ndepending on the symmetric feature maps employed.  Our results provide a rigorous mathe-
+                matical foundation for efficient representations of fermionic wavefunctions and enable scalable and
+                systematically improvable neural network solvers for many-electron systems.
+
+
+   A fundamental principle of quantum mechanics is that                         main arbitrarily well (the universal approximation the-
+identical  particles  are  indistinguishable.   Consequently,                   orem [10]), it remains unclear whether continuousanti-
+exchanging two identical particles can change the many-                         symmetricfunctions  can  be  universally  represented  by
+body wavefunction only by an overall phase factor:  +1                          existingfermionic  neural  networks—which enforces an-
+for  bosons  (symmetric)  and−1  for  fermions  (antisym-                       tisymmetry by design.  Previous arguments [9,11] sug-
+metric).   The  antisymmetry  of  fermionic  wavefunctions                      gesting that a single FermiNet determinant can represent
+embodies the Pauli exclusion principle, which underlies                         any antisymmetric function rely on sorting the particle
+the stability of matter [1] and governs the electronic prop-                    coordinates—a procedure that necessarily introducesdis-
+erties of metals and insulators [2].                                            continuitiesin spatial dimensionsd >1, and is therefore
+   Despite  its  central  importance  in  physics,  chemistry                   beyond the reach of neural network approximators.
+and  materials  science,  efficiently  representing  fermion                       Recently, in an important and stimulating mathemat-
+states remains a major challenge.  In essence, the prob-                        ical work [12], Chen and Lu showed that any continuous
+lem is this:  how can one efficiently express an arbitrary                      antisymmetric function can be expressed as a composi-
+N-fermion wavefunctionψ(r                                1, ...,r     N), which satisfies thetion of an odd function with a fixed set of antisymmetric
+antisymmetric condition                                                         basis functions—or feature functions in the language of
+                                                                                machine learning.  In contrast to the Slater determinant
+  ψ(r      1, ...,r     N) = (−1)     σψ(r    σ(1)  , . . . ,r σ(N)     ),    σ∈S       N   (1)basis, the required number of such functions,D              a, scales
+in  terms  of  unconstrained  functions?     The  standard                      onlypolynomiallywith particle numberD             a ∼N    d+2   for
+approach  is  to  expandψin  terms  of  Slater  deter-                          d >1 andN≫d.  This result is the first efficient repre-
+minants  constructed  from  a  single-particle  basis  set                      sentation of fermionic wavefunctions.
+ϕ1(r), ..., ϕ      L(r).  This representation becomes exact only                   In this work, we introduce a new approach to exactly
+in  the  complete  basis  set  limit  (L→ ∞).   Even  when                      represent antisymmetric functions and provide a new uni-
+truncated to a finite basis withL∝N, the number of re-                          versal representation.  We show thatanycontinuous an-
+quired Slater determinants still scalesexponentiallywith                        tisymmetric functionψ(r                         1, ...,r     N) can be lifted to a con-
+particle numberN.  Alternatively, one may constructψ                            tinuous function Ψ(r      1, ....,r      N,η) by embedding particle
+by explicitly antisymmetrizing a general function over all                      coordinates  into  an  enlarged  space  that  includes  auxil-
+particle permutations, but this approach is also inefficient                    iary  coordinatesη.   The  lifted  function  Ψ  recoversψ
+due to theN! permutations involved.                                             when restricted to the physical sectorη=η(r                         1, ...,r     N)
+   Historically,  a  class  of  fermionic  wavefunctions  was                   as specified by anantisymmetricmapping from particle
+constructed  by  multiplying  a  Slater  determinant  by  a                     coordinates toηcoordinates, and Ψ issymmetricin par-
+Jastrow  factor  [3]  and  incorporates  backflow  transfor-                    ticle coordinatesr                      1, ...,r     N.  Equivalently, this construc-
+mations  of  particle  coordinates  [4, 5].   More  recently,                   tion provides an exact transformation from fermions to
+neural-network-based  fermionic  wavefunctions  [6–8]—                          bosons through the introduction of just one ancilla par-
+most prominently the FermiNet [9]—have extended this                            ticle that carries the “signature” of Fermi statistics.
+backflow-determinant  framework,  achieving  greatly  en-                          Building  on  this  lifting,  we  obtain  a  universal  rep-
+hanced expressive power and impressive accuracy.                                resentation:    any   continuous   antisymmetric   function
+   Although  a  sufficiently  large  neural  network  can  ap-                  ψ(r      1, ...,r     N) can be expressed as a continuous function
+proximate anycontinuousfunction over a compact do-                              f(ξ,η)  of  “generalized  coordinates”—namely, symmet-
+                                                                                                                                                                   2
+
+ricfeature variablesξthat encode particle configuration                              and (2) distinguish even- and odd-permutations of any
+in quotient space (R  d)N/SN  andantisymmetricfeature                                collision-free configuration through opposite signs ofη.
+variablesηthat encode  Fermi  statistics.   This  “parity-                           We refer to such a map as asignature encoder.
+graded” representation guarantees fermionic antisymme-                                  Assuming a signature encoder exists, wedefinea lifted
+try without requiring any explicit constraint onf.  It is                            function on the union of twoopposite embeddingsin the
+both exact and minimal.  The feature dimension scales                                enlarged space, (R,η        1) withη           1 =η(R) and (R,η                       2) with
+with particle number asD∼N           d when a standard set of                        η2 =−η(R), as follows:
+symmetric features is employed.  Using a random selec-
+tion of symmetric features [13], the feature dimension in                                   Ψ(R,η             1) =ψ(R),       Ψ(R,η                               2) =−ψ(R).       (4)
+our representation can be further reduced toD∼Nfor
+N≫din any spatial dimension.                                                         Importantly, this definition is well defined.  By Property
+   The key component of our representation is the anti-                              1, for any collision-free configuration, we haveη   1 ̸=η    2,
+symmetric feature functionη(r                         1, ....,r      N)—the encoder ofso the two values Ψ(R,η             1) and Ψ(R,η             2) can be assigned
+Fermi statistics that linksψand Ψ. We identifycanonical                              separately  according  to  Eq.(4).   For  any  collision  con-
+choices ofηthat are independent of the target wavefunc-                              figuration,  we  haveη  1  =η    2  =  0,  and  simultaneously
+tionψand provide their explicit forms.  Ford= 2,ηcan                                 ψ(R) = 0 due to antisymmetry, which remains consistent
+be realized by certain quantum Hall wavefunctions in the                             with Eq.(4).  Thus, the lifted function Ψ realizesψas a
+lowest Landau level.                                                                 two-sheeted cover of configuration space distinguished by
+                                                                                     opposite embeddings±η(R).
+                                                                                        By its definition, the lifted function has the following
+       FERMION-BOSON TRANSFORMATION                                                  properties:
+                                                                                        Property 3.Ψ isoddin the auxiliary variableη:
+   Our basic idea is simple.  Given any continuous anti-                                          Ψ(r      1, ...,r     N,−η) =−Ψ(r                        1, ...,r     N,η).         (5)
+symmetric  functionψ(r                         1, ...,r     N),  we  construct  a  lifted
+function  Ψ(r      1, ...,r     N,η)  defined  on  an  enlarged  space               and
+that  includes  an  auxiliary  variableη.   On  the  “physi-                            Property 4.Ψ issymmetricunder particle permuta-
+cal  sector”,  specified  by  a  mappingη=η(r                                  1, ...,r     N),tion inR—that is, for any permutationσ,
+the lifted function reduces to the original one:
+         ψ(r      1, ...,r     N) = Ψ (r  1, ...,r     N,η(r       1, ...,r     N)).     (2)     Ψ(r      1, ...,r     N,η) = Ψ(r         σ(1)  , ...,r     σ(N)     ,η).        (6)
+
+We show that for a suitably chosen mappingη, the lifted                              This follows because bothψandηacquire the same sign
+function Ψ admits a much simpler representation, from                                factor (−1)     σ  under permutations due to antisymmetry.
+which  an  efficient  and  universal  representation  of  anti-                      Since  Ψ  is  odd  inη(Property  3),  these  sign  changes
+symmetric functions follows.                                                         cancel, leaving the lifted function invariant under particle
+   Letψ: Ω→Cbe a continuous antisymmetric function                                   permutations in the enlarged space.
+ofR= (r           1, . . . ,r N), defined on a compact domain Ω⊂                        By continuity, the lifted function, initially defined on
+(R  d)N.   Letη:  Ω→R                c  be  a  feature  map  that  maps              the two opposite embeddings, can be extended to a con-
+each physical coordinate tocauxiliary variables,η(R) =                               tinuous  function  on  a  larger  region  of  the  (R,η)-space
+(η  1(R), . . . , η       c(R)).   Our  construction  uses  a  suitably-             (Tietze extension theorem).  Conversely, for any contin-
+chosen feature map that satisfies the following required                             uous  function  Ψ(R,η)  in  the  enlarged  space  that  sat-
+properties.                                                                          isfies Eqs. (5) and (6),  restricting to the “physical sec-
+   Property 1.The feature map is continuous and an-                                  tor”  defined  by  the  signature  encoder—that  is,  setting
+tisymmetric:  for  anya=  1, ..., cand  any  permutation                             η=η(R)—always yields an antisymmetric function.
+σ∈S     N,                                                                              Therefore,  by  the  above  procedure  employing  a  sig-
+                                                                                     nature encoder, any continuousantisymmetricfunction
+          ηa(r  1, ...,r     N) = (−1)     σηa(r  σ(1)  , . . . ,r σ(N)     ).      (3)ψ(R) can be lifted to a continuous function Ψ(R,η) that
+In  particular,  Property  1  implies  thatη(R)  =0(the                              isinvariantunder  the  permutation  of  particle  coordi-
+zero vector inR    c) wheneverRcontains acollision, i.e.,                            natesRandoddin auxiliary coordinateη, and can be
+ri =r   j for somei̸=j.                                                              recovered from it.  Thus, the task of representingψcan
+                                                                                     be achieved by finding a universal representation of Ψ in
+   Property 2.Conversely,η(R) =0only ifRcontains                                     the enlarged space. This constitutes our first main result.
+a collision.                                                                            Remark.The lifted function Ψ(r                              1, . . . ,r N, η1, . . . , ηc)
+   A feature mapηthat satisfies Properties 1 and 2 is able                           can be interpreted as the wavefunction of a system ofN
+to  (1)  exactly  detect  every  collision-free  configuration;                      bosons  inddimensions,  augmented  by  a  single  ancilla
+                                                                                                                                                               3
+
+particle incdimensions. The ancilla particle is restricted                         correspond to the real and imaginary parts of a complex
+to odd-parity modes inηspace and is entangled with the                             Vandermonde polynomial of the complex coordinates, as
+Nbosons.  Remarkably, any state ofNfermions can be                                 given in Eq. (8).  As a product ofz       i −z   j, the pair (η  1, η2)
+retrieved from the corresponding state of this system.  In                         vanishes  simultaneouslyonlyifz                               i  =z   j  or  equivalently
+this sense, the bosonic wavefunction Ψ captures fermionic                          (x  i, yi) = (x  j, yj) for somei̸=j.
+antisymmetry ofψthrough the addition of just one an-                                  Eqs.(9) and (8) can be generalized into pair product
+cilla particle.                                                                    wavefunctions as follows:
+
+                                                                                                  d= 1 :     η=    ∏       ∆(x     i −x   j)                    (9)
+                   SIGNATURE ENCODER                                                                                  i<j
+                                                                                                  d= 2 :     η    1 +iη       2 = ∏∆(r     i −r   j),       (10)
+   The  signature  encoderη(R)  plays  the  essential  role                                                                     i<j
+in recovering the fermionic wavefunctionψ(R) from the                              with ∆ any odd function that vanishesonlyat the origin.
+bosonic  wavefunction   ˜Ψ(R,η);  equivalently,  it  imple-                        As  a  further  generalization,ηmay  be  multiplied  by  a
+ments the boson-fermion transformation.  In this section,                          symmetric product factor ∏i ρ(r    i) withρ(r) any function
+we present the explicit form ofη(R).                                               that is everywhere nonzero.
+   By Property 1,η(R) = (η                 1(R), ..., η       c(R))∈R           c may beAs an interesting example ind= 2, a signature encoder
+viewed as a collection of real-valued fermionic functions,                         is realized by quantum Hall wavefunctions in the lowest
+eachη  a changing sign under odd permutations. Property                            Landau level,
+2 requires that these functions vanishsimultaneously only                                 η1 +iη       2 = ∏(z  i −z   j)q × ∏     exp(−|z    i|2),       (11)
+on collision configurations.  This requirement is nontriv-                                                i<j                   i
+ial:   by  continuity,  the  zero  set  of  a  single  real-valued
+fermionic function typically forms a codimension-1 sub-                            whereqis an odd positive integer.  In particular,q= 1
+manifold of configuration space, whereas the collision set                         corresponds  to  theν=  1  quantum  Hall  state—a  com-
+{r  i  =r   j, i̸=j}has  codimensiond.   Thus,  ford  >1,                          pletely full Landau level—whose wavefunction equals a
+a single fermionic function generally has far more zeros                           Slater  determinant  det[ϕ       i(z  j)]]  with  single-particle  or-
+than the collision locus mandated by the Pauli principle.                          bitalsϕ          i(z) =z       i−1    exp(−|z|        2). On the other hand,q= 3
+   The natural question, then, is whether one can choose                           corresponds to theν=             13  Laughlin wavefunction, which
+a   finite   familyη               1, ..., ηc   so   that   at   every   collision-cannot be written as a single Slater determinant.  Both
+free  configuration  at  least  one  component  is  nonzero—                       serve as valid signature encoders capable of transforming
+equivalently,  the  common  zero  set{η=0}coincides                                anyfermionic  wavefunctionψ(r                                    1, ...,r     N)  into  a  corre-
+with  the  collision  set—and,  if  so,  what  is  theminimal                      sponding bosonic wavefunction Ψ(r      1, ...,r     N,η),  regard-
+dimensioncrequired?                                                                less of whetherψresides within the lowest Landau level.
+
+
+
+                   One and Two Dimensions                                                                      All Dimensions
+
+
+   We now present a minimal set of antisymmetric real                                 To constructηfunctions in higher dimensionsd >2, it
+functions that serve as signature encoders in one and two                          is tempting to consider generalizations of Vandermonde
+dimensions.                                                                        determinants from the real or complex coordinate to the
+                                                                                   quaternion coordinate, such asq=x+iy+jz+kwin
+                  d= 1 : η=    ∏(x  i −x   j)                       (7)            d= 4.  Because the quaternion ring has no zero divisor,
+                                   i<j                                             the quaternion Vandermonde polynomial ∏i<j(q  i −q   j)
+                  d= 2 : η    1 +iη       2 = ∏(z  i −z   j)             (8)       vanishesonlyat  collision,  thereby  satisfying  Property
+                                                                                   2.  However, since quaternions are noncommutative, the
+                                             i<j                                   quaternion Vandermonde polynomial is generallynotan-
+wherez           i =x   i +iy     i are complex coordinates.                       tisymmetric under particle permutation, and thus fails to
+   Ford= 1, a single functionη—the real Vandermonde                                satisfy Property 1.
+polynomial  ofx    1, ..., xN—suffices:   as  a  product  of  all                     To    proceed,    we    consider    a    slight    variant    of
+pairwise differencesx                   i −x   j, it is antisymmetric and van-     the problem—representing antisymmetric wavefunctions
+ishesonlyon  the  collision  set{x                        i  =x   j, i ̸=j},  thus subject  toperiodic  boundary  condition,  which  describe
+satisfying Property 1 and 2.                                                       fermions on a torusT          d rather than on a compact domain
+   Ford= 2, two antisymmetric real functionsη                              1, η2  ofinR    d as considered so far.  Mathematically,ψsatisfies
+the coordinates (x  1, y1), ...,(x        N, yN) are required.  They                                 ψ(...,r         i, ...) =ψ(...,r                i +L, ...)               (12)
+                                                                                                                                                                4
+
+for  anyL=     ∑dl=1  nlLl  with  (n  1, ..., nd)∈Z    d,  where                   over  the  reciprocal  lattice,  given  by  the  Vandermonde
+L1, ...,L     d  form  a  set  of  linearly  independent  supercell                polynomial of the one-dimensional projection of the re-
+vectors.                                                                           ciprocal lattice coordinates, valid in arbitrary dimension.
+   Such a periodic function can be expressed in terms of                              Together  with  Section  1,  this  completes  the  exact
+its Fourier expansion,                                                             transformation from fermions to bosons through the in-
+                                                                                   troduction  of  a  single  ancilla  particle  in  theηspace,
+      ψ(r      1, ...,r     N) =   ∑  eik i·r i ˜ψ(k      1, ...,k     N)        (13)achieved by Eq.(2), with the mapping from physical space
+                            k1,...,k      N                                        toηcoordinate  defined  by  the  signature  encoders  pre-
+                                                                                   sented above.  As demonstrated in all the cases, the di-
+where the allowed wavevectorsk           i satisfye            ik i·L l  = 1 for   mensionality of theηspace is minimal:c= 1 or 2.
+alli, land thus form a lattice in reciprocal space.  Specif-
+ically, each wavector can be written as
+
+                        d∑                                                                      UNIVERSAL REPRESENTATION
+               ki =        mlgl,   (m    1, ..., md)∈Z    d           (14)
+                      l=1                                                             Finally, we turn to the universal representation of lifted
+whereg              1, ...,g     d are a complete set of reciprocal supercell      functions  Ψ  on  (R,η)-space  that  satisfy  Properties  3
+vectors defined byg  k ·L l = 2πδ  kl,k, l= 1, ..., d.                             and 4—namely, permutation invariance inr     1, ...,r     N  and
+                                                                                   oddness inη.  The same approach also applies to lifted
+   Complementary  toψ(r           1, ...,r     N)  incontinuousreal                functions on (K,η)-space.
+space,   ˜ψ(k      1, ...,k     N)  represents  the  probability  ampli-              Observe that any such Ψ can be expressed as an odd
+tude for findingNfermions occupying the set of plane                               superposition
+wave modes atdiscretewavevectorsk                          1, ...,k     N.  Related
+through  the  Fourier  transform,ψand                     ˜ψdescribe  the                         Ψ(R,η) =            Ψ0(R,η)−Ψ                  0(R,−η)
+same  quantum  state  ofNfermions  in  first  quantiza-                                                                          2                 ,         (16)
+tion, and both must be antisymmetric under particle ex-                            where  Ψ0  is  invariant  under  permutations  inr     1, ...,r     N
+change.                                                                            and unconstrained in its dependence onη.
+   The fermion-boson transformation introduced in Sec-
+tion  1  applies  equally  well  to  ˜ψ.   We  now  introduce  a                      Thus,  the  task  reduces  to  representing  Ψ0(R,η)—a
+single functionη(K) as a signature encoder for antisym-                            family of continuous symmetric functions parameterized
+metric functions  ˜ψ(K), whereK= (k                       1, ...,k     N)∈(Z      d)N,byη.   This  can  be  achieved  naturally  by  generalizing
+valid in arbitrary dimension.                                                      the  representation  of  symmetric  functions.    Following
+                                                                                   theDeep  Setsframework  [14],  universal  representation
+                       η(K) =      ∏δ(k    i −k   j)                    (15)       of symmetric functions has been extensively studied, and
+                                   i<j                                             efficient constructions are now well established [15–17].
+withδ(k)  any  odd  function  over  the  reciprocal  lattice                          The key idea is that any continuous symmetric func-
+that  vanishesonlyat  the  origin.    A  simple  choice  is                        tionϕ(R)  can  be  represented  by  the  composition  of
+δ(k) =w·k, wherewis a fixed vector defining anincom-                               apermutation-invariantcontinuous  map  from  particle
+mensuratedirection in reciprocal space,  i.e.,w·k= 0                               coordinateRto  am-dimensional  feature  vectorξ=
+impliesk= 0 forkin reciprocal lattice.  Equivalently,                              (ξ  1, ..., ξm)∈R    m,  followed  by  a  continuous  functionf
+the hyperplanew·k= 0 intersects the reciprocal lattice                             defined on the feature space:
+
+only at the origin, ensuring thatδ(k) = 0 if and only if                                                       ϕ(R) =f(ξ(R)).                       (17)
+k=0.  Such incommensurate directions are generic:  for
+almost any choice ofw, this condition is satisfied. Hence,                         Importantly, there exists a feature mapξthatuniquely
+the functionη(K) satisfies Properties 1 and 2 and thus                             encodes particle configuration up to permutation, that is,
+serves as a valid signature encoder.                                               ξ(r     1, ...,r     N) =ξ(r     ′1, ...,r    ′N)if and only ifthere exists a
+   To  summarize  this  section,  we  provide  the  explicit                       permutationσsuch that(r                   ′1, ...,r    ′N) = (r  σ(1)  , ...,r     σ(N)     ).
+forms   of   the   signature   encoderη for   representing                         We refer to such a mappingξas aset embedding, since
+fermionic wavefunctions in coordinate space, defined ei-                           it provides an injective embedding of theunorderedset
+ther on a compact domain or under periodic boundary                                of particle coordinates{r                   i}(i.e., the configuration space
+conditions. For a compact domain, a convenient choice of                           (R  d)N/SN)  into  the  feature  space.   Consequently,  any
+signature encoder is Vandermonde polynomial of the real                            ϕ(R) can be expressed as a continuous function of the
+coordinates ford= 1, or of the complex coordinates for                             feature vector, defined asf(ξ) =ϕ(R=ξ                  −1  ).
+d= 2. For periodic boundary conditions, a canonical sig-                              Specifically, for symmetric functions on a compact do-
+nature encoder can be defined for the dual wavefunction                            main, a set embedding can be realized through a set of
+                                                                                                                                                                   5
+
+multisymmetric  power  sums(which are manifestly per-                                ψ 13  = ∏i<j(z  i −z   j)3 exp(−∑i |z i|2/2 ), using the signa-
+mutation invariant):                                                                 ture mapη          1+iη    2 = ∏i<j(z  i−z   j) exp(−∑i |z i|2/2 ). One
+
+              N∑                                                                     can writeψ              1             P=              ∏i<j(z  i −z   j)2
+                                                                                                     3  = (η  1 +iη    2)×P, where
+                  rk1i,1  ...rkdi,d,   1≤k         1 +...+k          d ≤N.       (18)is   a   symmetric   polynomial   of   complex   coordinates
+             i=1                                                                     z1, ..., zN.     Remarkably,  P can  be  neatly  expressed
+                                                                                     in  terms  of  power  sumsξ         k  =  ∑i zki   through  Hankel
+In physics terms, these power sums correspond to multi-                              determinant:
+pole moments of particles. It is know that the coordinates
+r1, ...,r     N  can be uniquely recovered up to permutation                                                P= det[ξ          i+j−2       ]1≤i,j≤N         .                  (20)
+from the values of these power sums [18–20]. The number
+of these power sums, which determines the dimensional-) −1,                          Therefore, the (ξ,η)-representation ofν= 1/3 Laughlin
+ity of the symmetric feature spacem, ism=            (N+dd                           wavefunction takes an analytical form:
+which  scales  asm∼N           d  forN≫d.   Alternatively,  a                                         f(ξ,η) = (η               1 +iη    2) det[ξ       i+j−2       ],            (21)
+recent  work  [13]  shows  that  permutation-invariant  em-
+beddings can be achieved by randomly selecting 2dN+ 1                                using a total of 2Nfeature variables (discountingξ                 0  =
+symmetric functions, thus reducing the feature space di-                             N):ξ        1, ..., ξ2N−2      , η1, η2.
+mension toO(N) for anyd.
+   For our problem, Ψ0(R,η) is a symmetric function of
+Rparameterized byη.  Thus, it can be represented by                                                               DISCUSSION
+generalizing Eq.(17) to makefdependent onη. Combin-
+ing the result with Eqs. (2) and (16), we establish that
+any continuous antisymmetric functionψcan be exactly                                    We emphasize that the functionfrepresenting a con-
+represented—through  the  signature  encoderηand  the                                tinuous  antisymmetric  functionψis  itself  guaranteed
+set embeddingξ—as a continuous functionfof the fea-                                  to  be  continuous.    This  follows  from  the  continuity-
+ture space of (ξ,η)∈R            m+c     ,                                           preserving nature of each step in the construction,ψ→
+                                                                                     Ψ→Ψ          0 →f,  and  from  the  use  of  continuous  feature
+      ψ(R) =        f(ξ(R),η(R))−f(ξ(R),−η(R))                                       mapsξandη.
+                                          2                         ,    (19)           One may wonder whether the universal representation
+   This representation is universal.  It guarantees the an-                          Eq.(19) could be further simplified.  A seemingly plausi-
+tisymmetry ofψwithout imposing any explicit constraint                               ble approach is to expressψ(R) as a product of a signa-
+onf, but rather through the combination effect of (1) the                            ture mapη(R) and a symmetric functionϕ(R),  where
+permutation-invariant set embeddingξ, (2) the antisym-                               ϕ(R) is defined as the ratioψ(R)/η(R).  Sinceη(R) is
+metric signature encoderη, and (3) oddness inηintro-                                 nonzero away from collisions,ϕ(R) appears well behaved
+duced by antisymmetrization.  Since this representation                              in that region. However, there is no guarantee thatϕ(R)
+uses both symmetric (ξ) and antisymmetric (η) features                               remains continuous in the vicinity of collisions.  Consider
+of  particle  coordinatesR,  we  refer  to  it  as  a  “parity-                      this example ind= 2:ψ= ¯z                  1 −¯z       2 andη=z                1 −z    2; the
+graded representation” of fermionic wavefunctions.  This                             ratioψ/ηdepends on the direction in whichz                    1 −z    2 ap-
+constitutes our second main result.                                                  proaches 0, and thus fails to be continuous nearz          1 =z    2.
+   Since  our  construction  only  uses  a  minimal  number                             While  Eq.  (19)  provides  an  exact  and  universal  rep-
+(c=  1,2)  of  antisymmetric  features,  the  feature  space                         resentation  of  continuous  antisymmetric  functions,  the
+dimension in our (ξ,η)-representation,D=m+c, scales                                  continuous function on feature spacef(ξ,η) may not in-
+with the particle numberNin the same way as the fea-                                 herit the same regularity as the target functionψ(R) in
+ture space scaling for symmetric functions—namely,D∼                                 coordinate space.  To illustrate this point, consider rep-
+Nd orD∼Ndepending on the set embedding method                                        resenting an antisymmetric functionψ(x                         1, x2) =x    1 −x    2
+employed.  For comparison, the universal representation                              using the signature encoderη= (x             1−x    2)3 and the set em-
+of Ref.[12] only employs antisymmetric features, and thus                            beddingξ= (x                     1+x    2, x21+x    22) which uniquely determines
+requires  a  significantly  larger  feature  space  dimension                        the unordered pair{x            1, x2}.  LetEdenote the image of
+Da  ∼N    d+2   ind  >1.   Hence,  our  parity-graded  rep-                          the feature map (x  1, x2)→(ξ          1, ξ2, η) and define a region
+resentation constitutes the most efficient method for rep-                           Σ of feature space surroundingEdefined by|η| ≤2D                                      3/2
+resenting general antisymmetric functions.                                           andD≥0, whereD= 2ξ                                       2 −ξ     21.  A functionfover Σ
+                                                                                     can then be defined asf(ξ          1, ξ2, η) =η/DforD >0 and
+   As    an    example    illustrating    how    the    (ξ,η)-                       0 onD= 0.  Importantly,fdefined in this way recovers
+representation     works,      let     us     consider     repre-                    ψwhen restricted toE, and is continuous throughout Σ.
+senting     fractional     quantum     Hall     wavefunctions                        Although it provides an exact representation ofψ,fis
+such    as    theν    =     1/3    Laughlin    wavefunction                          not differentiable at points withD= 0.
+                                                                                                                                                          6
+
+   On   the   other   hand,   the   universal   approximation                      Acknowledgements—It is my pleasure to thank Ziang
+theorem  guarantees  that  any  continuous  functionf—                          Chen for helpful and informative discussions.  I also ac-
+differentiable or not—can be approximated to arbitrary                          knowledge the support from Simons Investigator Award.
+accuracy by a sufficiently large neural network.  In the
+above  example,  the  functionf=η/Dis  well  approxi-
+mated byf  ϵ =ηD/(D         2 +ϵ) with a smallϵ >0, which is
+smooth everywhere inR     3  and can be efficiently learned                       [1]E. H. Lieb and R. Seiringer.The Stability of Matter in
+by a neural network.                                                                  Quantum Mechanics. Cambridge University Press, Cam-
+   Therefore, the (ξ,η)-representation provides a natural                             bridge, 2010.
+foundation for constructinguniversal approximatorsfor                             [2]F. Bloch.       ¨Uber die quantenmechanik der elektronen in
+continuous antisymmetric functions through neural net-                                kristallgittern.Z. Phys., 52:555–600, 1929.
+works. In this framework, the antisymmetry of the wave-                           [3]R.  Jastrow.    Many-body  problem  with  strong  forces.
+function  is  enforcedexactlythrough  the  parity-graded                              Phys. Rev., 98:1479–1484, 1955.
+structure  of  Eq.  (19),  while  the  continuous  functionf                      [4]R. P. Feynman and M. Cohen.  Energy spectrum of the
+                                                                                      excitations in liquid helium.Phys. Rev., 102:1189–1204,
+can  be  implemented  as  a  neural  network  without  any                            1956.
+symmetry constraints.                                                             [5]Y.  Kwon,  D.  M.  Ceperley,  and  R.  M.  Martin.    Ef-
+   The set embeddingξ(R), which maps particle coordi-                                 fects of three-body and backflow correlations in the two-
+nates to permutation-invariant features, need not be re-                              dimensional electron gas.Phys. Rev. B, 48:12037–12046,
+stricted to analytic forms such as multisymmetric power                               1993.
+                                                                                  [6]D. Luo and B. K. Clark.  Backflow transformations via
+sums.  In practice,ξcan be implemented as a learnable,                                neural networks for quantum many-body wave functions.
+permutation-invariant  architecture—such  as  the  Deep                               Phys. Rev. Lett., 122:226401, 2019.
+Sets  network  [14]  or  its  extensions  [15, 16, 21].   Simi-                   [7]J.  Hermann,  Z.  Sch¨atzle,  and  F.  No´e.    Deep-neural-
+larly, the continuous functionf(ξ,η) may be realized by                               network solution of the electronic schr¨odinger equation.
+a deep neural network (for example, a multilayer percep-                              Nat. Chem., 12:891–897, 2020.
+tron) capable of capturing complex correlations between                           [8]G.  Pescia,  J.  Nys,  J.  Kim,  A.  Lovato,  and  G.  Carleo.
+the symmetric (ξ) and antisymmetric (η) features.                                     Message-passing neural quantum states for the homoge-
+                                                                                      neous electron gas.Phys. Rev. B, 110:035108, 2024.
+   This  construction  offers  a  principled  approach  to                        [9]D.  Pfau,  J.  S.  Spencer,  A.  G.  de  G.  Matthews,  and
+fermionic neural network wavefunctions in which the an-                               W. M. C. Foulkes. Ab initio solution of the many-electron
+tisymmetry is enforced by design, and theuniversal rep-                               schr¨odinger equation with deep neural networks.Phys.
+resentational  poweris  limited  only  by  the  capacity  of                          Rev. Research, 2:033429, 2020.
+                                                                                [10]A. Pinkus.  Approximation theory of the mlp model in
+the neural architectures used forfandξ.  In this sense,                               neural networks.Acta Numerica, 8:143–195, 1999.
+our (ξ,η)-representation unifies a rigorous mathematical                        [11]A.  Hutter.   On  representing  (anti)symmetric  functions.
+foundation with the flexibility of modern deep learning                               arXiv preprint arXiv:2007.15298, 2020.
+and  opens  a  direct  path  to  efficient,  scalable  and  sys-                [12]Z.  Chen  and  J.  Lu.    Exact  and  efficient  representa-
+tematically improvable neural network solver for Fermi                                tion of totally anti-symmetric functions.arXiv preprint
+systems.                                                                              arXiv:2311.05064, 2023.  revised Jan 2025.
+                                                                                [13]Nadav  Dym  and  Steven  J.  Gortler.   Low  dimensional
+   Finally,  we  note  that  the  (ξ,η)  representation  nat-                         invariant  embeddings  for  universal  geometric  learning.
+urally  incorporates  the  indistinguishability  of  identi-                          arXiv preprint arXiv:2205.02956, 2022.
+cal particles through the definition of the configuration                       [14]M.  Zaheer,   S.  Kottur,   S.  Ravanbakhsh,   B.  P´oczos,
+space, which isnotthe Cartesian product of single par-                                R. Salakhutdinov, and A. Smola. Deep sets. InAdvances
+ticle spaces but rather its quotient space (R  d)N/SN [22].                           in  Neural  Information  Processing  Systems  (NeurIPS),
+                                                                                      2017.
+This  configuration  space  is  faithfully  captured  by  the                   [15]H. Maron, H. Ben-Hamu, N. Shamir, and Y. Lipman. On
+symmetricξcoordinates, while its double covering, rep-                                the universality of invariant networks.  InProceedings of
+resented by the antisymmetricηcoordinate, gives rise to                               the 36th International Conference on Machine Learning
+Fermi statistics.                                                                     (ICML), volume 97, pages 4363–4371, 2019.
+                                                                                [16]P.  Wang,  S.  Yang,  S.  Li,  Z.  Wang,  and  P.  Li.   Poly-
+                                                                                      nomial  width  is  sufficient  for  set  representation  with
+                                                                                      high-dimensional features.  InProceedings of the Twelfth
+                                                                                      International  Conference  on  Learning  Representations
+                                                                                      (ICLR), 2024.
+                                                                                [17]C. Chen, Z. Chen, and J. Lu. Representation theorem for
+                                                                                      multivariable totally symmetric functions.Communica-
+                                                                                      tions in Mathematical Sciences, 22(5):1195–1201, 2024.
+                                                                                [18]H.  Weyl.The  Classical  Groups:  Their  Invariants  and
+                                                                                      Representations.  Princeton University Press, Princeton,
+                                                                                      2 edition, 1946.
+                                                                                                                                                             7
+
+[19]J. Dalbec. Multisymmetric functions.Beitr¨age zur Alge-                             Teh.  Set transformer:  A framework for attention-based
+     bra und Geometrie, 40(1):27–51, 1999.                                              permutation-invariant neural networks.  InInternational
+[20]F. Vaccarino. The ring of multisymmetric functions.An-                              Conference on Machine Learning (ICML), 2019.
+     nales de l’Institut Fourier, 55(3):717–731, 2005.                            [22]J. M. Leinaas and J. Myrheim. On the theory of identical
+[21]J. Lee, Y. Lee, J. Kim, A. Kosiorek, S. Choi, and Y. W.                             particles.Il Nuovo Cimento B, 37:1–23, 1977.

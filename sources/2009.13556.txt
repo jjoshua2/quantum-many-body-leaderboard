@@ -1,0 +1,561 @@
+                 Excited states in variational Monte Carlo using a penalty method
+
+                  Shivesh Pathak,1  Brian Busemeyer,2  Jo˜ao N. B. Rodrigues,3  and Lucas K. Wagner1, ∗
+                                   1University  of  Illinois  at  Urbana-Champaign,  Urbana,  IL  61801
+                        2Center  for  Computational  Quantum  Physics,  Flatiron  Institute,  York,  NY  10010
+                                3Universidade  Federal  do  ABC,  Santo  Andr´e,  SP,  09210-580,  Brazil
+
+                  The authors present a technique using variational Monte Carlo to solve for excited states of elec-
+                tronic  systems.   The  technique  is  based  on  enforcing  orthogonality  to  lower  energy  states,  which
+                results in a simple variational principle for the excited states.  Energy optimization is then used to
+                solve for the excited states.  This technique is applied to the well-characterized benzene molecule, in
+                which∼10,000 parameters are optimized for the ﬁrst 12 excited states.  Agreement within approx-
+                imately 0.2 eV is obtained with higher scaling coupled cluster methods; small disagreements with
+                experiment are likely due to vibrational eﬀects.
+
+
+                    I.    INTRODUCTION                                      These  techniques  seek  to  improve  the  accuracy  of  ex-
+                                                                            cited states over the simple method explained above by
+  The ground and ﬁrst few excited states determine the                      optimizing the antisymmetric part of the wave function.
+behavior of most systems in materials, condensed matter                     Bernu and Ceperley proposed an algorithm based on dif-
+and chemistry.  A hallmark of correlated electron physics                   fusion  Monte  Carlo,[14]  which  has  not  been  applied  to
+is the presence of many disparate excited states near the                   many practical cases, since it has a sign problem which
+ground states, which may diﬀer in complex ways that de-                     leads  to  exponential  scaling  in  the  system  size.   Blunt
+pend on exactly how electronic correlation is treated, as                   et al.[15] proposed an algorithm using full CI conﬁgura-
+has  been  shown  in  the  Hubbard  model[1].   Methods  to                 tion interaction, which is also exponentially scaling.  On
+access these low energy states in strongly correlated sys-                  the low-scaling side, Filippi and coworkers[16–18] imple-
+tems are fundamental to understanding them.  There is                       mented a method similar to state averaged CASSCF in
+thus a need for scalable methods that can treat strongly                    VMC, and demonstrated the technique on impressively
+correlated systems and non-perturbatively access excited                    large wave function expansions.  However, state averag-
+states,  which  would  generate  new  insights  into  long-                 ing is not optimal when the optimal ground and excited
+standing challenging systems such as the low-energy be-                     orbitals are very diﬀerent,[19] as often occurs in strongly
+havior of high-Tc cuprates/pnictides and twisted bilayer                    correlated systems.  Neuscamman and coworkers[20–23]
+graphene.                                                                   have  proposed  a  low-scaling  method  that  instead  uses
+  Quantum Monte Carlo techniques such as variational                        alternate objective functions to optimize excited states.
+and  diﬀusion  Monte  Carlo[2]  are  based  on  many-body,                  While this technique does not suﬀer from the state aver-
+non-perturbative wave functions.  They oﬀer low scaling,                    aging problem, it so far has only been applied to very few
+typically of orderO(N3−4e    ), where Ne  is the number of                  excited states, and can experience diﬃculties converging
+electrons, and can oﬀer impressive accuracy for that low                    to the correct state.[24] Finally, Choo et al.[25] have used
+scaling.[3] However, these techniques are most developed                    an orthogonalization step after each optimization step to
+for ground state calculations.  By far the most common                      access excited states on a lattice, but the algorithm has
+technique to approximate excited states is to ﬁx a single                   not been demonstrated on ﬁrst principles models.
+Slater determinant or linear combination of Slater deter-                      In this manuscript, we implement and demonstrate a
+minants to approximate the ground state, while using a                      simple penalty method based on orthogonalizing to lower
+Jastrow[4]  factor  and  diﬀusion  Monte  Carlo  to  address                energy states to compute excited states using variational
+some  of  the  electron  correlation.   This  is  the  technique            Monte  Carlo.    Similar  techniques  are  commonly  used
+outlined  in  Ref  [2],  and  similar  techniques  are  used  in            in density matrix renormalization group calculations,[26]
+auxilliary ﬁeld quantum Monte Carlo.[5] This technique                      but  to  our  knowledge  have  not  been  applied  in  the
+works  surprisingly  well  for  many  materials.[6–12]  How-                variational  Monte  Carlo  context.    This  technique  ob-
+ever, this technique depends on the quality of the wave                     tains  excited  states  one  by  one  by  enforcing  orthogo-
+function that generated the ﬁxed trial function; if corre-                  nality  to  lower  energy  states,  and  can  optimize  gen-
+lation included by the Jastrow would change the optimal                     eral wave function parameters, including orbital param-
+Slater part of the wave function, then the  ansatz  is sub-                 eters  as  shown  here.    The  scaling  of  the  technique  is
+optimal, as demonstrated clearly in Ref [13].                               O(NexNMe  ) +cO(N2exNMe  ),  where Ne  is the number of
+  Recently, and not so recently, there have been exten-                     electrons,Nex is the number of excited states computed,
+sions to the variational and diﬀusion Monte Carlo (VMC,                     c is a small constant, and M  is dependent on the wave
+DMC) methods to address excited states systematically.                      function, 3 for a Slater-Jastrow wave function.  The or-
+                                                                            thogonalization based technique allows for access to mul-
+                                                                            tiple  excited  states,  and  does  not  require  state  averag-
+∗ lkwagner@illinois.edu
+                                                                            ing.   The  technique  is  implemented  in  the  pyqmc  pack-
+                                                                                                                                              2
+
+                                                                          so long as λ>E1−E0 the function
+                                                                                       arg min
+                                                                                           Ψ     (E[Ψ] +λN2ΨN2Φ0|⟨Ψ|Φ0⟩|2)           (1)
+                                                                          is equal to the ﬁrst excited state|Φ1⟩, whereE[Ψ] is the
+                                                                          expectation value of the energy and NΨ = 1/√|⟨Ψ|Ψ⟩|.
+                                                                             For  completeness,  we  show  this  here.   Consider  the
+                                                                          objective functional
+                                                                                       O[Ψ] =E[Ψ] +N2ΨN2Φ0λi|⟨Ψ|Φ0⟩|2             (2)
+                                                                          Then the functional derivative of each term is given by
+                                                                                   δN2ΨN2Φ0|⟨Ψ|Φ0⟩|2
+                                                                                            δΨ∗             =N2Ψ(N2Φ0⟨Φ0|Ψ⟩| Φ0⟩
+                                                                                                          −N2ΨN2Φ0|⟨Ψ|Φ0⟩|2|Ψ⟩)       (3)
+FIG.  1.   The  lower  bound  of E[Ψ]  as  a  function  of  overlap       and
+with the ﬁrst two eigenstates.  The vertices are the ﬁrst three                            δE[Ψ]
+eigenstates.
+                                                                                             δΨ∗   =N2Ψ(H−E[Ψ])|Ψ⟩.                 (4)
+                                                                          We have highlighted the unpaired kets in blue for clarity.
+age, available online.[27] The method is applied to ben-                  Combining the two, and setting δOδΨ∗  to zero, we obtain
+zene with a∼10,000 parameter wave function,  showing                               (H−E[Ψ]−λN2ΨN2Φ0|⟨Ψ|Φ0⟩|2)|Ψ⟩
+high accuracy compared to experiment and coupled clus-
+ter calculations on 12 excited states.  The state-speciﬁc                                                 +λN2Φ0⟨Φ0|Ψ⟩| Φ0⟩ = 0       (5)
+orbital optimization made possible by the new technique                   The H−E[Ψ] term ensures that this equation can only
+results  in  improvements  in  excited  state  energies  from             be satisﬁed by an an energy eigenstate|Φi⟩.  For i⁄= 0,
+ﬁxed node DMC.                                                            |Ψ⟩ =|Φi⟩ is a solution because⟨Φi|Φ0⟩ = 0. |Φ0⟩ is a
+
+                                                                          solution since⟨Φ0|Φ0⟩ = 1, which allows the λ terms to
+ II.    PENALTY-BASED OPTIMIZATION USING                                  cancel.  The value of the functional O[Φi] = Ei +λδi0.
+           VARIATIONAL MONTE CARLO                                        Therefore, ifλ>E1−E0, the global minimum is at|Φ1⟩.
+                                                                          Because of the structure demonstrated in Fig 1, there are
+  The method solves for each energy eigenstate one at a                   no local minima in the complete Hilbert space.  Similarly,
+time, by following the procedure outlined here:                           the N’th excited state is given by
+                                                                                                (           N−1∑                         )
+   1.First, the stochastic reconﬁguration method[28] is                      |ΦN⟩ = arg min        E[Ψ] +        λiN2ΨN2Φ0|⟨Ψ|Φi⟩|2         .
+       used to ﬁnd the VMC approximation to the ground                                    Ψ                   i
+       state,|Ψ0⟩.                                                                                                                          (6)
+   2.The ﬁrst excited state |Ψ1⟩ is found by optimizing                   as long as λi >Ei−E0.
+       the objective function Eqn 7 with ⃗S∗ = [0] andλ set                  We write the algorithm in terms of anchor states|Ψi⟩,
+       larger than the expectedE1−E0.  The algorithm is                   where i  =  0,...,N− 1.   These  states  are  ﬁxed  during
+       not very sensitive to the value of λ, so we typically              the  optimization,  and  only  the  parameters  of  a  single
+       use λ of order 1 Hartree, substantially higher than                wave function|Ψ⟩ are optimized.  While ideally the an-
+       excitation energies in the systems considered here.                chor states are energy eigenstates, in general they will be
+                                                                          best approximations to them.  We also ﬁnd it useful to
+   3.The  second  excited  state  is  found  by  optimizing               consider the objective function
+       the objective function Eqn 7 with ⃗S∗  = [0, 0] and                               O[Ψ] =E[Ψ] +∑λi|⃗Si− ⃗Si∗|2,              (7)
+       anchor states|Ψ0⟩ and|Ψ1⟩.                                                                            i
+   4.Further excited states are found in the same way, by                 where
+       orthogonalizing to the ones found in the previous                                       Si =  ⟨Ψ|Ψi⟩√
+       steps.                                                                                           ⟨Ψ|Ψ⟩⟨Ψi|Ψi⟩,                      (8)
+
+                                                                          and ⃗S∗ is a set of target overlaps.  For example, to obtain
+                   A.    Objective function                               theN’th excited state one would useN−1 anchor states
+                                                                          each set to the best approximation to the N− 1 lowest
+  As diagrammed in Fig 1, it is straightforward to show                   energy eigenstates and set ⃗S∗  equal to a zero vector of
+that if|Φ0⟩ is the ground state of the Hamiltonian, then                  N− 1 length.
+                                                                                                                                                  3
+
+TABLE I. Implementation of the penalty-based optimization                   The derivative of the normalized overlap is computed us-
+for excited states.                                                         ing the above components as follows
+
+    1.Choose target overlaps  ⃗S∗                                                        ∂pSi =⟨∂pΨ|Ψi⟩i             ⟨Ψ|Ψi⟩i    ∂pNi
+    2.Initialize  ⃗p0                                                                                  Ai  − 12          Ai      Ni .         (15)
+
+    3. for i in range(nsteps) do                                            Thus,  all  derivatives  can  be  computed  using  only  the
+         (a)Compute  Ni, ⃗S,∇pN0,∇p⃗S, E,∇pE                                wave function parameter derivatives.
+                                                                               We also regularize all derivatives using the stochastic
+        (b) if  abs(N0-0.5) > threshold, normalize ΨN                       reconﬁguration[28] step to compute
+         (c)Objective function is  O =E +⃗λ· (⃗S−⃗S∗)2                                              Rpq =⟨∂pΨ|∂qΨ⟩,                        (16)
+        (d)Construct gradient  ∇pO =∇pE+∇p(⃗λ·(⃗S−⃗S∗)2)
+         (e)∇pN←R−1∇pN                                                      for parameter indices p and q.
+         (f)∇pO←R−1∇pO
+         (g)∇pO←∇pO−  (∇pO)·(∇pN)|∇pN|2 ∇pN                                                       C.    Practical details
+        (h) ⃗p(τ)←⃗pi−1−τ∇pO
+         (i) ⃗pi← arg minp(O(⃗p(τ)),τ)                                         The algorithm is outlined in Table I. We provide com-
+                                                                            ments on steps that have some nontrivial considerations.
+                                                                            In  step 2,  the  parameters  are  initialized.   We  typically
+ B.    Computation of the objective function and its                        initialize  the  parameters  using  an  approximate  excited
+       derivatives using variational Monte Carlo                            state, typically either from an orbital promotion in a sin-
+                                                                            gle determinant, or from a small quantum chemistry cal-
+  In  this  section,  we  will  explain  how  to  evaluate  the             culation.  We have checked that it is possible to optimize
+quantities needed using standard variational Monte Carlo                    starting from the ground state, but such a strategy is un-
+techniques.[2] In this implementation, we sample a diﬀer-                   necessarily expensive, in particular because the objective
+ent distribution for each anchor state:                                     function of Eqn 7 is a saddle point at the ground state.
+                                                                               In  step 3(a),  all  the  quantities  in  Sec  II B  are  com-
+                 ρi(R) =|Ψi(R)|2 +|Ψ(R)|2.                 (9)              puted.   A  Monte  Carlo  sampling  of ρi  is  done  for  each
+                                                                            anchor wave function.  The algorithm thus scales mildly
+Then  the  unnormalized  overlap  is  estimated  in  Monte                  with the number of anchor wave functions.  The energy
+Carlo                       ⟨Ψ∗j(R)Ψk(R)⟩                                   and  its  derivatives  are  averaged  among  all  samples,  so
+             ⟨Ψj|Ψk⟩i≃                                   ,          (10)    the  most  costly  component  of  the  calculation  does  not
+                                    ρi(R)                                   increase much with the number of anchor wave functions.
+                                                  R∼ρi                         It is important for the normalization of the wave func-
+where R  is  the  many-electron  coordinate  and  R∼ ρi                     tions to be similar; otherwise the density in Eqn 9 is un-
+means that R is sampled from the normalized distribu-                       balanced.  One could adjust weights in Eqn 9, but we ﬁnd
+tion ρi(R)∫ ρi(R).  Here the subscripti indicates that the over-            it more convenient to normalize all wave functions.  We
+lap was estimated using ρi.                                                 ensure  that  all  anchor  states  have  the  same  normaliza-
+  The relative normalization of the wave function|Ψ⟩ is                     tion, and use the ﬁrst anchor state as a reference.  Before
+thus                                                                        performing an optimization move, we ﬁrst check whether
+                                                                            N0 is too far from  12. The threshold is typically about 0.1.
+                           Ni =⟨Ψ|Ψ⟩i,                           (11)       If it is too far, the parameters are rescaled to normalize
+which is evaluated the same way as Eqn 10.  For a pa-                       the wave function and VMC is repeated with the renor-
+rameter p of|Ψ⟩,                                                            malized wave function parameters.  This is performed in
+                            ⟨∂pΨ∗(R)Ψ(R)         ⟩                          step 3(b) in Table I.
+             ∂pNi = 2Re                                           (12)         In  steps  3(e)  and  3(f),  we  regularize  the  gradients
+                                    ρi(R)                                   of  the  normalization  and  the  objective  function.   It  is
+                                                    R∼ρi                    necessary to regularize both prior to the projection that
+  The overlap is given by                                                   will come in the next step.
+                                                                               To  prevent  moves  that  change  the  normalization,  we
+                          Si =⟨Ψ|Ψi⟩iAi  ,                           (13)   project out the derivative of the normalization from the
+                                                                            objective  function.   Otherwise,  the  moves  diverge  from
+where Ai  = √⟨Ψ|Ψ⟩i⟨Ψi|Ψi⟩i.   The  derivative  of  the                     the  equal  normalization  manifold,  and  it  becomes  dif-
+unnormalized overlap is                                                     ﬁcult  to  evaluate  the  overlaps  accurately.   This  is  per-
+                           ⟨∂pΨ∗(R)Ψi(R)⟩                                   formed in step 3(g) in Table I.[29]
+            ⟨∂pΨ|Ψi⟩ =                                    .         (14)       We ﬁnd that line minimization, performed in step 3(i)
+                                    ρi(R)          R∼ρi                     in  Table  I,  improves  the  performance  of  the  algorithm
+                                                                                                                                                  4
+
+                                                                               We then considered two Jastrow-based approximations
+                                                                            to the excited states.  The ﬁrst, which we denote “Fixed,”
+                                                                            is commonly used in the literature.  It is given by
+                                                                                            ΨFixed CASCI-J, i = ΨCASCI,ieU0.             (18)
+                                                                            In this ﬁxed wave function, no parameters are optimized
+                                                                            at  all;  that  is,  the  Jastrow  is  the  same  as  the  ground
+                                                                            state  and  the  determinant  and  orbital  coeﬃcients  are
+                                                                            kept ﬁxed.  The second, we denote “Optimized,” begins
+                                                                            with Eqn 18,  and uses the penalty method to optimize
+                                                                            determinant, orbital, and Jastrow parameters while en-
+                                                                            suring orthogonality to lower states.  In the Supplemen-
+                                                                            tary Information, a Snakemake workﬂow[31] is provided
+                                                                            that performs the calculations shown here in pyqmc and
+                                                                            pyscf.[32] We use aλ of 2 Hartrees for these calculations,
+                                                                            which were converged.
+                                                                               For reference values, we used full conﬁguration interac-
+                                                                            tion (Full CI) to compute exact energies in a ﬁnite basis.
+                                                                            We  found  that  at  the  triple ζ  level,  the  energies  were
+FIG. 2.  Targeted overlaps for H2  in the space of the lowest               fairly well converged.  This is slightly earlier than most
+three eigenstates.  The yellow points are wave functions, using             materials, due to the fact that H2 is very simple.
+the penalty method to setS∗. Thex andy coordinates are the                     In  Fig  2,  we  demonstrate  the  targeting  capability  of
+measured overlaps after optimization, and the energy E[Ψ] is                this technique.  Each point is a wave function generated
+the expectation value of the wave function after optimization.              in the Dunning cc-pvdz[33] basis as described above, with
+                                                                            S∗ set to various points on the Bloch sphere connecting
+signiﬁcantly.  We use correlated sampling to compute the                    the ﬁrst 3 excited states.  As expected, the superpositions
+objective  function  for  various  values  of τ,  and  ﬁt  to  a            of low energy wave functions fall on a plane as sketched
+quadratic.  We also reject moves that change the relative                   in Fig 1, a critical check that the calculation is creating
+normalization by more than 0.3.                                             the desired wave functions.
+                                                                               Comparisons between the CASCI, QMC, and full CI
+                                                                            results  are  presented  in  Fig  3.   With  a  rather  compact
+                                                                            wave function, the optimized CASCI-J wave function ob-
+ III.    DEMONSTRATION OF EXCITED STATE                                     tains  close  agreement  with  the  exact  calculation,  while
+             OPTIMIZATION USING VMC                                         optimizing signiﬁcantly from the starting ﬁxed CASCI-J
+                                                                            wave function.  In the case of the ﬁrst excited state, sim-
+  To demonstrate the technique, we apply it to two cases;                   ply adding a Jastrow factor to an existing CASCI wave
+H2 at varying bond lengths to check for correctness ver-                    function does not improve the energies at all; optimiza-
+sus an exact solution, and the excited states of benzene                    tion is required to obtain accurate results.
+to  demonstrate  that  it  is  capable  of  optimizing  about
+10,000 parameters on a system with 30 electrons in the                              B.    Application to benzene excited states
+calculation.
+
+                                                                               As a demonstration on a larger system, we computed
+                    A.    Application to H2                                 the full π  space spectrum of benzene using our excited
+                                                                            state  optimization  method.   This  set  of  thirteen  states
+  For  application  to  H2,  the  trial  wave  function  was                contains rich physical structure, with two diﬀerent spin
+a  simple  complete  active  space  (CASCI)  wave  function                 channels,  single  and  double  electron  excitations,  and
+with  2  electrons  and  2  orbitals  taken  from  restricted               states  with  ionic  bonding  in  contrast  to  the  covalently
+Hartree-Fock.   We  take  the  lowest  three  excited  states               bonded  ground  state.[34]  Some  of  these  states,  such  as
+from this calculation, labeled ΨCASCI,i, wherei runs from                   the 1E1u state, have been considered strongly correlated
+0 to 2.  This wave function was modiﬁed using a 2-body                      by previous authors.[34] As such, these excitations are a
+Jastrow as parameterized in previous work[30] to obtain                     standard  benchmark  set  for  excited  state  methods  and
+                                                                            have been used to validate and compare electronic struc-
+                   ΨCASCI-J,0 = ΨCASCI,0eU0                  (17)           ture techniques for some time.[35, 36]
+                                                                               To  represent  the  wave  functions,  we  used  a  multi-
+We then optimized the determinant, orbital, and Jastrow                     Slater-Jastrow wave function parametrization of the form
+parameters using a modiﬁed version of stochastic recon-                                    |Ψ(⃗α,⃗c,⃗β)⟩ =eJ(⃗α)∑        ci|Di(⃗β)⟩.            (19)
+ﬁguration implemented in pyqmc to obtain ΨCASCI-J,0.                                                                  i
+                                                                                                                                                      5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                              FIG. 4.  Benzene excited states computed using (a) VMC and
+                                                                              (b)  time-step  extrapolated  DMC  for  the  full π-space  spec-
+                                                                              trum.   Diﬀerent  colors  refer  to  increased  parameter  sets. ⃗α
+                                                                              are  the  Jastrow  coeﬃcients, ⃗c  are  determinant  coeﬃcients,
+                                                                              and ⃗β are orbital coeﬃcients, as denoted in Eqn 19
+
+
+                                                                              B3LYP functional, BFD triple-ζ basis, and BFD pseudo-
+FIG.  3.      Comparison  of  FCI  eigenvalues  with  energies  of            potential.[37]  The  CASCI  and  DFT  calculations  were
+wave functions optimized with orthogonal optimization to tar-                 carried out using pyscf.[32] The parameters in the wave
+get  the  ﬁrst  three  eigenstates  for  H2.   The  cc-pvtz  basis  of        function are: 108 Jastrow parameters⃗α, 400 determinant
+Dunning[33] was used.                                                         coeﬃcients⃗c, and 9,288 orbital parameters ⃗β.
+                                                                                 We used the parameterization of Eqn 19 to compute
+                                                                              the benzene spectra using three diﬀerent methods, with
+The  Jastrow  factor J(⃗α)  is  a  2-body  Jastrow[30]  fac-                  increasing  cost.   The  ﬁrst  method,  denoted  ﬁxed,  is  a
+tor.   The  determinants|Di⟩  in  the  multi-Slater  expan-                   standard QMC excited state technique, where the coeﬃ-
+sion  were  selected  from  a  minimal  CASCI  calculation                    cients⃗α,⃗c are ﬁrst optimized on the ground state CASCI
+over  the  six π  electrons  and  six π  orbitals  in  benzene.               root with frozen orbital coeﬃcients ⃗β, then the optimized
+The single particle orbitals used in the CASCI were com-                      Jastrow  is  multiplied  with  higher  energy  CASCI  roots,
+puted  using  density  functional  theory  (DFT)  with  the                   and ﬁnally these trial wave functions are used in VMC
+                                                                                                                                                            6
+
+
+TABLE II. Comparison of theoretically computed excitation energies to experimental values.  All values are in eV. Maximum
+indicates the transition of maximum intensity.  The adiabatic and ZPVE corrections are estimated using TDDFT with the PBE
+functional and 6-31g basis.
+         Spectroscopy[35, 38–41]    Corrections                                       Vertical excitation
+ State   Maximum    E00                    Adiabatic  ZPVE       Experiment DMC ⃗α,⃗c,⃗β  CC3[36] CASPT2[34] TDDFT-PBE0[42]
+ 1B2u        4.90               4.72          -0.19       -0.18       5.09            5.15(3)          5.08              4.7                       5.39
+
+ 1B1u        6.20               6.03          -0.19       -0.33       6.55            6.62(4)          6.54              6.1                       6.05
+
+ 1E1u        6.94               6.87          -0.24       -0.32       7.43            7.72(4)          7.13             7.06                      7.21
+
+ 1E1u        6.94               6.87          -0.24       -0.32       7.43            7.63(3)          7.13             7.06                      7.21
+
+ 1E2g     7.80(20)            7.81            -0.21       -0.45       8.47            8.38(3)          8.41             7.77                      7.52
+
+ 1E2g     7.80(20)            7.81            -0.21       -0.45       8.47            8.34(3)          8.41             7.77                      7.52
+
+ 3B1u        3.94               3.65          -0.55       -0.19       4.39            4.15(3)          4.15             3.94                      3.82
+
+ 3E1u        4.76               4.63                                                 4.89(3)          4.86              4.5                        4.7
+
+ 3E1u        4.76               4.63                                                 4.96(4)          4.86              4.5                        4.7
+
+ 3B2u        5.60               5.58                                                 6.08(4)          5.88             5.44                      5.05
+
+ 3E2g     7.49(25)        7.49(25)                                                   7.74(4)          7.51             7.03                      7.18
+
+ 3E2g     7.49(25)        7.49(25)                                                   7.60(4)          7.51             7.03                      7.18
+
+
+to compute excited state energies.  This method does not                          only some excited states beneﬁt from orbital optimization
+allow for state-speciﬁc optimization of any of the param-                         in DMC means that the energy diﬀerences are aﬀected;
+eters ⃗α,⃗c, or ⃗β.                                                               ultimately they are improved.
+   To understand the eﬀects of orbital optimization in this                          Before  comparing  to  experiment,  we  note  that  most
+system, we consider two parameter sets using the penalty                          theoretical results report the vertical excitation energy,
+technique.  In the ﬁrst,  we ﬁx the orbital parameters ⃗β                         which  omits  nuclear  relaxation  and  vibrational  eﬀects.
+to  the  DFT  ground  state  orbital  coeﬃcients,  but  allow                     The transition from the ground vibrational level of the
+the other parameters ⃗α,⃗c to be optimized; we denote the                         ground state to the ground vibrational level of the excited
+wave functions as VMC ⃗α,⃗c.  Finally, we optimize all co-                        state is called the 0-0 excitation energy (E00), and is not
+eﬃcients in Eqn 19, denoting those wave functions⃗α,⃗c,⃗β.                        necessarily the maximum intensity.  The vertical excita-
+All QMC calculations were carried out in pyqmc.[27]                               tion energy can be related to the 0-0 excitation energy as
+   The  results  of  our  excited  state  computations  at  the                   follows:
+VMC level are shown in Fig 4a.  We see a consistent 0.2                                    E00(0→j) =Ej(⃗X0)−E0(⃗X0) (vertical)
+eV decrease in total energy across all twelve excited states                                              +Ej(⃗Xj)−Ej(⃗X0) (adiabatic)
+going from the ﬁxed parameter QMC method to the ⃗α,⃗c                                                            ∑
+method using our new optimization technique.  We ﬁnd                                                      + ¯h       (ωj,i−ω0,i). (ZPVE),       (20)
+that optimizing ⃗α,⃗c,⃗β yields up to a 0.5 eV reduction in                                                   2   i
+total energy relative to the ﬁxed technique across nearly
+all of the excited states, a gain of around 0.3 eV due to                         whereEj is the Born-Oppenheimer energy of statej,Xj
+orbital  optimization.   However,  the  diﬀerences  between                       are the set of nuclear coordinates at the minimum energy
+the excited states and the ground state are very similar                          of state j, and ωj,i is the frequency of vibrational mode
+between  the  frozen  and  optimized  orbital  calculations,                      i for electronic state j.  The ﬁrst line is the ﬁxed nuclei
+which demonstrates the extent to which standard excited                           vertical excitation energy, the quantity which is directly
+state techniques depend heavily on error cancellation.                            computed  in  our  work  and  the  cited  theoretical  calcu-
+   We computed the time-step extrapolated DMC ener-                               lations,  where the total energy of the jth excited state
+gies for the computed excited state wave functions, which                         is computed at the ground state equilibrium nuclear po-
+are  shown  in  Fig   4b.   The  additional  beneﬁt  of  opti-                    sitions ⃗X0.  The second line is the adiabatic correction,
+mizing  the  orbitals  in  DMC  is  seen  primarily  for  just                    which accounts for shifting of the nuclear positions in the
+three states, states 1, 6, and 11, with reductions in en-                         jth excited state to the conﬁguration ⃗Xj.  The last line
+ergy of 0.14(3), 0.18(3), 0.22(3) eV respectively.  The lat-                      is the zero-point vibrational energy (ZPVE) correction,
+ter  two  of  these  states  are  the  1B1u,1E1u  states  which                   and  accounts  for  changes  in  the  vibrational  degrees  of
+have  strong  ionic  bonding  character  among  the π  or-                        freedom between the ground and excited state.  The ex-
+bitals, unlike the ground state which has covalent bond-                          perimental vertical excitation is obtained by subtracting
+ing character.[34] This diﬀerence in bonding character is                         the adiabatic and ZPVE energies from the 0-0 excitation
+captured  by  the  orbital  optimization,  leading  to  larger                    energies.
+reductions in total energy in these states, while the other                          In Table II, we compare the vertical excitation energy
+states have no reduction in total energy.  The fact that                          computed from experiment, the fully optimized DMC re-
+                                                                                                                                                       7
+
+
+TABLE  III.  Agreement  between  theoretical  vertical  excita-
+tion energies.  Optimizing more parameters using the penalty
+method improves the agreement between CC3 and DMC, as
+seen in the mean and standard deviation of the diﬀerence be-
+tween the excitation energies.
+    Method             Parameters  ∆Ej =Ej(m)−Ej(CC3)
+                                      mean (eV)    RMS (eV)
+    CASPT2                                   -0.38              0.42
+    TTDFT-PBE0                          -0.33              0.50
+    VMC                None                0.34               0.46
+    VMC       ⃗α,⃗c                   0.12               0.35
+    VMC       ⃗α,⃗c,⃗β               0.19               0.35
+    DMC                None                0.24               0.35
+    DMC       ⃗α,⃗c                   0.18               0.31
+    DMC       ⃗α,⃗c,⃗β               0.15               0.24
+
+
+sults  in  this  work,  and  literature  results  of  large-basis
+coupled cluster (CC3)[36], complete active space pertur-                       FIG.  5.   Relative  cost Ti/T0  of  computing  excited  states  in
+bation theory(CASPT2)[34], and time dependent density                          VMC  for  the  two  diﬀerent  parameterizations  considered  on
+functional theory using the PBE0 functional (TDDFT-                            the benzene molecule, where Ti is the CPU time required to
+PBE0)[42].    We  also  report  computed  ZPVE  and  0-0                       perform the calculation of excited state i. T0 for the ground
+corrections  using  TDDFT  with  a  6-31g  basis  and  PBE                     state were 1.25 and 23.00 hours on a single 40 processor node
+functional for the singlet states; we encountered diﬃcul-                      for the ⃗α,⃗c and ⃗α,⃗c,⃗β parameterizations respectively.
+ties converging the triplet states in TDDFT. We believe
+the TDDFT estimates to be reasonable given the agree-                          for all 13 states is a factor of 25 for the ⃗α,⃗c calculation
+ment with computed and measured values in literature:                          and  30  for ⃗α,⃗c,⃗β.   Importantly,  the  relative  cost  does
+-0.15 eV [40] and -0.17 eV [43] adiabatic and ZPVE cor-                        not increase rapidly with the state, since as mentioned in
+rections  for  the  1B2u  state,  -0.56  eV  [44]  and  -0.17  eV              the introduction the overlaps are not very expensive to
+[45]  for  the  3B1u  state.   For  the  available  vertical  exci-            evaluate.
+tations,  the DMC and CC3 results both are within 0.2
+eV  of  the  experimental  values,  while  the  CASPT2  and
+TDDFT method have larger diﬀerences.  The corrections                                                IV.    CONCLUSION
+due to adiabatic and ZPVE eﬀects are large enough that
+this  conclusion  might  be  reversed  without  these  eﬀects
+included.                                                                         We  have  presented  a  scalable  algorithm  to  compute
+   In Table III, we list the mean and standard deviation                       approximate  excited  states  of  many-body  systems  us-
+of the diﬀerence between CC3 and other methods.  CC3                           ing variational Monte Carlo.  Our method is somewhat
+has  been  found  to  be  very  accurate  for  electronic  exci-               less  complicated  to  implement  than  the  linear  method
+tations, including correlated doubles-like excitations for                     of  Filippi[16–18],  since  the  derivatives  of  the  local  en-
+benzene.[34,  46]  The  consistency  between  accurate,  ex-                   ergy  are  not  required.   Further,  our  technique  is  capa-
+plicitly correlated methods like CC3 and our new QMC                           ble  of  optimizing  complex  parameters  like  orbital  coef-
+technique,  which  make  diﬀerent  approximations,  is  en-                    ﬁcients  in  a  state-speciﬁc  manner,  and  likely  would  be
+couraging, as is the fact that the QMC results approach                        able  to  optimize  parameters  from  wave  functions  such
+the CC3 results as the number of optimized parameters                          as backﬂow[47, 48] and neural network forms,[49–52] as
+is increased.                                                                  well as pairing functions[53], since the complexity is not
+   The  cost  of  each  excited  state  calculation  is  roughly               much higher than normal wave function optimization.  In
+a factor of 2-3 higher than the ground state calculation,                      comparison to the method of Neuscamman [20–23], this
+as shown in Fig 5.  As a point of reference, the ground                        technique  does  not  require  a  tuned  parameter ω.   One
+state optimization took 1.25 hours on a 40 core proces-                        positive aspect of this is that the penalty technique can
+sor for the ﬁxed orbital optimization and 23 hours on a                        access several distinct but degenerate excited states sep-
+modern 40 core processor for the orbital optimized cal-                        arately.  Degenerate ground states would also be detected
+culation.  One should keep in mind that as is typical in                       by the penalty technique.
+Monte  Carlo,  this  cost  is  highly  dependent  on  the  de-                    The  penalty  technique  is  capable  of  optimizing  wave
+sired uncertainty in the result.  We chose very converged                      functions with any overlap with a reference state.  This
+parameters, which results in a relatively high computa-                        capability may be useful in some circumstances, partic-
+tional cost.  The total relative cost over the ground state                    ularly for strongly correlated systems and magnetic sys-
+                                                                                                                                                      8
+
+tems, in which energy eigenstates may not be easily rep-                                    VI.    ACKNOWLEDGEMENTS
+resentable by simple wave functions, but non-orthogonal
+basis states can be used to make relevant experimental                           We  would  like  to  thank  David  Ceperley  for  helpful
+predictions.[54] Such wave functions are also appropriate                     comments regarding the theorem of MacDonald[56], and
+for usage in density matrix downfolding.[55]                                  William  Wheeler  for  a  careful  reading  of  the  code  and
+  The study on the benzene molecule revealed a few in-                        bugﬁxes.
+teresting  physical  insights.   First,  orbital  optimization                   This material is partially based upon work supported
+improves  the  nodal  surface  for  excited  states,  particu-                by the U.S. Department of Energy, Oﬃce of Science, Of-
+larly those with signiﬁcant ionic character as compared                       ﬁce of Basic Energy Sciences,  Computational Materials
+to the ground state.  Secondly,  the classical association                    Sciences program under Award Number DE-SC-0020177.
+of the vertical excitation with the maximum intensity in                      B.B. was supported by the Flatiron Institute.  The Flat-
+spectroscopy leads to errors up to 0.4 eV in the excita-                      iron  Institute  is  a  division  of  the  Simons  Foundation.
+tion energies of benzene.  A fully quantum treatment of                       L.K.W. was supported by the Simons Collaboration on
+the Franck-Condon principle, as shown here, brings the                        the  Many-Electron  Problem.   This  research  is  part  of
+experimental estimates in closer alignment with coupled                       the Blue Waters sustained-petascale computing project,
+cluster and quantum Monte Carlo results.                                      which is supported by the National Science Foundation
+                                                                              (awards OCI-0725070 and ACI-1238993) the State of Illi-
+                                                                              nois, and as of December, 2019, the National Geospatial-
+                                                                              Intelligence Agency.  Blue Waters is a joint eﬀort of the
+                                                                              University of Illinois at Urbana-Champaign and its Na-
+                                                                              tional Center for Supercomputing Applications.
+
+
+         V.    SUPPLEMENTARY MATERIAL                                                         VII.    DATA AVAILABILITY
+
+                                                                                 The data that supports the ﬁndings of this study are
+  The supplementary material includes all collected data                      available within the article and its supplementary mate-
+presented in the ﬁgures of the graph in comma separated                       rial.  A script and workﬂow in Snakemake[31] completely
+value format.  It also includes scripts and a workﬂow for                     document the procedure used to perform the H2 calcula-
+the H2 calculation for reproducibility.                                       tions.
+
+
+
+
+
+ [1]Simons  Collaboration  on  the  Many-Electron  Problem,                     [9]H.  Zheng  and  L.  K.  Wagner,  Physical  Review  Letters
+     J. LeBlanc, A. E. Antipov, F. Becca, I. W. Bulik, G. K.-                       114, 176401 (2015).
+     L. Chan, C.-M. Chung, Y. Deng, M. Ferrero, T. M. Hen-                    [10]L. K. Wagner and D. M. Ceperley, Reports on Progress
+     derson, C. A. Jim´enez-Hoyos, E. Kozik, X.-W. Liu, A. J.                       in Physics 79, 094501 (2016).
+     Millis,  N.  Prokof’ev,  M.  Qin,  G.  E.  Scuseria,  H.  Shi,           [11]T. Frank, R. Derian, K. Tok´ar, L. Mitas, J. Fabian,  and
+     B.  Svistunov,  L.  F.  Tocchio,  I.  Tupitsyn,  S.  R.  White,                I. ˇStich, Physical Review X 9, 011018 (2019).
+     S.  Zhang,  B.-X.  Zheng,  Z.  Zhu,   and  E.  Gull,  Physical           [12]G.    Wang,     A.    Annaberdiyev,         and    L.    Mitas,
+     Review X 5, 041041 (2015).                                                     arXiv:2007.11139  [cond-mat,   physics:physics]     (2020),
+ [2]W. M. C. Foulkes,  L. Mitas,  R. J. Needs,   and G. Ra-                         arXiv:  2007.11139.
+     jagopal, Reviews of Modern Physics 73, 33 (2001).                        [13]L.   N.   Tran   and   E.   Neuscamman,   arXiv:2006.09621
+ [3]Simons  Collaboration  on  the  Many-Electron  Problem,                         [physics]  (2020), arXiv:  2006.09621.
+     K. T. Williams, Y. Yao, J. Li, L. Chen, H. Shi, M. Motta,                [14]D. M. Ceperley and B. Bernu, The Journal of Chemical
+     C. Niu, U. Ray, S. Guo, R. J. Anderson, J. Li, L. N. Tran,                     Physics 89, 6316 (1988), publisher:  American Institute
+     C.-N. Yeh, B. Mussard, S. Sharma, F. Bruneval, M. van                          of Physics.
+     Schilfgaarde,  G.  H.  Booth,  G.  K.-L.  Chan,  S.  Zhang,              [15]N. S. Blunt,  S. D. Smart,  G. H. Booth,   and A. Alavi,
+     E.  Gull,  D.  Zgid,  A.  Millis,  C.  J.  Umrigar,   and  L.  K.              The Journal of Chemical Physics 143, 134117 (2015).
+     Wagner, Physical Review X 10, 011041 (2020).                             [16]C.  Filippi,  M.  Zaccheddu,    and  F.  Buda,  Journal  of
+ [4]R. Jastrow, Physical Review     98, 1479 (1955).                                Chemical  Theory  and  Computation  5,  2074  (2009),
+ [5]F.  Ma,  S.  Zhang,    and  H.  Krakauer,  New  Journal  of                     pMID: 26613149, https://doi.org/10.1021/ct900227j.
+     Physics 15, 093017 (2013).                                               [17]M.    Dash,    J.    Feldt,    S.    Moroni,    A.    Scemama,
+ [6]L. Mitas and R. M. Martin, Physical Review Letters    72,                       and   C.   Filippi,   Journal   of   Chemical   Theory   and
+     2438 (1994).                                                                   Computation   15,    4896    (2019),    pMID:    31348645,
+ [7]A. J. Williamson, R. Q. Hood, R. J. Needs,  and G. Ra-                          https://doi.org/10.1021/acs.jctc.9b00476.
+     jagopal, Physical Review B 57, 12140 (1998).                             [18]R. Send, O. Valsson,   and C. Filippi, Journal of Chem-
+ [8]J. A. Schiller, L. K. Wagner,   and E. Ertekin, Physical                        ical  Theory  and  Computation  7,  444  (2011),  pMID:
+     Review B 92, 235209 (2015).                                                    26596164, https://doi.org/10.1021/ct1006295.
+                                                                                                                                                               9
+
+[19]S. D. Pineda Flores and E. Neuscamman, The Journal of                          [40]O.   Christiansen,    J.   F.   Stanton,       and   J.   Gauss,
+     Physical Chemistry A 123, 1487 (2019).                                              The  Journal  of  Chemical  Physics  108,  3987  (1998),
+[20]L. Zhao and E. Neuscamman, Journal of Chemical The-                                  https://doi.org/10.1063/1.475801.
+     ory and Computation 12, 3436 (2016), pMID: 27379468,                          [41]R. J. Bursill, C. Castleton,   and W. Barford, Chemical
+     https://doi.org/10.1021/acs.jctc.6b00508.                                           Physics Letters 294, 305  (1998).
+[21]J.  A.  R.  Shea  and  E.  Neuscamman,  Journal  of  Chem-                     [42]C.    Adamo,    G.    E.    Scuseria,        and    V.    Barone,
+     ical  Theory  and  Computation 13,  6078  (2017),  pMID:                            The  Journal  of  Chemical  Physics  111,  2889  (1999),
+     29140699, https://doi.org/10.1021/acs.jctc.7b00923.                                 https://doi.org/10.1063/1.479571.
+[22]S.  D.  Pineda  Flores  and  E.  Neuscamman,  The  Jour-                       [43]L. Ziegler and B. Hudson (1982).
+     nal  of  Physical  Chemistry  A 123,  1487  (2019),  pMID:                    [44]B. Hajgat´o, D. Szieberth, P. Geerlings, F. De Proft,  and
+     30702890, https://doi.org/10.1021/acs.jpca.8b10671.                                 M.  S.  Deleuze,  The  Journal  of  Chemical  Physics  131,
+[23]N.  S.  Blunt  and  E.  Neuscamman,  Journal  of  Chem-                              224321 (2009), https://doi.org/10.1063/1.3270190.
+     ical    Theory    and    Computation    15,    178    (2019),                 [45]K.  Ohno  and  R.  Takahashi,  Chemical  Physics  Letters
+     https://doi.org/10.1021/acs.jctc.8b00879.                                           356, 409  (2002).
+[24]A. Cuzzocrea, A. Scemama, W. J. Briels, S. Moroni,  and                        [46]P.-F.  Loos,  M.  Boggio-Pasqua,  A.  Scemama,  M.  Caf-
+     C. Filippi, Journal of Chemical Theory and Computation                              farel,   and  D.  Jacquemin,  Journal  of  Chemical  Theory
+     16, 4203 (2020).                                                                    and Computation 15, 1939 (2019).
+[25]K. Choo, G. Carleo, N. Regnault,  and T. Neupert, Phys-                        [47]Y. Kwon, D. M. Ceperley,   and R. M. Martin, Physical
+     ical Review Letters 121, 167204 (2018).                                             Review B 48, 12037 (1993).
+[26]E. Stoudenmire and S. R. White, Annual Review of Con-                          [48]P. L´opez R´ıos, A. Ma, N. D. Drummond, M. D. Towler,
+     densed Matter Physics 3, 111 (2012).                                                and R. J. Needs, Physical Review E 74, 066701 (2006).
+[27]“PyQMC: Python library for real space quantum Monte                            [49]L. F. Tocchio, F. Becca, A. Parola,  and S. Sorella, Phys.
+     Carlo,” https://github.com/WagnerGroup/pyqmc.                                       Rev. B 78, 041101 (2008).
+[28]M. Casula, C. Attaccalite,   and S. Sorella, The Journal                       [50]D. Luo and B. K. Clark, Phys. Rev. Lett.      122, 226401
+     of Chemical Physics 121, 7110 (2004).                                               (2019).
+[29]Since we are using multi-Slater-Jastrow wave functions in                      [51]D.  Pfau,  J.  S.  Spencer,  A.  G.  D.  G.  Matthews,    and
+     this work, it was more convenient to control the normal-                            W. M. C. Foulkes, Physical Review Research 2, 033429
+     ization of the wave function in this way. Another option,                           (2020).
+     not tried here, is to parameterize the wave function in a                     [52]G. Carleo and M. Troyer, Science      355, 602 (2017).
+     norm-conserving  manner,  which  could  increase  the  eﬃ-                    [53]M. Bajdich, L. Mitas, L. K. Wagner,  and K. E. Schmidt,
+     ciency of the algorithm. On the other hand, for emerging                            Phys. Rev. B 77, 115112 (2008).
+     wave functions, it may be more convenient to allow the                        [54]H.  Zheng  and  L.  K.  Wagner,  Phys.  Rev.  Lett.       114,
+     normalization to vary.                                                              176401 (2015).
+[30]L.  K.  Wagner,  M.  Bajdich,    and  L.  Mitas,  Journal  of                  [55]H.  Zheng,  H.  J.  Changlani,  K.  T.  Williams,  B.  Buse-
+     Computational Physics 228, 3390  (2009).                                            meyer,   and  L.  K.  Wagner,  Frontiers  in  Physics  6,  43
+[31]J.  Koster  and  S.  Rahmann,  Bioinformatics       28,  2520                        (2018).
+     (2012).                                                                       [56]J.  K.  L.  MacDonald,  Physical  Review       43,  830  (1933),
+[32]Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,                        publisher:  American Physical Society.
+     S. Guo, Z. Li, J. Liu, J. D. McClain, E. R. Sayfutyarova,
+     S.  Sharma,  S.  Wouters,    and  G.  K.-L.  Chan,  WIREs
+     Computational   Molecular   Science   8,   e1340   (2018),                       Appendix A: Properties of E(|⟨Ψ|Φ0⟩|2), and the
+     https://onlinelibrary.wiley.com/doi/pdf/10.1002/wcms.1340.                                   approximate versionE(|⟨Ψ|˜Φ0⟩|2)
+[33]T.  H.  Dunning,  The  Journal  of  Chemical  Physics       90,
+     1007 (1989).
+[34]B. O. Roos, K. Andersson,  and M. P. F¨ulscher, Chemical                          Here we present a few simple properties of the energy
+     Physics Letters 192, 5  (1992).                                               functional for reference.
+[35]O.  Christiansen,  H.  Koch,  A.  Halkier,  P.  Jo/rgensen,
+     T.   Helgaker,       and   A.   S´anchez   de   Mer´as,   The                     1. E(|⟨Ψ|Φi⟩|2)≥E0− (E1−E0)|⟨Ψ|Φi⟩|2.  This is
+     Journal    of    Chemical    Physics   105,    6921    (1996),                        the bounding line.
+     https://doi.org/10.1063/1.471985.
+[36]M.  Schreiber,  M.  R.  Silva-Junior,  S.  P.  A.  Sauer,   and
+     W. Thiel, The Journal of Chemical Physics 128, 134110                             2.For any complete linear subspace, the minimization
+     (2008), https://doi.org/10.1063/1.2889385.                                            will  form  a  line,  and  there  are  variational  upper
+[37]M.   Burkatzki,    C.   Filippi,       and   M.   Dolg,   The                          bounds.[56]
+     Journal   of   Chemical   Physics   126,   234105   (2007),
+     https://doi.org/10.1063/1.2741534.                                                3.Broken symmetry wave function parameterizations
+[38]H.  Shull,  The  Journal  of  Chemical  Physics       17,  295                         (such  as  unrestricted  Slater-Jastrow  wave  func-
+     (1949), https://doi.org/10.1063/1.1747242.                                            tions)  do  not  usually  comprise  a  complete  linear
+[39]J.          P.          Doering,          The          Journal          of             space, so they may not form a line.
+     Chemical          Physics         67,          4065          (1977),
+     https://aip.scitation.org/doi/pdf/10.1063/1.435381.

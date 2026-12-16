@@ -1,0 +1,526 @@
+Approximate and exact nodes of fermionic wavefunctions:  coordinate transformations
+                                                             and topologies
+
+                            Michal  Bajdich,  Lubos  Mitas,  Gabriel  Drobn´y,  and  Lucas  K.  Wagner
+                               Center  for  High  Performance  Simulation  and  Department  of  Physics,
+                                         North  Carolina  State  University,  Raleigh,  NC  27695.
+                                                          (Dated:  August 29, 2018)
+                  A  study  of  fermion  nodes  for  spin-polarized  states  of  a  few-electron  ions  and  molecules  with
+               s, p, d one-particle orbitals is presented.  We ﬁnd exact nodes for some cases of two electron atomic
+               and molecular states and also the ﬁrst exact node for the three-electron atomic system in  4S(p3)
+               state  using  appropriate  coordinate  maps  and  wavefunction  symmetries.   We analyze  the  cases  of
+               nodes  for  larger  number  of  electrons  in  the  Hartree-Fock  approximation  and  for  some  cases  we
+               ﬁnd transformations for projecting the high-dimensional node manifolds into 3D space.  The node
+               topologies  and  other  properties  are  studied  using  these  projections.   We  also  propose  a  general
+               coordinate transformation as an extension of Feynman-Cohen backﬂow coordinates to both simplify
+               the nodal description and as a new variational freedom for quantum Monte Carlo trial wavefunctions.
+
+               PACS numbers:  02.70.Ss, 03.65.Ge
+
+
+                   I.     INTRODUCTION                                      pletely,  and the exact energy can be calculated in time
+                                                                            which scales as a low-order polynomial in the number of
+  The problem of fermion nodes is one of the most in-                       particles.  Therefore elimination of the ﬁxed-node error
+triguing challenges in quantum simulations of fermionic                     remains one of the intriguing possibilities for employing
+systems by stochastic methods such as quantum Monte                         QMC to attack a number of important many-body prob-
+Carlo (QMC)1,2.  In QMC the many-fermion wavefunc-                          lems  which require accuracy beyond  a  few-determinant
+tion  is  represented  by  an  ensemble  of  sampling  points               Hartree-Fock nodes.
+(walkers) in the space of fermion coordinates.  The walk-                      Let  us  assume  a  system  of  spin-polarized  electrons
+ers are propagated according to the matrix elements of                      described  by  a  real  wavefunction  Ψ(R)  where  R  de-
+the projector exp(−τH) where τ is a real parameter and                      notes the electron spatial coordinates.  The exchange of
+H  is a Hamiltonian.  It is straightforward to show that                    an  electron  pair  with  labels  i, j,  denoted  as  Pij,  gives
+the propagated wavefunction solves the time-dependent                       Ψ(R) = −Ψ(PijR).  Consequently, the antisymmetry im-
+Schr¨odinger equation in imaginary time τ = it and con-                     plies that there exists a subset of electron conﬁgurations,
+verges to the ground state for τ → ∞.  Unfortunately, for                   called a fermion node, for which the wavefunction is zero.
+fermions  such  a  straightforward  sampling  process  runs                 Let us eliminate the  regions in  which the wavefunction
+into  diﬃculties  and  the  projection  becomes  very  inef-                vanishes because of other reasons (eg, external potential);
+ﬁcient.   The  ensembles  of  walkers  which  initially  sam-               then  the fermion node  is given by an implicit equation
+ple negative and positive parts of the  wavefunction are                    Ψ(R)  =  0.   In  general,  the  fermion  node  is  a  (ND-1)-
+independent  and  asymptotically  converge  to  the  same                   dimensional  manifold  (hypersurface)  assuming  that  we
+(bosonic) distribution with an exponential growth of er-                    have N fermions in a D−dimensional space. The fermion
+ror bars for fermionic observables. In electronic structure                 nodes of small systems, mostly atoms, were investigated
+QMC calculations3 this well-known fermion sign problem                      in several previously published papers4,5,6,7,9.  The gen-
+is circumvented by the ﬁxed-node approximation which                        eral properties of fermion nodes were analyzed in an ex-
+restricts the negative and positive walkers into separate                   tensive study by Ceperley10 which included a proof of the
+regions of space deﬁned by an approximate fermion node                      tiling property and generalizations of the fermion nodes
+(zero  boundary)  of  the  best  available  trial/variational               to density matrices.  We mention two of the results which
+wavefunction. That guarantees stability of the statistical                  will be used later.
+error bars at the price of a ﬁxed-node bias.  The ﬁxed-                        i) Tiling property for the nondegenerate ground state:
+node bias is proportional to the square of the nodal dis-                   Let us deﬁne a nodal cell Ω(R0) as a subset of conﬁgura-
+placement error and therefore in typical electronic struc-                  tions which can be reached from the point R0 by a contin-
+ture calculations the resulting bias is rather small.  Even                 uous path without crossing the node.  The tiling property
+for hundreds of electrons, Hartree-Fock or multi-reference                  says that by applying all possible particle permutations
+Hartree-Fock  (HF)  nodes  lead  to  impressive  accuracy                   to an arbitrary nodal cell of a ground state wavefunction
+when  used within  QMC. The  ﬁxed-node QMC  calcula-                        one covers the complete conﬁguration space.  Note that
+tions typically provide about 95% of the correlation en-                    this does not specify how many nodal cells are there.  Fur-
+ergy in real systems3 such as molecules, clusters, solids,                  thermore, symmetry of the state is also symmetry of the
+etc.                                                                        node and tiling property is valid for any non-degenerate
+  At a more fundamental level, knowledge of the exact                       ground state within the given discrete symmetry.
+node enables one to eliminate the ﬁxed-node bias com-                          ii) If two nodal surfaces cross each other they are or-
+                                                                                                                                                      2
+
+thogonal at the crossing.  If n nodal surfaces cross each
+other, the crossing angles are all equal to π/n.
+  In addition, it was numerically shown10 that the nodal
+cells for a number of ﬁnite free particle systems are max-
+imal,  ie,  all  regions  with  the  same  sign  of  wavefunc-
+tion  are  interconnected.   The  fermion  nodes  for  degen-
+erate and excited states were further studied by Foulkes
+and  co-workers11.    Recent  interesting  work  by  Bres-
+sanini, Reynolds and Ceperley revealed diﬀerences in the
+nodal surface topology between Hartree-Fock and corre-
+lated wavefunctions for the Be atom explaining the large
+impact  of the  2s, 2p  near-degeneracy on  the  ﬁxed-node
+QMC energy12.
+  The remainder of this paper is organized as follows: in
+Sec.  II we discover new exact fermion nodes for two and
+three-electron spin polarized systems.  In Sec.  III we cat-                  FIG. 1:  Inversion and two subsequent rotations of three par-
+egorize the nodal surfaces for the several half-ﬁlled sub-                    ticles:  (a) Original and inverted (primed) positions; (b) Posi-
+shells relevant for atomic and molecular states.  In Sec.                     tions after the rotation R1 in the plane given by the particles
+IV we suggest a general particle position transformation,                     1,2 and the origin; (c) Positions after the second rotation R2
+both  as  a  tool  to  simplify  the  description  of  the  nodes             around the r1 + r2  axis.  Note that the original positions of
+and also as a possible new variational freedom for trial                      the particles 1 and 2 are exchanged.
+wavefunctions. Finally, in the last section we present our
+conclusions and suggestions for future work.                                  with  deﬁnitions:   cos α  =  r3 · (r1 × r2)/(r3|r1 × r2|),
+                                                                              cos β  = r+12 · r12/(r+12r12) and γ  being an azimuthal an-
+                                                                              gle  of  r3  in  the  relative  coordinate  system  with  unit
+            II.     EXACT NODAL SURFACES                                      vectors  ex  =  r+12/r+12,  ez  =  r1 × r2/|r1 × r2|,  ey  =
+                                                                              ez × ex.   For  completeness,  Ω  denotes  three  Euler  an-
+  We assume the usual electron-ion Hamiltonian and we                         gles  which  ﬁx  the  orientation  the  three-particle system
+ﬁrst investigate a few-electron ions focusing on fermion                      in  the  original  coordinates  (eg,  two  spherical  angles  of
+nodes for subshells of one-particle states with s, p, d, f...                 r1 × r2  and  an  azimuthal  angle  of r+12).   Since  the  an-
+symmetries  using  variable  transformations,  symmetry                       gles  Ω  are  irrelevant in  S  symmetry,  the  ﬁrst  six  vari-
+operations and explicit expressions for the nodes.                            ables  fully  specify  the  relative  positions  of  the  three
+                                                                              particles and the wavefunction dependence simpliﬁes to
+                                                                              Ψ(r+12, r12, r3, cos α, cos β, γ).  Consider now two symme-
+         A.    Three-electron quartet  4S(p3) state                           try  operations  which  change  the  sign  of  the  wavefunc-
+                                                                              tion  and  keep  the  distances  unchanged:  parity  PI  and
+                                                                              exchange P12  between particles 1 and 2.  The exchange
+  Let  us  ﬁrst  analyze  a  special  case  with  r1  =  r2  and              ﬂips the sign of all three cos α, cos β, γ  while the parity
+r23 = r31.  It is then easy to see that the inversion around                  changes only the sign of cos α.  The action of PIP12 on Ψ
+the origin with subsequent rotations is equivalent to the                     leads to
+exchange of two particles, say, 1 and 2 (Fig.1).  Therefore                        Ψ(..., cos α,− cos β,−γ) = Ψ(..., cos α, cos β, γ)      (2)
+for this particular conﬁgurations of particles the combi-
+nation  of  parity  and  rotations  is  closely  related  to  the             showing that the wavefunction is even in the simultane-
+exchange symmetry.  The illustration also shows that the                      ous  sign  ﬂip  (cos β, γ) →  (− cos β,−γ).   Applying  the
+six distances do not specify the relative positions of the                    exchange  operator  P12  to  the  wavefunction  and  taking
+three electrons unambiguously. For a given set of the dis-                    advantage of the previous property gives us
+tances there are two distinct positions, say, of the elec-
+tron 3, relative to the ﬁxed positions of electrons 1 and 2                        Ψ(...,− cos α, cos β, γ) = −Ψ(..., cos α, cos β, γ)      (3)
+(see Fig.1) and compare positions 3 and 3” of the third
+electron.                                                                     suggesting that there is a node determined by the condi-
+  In order to analyze the wavefunction in an unambigu-                        tion cos α = 0.  It is also clear that the same arguments
+ous  manner  it  is  convenient to  deﬁne  new  coordinates.                  can be repeated with exchanged particle labels 2 ↔ 3 and
+Let us denote r+12  = r1 + r2, r+12  = |r+12|,  together with                 3 ↔ 1 and we end up with the the same nodal condition:
+the customary r12  = r1 − r2, r12  = |r12| .  We can now                      r3·(r1×r2) = 0. This shows that the node is encountered
+introduce the following map of the Cartesian coordinates                      when all three electrons lie on a plane passing through the
+                                                                              origin.  Now we need to prove that this is the only node
+                                                                              since  there  might  possibly  be  other  nodal  surfaces  not
+         (r1, r2, r3) → (r+12, r12, r3, cos α, cos β, γ, Ω)      (1)          revealed by the parametrization above.  The node given
+                                                                                                                                                      3
+
+above clearly fulﬁlls the tiling property and all symme-                         It is quite interesting to compare these two coordinate
+tries  of the  state.   Furthermore,  the  state  is  the  lowest             maps with β, γ and β′, γ′.  Although parity and exchange
+quartet of  S  symmetry  and  odd  parity  (lower quartets                    are independent operators the analysis above shows that
+such  as  1s2s3s,1s2s2p,  and  1s2p2  have  either  diﬀerent                  in an appropriate coordinate system they imply the same
+parity or symmetry) and for the ground state we expect                        nodal  surface.   Both  these  operators cause  an  identical
+that  the  number  of  nodal  cells  will  be  minimal.   This                sign  change  of  the  wavefunction  indicating  thus  a  spe-
+is  indeed  true  since  the  node  above  speciﬁes  only  two                cial symmetry of the  4S(p3) ground state node which is
+nodal  cells  (one  positive,  one  negative):  an  electron  is              higher than would be expected solely from antisymmetry.
+either on one or the other side of the nodal plane passing                    Similar observation was made in a study of fermion node
+through the  remaining two electrons.  Futhermore,  any                       in another case of two electron atomic state7,14.
+distortion of the node from the plane necessarily leads to
+additional nodal cells (see Fig. 2) which can only increase
+energy by imposing higher curvature (kinetic energy) on                         B.   Two-electron triplet  3P (p2) and  3Σg(π2) states
+the wavefunction.  This is basically the Feynman’s argu-
+                                                                                 Apparently, the exact node of this case was derived in
+                                                                              a diﬀerent context by Breit in 19305,14.  Here we oﬀer an
+                                                                              independent proof which enables us to apply the analy-
+                                                                              sis to some molecular states with the same symmetries.
+                                                                              The exact node for the  3P (p2) state can be found  in a
+                                                                              similar way as in  the  case of quartet above.  The state
+                                                                              has even parity, cylindric symmetry, say, around z-axis,
+                                                                              and is odd under rotation by π around x, y axes, R(πx),
+                                                                              R(πy).  The mapping of Cartesian coordinates which en-
+(a)                                                                      (c)(b)ables to analyze the wavefunction symmetries is given by
+
+FIG. 2:   (a) An illustration of an artiﬁcial distortion of the
+planar ground state node for the quartet state (see text); (b)                             (r1, r2) → (r+12, r12, cos ω, cos β, ϕ, ϕ′)           (5)
+The original  and  parity transformed  distorted  node;  (c) Fi-
+nally,  a  subsequent  rotation  of  the  inverted  distortion  nec-          where cos ω = z0 · (r1 × r2)/|r1 × r2| with z0  being the
+essarily  leads  to  a  new  nodal  pocket  which  is  artiﬁcial  for         unit vector in the z-direction and ϕ′ being the azimuthal
+the ground state.  In fact,  nodes with similar  topologies  are              angle of r1 × r2; ϕ′  can be omitted due to the cylindric
+present in excited states13.                                                  symmetry.   Further,  ϕ  is  the  azimuthal  angle  of r+12  in
+                                                                              the relative coordinate system with the x-axis unit vec-
+ment  from  the  proof  demonstrating  that  the  energy  of                  tor  given  by  a  projection  of  z0  into  the  plane  deﬁned
+fermionic ground state is always above the energy of the                      by  r1, r2,  ie,  ex  =  z0p/|z0p|,  ez  =  (r1 × r2)/|r1 × r2|
+bosonic ground state (and also essentially the  same ar-                      and ey  = ez × ex.   Action  of  PIP12R(πx)  reveals that
+gument as used for the proof of the tiling property10).  In                   the wavefunction is invariant in the simultaneous change
+fact, as we show in another paper, higher excited states                      (cos β, ϕ) → (− cos β,−ϕ).  This property and action of
+of this symmetry have additional nodes,  as expected13.                       P12 to the wavefunction together lead to
+Given  all  the  arguments  above  we  conclude  the  proof
+that the plane is the exact node.  Note that it is identical                                Ψ(...,− cos ω, ...) = −Ψ(..., cos ω, ...)           (6)
+to the node of Hartree-Fock wavefunction of 2p orbitals                       with  the  rest  of  the  variables  unchanged.    The  node
+given by ΨHF  = det{ρ(r)x, ρ(r)y, ρ(r)z} where ρ(r) is a                      is  therefore  given  by  cos ω   =   0  and  is  encountered
+radial function.                                                              when  an  electron  hits  the  plane  which  contains  the  z-
+  The  coordinate transformation above is  not the  only                      axis  and  the  other  electron.   As  in  the  previous  case
+one which can be  used to analyze this state.  The high                       the  nodal  plane  fulﬁlls  the  tilling  property  and  mani-
+symmetry of the problem enables us to ﬁnd an alterna-                         festly divides the  space into two nodal cells so that we
+tive coordinate map with deﬁnitions of cos β modiﬁed to                       can  conclude  that  this  node  is  exact.   The  exact  node
+cos β′ = [(r1 × r2) × r+12] · r12/(|(r1 × r2) × r+12||r+12|) and              again agrees with the node of Hartree-Fock wavefunction
+γ to γ′ by redeﬁnition of ez  to e′z = [(r1 × r2) × r12] ×                    Ψ = det{ρ(r)x, ρ(r)y}.
+r+12]/|(r1 × r2) × r12] × r+12]|  and e′y  = e′z · ex.  In the                   The  ﬁxed-node  QMC  energies  for  the   4S(p3)  and
+redeﬁned coordinates the  search for the  node simpliﬁes                      3P (p2) cases derived above were calculated for a nitrogen
+to an action of P12 on Ψ(r+12, r12, r3, cos α, cos β′, γ′)                    cation with  valence electrons in  these  states.  The  core
+
+  Ψ(...,− cos α, cos β′, γ′) = −Ψ(..., cos α, cos β′, γ′)    (4)              electrons were eliminated by pseudopotential21. The trial
+                                                                              wavefunction was of the commonly used form with sin-
+since the distances and cos β′, γ′ are invariant to P12. Ob-                  gle HF determinant times a Jastrow correlation factor3.
+viously, this leads to the same nodal condition as derived                    Note that the pseudopotential nonlocal s−channel does
+above.                                                                        not  couple  to  either  odd  parity  S  state  or  even  parity
+                                                                                                                                                      4
+
+                                                                              triplet state  3Σg(πxπy).
+TABLE I: Total energies (a.u.)  of N+, N++ and N+++ ions                         Note  that  the  parametrization given  above automat-
+with core electrons eliminated by pseudopotentials.  The en-                  ically  provides  also  one  of  the  very  few  known  exact
+ergies  are  calculated  by  variational  (VMC)  and  ﬁxed-node               nodes  in  atoms  so  far4,  ie,  the  lowest  triplet  state  of
+diﬀusion  (DMC)  quantum  Monte  Carlo  and  Conﬁguration                     He  3S(1s2s).   The  spherical  symmetry  makes  angles  ω
+Interaction  (CI)  methods.   The  HF  energies  are  given  as  a
+reference for estimation of the correlation energies.                         and  ϕ  irrelevant  and  simpliﬁes  the  two-electron  wave-
+                                                                              function  dependence  to  distances  r1, r2, r12  or,  alterna-
+State             HF              CI              VMC              DMC        tively,  to  r12, r+12, cos β.   Applying  P12  to  wavefunction
+3P (p2)      -5.58528     -5.59491     -5.59491(2)     -5.59496(3)            Ψ(r12, r+12, cos β) leads to
+
+4S(p3)       -7.24716     -7.27566     -7.27577(1)     -7.27583(2)
+
+5S(sp3)     -8.98570     -9.02027     -9.01819(4)     -9.01962(5)
+                                                                                         −Ψ(r12, r+12, cos β) = Ψ(r12, r+12,− cos β)        (7)
+
+                                                                              so that the node is given by the condition cos β = 0, ie,
+P (p2) state so that that the nonlocal contribution to the                    r1 − r2 = 0.
+energy vanishes exactly.                                                         In  addition,  the  presented  analysis  sheds  some  light
+  In order to compare the ﬁxed-node QMC calculations                          on  the  He  3P (1s2p) state  node  which  was investigated
+with  an  independent  method  we  have  carried  out  also                   before7 as having higher symmetry than implied by the
+Conﬁguration Interaction (CI) calculations with ccpV6Z                        wavefunction symmetries.  The symmetry operations re-
+basis22  (with  up to three  g  basis functions) which gen-                   veal that the wavefunction depends on | cos ω| and that
+erates  more  than  100  virtual  orbitals  in  total.   In  the              the  node  is  related  to  the  simultaneous  ﬂips  such  as
+CI method the wavefunction is expanded in excited de-                         (cos β, ϕ) →  (− cos β,−ϕ)  or  angle  shifts  ϕ →  ϕ + π.
+terminants and we have included all single, double and                        Since,  however,  two  of  the  variables  are  involved,  the
+triple excitations.  Since the doubles and triples include                    node has a more complicated shape as the previous study
+two- and three-particle correlations exactly, the accuracy                    illustrates7.  In order to test the accuracy of the HF node
+of the CI results is limited only by the size of the basis                    we have carried out a ﬁxed-node diﬀusion Monte Carlo
+set.  By comparison with  other two- and three-electron                       calculation of the He  3P (1s2p) state.  The resulting total
+CI calculations we estimate that the order of magnitude                       energy of -2.13320(4) a.u.  is in  an excellent agreement
+of the basis set CI bias is ≈ 0.01 mH (miliHartree) for two                   with the estimated exact value of -2.133168 which shows
+electrons and ≈ 0.1 mH and for three electrons (despite                       that the HF node is very close to the exact one15.
+the large number of virtuals the CI expansion converges
+relatively slowly20  in the maximum angular momentum
+of the basis functions, in our case lmax = 4).  The pseu-
+dopotentials we used were identical in both QMC and CI                        III.     APPROXIMATE HARTREE-FOCK NODES
+calculations.
+  The  ﬁrst  two  rows  of  Tab.I  show  the  total  energies                    It is quite instructive to investigate the nodes of half-
+of variational and ﬁxed-node DMC calculations with the                        ﬁlled subshells of one-particle states with higher angular
+trial wavefunctions with HF nodes together with results                       momentum.
+from the CI calculations.  For  3P (p2) the energies agree
+within a few hundredths of mH with the CI energy being
+slightly higher but within two standard deviations from
+the  ﬁxed-node  QMC  result.   For  4S(p3)  the  CI  energy
+is clearly above the ﬁxed-node DMC by about 0.17 mH
+as  expected  due  to  the  limited  basis  set  size.   In  order
+to  illustrate  the  eﬀect  of  the  ﬁxed-node  approximation
+in the case when the HF node is  not exact we have also
+included calculations for four electron state  5S(sp3) (for
+further discussion of this Hartree-Fock node see part III.                    FIG. 3:  (Color online) The 3D projected Hartree-Fock node
+below).   For  this  case,  we  estimate  that  the  CI  energy               of  6S(d5) state which  is  an elliptic  cone  (left and right pic-
+is above the  exact one by ≈ 0.3 mH so that the  ﬁxed-                        tures).  The middle picture illustrates a case when two pairs
+node energy is signiﬁcantly higher than both CI and exact                     of two electrons lie on orthogonal planes which pass through
+energies.  Using these results we estimate that the ﬁxed-                     the origin.  This two-plane node is of lower dimension because
+node error is ≈ 1 mH, ie, close to 3% of the correlation                      of the additional  condition  on  positions  of the electrons.  It
+energy.                                                                       appears as a crossover between the cones with diﬀerent ori-
+  Since in the p2 case we have assumed cylindric symme-                       entation  (left  and  right  pictures).   The  small  spheres  show
+try, the derived node equation is applicable to any such                      the positions of the four electrons while the line denotes the
+potential, eg, equidistant homonuclear dimer, trimer, etc,                    z−axis.
+with  one-particle  orbitals  πx, πy  which  couple  into  the
+                                                                                                                                                    5
+
+A.   Approximate Hartree-Fock node of  6S(d5) state                          where u = u∗ + v∗ + 2w∗,  v = (−u∗ + v∗ + 2w∗),  w =
+                                                                             (u∗ − v∗ + 2w∗).   The  3D  projected  node  is  therefore
+  The HF determinant wavefunction for  6S(d5) is given                       rotated and rescaled (elliptic) cone.
+                                                                                At this point it is useful to clarify how the derived node
+ΨHF  = Π5i=1ρ(ri)det{2z2 − x2 − y2, x2 − y2, xz, yz, xy}                     projection cone is related to the complete 14-dimensional
+                                                                    (8)      node.  Remarkably, the 3D projection enables us to un-
+where  ρ(ri)  is  the  radial  part  of  the  d-orbital  and  we             derstand  some  of  the  properties  of  the  14-dimensional
+assume that all the orbitals are from the same l = 2 sub-                    manifold.   First,  the  cone  orientation  and  elliptic  radii
+shell, eg, 3d subshell.  Since all radial functions are the                  (ie,  rescaling of the  two  axes  with  respect to  the  third
+same they factor out from the determinant and for the                        one) are determined by the position of the four electrons
+purpose of ﬁnding  the  node  they  can be  omitted.   The                   in 3D space:  with the exception of special lower dimen-
+S  symmetry  allows  to  rotate  the  system  so  that,  say,                sional cases explained below there always exists a unique
+electron 1 is on the  z-axis, and then the corresponding                     cone  given  by  the  Eq.   (16)  which  ”ﬁts”  the  positions
+column in the Slater matrix becomes (2z21, 0, 0, 0, 0).  As-                 of the four electrons.  Besides the special cases (below)
+suming that z1 ⁄= 0 we can then write the nodal condition                    we can therefore deﬁne a projection of a single point in
+as                                                                           4×3 = 12-dimensional space of four electrons onto a cone.
+                  det{x2 − y2, xz, yz, xy} = 0.                  (9)         That also implies that the complete 12-dimensional space
+                                                                             describes a set (or family) of cones which are 3D projec-
+Using one of the electrons as a  probe (ie, looking at the                   tions of the nodal manifold.  Similar projection strategies
+node  from  the  perspective  of  one  of  electrons)  we  can               are  often  used  in  algebraic  geometry  to  classify  or  an-
+ﬁnd the projection of the node to 3D space.  By denoting                     alyze surfaces with  complicated  topologies and/or high
+the probe electron coordinates simply as (x, y, z) and by                    dimensionalities.
+expanding the determinant we get                                                Since the cone orientation and two radii are uniquely
+                                                                             deﬁned  by the  point in  12 dimensions and  the  cone it-
+       (x2 − y2)m1 + xzm2 + yzm3 + xym4 = 0         (10)                     self is a 2D surface in 3D space of the probe electron the
+                                                                             complete node then has 12+2=14 dimensions.  Therefore
+where  mi  are  the  corresponding  cofactors.   We  divide                  the d5 HF node is a set of cone surfaces speciﬁed by the
+out the ﬁrst cofactor assuming that it is nonzero (not a                     positions of the electrons .  This particular form is simply
+crucial assumption as clariﬁed below).  We get                               a property of the d5 Hartree-Fock determinant.  From the
+               (x2 − y2) + axz + byz + cxy = 0            (11)               derivation above it is clear that after factoring out the ra-
+                                                                             dial parts one obtains a homogeneous second-order poly-
+where   a = m2/m1, b = m3/m1, c = m4/m1.  By com-                            nomial in three variables with coeﬃcients determined by
+pleting the square this can be further rearranged to                         the positions of the four electrons.  In fact, from the the-
+                                                                             ory of quadratic surfaces16, one ﬁnds that a general ellip-
+            (x − k1y)(x − k2y) + z(ax + by) = 0         (12)                 tic cone can possibly ﬁt up to ﬁve 3D points/electrons,
+                                                                             however,  in  our  case  the  cone  has  an  additional  con-
+with k1,2 = (−c ± √c2 + 4)/2.  Let us deﬁne rotated and                      straint.   Our  system  was  reoriented  so  that  one  of  the
+rescaled coordinates                                                         electrons lies on the z-axis; that implies that the z-axis
+                                                                             lies on the cone.  Therefore the cone always cuts the xy
+             u∗ = −(ak2 − b)(x − k1y)/(k1 − k2)          (13)                (ie,  z  =  0)  plane  in  two  lines  which  are  orthogonal to
+                                                                             each other.  The orthogonality can be veriﬁed by impos-
+                                                                             ing z = 0 in Eq.  (12) and checking that k1k2 = −1.  In
+              v∗ = (ak1 − b)(x − k2y)/(k1 − k2)           (14)               addition, one can ﬁnd ”degenerate” conﬁgurations with
+                                                                             two pairs of two electrons lying on orthogonal planes (Fig.
+                                                                             3).  This corresponds to the ”opening” of the cone with
+                                                                             one of the elliptic radii becoming inﬁnite and the result-
+            w∗ = z[(ak1 − b)(ak2 − b)]/(k1 − k2)2         (15)               ing  node  having a  form  of  two  orthogonal planes  (Fig.
+                                                                             3).   Since  in  this  case  there  is  an  additional  condition
+so we can write the Eq.  (11) as                                             on the  particle positions,  the  two-plane node has lower
+                    u∗v∗ + w∗u∗ + w∗v∗ = 0.                  (16)            dimension  and  is  a  zero  measure  subnode  of  the  gen-
+                                                                             eral  14-dimensional  node.   The  condition  is  equivalent
+Note that this equation has a form which is identical to                     to  A44  =  b2 − a2 − abc  =  0,  where  A44  is  one  of  the
+Eq.  (10) with m1 = 0 so this representation is correct for                  quadratic invariants16.  There are more special cases of
+general m1.  After some eﬀort one ﬁnds that Eq.  (16) is                     lower  dimensional  nodes:  a)  when  two  electrons  lie  on
+a cone equation (ie, dz2  orbital) as can be easily veriﬁed                  a straight line  going through the  origin;  b) when three
+by using the following identity                                              electrons lie on a plane going through the origin; c) when
+                                                                             four electrons lie in a single plane.
+      (2u2 − v2 − w2)/8 = u∗v∗ + w∗u∗ + w∗v∗         (17)                       Remarkably, the analysis above enables us to ﬁnd the
+                                                                                                                                                    6
+
+number of nodal cells.  From Fig.  3 one can infer that by                   planar surface is deformed from a straight plane since it
+appropriate repositioning of the four electrons the cone                     passes through the origin and,  in addition,  it ﬁts three
+surface smoothly ”unwraps” the domains inside the cone,                      of the electrons.  The second topology is a ”fused” cone
+forms two crossing planes and then ”wraps” around the                        and planar surface which results in a general single sheet
+cone  domains  of  the  opposite  sign.   That  implies  that                cubic  surface.   The  node  transforms  smoothly  between
+an electron inside one of the cone regions can get to the                    these two topologies depending on how the six electrons
+region outside of the cone (with the same wavefunction                       move in space.  These two topologies deﬁne the projec-
+sign) without any node crossing, using only appropriate                      tion of the node into the probe 3D space and therefore
+concerted repositioning of the remaining four electrons.                     enable us to capture the many-dimensional node for this
+That  enables  us  to  understand  that  a  point  in  the  15-              particular Hartree-Fock state.  This again enables to de-
+dimensional space  (positions  of ﬁve electrons) can con-                    scribe the complete node using a theorem from algebraic
+tinuously scan the plus (or minus) domain of the wave-                       geometry  which  states  that  any  cubic  surface  is  deter-
+function:  there are only two maximal nodal cells.                           mined by an appropriate mapping of six points in a pro-
+                                                                             jective plane17,18,19.  To use it we ﬁrst need to realize the
+                                                                             following property of the 3D projected node:  The node
+                                                                             equation above contains only a homogeneous polynomial
+                                                                             in x, y, z which implies that in spherical coordinates the
+                                                                             radius can be eliminated and the node is dependent only
+                                                                             on angular variables.  Hence, any line deﬁned by an ar-
+                                                                             bitrary point on the node and the origin (ie, a ray) lies
+                                                                             on  the  node.   In  other  words,  we  see  that  the  surface
+                                                                             is ruled, ie, it can be created by continuous sweep(s) of
+                                                                             ray(s) passing through origin.  This enables us to project
+                                                                             the  positions of the  six electrons on an arbitrary plane
+                                                                             which does not contain the origin and the node will cut
+FIG. 4: (Color online) Projected Hartree-Fock node of 8S(f7)                 such a plane in a cubic curve.  As we mentioned above,
+state.  The node has two topologies:  cone times planar surface              a theorem from the algebraic geometry of cubic surfaces
+or a cone ”fused” with planar surface what forms a single sheet              and curves says that any cubic surface is fully described
+surface.  There is a smooth transition between these two forms               by six points in a projective plane (see17,18,19).  For ruled
+depending on the positions of six electrons which are denoted                surfaces any plane not passing through the origin is a pro-
+by the small spheres.  Note that the node contains the z−axis                jective plane and therefore we can specify a one to one
+which is denoted by the dashed line.                                         correspondence between the 6×3 = 18 dimensional space
+                                                                             and our cubic surface in 3D. Obviously, there will be a
+                                                                             number of lower-dimensional nodes which will correspond
+                                                                             to positions of electrons with additional constraints such
+ B.    Approximate Hartree-Fock nodes of the  8S(f7)                         as  when  they  lie  on  curve  with  the  degree  lower  than
+                                 ion                                         cubic; ie, a conic.
+
+  We will use similar strategy as in the preceding case.
+After rotating one of the electrons to z-axis we expand
+the determinant in the probe electron column and elim-
+inate the radial orbitals which form an overall prefactor
+of the Slater determinant since we assume that all seven
+f-states are from the same l = 3 subshell (eg, 4f).  We
+get
+
+ (m1x + m2y)(4z2 − x2 − y2) + m3z(x2 − y2) + m4xyz
+
+                                                                             FIG.  5:   (Color  online)  The  3D  projection  of  the  nitrogen
+                                                                             cation 5S(sp3) Hartree-Fock node (the core electrons are elim-
+           +m5x(x2 − 3y2) + m6y(y2 − 3x2) = 0        (18)                    inated by pseudopotentials).  The projected node exhibits two
+                                                                             topologies.  It is either a planar surface deformed by the radial
+Note that the node contains the z-axis and there are two                     orbital functions at the nucleus or, in certain conﬁgurations,
+possible values of z for any x, y since the form is quadratic                the deformation forms a small bubble detached form the sur-
+in z.  This restricts the node shapes signiﬁcantly and by                    face (the picture on the right).  The small cross is the location
+further analysis one can ﬁnd that the nodal surface pro-                     of  the  ion  while  the  small  spheres  denote  positions  of  elec-
+jection into 3D has two topologies (Fig.  4).  The ﬁrst one                  trons.
+is a cone times a planar surface (topologically equivalent
+to the Y40 spherical harmonic). Note that, in general, the
+                                                                                                                                                    7
+
+C.    Approximate Hartree-Fock nodes of the  5S(sp3)                                 D.    Approximate Hartree-Fock nodes of
+                                  ion                                        spin-polarized p3d5 and sp3d5 shells with S symmetry
+
+  The HF node for this two-shell spin-polarized state can                       Let  us  for  a  moment  assume  a  model  wavefunction
+be investigated in a similar way as in previous cases with                   in which the radial parts of s, p, d orbitals are identical.
+a new feature that the radial parts will be present in the                   Then, using the arrangements similar to d5 case, we can
+expansion of the determinant.  By expanding the deter-                       expand the determinant of p3d5  in one column  and for
+minant in the column of the probe electron with position                     the 3D node projection we then get
+x, y, z the 3D node projection is simply given by
+                                                                                           2u2 − v2 − w2 + αu + βv + γw = 0          (20)
+
+                   x + b′y + c′z + d′η(r) = 0                  (19)          where  u, v, w  are  appropriate  linear  combinations  of
+                                                                             x, y, z.  This can be further rewritten as
+
+where b′, c′, d′  depend on ratios of cofactors and η(r) =                      2(u + α/4)2 − (v − β/2)2 − (w − γ/2)2 + δ0 = 0   (21)
+ρs(r)/ρp(r)  is  the  ratio  of  radial  parts  of  s  and  p  or-
+bitals and  r = √x2 + y2 + z2.  The probe electron will                      where  δ0  =  (−α2/2 + β2 + γ2)/4.   It  is  clear  that  the
+see a plane with a approximately bell-shape deformation                      quadratic  surface  is  oﬀset  from  the  origin  (nucleus)  by
+in  the  area  of  the  nucleus  (See  Fig.   5).   The  shape  of           a  vector  normal  to  αu + βv + γw  =  0  plane.   Using
+deformation depends on the ratio of s and p radial parts                     the  properties  of  quadratic  surfaces  one  ﬁnds  that  for
+and the magnitudes and signs of the cofactors.  For cer-                     (α2/(α2 + β2 + γ2)) < 2/3 the node is a single-sheet hy-
+tain  conﬁgurations  the  deformation  is  so  large  that  it               perboloid with the radius √δ0; otherwise it has a shape
+gets  detached  from  the  surface  and  forms  a  separated                 of a double-sheet hyperboloid.  The double-sheet hyper-
+ellipsoid-like  bubble.   The  bubble  results  from  the  ra-               boloid forms when  there is an electron located close to
+dial dependence of η(r) which for pseudized core is not a                    the origin.  A special case is a cone which corresponds to
+monotonic function and therefore can create new topolo-                      (δ0 = 0).  The case of sp3d5 is similar, but with diﬀerent
+gies.  Note that despite the fact that the 3D projection                     δ0  which now has a contribution from the s-orbital (see
+shows a separated region of space (the bubble) the com-                      Fig.   6).   Once  we  include  also  the  correct radial parts
+plete node has again the minimal number of nodal cells                       of  orbitals in  the  s, p, d channels  the  coeﬃcients  of  the
+property.   To  understand  this,  suppose  that  the  probe                 quadratic form depend on both cofactors and orbital ra-
+electron  is  located  inside  the  bubble  and  wavefunction                dial functions.  The resulting nodal surface is deformed
+there has a positive sign.  Let us try to imagine how the                    beyond an  ideal  quadric and  shows some more  compli-
+electron can get to the other positive region (the other                     cated  structure  around  the  nucleus  (see  Fig.   7)  as  il-
+side of the planar surface). Seemingly, the electron would                   lustrated on HF nodes of the majority spin electrons in
+need to cross the nodal surface twice (the surface of the                    Mn++  ion  (note  that  the  Ne-core  electrons were  elimi-
+bubble and the planar surface).  However, the complete                       nated by pseudopotentials).
+node is a collective-coordinate object and by moving the
+other two electrons in an appropriate way the bubble at-
+taches to the surface and then fuses into a single surface
+(Fig.   5,  left)  so  that  the  probe  electron  can  reach  the
+positive region without node crossing.
+
+  In order to see whether the correlation would change
+the HF node we have carried out a limited study of the CI
+wavefunction nodes for this case; we have found some dif-
+ferences but we have not discovered any dramatic changes
+to the HF nodes.  To quantify this further we have calcu-
+lated the CI energy (with the same basis and level of cor-
+relation as in the previous cases) and the result is in the
+last row of Tab.  I.  We estimate that the ﬁxed-node bias
+of the HF node is of the order of ≈ 0.001 Hartree which is                   FIG. 6:  (Color online) The 3D projection of the angular part
+close to ≈ 3 % of the correlation energy.  Obviously, the                    of the  10S(sp3d5) state Hartree-Fock node (with radial parts
+DMC energy is above the exact one and percentage-wise                        of orbitals identical for all spd orbitals).  The projection has
+the amount of missing correlation energy is not insignif-                    a topology of a single-sheet or double-sheet hyperboloid.  The
+icant.   We  conjecture  that  the  HF  node  is  reasonably                 small cross shows the location of the nucleus while the spheres
+close  to  the  exact  one  although  the  ﬁne  details  of  the             illustrate the electron positions.
+nodal surface are not captured perfectly.
+                                                                                                                                                    8
+
+                                                                             where Mi(R) is a metric tensor, ti(R) is a spatial oﬀset
+                                                                             (translation) while  R represents coordinates of all elec-
+                                                                             trons.   The  dependence  of Mi(R)  and ti(R)  on  R  can
+                                                                             be nonlinear and even include an explicit dependence on
+                                                                             external potential to describe charge inhomogeneities or
+                                                                             required symmetries. The antisymmetry condition furher
+                                                                             restricts the dependences of Mi(R) and ti(R) on R.  Ob-
+                                                                             viously the metric tensor has to be positive deﬁnite but
+                                                                             otherwise the transformation is variationally free.  Actu-
+                                                                             ally, the usefulness of this transformation can be twofold.
+                                                                             First, as we mentioned, it can be employed as an eﬃcient
+FIG.  7:      (Color  online)  Projected  Hartree-Fock  node  of             way to project the high-dimensional nodal manifold into
+10S(sp3d5)  of  the  majority  spin  valence  electrons  in  Mn+2            a  simpler,  low-dimensional  projection.   Second,  it  can
+ion.   The  Ne-core  electrons  are  eliminated  by  pseudopoten-            be  useful  as a  new  variational freedom to  optimize  the
+tials.  Note the deformations from the radial parts of orbitals,             wavefunction nodes using the following form of a single
+including a small bubble detached from the rest of the surface               determinant or linear combination of determinants
+(the right picture).  For clarity, the positions of electrons have
+been omitted.
+                                                                                                 Ψ =∑       dkdetk{ϕ(k)α  (r∗i )}                  (23)
+                                                                                                        k
+          IV.     GENERALIZED ELECTRON
+                        COORDINATES
+                                                                             where {ϕ(k)α  } are one-particle orbitals and dk are expan-
+  What we have learned from the previous cases is that                       sion  coeﬃcients.   Therefore,  besides  optimizing  the  or-
+for small number of electrons the Hartree-Fock wavefunc-                     bitals,  one can also optimize the metric tensor and oﬀ-
+tions display nodes which, if transformed in an appropri-                    set in order to get better variational wavefunctions and
+ate way, lead to rather simple geometries.                                   ﬁxed-node  energies.   In  fact,  the  transformation  above
+  In addition, it is instructive to consider how the nodal                   can be considered a generalization of the Feynman-Cohen
+surfaces evolve with increasing number of electrons.  Ob-                    backﬂow  quasi-particle  coordinates23.    By  simplifying
+viously, HF theory leads to low kinetic energies and the                     Mi(R)  to  the  unit  matrix  times  a  scalar  function  we
+resulting mean-ﬁeld nodes are very smooth.  The exact                        can easily recover the backﬂow wavefunction which Feyn-
+nodes of the high symmetry P (p2) and S(p3) cases can                        man and Cohen suggested for liquid helium23 and which
+be  interpreted  as  reoriented  planes  which  enable  us  to               was  successfully  employed  in  QMC  in  several  previous
+ﬁt one or two electrons and obviously such rotations do                      studies24,25,26.  The new feature proposed here is the met-
+not cause any increase in the  kinetic energy.  For more                     ric tensor which enables to better  describe the  systems
+particles the rotations and translations are not suﬃcient                    with inhomogeneities and/or with rotation symmetries.
+to  ﬁt  the  electron  positions  and  the  lowest  increase  in
+kinetic energy in atomic systems is apparently produced
+by rescaling of the axes.
+  Finally,  for  larger  number  of  electrons  the  node  be-                                    V.     CONCLUSIONS
+comes more deformed and complex with possibilities of
+new  topologies  and  topological  changes.   The  3D  node
+projections  we  have  analyzed  above  show  that  often                       We have investigated the nodes of atomic and molec-
+there  exist  coordinate  transformations  which  can  sim-                  ular  spin-polarized  systems  with  one-particle  states  in
+plify  the  node  description  and  enable  us  to  ﬁnd  useful              s, p, d channels.  We  have studied  cases with  high  sym-
+node  parametrizations  (at  least,  for  our  cases  of  spin-              metries  which  enabled  us  to  ﬁnd  exact  nodes  for  sev-
+polarized  electronic  subshells  in  ions).   As  we  demon-                eral  states  with  a  few  electrons  (p2, p3, π2).   Moreover,
+strated on the  3P (p2) state similar spin-polarized open                    the  projection  of  multi-dimensional  manifolds  into  3D
+shells can be studied by analogous techniques as well.                       space  enabled  us  to  study  and  characterize  properties
+  In the analysis of the nodes we have presented a num-                      of nodes, in particular, their topologies for the Hartree-
+ber  of  coordinate  transformations  and  maps  which  en-                  Fock wavefunctions. This analysis has provided useful in-
+abled us to understand particular nodal structures and                       sights and enabled us to formulate a general transforma-
+their topologies.  It is interesting to explore this idea fur-               tion  of one-particle coordinates using coordinate trans-
+ther and think about possible research directions.  In or-                   lation (backﬂow) and metric tensor to capture inhomo-
+der to illustrate some of the possibilities let us deﬁne a                   geneities and/or rotation symmetries.  Such transforma-
+single-electron coordinate ri → r∗i  transformation as                       tions can be useful for understanding the nodal properties
+                                                                             and topologies and also as a new variational freedom for
+                     r∗i  = Mi(R)ri + ti(R)                    (22)          QMC trial wavefunctions.
+                                                                                                                                                        9
+
+                        Acknowledgments                                        knowledged. L.M. would like to thank D. Bressanini and
+                                                                               P. Reynolds for discussions and N. Salwen for help in the
+   The  support  by  ONR-N00014-  01-1-0408,  and  NSF                         early stages of this work.
+DMR-0121361,  DMR-0121361  grants  is  gratefully  ac-
+
+
+
+
+
+
+
+ 1  D.M. Ceperley and M.H. Kalos, in Monte Carlo Methods                       14  D. Bressanini and P.J. Reynolds, Unexpected symmetry in
+   in  Statistical  Physics,  edited  by  K.  Binder,  pp.145-194,                 the nodal structure of the He atom, submitted.
+   Springer, Berlin, 1979; K.E. Schmidt and D. M. Ceperley,                    15  Another   system   with   such   symmetries   is   the   H2
+   in Monte Carlo Methods in Statistical Physics II, pp.279-                       3Σ+u (1sσ2pσ) state, ﬁrst analyzed by H. M. James,  A. S.
+   355, edited by K. Binder, Springer, Berlin, 1984.                               Coolidge, and R D. Present, J. Chem. Phys. 4, 184 (1936).
+ 2  B.L.  Hammond,  W.A.  Lester,  Jr.,  and  P.J.  Reynolds,                  16  K.  Rektorys,  Survey  of  Applicable  Mathematics,  Kluwer,
+   Monte  Carlo  Methods  in  ab  initio  quantum  chemistry,                      1994.
+   World Scientiﬁc, Singapore, 1994.                                           17  D. Pedoe,  Geometry  Comprehensive  Course,  Dover, New
+ 3  M.W.C. Foulkes, L. Mitas, R.J. Needs and G. Rajagopal,                         York, 1988.
+   Rev. Mod. Phys. 73, pp. 33-83 (2001).                                       18  J.G. Semple, G.T. Kneebone, Algebraic Projective Geom-
+ 4  E. A. Hylleraas, Z. Phys. 54, 347 (1929); 48, 469 (1928).                      etry, Oxford University Press, Oxford, 1979.
+ 5  G. Breit, Phys. Rev 35, 569 (1930); D. Bressanini, private                 19  P. Griﬃths and J. Harris, Principles of Algebraic Geome-
+   communication.                                                                  try, Wiley, New York, 1978.
+ 6  J. B. Anderson, J. Chem. Phys. 63, 1499 (1975); 65 4121                    20  W. Kutzelnigg, in Explicitly Correlated Wave Functions in
+   (1976).                                                                         Chemistry  and  Physics,  Ed. J. Rychlewski,  Kluwer, Dor-
+ 7  J. B. Anderson, Phys. Rev. A, 35, 3550 (1987).                                 drecht 2003, pp.4-82 and references therein.
+ 8  C. Schwartz, Phys. Rev. A 134, 1181 (1964).                                21  I.  Ovcharenko,  A.  Aspuru-Guzik,  W.  A.  Lester  Jr.,  J.
+ 9  W. A. Glauser, W. R. Brown, W. A. Lester, D. Bressanini,                       Chem. Phys. 114, 7790 (2001).
+   B. L. Hammond and M. L. Koszykowski, J. Chem. Phys.                         22  A.  K.  Wilson,  T.  v.  Mourik  and  T.  H.  Dunning,  Jr.,  J.
+   97, 9200 (1992).                                                                Mol. Struct. (THEOCHEM) 388, 339 (1997).
+10  D. M. Ceperley, J. Stat. Phys. 63, 1237, (1991).                           23  R.  P.  Feynman  and  M.  Cohen,  Phys.  Rev.  102,  1189
+11  W. M. C. Foulkes, R. Q. Hood and R. J. Needs, Phys. Rev.                       (1956).
+   B 60, 4558 (1999).                                                          24  Y.  Kwon,  D.M.  Ceperley  and  R.M.  Martin,  Phys.  Rev.
+12  D. Bressanini, D. M. Ceperley and P. Reynolds, in Recent                       B 48, 12037 (1993);  ibid. 50, 1684 (1994);  ibid. 53, 7376
+   Advances in Quantum Monte Carlo Methods II, Ed. W. A.                           (1996); ibid. 58, 6800 (1998).
+   Lester, S. M. Rothstein, and S. Tanaka, World Scientiﬁc,                    25  M. Holzmann, D. M. Ceperley, C. Pierleoni, and K. Esler
+   Singapore (2002).                                                               Phys. Rev. E 68, 046707 (2003).
+13  L. Mitas,  G. Drobny, M. Bajdich,  L.K. Wagner,  in Con-                   26  R.M.  Panoﬀ  and  J.  Carlson,  Phys.  Rev.  Lett. 62,  1130
+   densed Matter Theories, Vol. 20, Eds. J.W. Clark and R.                         (1989).
+   Panoﬀ, Nova Science Publishers, to appear.

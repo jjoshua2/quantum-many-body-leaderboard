@@ -1,0 +1,1563 @@
+ The two-dimensional homogeneous electron gas with symmetric dual-gate screening:
+                 exchange-correlation functional and other ground-state properties
+
+                      Yiqi Yang,1, ∗  Yubo Yang,2  Kun Chen,3  Miguel A. Morales,2  and Shiwei Zhang2
+                    1Department  of  Physics,  College  of  William  &  Mary,  Williamsburg,  Virginia  23187,  USA
+         2Center for Computational Quantum Physics, Flatiron Institute, 162 5th Avenue, New York, New York, USA
+                           3CAS  Key  Laboratory  of  Theoretical  Physics,  Institute  of  Theoretical  Physics,
+                                          Chinese  Academy  of  Sciences,  Beijing  100190,  China
+                  The two-dimensional (2D) homogeneous electron gas (HEG) is a fundamental model in quantum
+                many-body  physics.   It  is  important  to  theoretical  and  computational  studies,  where  exchange-
+                correlation energies computed in it serve as the foundation for density-functional calculations.  It is
+                also of direct relevance to a variety of experimental settings, especially with the rapid recent growth
+                in 2D materials and moir´e systems.  In these experiments, metallic gates are often present, which
+                screen  the  Coulomb  interaction  between  electrons.   The  effect  of  the  screening  can  qualitatively
+                change the behavior of the 2D HEG, and requires accurate many-body computations to capture.  In
+                this work, we perform state-of-the-art diffusion Monte Carlo (DMC) calculations in the 2D HEG
+                subjected  to  symmetric  dual-gate  screening.   We  systematically  compute  the  correlation  energy
+                across a range of densities and gate separations for both spin unpolarized and fully polarized systems.
+                A global fit is obtained for the correlation energy, using these data and imposing various limiting
+                behaviors  obtained  from  perturbation  analysis.   The  new  functional  will  allow  density-functional
+                calculations  to  be  performed  for  a  variety  of  realistic  experimental  setups  which  can  accurately
+                account  for  the  presence  of  gates.   We  also  investigate  how  the  gate  screening  affects  the  bulk
+                modulus, pair correlation function, and the structure factor of the 2D HEG, which can potentially
+                be probed in experiments.
+
+
+                    I.    INTRODUCTION                                        This  is  challenging  because  the  modification  to  the  in-
+                                                                              teraction  can  lead  to  significant  effects  that  are  non-
+  There has been an explosion of research activities in                       perturbative  and require  accurate  computational  treat-
+two-dimensional (2D) electronic systems, driven by rapid                      ment.  (For example, how does the presence of the gates
+developments in moir´e materials.  These systems exhibit                      affect the existence of the Wigner crystal phase as the lo-
+enhanced  correlations  compared  to  their  bulk  counter-                   cation of the transition?)  The most widely applied com-
+parts due to the suppressed kinetic energy and reduced                        putational approach is perhaps density functional theory
+screening  effect  [1].    These  2D  materials  offer  greater               (DFT)  calculations  under  the  local  density  approxima-
+flexibility  in  manipulation  through  stretching,  doping,                  tion (LDA). These calculations can provide quantitative
+and the application of external fields.  Recent advances                      descriptions of atomic-level details and are often used in
+in stacking and twisting 2D systems have demonstrated                         conjunction  with  experiments  for  parameter  screening,
+their potential as quantum simulators for paradigm mod-                       and theoretical analysis.  As an independent-electron ap-
+els [2–4] and as platforms for studying correlation-driven                    proach,  DFT/LDA is expected to break down in many
+phases, including unconventional superconductivity [5–7]                      situations of strong electron correlation,  but it is often
+and the fractional quantum anomalous Hall effect [8, 9].                      surprisingly accurate.  Even in 2D moir´e systems, it was
+  In  experimental  setups,  metallic  gates  are  often  em-                 shown to produce reasonable results for several strongly
+ployed  to  apply  external  electric  fields  and  adjust  the               correlated  phases  [16,  17].    Given  its  wide  accessibil-
+charge  density  of  2D  systems.    The  gates  screen  the                  ity,  we  can  expect  that  DFT  approaches  will  continue
+Coulomb interaction, which can quantitatively or quali-                       to serve as a first-stop computational tool in the study
+tatively affect the physics of the 2D system of interest. It                  of  2D  materials.   However,  the  current  DFT  exchange-
+is worth noting that this screening effect is not just a nec-                 correlation functionals are derived from the 2D HEG with
+essary inconvenience, but is sometimes an advantage, as                       bare Coulomb interaction [18–20], without any consider-
+it can be leveraged experimentally to control the strength                    ation of screening from the gates.  This is a major defi-
+and range of the Coulomb interactions.  By varying gate                       ciency that can significantly impact the applicability of
+distances, researchers have explored the competition be-                      DFT in modeling moir´e systems.
+tween magnetic orders [4, 10, 11] and investigated trans-                        In  this  work,  we  address  this  problem,  by  perform-
+port properties [11–14].  Additionally, the metallic gates                    ing  state-of-the-art  diffusion  Monte  Carlo  (DMC)  [21–
+have been shown to stabilize superconductivity [15].                          23] calculations on the 2D HEG subjected to symmetric-
+  To better understand or model experiments, the pres-                        gate screening. We systematically study the ground state
+ence of the metallic gates needs to be properly addressed.                    across a range of densities and screening strengths.  At
+                                                                              each  condition,  we  compute  the  total  energy  for  both
+                                                                              spin-polarized  and  spin-unpolarized  systems  and  sub-
+∗ yyang25@wm.edu
+                                                                              tract  the  corresponding  Hartree  Fock  energy  to  obtain
+                                                                                                                                                  2
+
+correlation energy.  Asymptotic behaviors in the strongly                   electrons, respectively (N↑ + N↓  = N).  The physics of
+screened limit are derived from perturbation analysis, as                   the system is then controlled by two parameters: Wigner-
+well as the leading order corrections to the usual 2D HEG                   Seitz radius rs (Nπr2s = (L/aB)2), and the distance from
+(bare Coulomb interaction) energy in the weakly screened                    the 2D HEG to the metallic gates daB.  Our calculations
+limit.  The computed correlation energies are then fitted                   will  focus  on  rs  ∈  [0, 30],  i.e.,  above  the  Wigner  crys-
+to a global form for all (rs, d) values for the unpolarized                 tal transition density in the unscreened 2D HEG. In the
+and fully polarized systems, respectively, with the form                    remainder of the paper, we use two dimensionless param-
+satisfying  the  limiting  conditions  mentioned  above.   A                eters to specify the physical system:  rs and the strength
+functional for partial polarization is then obtained using                  of screening µ ≡ rs/d.  The bare Coulomb (unscreened)
+a commonly adopted formula [24, 25] to interpolate the                      limit  is  obtained  at  d → ∞  (µ →  0),  while  the  non-
+spin-polarized case and spin-unpolarized case.   The fit-                   interacting limit is approached as µ → ∞.
+ted correlation energy can serve as a local spin density                       Given  two  metallic  gates  parallel  and  equal  distance
+approximation (LSDA) functional, enabling efficient and                     to the 2D HEG, the screened interaction v(r, d) can be
+more accurate DFT calculations to model 2D systems in                       evaluated by the method of images in electrostatics,
+the presence of metallic gates.                                                                       ∞∑
+  In addition to obtaining the exchange-correlation func-                               v(r, d) =           (−1)m/√r2 + (2md)2.         (2)
+tional, we also obtain several ground-state properties of                                           m=−∞
+the  2D  HEG  under  dual-gate  screening,  including  the                  The sum in Eq. (2) is conditionally convergent and should
+spin-resolved  pair  correlation  function  g(r),  the  static              be evaluated with proper regularization techniques (see
+structure factor S(k), and the bulk modulus B.  Besides                     details  in  Appendix  A).  Written  in  Fourier  space,  this
+their intrinsic value in providing insights into the physics                potential has a simple closed form:
+of the 2D HEG as a function of the screening strength on
+the Coulomb interaction, some of them can be directly                                             v(q, d) = 2π
+accessed by experiment.  For instance, in the absence of                                                       q   tanh(qd).                     (3)
+gate screening, B changes sign at a critical electron den-                  Asymptotically, the screened interaction decays exponen-
+sity, a phenomenon detected in experiments [26].                            tially in real space v (r ≫ d) ≃ e− πr2d /√r [27, 28].
+  The rest of the paper is organized as follows.  We spec-
+ify the model in detail in Sec. II, and describe our com-
+putational method in Sec. III. In Sec. IV we discuss the                                            III.    METHODS
+Hartree-Fock  results,  which  are  used  as  a  reference  for
+defining the correlation energy.  The perturbative analy-                      We employ state-of-the-art fixed-node diffusion Monte
+sis used to obtain the asymptotic limits is then presented                  Carlo  method  (FN-DMC)  [19,  20,  29,  30]  to  study  the
+in Sec. V. We give our global fitting form and the final                    Hamiltonian of Eq. (1), as defined in Sec. II. The imple-
+result of the exchange-correlation functional in Sec. VI.                   mentation  of  FN-DMC  in  QMCPACK  [31,  32]  is  used
+Additional properties of the screened 2D HEG, including                     with  appropriate  modifications  to  treat  the  screened
+the systematic dependence of pair correlation functions                     Coulomb  interaction.   To  compute  the  interaction  po-
+on the screening strength, are discussed in Sec. VII, be-                   tential  v(r, d),  the  Ewald  method  is  used  to  evaluate
+fore we conclude in Sec. VIII.                                              Eq. (3) for weak to modest screening (µ ≤ 1).  When the
+                                                                            screening is strong (µ > 1), we directly sum the screened
+                          II.    MODEL                                      Coulomb potentials in the real space Eq. (2).
+                                                                               The ground-state energy  per  electron, ϵ, is computed
+  The  2D  HEG  model  describes  electrons  confined  to                   as a function of rs, µ, and p = 0, 1. This gives the correla-
+a  two-dimensional  plane  in  the  presence  of  a  uniform                tion energy, defined as the difference between the many-
+compensating  charge  background.   When  metallic  gate                    body ground-state energy and the mean-field (restricted
+electrodes are present the Coulomb interaction between                      Hartree-Fock)  counterpart:  ϵc ≡  ϵ − ϵHF.   We  then  fit
+electrons are screened resulting in the Hamiltonian:                        ϵc(rs, µ, p)  subject  to  all  the  analytic  constraints  from
+                                                                            the limiting behaviors derived from perturbative analy-
+                ∑              ∑                                            sis.  Our QMC calculations are mostly performed for the
+     ˆH = −12        ∇2i + 12      v (|ri − rj|, d) + b.g. .      (1)       unpolarized (p = 0) and fully polarized (p = 1) systems.
+                  i            i̸=j                                         We interpolate the results to intermediate polarizations,
+                                                                            with explicit QMC calculations performed at select p val-
+Hartree  atomic  units  are  used  throughout  the  paper,                  ues to validate the quality of the interpolation.
+where  length  is  measured  in  units  of  the  Bohr  radius                  As  mentioned,  we  focus  on  the  density  range  of  rs
+aB  and energy is measured in Hartree.  We consider N                       between  0  and  30,  which  is  in  the  liquid  phase  in  the
+electrons  in  a  periodic  simulation  cell,  a  square  of  side          unscreened 2D HEG. The trial wave function (TWF) is
+length L.  In this work, calculations are performed with                    chosen  to  be  the  Slater  determinant  of  plane  wave  or-
+fixed spin polarization p = (N↑ − N↓)/(N↑ + N↓), where                      bitals  multiplied  by  a  two-body  B-spline  Jastrow  func-
+N↑  and  N↓  are  the  number  of  spin-up  and  spin-down                  tion. A backflow transformation using two-body B-spline
+                                                                                                                                                  3
+
+is included in the Slater determinant to further improve                    the exchange energy can be described by
+the form of TWF. The TWF is optimized by variational
+Monte Carlo (VMC)  [31] before being used in FN-DMC.                                     ϵx(rs, µ, p) = ϵCoulx    (rs, p = 0)F(µ, p).           (6)
+  Separate  FN-DMC  calculations  are  carried  out  with
+different values of the time step, and a linear extrapola-                  where F(µ, p) is given in Eq. (F3). For convenient imple-
+tion is performed to eliminate the time step error.  Au-                    mentation in computer routines, we provide a fit to the
+tocorrelation  is  removed  by  the  reblocking  (rebinning)                exchange energy in Appendix F.
+procedure [33].  The walker size in all the calculations is
+set to be 2304, which is large enough for the bias from
+population control to be negligible within our statistical                          V.    ANALYTIC CONSTRAINTS AND
+errors.                                                                                    ASYMPTOTIC BEHAVIORS
+  QMC calculations are performed in finite-size simula-
+tion cells with a finite number of electrons, N.  Our FN-                      The correlation energy in the absence of gate screen-
+DMC calculations use N = 42, 90, and 122 for both the                       ing  was  evaluated  by  QMC  [18–20,  29]  and  perturba-
+spin-polarized case and the spin-unpolarized case.  The                     tion analysis [38, 39].  In a previous study, Attaccalite et
+ground-state energy and properties computed from these                      al. [19] provided an analytical fit to ϵCoul
+have systematic errors with respect to the desired values                   Zecca et. al. [40] studied the 3D HEG with screened inter-c      in a Pad´e form.
+in the thermodynamic limit.  We take several measures                       action (in the form of a complementary error function).
+to remove these finite-size effects. First, we apply twisted                We  use  a  functional  form  for  the  correlation  energy  of
+boundary conditions (TBC) in our calculations [34]. The                     the  screened  2D  HEG  which  follows  the  ideas  of  these
+twist angles are randomly sampled,  and the number of                       previous studies.  It has a Pad´e form guided by asymp-
+TBC Nk  is set to around 103/N.  Second,  we compute                        totic behaviors given by perturbation analysis. We fit the
+ϵc  with  correlated  twists,  averaging  the  differences  [35]            FN-DMC  results  in  the  spin-unpolarized  and  the  spin-
+between  the  total  energy  and  the  HF  energy  over  the                polarized  cases  separately  [19,  40–42].   The  correlation
+same set of twists.  We then apply an extrapolation to                      energy at intermediate spin polarization is obtained by
+the correlation energy:  ϵ∞c   = ϵNc  + a/N + b/N 2 (see Ap-                interpolation,  validated  by  spot  checks  with  FN-DMC
+pendix D), where ϵNc  is the twist-averaged correlation en-                 calculations at finite  p.   We also fit our correlation en-
+ergy per electron for system with N electrons, and ϵ∞c   the                ergy in the absence of gate screening, using Attaccalite et
+correlation energy per electron in thermodynamic limit,                     al.’s form in the spin-unpolarized limit and spin-polarized
+which is obtained via a fit together with the other two                     limit, as is described in Appendix B.
+parameters a and b.  We find that the finite-size correc-                      The  actual  forms  are  presented  in  Sec.  VI,  together
+tion given by a lower level of theory, i.e., FN-DMC with                    with  the  parameter  values  from  the  fit.   Below  we  de-
+a  Slater-Jastrow  TWF  (i.e.,  omitting  backflow)  is  con-               scribe the analysis which provides the limiting behaviors
+sistent with that obtained using backflow in systems we                     imposed on the functional form.
+have tested. Therefore, we estimate finite-size corrections
+for the remaining systems without backflow, to reach a
+larger system size N with less computational cost. All the
+pair correlation functions are obtained from systems of                                      A.    Strongly screened limit
+42 electrons, using Slater-Jastrow-Backflow TWF. They
+are averaged over 25 twist angles.                                             When  the  electron-electron  interaction  is  strongly
+                                                                            screened (µ ≫ 1), the system is a fluid with short-range
+                                                                            interactions. The correlation energy can be calculated by
+        IV.    THE HARTREE-FOCK ENERGY                                      perturbation theory.  In the spin-unpolarized case,
+
+  The exchange energy is defined as [36],                                             ϵc(rs ≥ 0, µ, p = 0)  µ→∞−−−−→ −0.5 ln(µ)/µ2.        (7)
+
+                     ϵx = ⟨ψ0|  ˆHint |ψ0⟩ /N,                      (4)        In the spin-polarized case,
+
+where |ψ0⟩  is  the  non-interacting  ground  state.   In  the                              ϵc(rs > 0, µ, p = 1)  µ→∞−−−−→ rs/µ3               (8)
+absence of metallic gates, the HF energy per electron for
+2D HEG is known [37]:                                                       for any finite density rs > 0.
+                        P 4+ + P 4−         2 1  P 3+ + P 3−                   If we first take the limit of rs → 0 while keeping µ a
+         ϵCoulHF   =   12r2s 2      − 4√3π    rs      2      ,       (5)    large parameter, we obtain the following behavior:
+
+where  P+(−)  = √1 + (−)p.   The  first  term  is  the  ki-                                 rs→0 ϵc(rs, µ, p = 1)  µ→∞lim−−−−→ 1/µ4               (9)
+netic energy and the second term is the exchange energy
+ϵCoulx    (rs, p).  We find that the effect of gate screening on               The derivations can be found in Appendix E.
+                                                                                                                                                     4
+
+                    B.    High-density limit                                 This  term  is  operator-free  and  is  only  a  function  of
+                                                                             d.   The  leading  order  correction  to  the  total  energy  is
+  In the high-density limit, the system is weakly inter-                     then  readily  computed  by  the  first  order  perturbation
+acting.  The leading-order contribution to the correlation                   E(1)  = ⟨ψCoul| ˆH(1)|ψCoul⟩.  Therefore,  the total energy
+energy comes from the second-order perturbation, as dis-                     per electron
+cussed in Appendix E. In the infinite density limit rs = 0,
+perturbations  beyond  second  order  vanish  in  both  po-
+larized and unpolarized cases as shown in Appendix E.                                           ϵ = ϵCoul + ln(2)
+Therefore, second-order perturbation theory gives the ex-                                                       2rs  µ + O(µ2),                (12)
+act correlation energy in that limit.  The results are com-
+puted (with Monte Carlo integration) for both the spin-
+polarized case and the spin-unpolarized case in a range                      where the next-order quadratic term is from the second-
+of rs/d, and all the data points are used in the global fit.                 order perturbation.
+
+                 C.    Weakly screened limit                                    The leading-order correction for exchange energy can
+                                                                             be evaluated in a similar way.  Substituting Eq. (10) into
+  When the screening is weak, (d → ∞), it can be con-                        Eq. (4), we obtain E(1)x   = ⟨ψ0| ˆH(1)|ψ0⟩.  Hence,
+sidered as a perturbation to the unscreened HEG with
+Coulomb  interaction.   In  this  limit,  we  expand  it  into
+Taylor series,                                                                                 ϵx = ϵCoul
+                                                                                                       x     + ln(2)2rs  µ + O(µ3).               (13)
+                √    1
+                   r2 + d2  = 1d −  r22d3 + O( 1d5 ).             (10)
+Substituting   Eq.   (10)   into   the   properly   regularized              The  correlation  energy  in  the  weakly  screened  limit  is
+Eq. (2), i.e., Eq. (A1), we find the leading order is a con-                 then ϵc = ϵ − ϵx ≃ µ2.
+ditionally convergent series, and we evaluate it by sum-                       VI.    GLOBAL FORM AND FITTING RESULTS
+ming each pair of positive and negative term of the same
+m and obtain                                                                                          A.    Unpolarized
+                   [          ∞∑                    ]
+    ˆH(1) = −N       −1                   −1           = Nln(2)
+              2d        2 +  m=1   2m(4m2 − 1)               2d    .            Our functional form for the correlation energy in the
+                                                                   (11)      unpolarized case is:
+
+
+
+                       ϵc(rs, µ, p = 0) = ϵCoulc     (rs, p = 0) [1 + g1(rs)µ] + g2a(rs)µ2 + g3a(rs)ln(µ + 1)µ3
+                                                                         1 + ∑5n=1 gn(rs)µn                                 .                      (14)
+
+
+
+Here ϵCoulc      is the correlation energy per electron in the               mise made to improve the fit to the numerical data.  In
+absence of screening.  The density-dependent prefactors                      the dilute limit, rs → ∞, and ϵc(rs, µ, p = 0) → 0.
+are in the form                                                                 We apply a least-square fit for our expression to the
+                 gi(rs) = Ai/(rs + C) + Bi/rs,              (15)             corresponding  data  from  a  range  of  rs  and  d/rs  listed
+                                                                             in  Table  A5  in  Appendix  C,  where  the  total  error  bar
+where Ai, Bi, and C are fitting parameters.  This fitting                    is  obtained  from  a  combination  of  the  statistical  error
+form Eq. (14) satisfies the previously discussed asymp-                      from DMC calculations and the errors associated to the
+totic limits.  In the unscreened limit,  d → ∞ (µ → 0),                      fits  in  the  finite-time-step  and  finite-size  extrapolation.
+it  reduces  to  ϵCoulc     .   When  the  screening  is  weak,  the         Once  we  obtain  optimal  parameters  to  the  fit  through
+leading-order correction is quadratic in µ. In the strongly                  the  least-squares  formulation,  we  calculate  their  stan-
+screened  limit,  µ  →  ∞,  it  reduces  to  the  asymptotic                 dard  deviation  using  a  linear  approximation  [43].   The
+expression  Eq.  (7),  obtained  from  perturbation  analy-                  final fitting parameters are obtained by rounding them
+sis.  In the high-density limit (rs → 0),  it still satisfies                up to a digit consistent with ten percent of their stan-
+the asymptotic limits on both the weakly screened and                        dard  deviation.   Fitting  parameters  much  smaller  than
+strongly  screened  sides,  except  that  we  include  a  term               their standard deviation are set to zero when appropri-
+that is linear in µ in the weakly screened side, a compro-                   ate.
+                                                                                                                                                                           5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  Correlation energy ϵc as a function of rs and the ratio rs/d of the unpolarized (left) and polarized (right) 2D HEG. The
+open circles represent data from the FN-DMC calculations (rs > 0) and exact results from perturbation calculations (rs = 0),
+while the dashed curves are evaluated from the fitted analytic expressions Eq. (14) and (16).  The insets show the approach to
+the non-interacting limit in linear scale.
+
+
+TABLE I.  Optimal fit parameters for the correlation energy                                                             B.    Polarized
+per  electron.   Values  labeled  *  are  required  by  asymptotic
+limits.   In  the  spin-unpolarized  case,  the  parameter  C=245
+and  the  reduced  χ2  =  2.4.   In  the  spin-polarized  case,  the
+reduced χ2 = 8.5.
+                           p = 0                                  p = 1
+                Ai                  Bi                   Ai                 Bi
+ i=1            87                0.494                1.06                1.9
+ i=2           106                0.69                 0.13               2.38
+i=2a          0.11           −0.089           −0.46        −0.0378
+ i=3           40.6               0.355                 0.5                2.77
+i=3a           0∗         −0.5× B5∗           0.021               0∗
+ i=4             0                0.0575                  0                   0
+ i=5            0∗              4× 10−5                0                 0.75
+ i=6              -                     -                       -             −4.1          In the spin-polarized case, the functional form is:
+
+
+
+
+                                 ϵc(rs, µ, p = 1) = ϵCoulc     (rs, p = 1) [1 + h1(rs)µ] + h2a(rs)µ2 + h3a(rs)µ3
+                                                                                    1 + ∑6n=1 hn(rs)µn                          .                             (16)
+
+
+
+The density-dependent prefactors are given by:                                           where Ai and Bi are fitting parameters.  The fitting form
+                                                                                      Eq. (16) satisfies the same asymptotic limits that apply
+                    Ai + Bi/rs,                           i = 1...5                      to  Eq.  (14)  except  that  in  the  strongly  screened  limit
+    hi(rs) =       AiϵCoulc     (rs, p = 1) + Bi/rs,   i = 2a, 3a                      µ → ∞, where it reduces to the asymptotic expressions,
+                    BiϵCoul                                                              Eq. (8), and Eq. (9), obtained from perturbation analysis.
+                         c     (rs, p = 1)/rs,             i = 6
+                                                                             (17)
+                                                                                                                                                        6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  Quality of interpolated correlation energy ϵc  at in-                 FIG. 3.  Bulk modulus of the 2D HEG as a function of rs at
+termediate polarization.  The curves are interpolated values                   fixed gate distance.  The main plot shows how the bulk mod-
+from Eq. (18).  The symbols are FN-DMC results obtained at                     ulus over density B/n vs.  rs changes with screening strength
+intermediate polarizations (not included in the fitting of ϵc).                in the spin-unpolarized case. The critical rs is the value where
+Two densities are shown with different y-axis:  red (left) for                 B/n changes sign.  The inset shows how the critical rs varies,
+rs  =  1  and  blue  (right)  for  rs  =  30.   At  each  density,  two        as  a  function  of  screening  strength,  tuned  by  the  gate  dis-
+screening strengths µ = 0.5, 2.0 are presented as the solid and                tance.  The solid black curve and dashed brown curve show
+dashed curves, respectively.  The relative error in the interpo-               the unpolarized and polarized critical rs as a function of the
+lation is within 5 percent, in all cases shown.                                gate distance, respectively.
+
+
+   Similar to the spin-unpolarized case, we apply a least-                                     VII.    OTHER PROPERTIES
+square fit for our expression to the data from a range of
+rs and d/rs listed in Table A6.                                                                         A.    Bulk modulus
+   The  optimal  fitting  parameters  are  listed  in  Table  I.
+The  fitted  results  are  plotted  with  the  data  points  in                   Using the parameterized correlation energy,  the bulk
+Fig. 1.                                                                        modulus  B(rs)  =  −V (∂p/∂V )N  can  be  readily  com-
+                                                                               puted, where V  is the volume and p is the pressure.  The
+                                                                               inverse  of  B(rs)  can  be  measured  by  probing  the  elec-
+                                                                               tric fields penetrated through a two-dimensional electron
+                C.    Intermediate polarization                                system  [26].   B(rs)  changes  sign  at  a  critical  rs  as  the
+                                                                               electron density decreases.  Analytically, it can be eval-
+   To obtain the partially spin-polarized results, we apply                    uated from the derivatives of the total energy per elec-
+an  exchange-like  expression  [24,  25]  to  interpolate  the                 tron [37] ϵ(rs):  B(rs)/n = rs(rsϵ′′(rs) − ϵ′(rs))/4, where
+spin-polarized and spin-unpolarized results:                                   the prime and double prime in ϵ denote the first and sec-
+                                                                               ond derivative with respect to rs, respectively.  We find
+                                                                               that the critical rs increases dramatically with the screen-
+ ϵc(rs, µ, p) = ϵc(rs, µ, 0)+P 3+ + P 3− − 223/2 − 2                           ing brought by the gates and that the B(rs) approaches
+                                                                               the non-interacting results, as shown in Fig. 3.
+                                   × [ϵc(rs, µ, 1) − ϵc(rs, µ, 0)],
+                                                                     (18)
+                                                                                                B.    Pair-correlation function
+where  P+  and  P−  are  the  same  as  that  appear  in
+Eq.  (5).   We  performed  DMC  calculations  of  partially                       In addition to the total energy, we also computed the
+spin-polarized systems at rs  = 1 and 30 with the ratio                        spin-resolved pair correlation function, defined as
+rs/d = 0.5 and 2 to verify the quality of this interpola-                                                ∫
+tion.  Results are plotted together with the interpolation                                  gσσ′(r) =
+in  Fig.  2.   The  relative  error  between  the  DMC  calcu-                                             A dr′  ⟨ˆn(r′)σˆnσ′(r′ + r)⟩⟨ˆn(r′)σ⟩⟨ˆnσ′(r′ + r)⟩,        (19)
+lations and the simple interpolation is within 5 percent,
+suggesting that this approximation is reasonable in the                        where  ˆnσ  is  the  electron  density  operator  with  spin  σ
+presence of screening.                                                         and  A  denotes  the  area  of  our  simulation  cell.   Since
+                                                                                                                                                     7
+
+our system is isotropic, we averaged gσσ′(r) on different                    sharp peaks (Bragg peaks).  In contrast, when the den-
+directions and obtained gσσ′(r).  The spin-resolved pair                     sity is high, the kinetic energy dominates and the peaks
+correlation  functions  of  different  rs  and  gate  distances              vanish.  At intermediate densities, the S(k) in a 2D HEG
+in  the  spin-unpolarized  case  are  shown  in  Fig.  4.   The              exhibits a broad peak, indicating the presence of short-
+corresponding results  for  the  bare Coulomb interaction                    range charge-charge correlation.
+and the non-interacting cases are also plotted for com-                         The  presence  of  metallic  gates  suppresses  the  broad
+parison.  The correlation energy vanishes in the absence                     peak  in  the  structure  factor.   At  a  fixed  rs,  the  peak
+of interaction, but parallel-spin electrons are still corre-                 decreases  monotonically  with  the  screening  strength  µ.
+lated [37, 44]:                                                              On the other hand, at fixed µ, the peak is enhanced by
+                                  [2J1(kσF r)]2                              the  interaction  strength,  increasing  monotonically  with
+                     gxσσ = 1 −                                    (20)      rs.   The  same  qualitative  behavior  is  observed  in  both
+                                       kσF r                                 spin-polarized and spin-unpolarized systems, as shown in
+                                                                             Fig. 6.  The horizontal solid black lines represent varying
+This is a feature for fermions that are described by the                     the electron density under a fixed µ.  We plot S(k) for
+Fermi-Dirac  statistics,  a  consequence  of  the  Friedel  os-              the four rs values marked by circles of different colors in
+cillation  [1].   The  region  where  electrons  of  the  same               Fig. 7 as an example.
+spin are less likely to appear is called the exchange hole.                     At a fixed gate distance, µ increases linearly with rs,
+In contrast, the non-interacting anti-parallel-spin corre-                   leading to a competition between gate screening and in-
+lation  function  gxud(r)  =  1,  which  is  independent  of  r,             teraction  effects.   We  observed  that  the  broad  peak  in
+indicating the non-interacting anti-parallel-spin electrons                  S(k)  tends to  initially increase but  eventually  decrease
+are uncorrelated.  gxσσ  is the same for different electron                  with rs.   This indicates that the electron density plays
+densities when scaled by kF .                                                a major role in correlation when rs  is small while gate
+  With   interaction,    the   correlation   between   both                  screening takes over when rs is large.  This behavior can
+parallel-  and  antiparallel-spin  electrons  increases  with                be  attributed  to  the  fact  that,  at  lower  densities,  elec-
+rs, as is reflected by the expansion of the depletion re-                    trons are more widely separated, and the dual gate more
+gion (exchange-correlation hole) on the left of each panel.                  effectively screens interactions at longer distances com-
+However,  gate  screening  dials  down  the  enhanced  cor-                  pared to shorter distances (see Appendix A). In exper-
+relation  in  a  more  dilute  HEG.  As  the  gate  distance                 iments, since the gate distance d is typically fixed, this
+decreases,  the  pair  correlation  function  approaches  the                phenomenon could be observed.
+non-interacting  limit  gxσσ.    The  influence  of  the  gate                  Some more line cuts of the heat plots for a range of rs
+screening to gσσ′(r) becomes increasingly pronounced as                      under different screening are plotted in Fig. A6 and  A7
+rs  increases,  indicating  the  growing  importance  of  the                in Appendix G.
+electron-electron interactions.  For antiparallel-spin elec-
+trons, the depletion region is called the correlation hole
+due to the absence of the exchange effect.  It’s radius is                                       VIII.    CONCLUSIONS
+significantly smaller  than the exchange-correlation hole
+for parallel spin electrons, which makes gud(r) more sen-                       We  have  created  an  accurate  exchange-correlation
+sitive to the gate-screening than guu(r).  The on-top pair                   functional for the 2D HEG in the presence of dual metal-
+density gud(0) is finite for anti-parallel electron pairs be-                lic gates. QMC calculations are performed systematically
+cause they are not affected by the Pauli exclusion princi-                   as  a  function  of  the  electron  density,  spin-polarization,
+ple.  We can easily see from the second row, for instance                    and the gate distance.  A global parametrization is ob-
+in rs  = 2 and 5, the on-top pair density increases with                     tained for the correlation energy, which accurately repro-
+the gate screening. The correlation functions in the spin-                   duces the QMC calculations on a large range of densities
+polarized case are similar, as shown in Fig. 5.                              and spin polarizations consistent with the liquid state in
+                                                                             the  unscreened  system.   Furthermore,  we  compute  the
+                                                                             bulk  modulus,  pair  correlation  function,  and  structure
+                 C.    Static structure factor                               factor  from  QMC  and  study  their  dependence  on  gate
+                                                                             separation.
+  The static structure factor S(k):                                             Advances in the study and understanding 2D materi-
+                                ∫                                            als  have  been  explosive,  leading  to  many  new  and  dif-
+               S(q) = 1 + n        [g(r) − 1]e−iq·rdr            (21)        ferent moir´e systems being realized and investigated ex-
+                                                                             perimentally.  Most experimental setups involve metallic
+                                                                             gates,  which  can  have  highly  non-trivial  effects  on  the
+is  the  Fourier  transform  of  the  pair  correlation  func-               properties  of  the  system.   DFT  calculations  are  widely
+tion  and  can  be  measured  by  X-ray  scattering.   With-                 used as an important tool to both gain insight into the
+out screening, it is well known that when the density is                     microscopic properties of the materials and to help guide
+low, the dominant electron-electron interaction leads to                     experimental setups and designs.  To date, these studies
+the formation of a Wigner crystal, where S(k) contains                       have  been  hindered  by  the  lack  of  accurate  exchange-
+                                                                                                                                                          8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4. Spin-resolved pair correlation functions of the unpolarized 2D HEG  for at several rs and µ. Each column corresponds to
+one density, while the color encodes the screening strength.  The top, middle, and bottom rows show the same-spin, opposite-
+spin,  and  total  pair  correlation  functions,  respectively.   The  insets  show  the  difference  relative  to  the  non-interacting  limit
+(dashed purple curves).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                             FIG. 5.  Pair correlation functions of the polarized 2D HEG, similar to Fig. 4.
+
+
+correlation  functionals  in  2D  for  screened  interactions.                  presence of gate screening.
+The  exchange-correlation  functional  presented  in  this
+work goes a long way toward eliminating this limitation,                           Our results provide valuable insights into the effect of
+enabling DFT studies of realistic models of 2D materials                        screening and its interplay with correlation effects in the
+with an accurate treatment of correlation effects in the                        2D  HEG.  The  correlation  functions  and  other  proper-
+                                                                                ties,  obtained  from  accurate  many-body  computations,
+                                                                                                                                                      9
+
+                                                                              will enhance our theoretical understanding and serve as a
+                                                                              benchmark for future calculations.  They can also poten-
+                                                                              tially be probed by direct experimental measurements.
+
+
+                                                                                            IX.    ACKNOWLEDGEMENTS
+
+                                                                                 We thank Pengcheng Hou for useful discussions on per-
+                                                                              turbation analysis and the Flatiron Institute for hospital-
+                                                                              ity and computational resources.  The Flatiron Institute
+                                                                              is a division of the Simons Foundation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  Heat plots of the magnitude of the peak in S(k) of
+the 2D HEG under dual-gate screening under a range of rs
+and rs/d.  Necessary interpolations are carried out.  The top
+panel is for the spin-unpolarized case and the bottom panel
+is for the spin-polarized case.  The horizontal solid black lines
+correspond to fixed rs/d.  The full S(k) of the color markers
+are shown in Fig. 7.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  7.   The  full  S(k)  of  the  color  markers  in  Fig.  6.   The
+top row is for rs/d = 0.5 in the spin-unpolarized case and the
+bottom row is for rs/d = 1 in the spin-polarized case.
+                                                                                                                                                              10
+
+
+
+
+
+ [1]N.  W.  Ashcroft  and  N.  D.  Mermin,     Solid  state  physics               [21]M. Kalos and P. Whitlock, Monte carlo methods (John
+     (Holt, Rinehart and Winston, New York, 1976).                                       Wiley & Sons, Ltd, 2008) p. 7–34.
+ [2]T. Ando, A. B. Fowler, and F. Stern, Rev. Mod. Phys.                           [22]B.    L.    Hammond,     W.    A.    Lester,    and    P.    J.
+     54, 437 (1982).                                                                     Reynolds,    Monte    Carlo    Methods    in    Ab    Initio
+ [3]Y.  Tang,  L.  Li,  T.  Li,  Y.  Xu,  S.  Liu,  K.  Barmak,                          Quantum   Chemistry   (WORLD   SCIENTIFIC,   1994)
+     K. Watanabe, T. Taniguchi, A. H. MacDonald, J. Shan,                                https://www.worldscientific.com/doi/pdf/10.1142/1170.
+     and K. F. Mak, Nature (London) 579, 353 (2020).                               [23]W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,  and  G.  Ra-
+ [4]F. Wu, T. Lovorn, E. Tutuc, and A. H. MacDonald, Phys.                               jagopal, Rev. Mod. Phys. 73, 33 (2001).
+     Rev. Lett. 121, 026402 (2018).                                                [24]M. Koskinen, M. Manninen, and S. M. Reimann, Phys.
+ [5]Y. Cao, V. Fatemi, S. Fang, K. Watanabe, T. Taniguchi,                               Rev. Lett. 79, 1389 (1997).
+     E. Kaxiras, and P. Jarillo-Herrero, Nature (London) 556,                      [25]P.     Gori-Giorgi,      C.     Attaccalite,      S.     Moroni,
+     43 (2018).                                                                          and      G.      B.      Bachelet,      International      Jour-
+ [6]Y.  Xia,  Z.  Han,  K.  Watanabe,  T.  Taniguchi,  J.  Shan,                         nal     of     Quantum     Chemistry    91,     126     (2003),
+     and  K.  F.  Mak,  Unconventional  superconductivity  in                            https://onlinelibrary.wiley.com/doi/pdf/10.1002/qua.10416.
+     twisted bilayer wse2 (2024), arXiv:2405.14784 [id=’cond-                      [26]J. P. Eisenstein,  L. N. Pfeiffer, and K. W. West, Phys.
+     mat.mes-hall’].                                                                     Rev. Lett. 68, 674 (1992).
+ [7]Y. Guo, J. Pack, J. Swann, L. Holtzman, M. Cothrine,                           [27]A.  Zangwill,       Modern  electrodynamics  (Cambridge  Uni-
+     K.  Watanabe,  T.  Taniguchi,  D.  Mandrus,  K.  Barmak,                            versity Press, Cambridge, 2013).
+     J.  Hone,  A.  J.  Millis,  A.  N.  Pasupathy,  and  C.  R.                   [28]A. Valenti, V. Calvera, S. A. Kivelson, E. Berg, and S. D.
+     Dean, Superconductivity in twisted bilayer wse2 (2024),                             Huber, Phys. Rev. Lett. 132, 266501 (2024).
+     arXiv:2406.03418 [id=’cond-mat.mes-hall’].                                    [29]D. Ceperley, Phys. Rev. B      18, 3126 (1978).
+ [8]H. Park, J. Cai, E. Anderson, Y. Zhang, J. Zhu, X. Liu,                        [30]D. M. Ceperley and B. J. Alder, Phys. Rev. Lett.      45, 566
+     C. Wang,  W. Holtzmann,  C. Hu,  Z. Liu,  T. Taniguchi,                             (1980).
+     K. Watanabe, J.-H. Chu, T. Cao, L. Fu, W. Yao, C.-Z.                          [31]J.  Kim,  A.  D.  Baczewski,  T.  D.  Beaudet,  A.  Benali,
+     Chang, D. Cobden, D. Xiao, and X. Xu, Nature (London)                               M.  C.  Bennett,  M.  A.  Berrill,  N.  S.  Blunt,  E.  J.  L.
+     622, 74 (2023).                                                                     Borda,  M.  Casula,  D.  M.  Ceperley,  S.  Chiesa,  B.  K.
+ [9]Z.  Lu,  T.  Han,  Y.  Yao,  A.  P.  Reddy,  J.  Yang,  J.  Seo,                     Clark,  R.  C.  Clay,  K.  T.  Delaney,  M.  Dewing,  K.  P.
+     K.  Watanabe,  T.  Taniguchi,  L.  Fu,  and  L.  Ju,  Nature                        Esler,  H. Hao,  O. Heinonen,  P. R. C. Kent,  J. T. Kro-
+     (London) 626, 759 (2024).                                                           gel, I. Kyl¨anp¨a¨a, Y. W. Li, M. G. Lopez, Y. Luo, F. D.
+[10]Y.  Tang,  K.  Su,  L.  Li,  Y.  Xu,  S.  Liu,  K.  Watanabe,                        Malone, R. M. Martin, A. Mathuriya, J. McMinis, C. A.
+     T.  Taniguchi,  J.  Hone,  C.-M.  Jian,  C.  Xu,  K.  F.  Mak,                      Melton, L. Mitas, M. A. Morales, E. Neuscamman, W. D.
+     and J. Shan, Nature nanotechnology 18, 233 (2023).                                  Parker, S. D. P. Flores, N. A. Romero, B. M. Rubenstein,
+[11]P. Stepanov, I. Das, X. Lu, A. Fahimniya, K. Watanabe,                               J. A. R. Shea, H. Shin, L. Shulenburger, A. F. Tillack,
+     T.  Taniguchi,  F.  H.  Koppens,  J.  Lischner,  L.  Levitov,                       J. P. Townsend,  N. M. Tubman,  B. V. D. Goetz,  J. E.
+     and D. K. Efetov, Nature 583, 375 (2020).                                           Vincent,  D. C. Yang,  Y. Yang,  S. Zhang, and L. Zhao,
+[12]K. P. Nuckolls and A. Yazdani, Nature Reviews Materials                              Journal of Physics: Condensed Matter 30, 195901 (2018).
+     , 1 (2024).                                                                   [32]P.  R.  C.  Kent,  A.  Annaberdiyev,  A.  Benali,  M.  C.
+[13]M.   Kim,   S.   G.   Xu,   A.   I.   Berdyugin,   A.   Principi,                    Bennett,   E.  J.  Landinez  Borda,   P.  Doak,   H.  Hao,
+     S.  Slizovskiy,  N.  Xin,  P.  Kumaravadivel,  W.  Kuang,                           K.   D.   Jordan,   J.   T.   Krogel,   I.   Kyl¨anp¨a¨a,   J.   Lee,
+     M.   Hamer,   R.   Krishna   Kumar,   R.   V.   Gorbachev,                          Y.  Luo,  F.  D.  Malone,  C.  A.  Melton,  L.  Mitas,  M.  A.
+     K. Watanabe, T. Taniguchi, I. V. Grigorieva, V. I. Fal’ko,                          Morales,  E.  Neuscamman,  F.  A.  Reboredo,  B.  Ruben-
+     M. Polini, and A. K. Geim, Nature communications 11                                 stein,  K.  Saritas,  S.  Upadhyay,  G.  Wang,  S.  Zhang,
+     (2020).                                                                             and  L.  Zhao,  The  Journal  of  Chemical  Physics  152,
+[14]Y. Saito, G. Jingyuan, K. Watanabe, T. Taniguchi, and                                174105    (2020),    https://pubs.aip.org/aip/jcp/article-
+     A. F. Young, Nature physics 16, 926 (2020).                                         pdf/doi/10.1063/5.0004860/16740875/174105                   1 online.pdf.
+[15]X.   Liu,    Z.   Wang,    K.   Watanabe,    T.   Taniguchi,                   [33]H. Shi and S. Zhang, Phys. Rev. E      93, 033303 (2016).
+     O.  Vafek,  and  J.  I.  A.  Li,  Science  371,  1261  (2021),                [34]C. Lin,  F. H. Zong, and D. M. Ceperley, Phys. Rev. E
+     https://www.science.org/doi/pdf/10.1126/science.abb8754.                            64, 016702 (2001).
+[16]Y. Yang, M. A. Morales, and S. Zhang, Phys. Rev. Lett.                         [35]H.  Kwee,       Correction  of  finite  size  errors  in  many-body
+     132, 076503 (2024).                                                                 electronic structure calculations, Ph.D. thesis, College of
+[17]Y.  Yang,  M.  A.  Morales,  and  S.  Zhang,  Ferromagnetic                          William & Mary (2008).
+     semimetal  and  charge-density  wave  phases  of  interact-                   [36]D. Pines,       Elementary Excitations In Solids (Boca Raton,
+     ing  electrons  in  a  honeycomb  moir´e  potential  (2024),                        1999).
+     arXiv:2406.01715 [cond-mat.str-el].                                           [37]G. Giuliani and G. Vignale,       Quantum Theory of the Elec-
+[18]Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.                                tron Liquid  (Cambridge University Press, 2005).
+     B 48, 12037 (1993).                                                           [38]A.  K.  Rajagopal  and  J.  C.  Kimball,  Phys.  Rev.  B      15,
+[19]C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,  and  G.  B.                         2819 (1977).
+     Bachelet, Phys. Rev. Lett. 88, 256601 (2002).                                 [39]M. Seidl, Phys. Rev. B      70, 073101 (2004).
+[20]N. D. Drummond and R. J. Needs, Phys. Rev. Lett.      102,                     [40]L. Zecca, P. Gori-Giorgi, S. Moroni, and G. B. Bachelet,
+     126402 (2009).                                                                      Phys. Rev. B 70, 205127 (2004).
+                                                                                                                                                               11
+
+[41]S. H. Vosko, L. Wilk, and M. Nusair, Canadian Journal
+     of Physics 58, 1200 (1980), https://doi.org/10.1139/p80-
+     159.
+[42]J.  P.  Perdew  and  Y.  Wang,  Phys.  Rev.  B       45,  13244
+     (1992).
+[43]K.      W.      Vugrin,       L.      P.      Swiler,       R.      M.
+     Roberts,     N.    J.    Stucky-Mack,    and    S.    P.    Sul-
+     livan,     Water     Resources     Research     43     (2007),
+     https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2005WR004804.
+[44]P. Gori-Giorgi, S. Moroni, and G. B. Bachelet, Phys. Rev.
+     B 70, 115102 (2004).
+[45]R. M. Martin, L. Reining, and D. Ceperley,       Interacting
+     electrons:   theory  and  computational  approaches  (Cam-
+     bridge University Press, New York, NY, 2016).
+[46]S. Chiesa, D. M. Ceperley, R. M. Martin, and M. Holz-
+     mann, Phys. Rev. Lett. 97, 076404 (2006).
+[47]N. D. Drummond, R. J. Needs, A. Sorouri, and W. M. C.
+     Foulkes, Phys. Rev. B 78, 125106 (2008).
+[48]A. L. Fetter and J. D. Walecka,      Quantum theory of many-
+     particle systems, International series in pure and applied
+     physics (McGraw-Hill, San Francisco, 1971).
+[49]J. Goldstone, Proceedings of the Royal Society of Lon-
+     don. Series A, Mathematical and physical sciences 239,
+     267 (1957).
+[50]J.  R.  Engelbrecht,  M.  Randeria,  and  L.  Zhang,  Phys.
+     Rev. B 45, 10135 (1992).
+                                                                                                                                                    12
+
+                        Appendix A: The Coulomb potential under symmetric dual-gate screening
+
+  The metallic gates impose a boundary condition on the system, requiring that the electric fields vanish within the
+metallic materials. This boundary condition uniquely determines the electric fields between the two gates. By treating
+each gate as an infinite plane, we can solve the electric fields in the region between them. This is achieved by replacing
+the two metallic gates with an infinite array of image charges, as illustrated in Fig. A1.  The electric potential between
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. A1.  Schematic representation of gate screening effects.  Each metallic gate maintains a uniform electric potential.  An
+electron labeled A is positioned equidistant d from both gates in the middle plane between them.  The other red dots in the
+middle plane are other electrons in the 2D HEG in the z = 0 plane.  The dots outside of the middle region of the two gates are
+image charges.  Blue squares represent positive charges (+e) and red circles represent negative charges (−e).  The dashed green
+lines denote the distance between electron B, B′ and the first image charge in the z < 0 region, respectively.
+
+the two gates is now equal to the sum of the potentials generated by the charge in the middle and the infinite array of
+image charges.  The coordinates of the positive image charges are given by z = d+m = (4m− 2)d, where m is an integer
+ranging from −∞ to ∞.  In contrast, the coordinates of the negative image charges are z = d−m = 4md.  Consequently,
+the electric potential in the middle plane between the two gates can be expressed as follows:
+
+                                                      +∞∑    [
+                                           v(r) =             (r2 + d−m2)−1/2 − (r2 + d+m2)−1/2]           .                                            (A1)
+
+                                                    m=−∞
+The Fourier transform of each term in Eq. (A1) can be written as:
+                                                         ∫
+                                                             d2r   e−ikr√r2 + c2  = 2πe−|c|kk      .                                                             (A2)
+
+Therefore, in the momentum space, the electric potential:
+
+                                                                   +∞∑   [
+                                                   v(k) = 2πk              e−|d−m|k − e−|d+m|k]    .                                                     (A3)
+
+                                                                 m=−∞
+When k ̸= 0, it is a geometric series and has a compact form:
+
+                                                              v(k) = 2πtanh(dk)k        .                                                                   (A4)
+
+When k = 0, both Eq. (A3) and Eq. (A4) vanish.
+  The gates significantly screen Coulomb interactions between electrons that are separated more than the gate dis-
+tance.  Taking the m = 0 term in Eq. (A1) for example, only the first image charge in the z < 0 space appears in this
+term.  When the distance between electron A and electron B in the z = 0 plane increases (B → B′), it approaches the
+distance between electron B and the image charge (denoted by the dashed green lines), as is shown in Fig. (A1).  This
+leads to a larger cancelation for interactions in the plane.  The same argument applies to each term m in Eq. (A1).
+                                                                                                                                                                                       13
+
+
+TABLE A1.  Correlation energy per electron in the fluid phase of 2D HEGin both the spin-unpolarized case and spin-polarized
+case obtained from QMC.
+                                                                                      p = 0                                                                                 p = 1
+ rs = 1                                                                             -0.1096(2)                                                                             -0.0244(1)
+ rs = 2                                                                             -0.0832(2)                                                                            -0.02006(8)
+ rs = 3                                                                             -0.0674(2)                                                                            -0.01733(6)
+ rs = 4                                                                             -0.0570(2)                                                                            -0.01539(5)
+ rs = 5                                                                            -0.04958(7)                                                                           -0.01392(4)
+ rs = 6                                                                             -0.0438(1)                                                                            -0.01275(4)
+ rs = 8                                                                             -0.0358(1)                                                                            -0.01098(3)
+rs = 10                                                                           -0.03036(3)                                                                           -0.00970(2)
+rs = 15                                                                           -0.02214(5)                                                                           -0.00759(2)
+rs = 20                                                                           -0.01754(2)                                                                           -0.00629(1)
+rs = 25                                                                           -0.01455(3)                                                                           -0.00540(1)
+rs = 30                                                                           -0.01247(1)                                                                ···
+
+
+
+                      Appendix B: Fit the correlation energy of 2D HEG with bare Coulomb interaction
+
+   Drummond et.  al [20] reported that in the spin-unpolarized case the crystal phase shows up at rs = 31(1) while
+in the spin-polarized case this happens between rs = 25 and rs = 30.  We generated data in the fluid phase region
+accordingly with Coulomb interaction (no gate screening) as shown in Table. A1.  We fit them in the spin-polarized
+case and spin-unpolarized case, respectively using Attaccalite’s fitting expression [19] in the limit of zero polarization:
+
+                                                                        ϵCoulc     (rs, p = 0) = αi=0(rs)                                                              (B1)
+
+and full polarization:
+                                                                                     [                                      ]       3∑
+                                       ϵCoulc     (rs, p = 1) =(e−βrs − 1)             ϵx(rs, 1) − 179128ϵx(rs, 0)             +        αi(rs),                               (B2)
+                                                                                                                                  i=0
+where αi(rs) is defined as:
+                                                                                               (                                                       )
+                               αi(rs) =Ai + (Birs + Cir2s + Dir3s) × ln                           1 +                      1Eirs + Fir3/2                 .                       (B3)
+                                                                                                                         s    + Gir2s + Hir3s
+The optimal parameters we obtained from the fit is summarized in Table A2.  From perturbation theory, we obtained
+ϵCoulc     (0, p = 0) = −0.1912(8) and ϵCoulc     (0, p = 1) = −0.0387(3),  which slightly differ from previously reported val-
+ues [39].  We use these new values (the mean) as constraints in the fit.  The adjustment is reflected in the changes to
+the parameters β and A0 compared to those fixed by exact conditions in Attaccalite’s fit [19].
+   Next, we study the influence of not having crystal phase data in the fit.  We found QMC data of the total energy in
+the crystal phase from Ref. [20].  We subtract the restricted HF energy (fluid phase) from the total energy to obtain
+the correlation energy [45].  We compare them to our fitted results and compute the relative error.  The errors are
+found to be small, as summarized in Table A3 and Table A4:
+
+
+
+TABLE A2.  Optimal fitting parameters for the correlation energy in the unscreened case.  Values labeled * are required by
+asymptotic limits.  The parameter β = 1.2409 and Di = −Ai ∗ Hi are not listed.  The reduced χ2 = 0.3 in the spin-unpolarized
+case and χ2 = 0.1 in the spin-polarized case.
+                                                 i = 0                                                       i = 1                                                        i = 2
+Ai                                   −0.1912∗                                                   0.117331∗                                                  0.0234188∗
+Bi                                           0.0863136∗                                       −0.03051                                       −0.037093∗
+Ci                                               0.0387                                    −7.66765 × 10−3∗                                            0.0163618∗
+Ei                                               0.9308                                                         0.383                                                         1.3825
+ Fi                                    −0.093                                                          0∗                                                               0∗
+Gi                                               0.2948                                                       0.08363                                                           0∗
+Hi                                               0.0367                                                       0.00927                                                        2.236
+                                                                                                                                                           14
+
+                           Appendix C: Correlation energy of 2D HEG under dual-gate screening
+
+   The data we used to fit the spin-unpolarized case is presented in Table A5, while the data used to fit the spin-
+polarized case is shown in Table A6.  Data for rs = 0 is obtained from perturbation theory, and data for other finite
+rs is from QMC calculations.  Additionally, data for partially spin-polarized systems is provided in Table A7.
+
+
+
+                              Appendix D: Treating the finite-size effect of the correlation energy
+
+                                                             1.    One-body size effect
+
+   In metallic systems, the total energy exhibits a strong dependence on the boundary conditions applied to a finite
+simulation  cell,  due  to  the  Fermi  surface  crossing  between  occupied  and  unoccupied  states.   This  dependence  on
+boundary  conditions  is  a  one-body  effect,  which  is  captured  by  Hartree-Fock  (HF)  calculations.   It  has  also  been
+shown that averaging over different twisted boundary conditions (TBC) can effectively reduce finite-size effects [34].
+   To compute the correlation energy,  instead of twist-averaging the HF energy and total energy separately before
+subtracting them, we calculate the difference between the total and HF energies for each twisted boundary condition.
+We then average these differences to obtain the twist-averaged correlation energy at each finite size.  This approach
+not only eliminates the one-body finite-size effect but also significantly reduces the error bars [35].  Fig. A2 illustrates
+a typical example.
+
+
+
+                          2.    Two-body size effect for Coulomb interaction without gate screening
+
+   The finite-size effects arising from two-body interactions have been systematically addressed in recent studies [46, 47].
+In  the  case  of  the  HF  energy,  the  only  contribution  to  the  finite-size  effect  from  two-body  terms  comes  from  the
+potential energy:
+
+                                                  ∆V
+                                                   N  ∝  1Alimk→0v(k)S(k) =  1Alimk→0 S(k)k   ,                                                 (D1)
+
+where A  is  the area of  the  simulation  cell,  v(k)  represents  the  Coulomb interaction in  the  momentum  space,  and
+S(k) is the static structure factor.  Within the HF framework, SHF (k) ∝ k in 2D. Substituting this into Eq(D1), one
+obtains:
+
+                                                                 ∆VHF /N ∝  1A =  nN ,                                                                  (D2)
+
+where n is the density of the electrons.
+   For the quantum many-body ground state energy, the two-body finite-size effects arise from both the potential and
+kinetic energy terms.  Under Coulomb interaction, the static structure factor behaves as S(k) ∝ k3/2.  Substituting
+this into Eq(D1),  we find that the N−1  term vanishes in the potential energy finite-size correction.  On the other
+hand, the two-body finite-size correction to the kinetic energy is given by:
+
+                                                                 ∆T ∝ limk→0k2u(k),                                                                  (D3)
+
+
+
+TABLE A3.  Relative error of the fitted results and the correlation energy of the crystal phase in the spin-unpolarized case
+computed by Drummond et.  al [20].  The data with * is taken directly from Ref. [20].  ϵ denotes the total energy, ϵHF denotes
+the HF energy, ϵc denotes the correlation energy, and ϵfitc   correlation energy from the fit.  They are all averaged on each electron.
+Results from the fit are rounded to the same digit of Drummond’s data.
+
+rs                          ϵ                                 ϵHF                               ϵc                             ϵfitc                       (ϵfitc  − ϵc)/|ϵc| × 100%
+35             −0.027669(1)∗                 -0.016740719                -0.010928(1)                -0.010912                              0.1%
+40             −0.024432(1)∗                 -0.014692772                -0.009739(1)                -0.009711                              0.3%
+45             −0.021875(2)∗                  -0.0130911                  -0.008784(2)                -0.008754                              0.3%
+50             −0.019814(2)∗                  -0.0118042                  -0.008010(2)                -0.007971                              0.5%
+                                                                                                                                                                  15
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. A2.  Averaging the correlation energy across various twisted boundary conditions (TBC). The results presented in the
+plot correspond to a spin-unpolarized system with rs  = 1 and d = 0.167,  and a total of Ne  = 42 electrons.  The left panel
+illustrates how the total energy per electron ϵ and the Hartree-Fock (HF) energy per electron ϵHF  fluctuate similarly across
+different TBCs.  In the right panel, it is evident that the fluctuation of ϵ − ϵHF is significantly reduced by a factor of 200.
+
+
+where u(k) is the Jastrow factor.  u(k) has the following relation with static structure factor within RPA[47]:
+                                                                {   −1          [      1                     ]1/2}
+                                               u(k) = − AN        2S0(k) +        [2S0(k)]2 + Nv(k)Ak2               ,                                            (D4)
+
+where S0 ∝ k is the structure factor of the free electron gas in 2D. For small k, under Coulomb interaction, v(k) = 2π/k,
+leading to u(k) ∝ k−3/2.  Consequently, the N−1 order also vanishes in finite-size correction in kinetic energy.
+   The finite size correction of the correlation energy can be written as:
+
+                                                               ∆Ec = ∆V  + ∆T − ∆VHF .                                                             (D5)
+
+We can see that the leading order comes from the HF energy.  Hence,
+
+                                                                     ∆ECoulc     /N ∝ 1/N.                                                                    (D6)
+
+Therefore, for systems with Coulomb interaction, we use the expression  ϵCoulc     (rs, p, N) = a + b/N  to fit the twist-
+averaged correlation energies obtained at different simulation cell sizes.  The fitted a is the correlation energy in the
+thermodynamic limit.
+
+
+
+TABLE  A4.   Relative  error  of  the  fitted  results  and  the  correlation  energy  of  the  crystal  phase  in  the  spin-polarized  case
+computed by Drummond et.  al [20].  The data with * is directly taken from Ref. [20].ϵ denotes the total energy, ϵHF denotes the
+HF energy, ϵc denotes the correlation energy, and ϵfitc   correlation energy from the fit.  They are all averaged on each electron.
+Results from the fit are rounded to the same digit of Drummond’s data.
+rs                          ϵ                                 ϵHF                               ϵc                             ϵfitc                       (ϵfitc  − ϵc)/|ϵc| × 100%
+30             −0.031917(2)∗                 -0.027183101                -0.004734(2)                -0.004733                             0.01%
+35             −0.027669(1)∗                 -0.023435855                -0.004233(1)                -0.004224                              0.2%
+40             −0.024432(1)∗                 -0.020595659                -0.003836(1)                -0.003818                              0.5%
+                                                                                                                                                                16
+
+                              3.    Two-body size effect for dual-gate-screened Coulomb interaction
+
+   In the presence of metallic gates, v(k) = 2πtanh(kd)/k.  Consequently, the leading order of the finite-size scaling in
+the HF energy vanishes:
+                                                         ∆V
+                                                          N  ∝  1Alimk→0 S(k)tanh(kd)k           = 0.                                                       (D7)
+The finite size scaling of the total energy as well as the correlation energy hasn’t been worked out yet.  In this work,
+we use a quadratic polynomial ϵc(rs, p, N) = a + b/N + c/N 2  to fit our data.  We computed three different system
+sizes (N = 42, 90, 122) for each density and screening strength of the 2D HEG. The error bars of the parameters a, b, c
+are evaluated from the diagonal elements of the covariance matrix.
+   To assess the quality of our finite-size extrapolation, we also computed larger system sizes for some parameters.  In
+the two examples shown in Fig. A3, we can see that the extrapolated results from the quadratic polynomial fit to
+the three small system sizes are consistent with those from a linear fit on the three large system sizes, indicating the
+quadratic polynomial fit is appropriate.  We applied this quadratic polynomial fit to all systems with gate screening.
+
+
+                                 Appendix E: Perturbation analysis with the second quantization
+
+   Second quantization is a convenient formalism for studying quantum many-body systems, particularly when dealing
+with systems of indistinguishable particles such as fermions or bosons.  Our correlation energy at the high density
+limit (rs → 0) and its asymptotic behaviors at the strongly screened limit are all obtained from perturbation analysis
+in the second quantization.  Our derivations are described in this section.
+
+
+                                                                     1.    Preliminaries
+
+   For  completeness,  we  briefly  summarize  how  the  homogeneous  electron  gas  (HEG)  model  is  treated  within  the
+framework of the second quantization.  This formalism is documented in various quantum many-body textbooks, for
+instance, Ref. [48].
+   The Hamiltonian of the two-dimensional electron gas immersed in a continuous and uniform background of positive
+charge under some form of two-body interaction v(|ri − rj|) is:
+                                                                  ˆH =  ˆHel +  ˆHb +  ˆHel−b,                                                                 (E1)
+
+where
+                                                                    N∑   p2i          N∑
+                                                           ˆHel =                         v(|ri − rj|)                                                         (E2)
+                                                                   i=1   2m + 12     i̸=j
+
+
+
+TABLE A5.  Correlation energy per electron (ϵc) for the spin unpolarized 2D HEGwith double-gate screening.  ϵc at rs = 0 are
+calculated from perturbation and all other data are quantum Monte Carlo (QMC) results.  The unit is Hartree.  The data are
+all under thermodynamic limit.
+                          rs = 0              rs = 1              rs = 2              rs = 5              rs = 10              rs = 20              rs = 30
+ d/rs = 0.05          -0.004(1)          -0.0027(2)        -0.00252(8)       -0.00185(6)       -0.001393(5)       -0.000874(4)       -0.000630(4)
+  d/rs = 0.1         -0.00970(7)       -0.00820(7)       -0.00703(4)       -0.00487(3)       -0.003272(7)       -0.001954(3)       -0.001394(2)
+d/rs = 0.111        -0.0117(1)        -0.00954(6)       -0.00815(4)       -0.00559(3)       -0.003689(7)       -0.002190(3)       -0.001556(2)
+d/rs = 0.125        -0.0142(5)        -0.01128(6)       -0.00950(4)       -0.00643(3)       -0.004217(7)       -0.002485(3)       -0.001766(2)
+d/rs = 0.143       -0.01670(7)       -0.01351(7)       -0.01134(5)       -0.00758(3)       -0.004895(9)       -0.002870(4)       -0.002033(2)
+d/rs = 0.167        -0.0212(2)        -0.01659(8)       -0.01376(5)       -0.00904(3)        -0.00576(2)        -0.003373(4)       -0.002387(3)
+ d/rs = 0.25        -0.03545(7)        -0.0271(1)        -0.02199(3)       -0.01404(1)        -0.00879(1)        -0.005071(6)       -0.003581(3)
+  d/rs = 0.5         -0.07261(9)        -0.0531(3)         -0.0423(2)        -0.02643(3)        -0.01640(2)         -0.00949(1)        -0.006736(8)
+  d/rs = 1.0          -0.1150(1)         -0.0811(4)         -0.0637(2)         -0.0392(1)         -0.02437(5)         -0.01421(2)         -0.01013(2)
+  d/rs = 2.0          -0.1488(3)         -0.0988(7)         -0.0765(4)         -0.0463(2)          -0.0286(1)          -0.01655(5)         -0.01179(3)
+  d/rs = 3.0          -0.1620(1)         -0.1043(9)         -0.0799(6)         -0.0481(2)          -0.0295(1)             ···                 ···
+  d/rs = 4.0          -0.1692(2)         -0.1067(9)         -0.0816(6)         -0.0488(3)          -0.0299(1)             ···                 ···
+  d/rs = 5.0          -0.1736(2)          -0.108(1)          -0.0824(7)         -0.0492(3)          -0.0302(1)          -0.01740(7)         -0.01237(5)
+ d/rs = 10.0         -0.1826(2)          -0.109(1)          -0.0834(7)         -0.0497(3)          -0.0304(1)          -0.01754(8)         -0.01245(5)
+                                                                                                                                                                               17
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. A3.  Finite size extrapolation on the twist-averaged correlation energy of the spin-unpolarized 2D HEGwith gate screening.
+The left panel is from rs = 1 and d = 0.5; the right panel is from rs = 30 and d = 60.  The results of the extrapolation are
+plotted on the left in each panel.
+
+
+represents electron kinetic energy, and the electron-electron interactions
+                                                                     ∫  ∫
+                                                          ˆHb = 12            d2xd2x′n(x)n(x′)v(|x − x′|)                                                   (E3)
+
+
+accounts for the background-background interactions, and
+
+                                                                                N∑∫
+                                                               ˆHel−b = −               d2xn(x)v(|x − ri|)                                                       (E4)
+
+                                                                               i=1
+
+describes the electron-background interactions.  Making use of the translational invariance of the uniform positive-
+
+
+
+TABLE A6.  Correlation energy per electron (ϵc) for the spin polarized 2D HEGwith double-gate screening.  ϵc  at rs = 0 are
+calculated from perturbation and all other data are QMC results.  The unit is Hartree.  The data are all under thermodynamic
+limit.
+                               rs = 0                   rs = 1                   rs = 2                   rs = 5                  rs = 10                  rs = 20
+  d/rs = 0.2            -0.00026(4)           -0.000246(1)          -0.000238(4)          -0.000215(3)          -0.000185(2)            -0.00015(2)
+ d/rs = 0.25            -0.00057(6)           -0.000535(2)           -0.00051(3)           -0.000457(3)          -0.000385(2)          -0.0002985(9)
+  d/rs = 0.3            -0.001027(6)          -0.000966(4)          -0.000921(3)          -0.000804(2)          -0.000668(2)           -0.000505(2)
+ d/rs = 0.38            -0.00209(1)           -0.001937(7)          -0.001827(6)           -0.00156(4)           -0.001265(3)              ···
+ d/rs = 0.43            -0.00292(1)           -0.002682(9)          -0.002517(7)          -0.002122(6)          -0.001706(5)              ···
+  d/rs = 0.5            -0.00422(1)            -0.00384(1)            -0.00357(1)           -0.002976(9)          -0.002355(6)           -0.001694(5)
+ d/rs = 0.63            -0.00694(3)            -0.00618(2)            -0.00567(2)            -0.0046(1)            -0.00357(1)               ···
+ d/rs = 0.77            -0.00973(3)            -0.00859(4)            -0.0078(3)            -0.00619(2)            -0.00471(2)               ···
+  d/rs = 1.0            -0.01392(6)            -0.0119(6)            -0.01064(5)            -0.00822(3)            -0.00613(2)            -0.00419(1)
+  d/rs = 1.3            -0.01811(5)             -0.015(1)              -0.0132(7)            -0.00995(5)            -0.00729(3)               ···
+  d/rs = 2.0            -0.02414(5)            -0.0191(2)             -0.0163(1)            -0.01189(7)            -0.00852(4)               ···
+  d/rs = 2.5            -0.02681(7)            -0.0206(2)             -0.0174(1)            -0.01252(8)            -0.0089(5)                ···
+d/rs = 3.333           -0.02952(8)             -0.022(3)              -0.0184(2)             -0.0131(1)            -0.00921(6)               ···
+  d/rs = 5.0            -0.03259(8)            -0.0234(3)             -0.0193(2)             -0.0135(1)            -0.00948(6)            -0.00617(3)
+  d/rs = 7.0             -0.0345(1)              -0.024(3)              -0.0198(2)             -0.0137(1)             -0.0096(6)                ···
+  d/rs = 9.0             -0.0353(1)             -0.0243(3)             -0.0199(2)             -0.0138(1)            -0.00963(7)               ···
+                                                                                                                                                               18
+
+
+       TABLE A7.   Correlation energy per electron in partially spin-polarized systems.  µ = rs/d and p = (N↑ − N↓)/N.
+
+                                               rs = 1                                                                               rs = 30
+                     p = 0.25                 p = 0.5                 p = 0.75                 p = 0.25                   p = 0.5                   p = 0.75
+µ = 0.5             -0.0949(7)              -0.0818(5)              -0.0577(3)              -0.01137(4)              -0.01005(3)              -0.00776(2)
+ µ = 2              -0.0502(1)             -0.04118(7)             -0.02583(6)             -0.006399(8)             -0.005415(7)             -0.003732(5)
+
+
+charge background, the  ˆHb and  ˆHel−b can be rewritten as:
+                                                                            N 2  ∫
+                                                                  ˆHb = 12   A       d2zv(z),                                                                 (E5)
+
+
+                                                                                   ∫
+                                                                ˆHel−b= − N 2          d2zv(z).                                                                (E6)
+                                                                               A
+
+For the interaction part of  ˆHel, rewrite it in second quantization with plane-wave single particle orbitals ψkσ(x) =
+A−1/2eik·xησ [48], where A is the area of the cell containing the electrons and ησ is the spin component.  The matrix
+element of the two-body interaction is:
+                                                                                                       ∫
+                           ⟨k1σ1k2σ2|v(z)|k3σ3k4σ4⟩ =   12Aδσ1σ3δσ2σ4δk1+k2,k3+k4                          d2ze−i(k1−k3)·zv(z).                       (E7)
+
+Next, change variables to make the conservation of momentum explicit:
+
+                                                                   k1 = k + q  k3 = k
+                                                                   k2 = p − q  k4 = p,                                                                   (E8)
+
+and we obtain the interaction part of the Hamiltonian:
+                                 ∫                                                                                                     
+                       1   ∑        d2zv(z)∑          ′e−iq·zˆa†                                           ˆa†                          .                 (E9)
+                      2A                                          k+q,σ1ˆa†p−q,σ2ˆap,σ2ˆak,σ1  +∑             k,σ1ˆa†p,σ2ˆap,σ2ˆak,σ1
+                           σ1σ2                   kpq                                                   kp
+
+Here, the first term in the above equation is the exchange term (q ̸= 0, as indicated by the prime on the sum symbol),
+and the second term is the direct term.
+   Since the particle number is fixed in the system, the particle number operator is a number: ∑p,σ2 ˆa†p,σ2ˆap,σ2 = N.
+The direct term can then be rewritten as:
+                                                            1   ∑    ∑∫
+                                                           2A                 d2zv(z)(N 2 − N).                                                        (E10)
+                                                               σ1σ2   kp
+
+We can see that the first term above cancels the sum of Eq. (E5) and Eq. (E6). The second term, when divided by the
+total number of electrons N, vanishes under the thermodynamic limit.  Similarly, we can obtain the matrix element
+of the kinetic operator under the plane wave basis:
+
+                                                                    ˆT = ∑      k2
+                                                                                 2 a†kσakσ.                                                                  (E11)
+                                                                           kσ
+   Therefore, the Hamiltonian under the second quantization is:
+                                     ˆH = ∑      k2                     ∑    ∑     ′v(q)ˆa†
+                                                  2 a†kσakσ +   12A                        k+q,σ1ˆa†p−q,σ2ˆap,σ2ˆak,σ1,                                (E12)
+                                            kσ                         σ1σ2  kpq
+
+where
+                                                                          ∫
+                                                                v(q) =        d2zv(z)e−iq·z.                                                              (E13)
+                                                                                                                                                       19
+
+We denote the kinetic term by  ˆH0 and the interaction term by  ˆH1.
+   Under  zero  temperature  and  without  interaction,  electrons  occupy  the  energy  levels  following  a  heavyside  step
+function.  The electron density uniquely determines the Fermi vector kF .  This can be seen by evaluating the total
+number of electrons in area A:
+
+                                                    N = ∑⟨Φ0|ˆnkσ|Φ0⟩ = ∑θ(kF − k),                                                    (E14)
+                                                           kσ                       kσ
+where
+                                                                        {
+                                                              θ(x) =      1,   x > 0
+                                                                          0,   x < 0   .                                                                (E15)
+
+Imagine that the area is a square cell with side length L and periodic boundary condition.  The electron momentum
+is then discrete
+
+                                                           kx(y) = 2πnL      n = 1, 2, 3, ...                                                            (E16)
+
+with equal spacing
+
+                                                                    ∆kx(y) = 2πL .                                                                       (E17)
+
+The discrete sum over a momentum k can then be rewritten as:
+                                                     ∑            (           )∑      (          )
+                                                          = ∑       ∆kx L2π             ∆ky L2π     .                                                     (E18)
+                                                      k       kx                  ky
+
+As L → ∞, ∆k → 0 and the discrete sum in Eq. (E14) becomes an integral:
+                                                                                ∫
+                                   N = ∑       θ(kF − k) = A(2π)−2 ∑                d2kθ(kF − k) =  14π Ak2F 2,                                 (E19)
+                                           kσ                                σ
+
+where the factor 2 comes from the spin sum.  Note that for spin polarized case, there is no spin sum any more in
+Eq. (E14).  Therefore, the number of electrons in area A in the spin polarized case:
+
+                                                                    N =  14π Ak2F .                                                                       (E20)
+
+Note that A/N = πr2s.  Therefore,
+                                                                      {√2
+                                                               kF  =      rs ,   p = 0
+                                                                          2
+                                                                         rs ,   p = 1.                                                                    (E21)
+
+
+                                                           2.    Perturbation analysis
+
+   When electron density is high or the screening is strong,  ˆH1 is weak compared to  ˆH0 and we can start from the non-
+interacting ground state and compute the corrections by perturbation analysis.  This can be carried out conveniently
+from Goldstone’s theorem [48, 49].
+
+                                                                  ∞∑  (      1          )n−1
+                                         E − E0 = ⟨Φ0| ˆH1                           ˆH1       |Φ0⟩connected,                                        (E22)
+                                                                 n=1     E0 −  ˆH0
+
+where E is the many-body ground state energy, E0 the eigenvalue of the non-interacting Hamiltonian  ˆH0, and |Φ0⟩
+the eigenstate of  ˆH0.  (E0 −  ˆH0)−1 propagates the state each time the state is acted upon by an interaction  ˆH1.  The
+subscript “connected” means that only the connected diagrams are included in the sum.  This is a restatement of the
+time-independent perturbation which is also known as the Rayleigh-Schrodinger perturbation.
+                                                                                                                                                        20
+
+   For n = 1, the first-order correction to the non-interacting energy is
+
+                                                                      ′∑  ∑
+                      E(1) = ⟨Φ0|  ˆH1 |Φ0⟩connected =   12A                   v(q)⟨Φ0| ˆa†k+q,σ1ˆa†p−q,σ2ˆap,σ2ˆak,σ1 |Φ0⟩ .                 (E23)
+                                                                    k p q σ1σ2
+
+From now on we use v(q) to represent the interaction in Eq. (3) for simplicity. As defined previously, the prime on the
+sum symbol means:  omit the term q = 0.  There is only one way of pairing the creation and annihilation operators
+that leads to the non-vanishing result:
+                                                               {
+                                                                 k + q, σ1 = p, σ2
+                                                                 p − q, σ2 = k, σ1    .                                                                 (E24)
+
+Eq. (E23) can then be rewritten as:
+                 1    ′∑ ∑                                                                     ′∑ ∑
+               2A             v(q)⟨Φ0| ˆa†k+q,σ1ˆa†k,σ1ˆak+q,σ1ˆak,σ1 |Φ0⟩ = −  12A                    v(q)⟨Φ0| ˆnk+q,σ1 ˆnk,σ1 |Φ0⟩ .         (E25)
+                     k q  σ1                                                                 k q   σ1
+
+Similar to Eq. (E14), the above equation can be rewritten as:
+
+                                                        ′∑ ∑
+                                               −  12A           v(q)θ (kF − |k + q|) θ (kF − |k|) .                                              (E26)
+                                                       k q  σ1
+
+Converting the sums to integrals under thermodynamic limit as in Eq. (E19), we obtain:
+                                                    A2      ∫              ∫
+                                 E(1) = −  12A    (2π)4 2      d2qv(q)        d2kθ (kF − |k + q|) θ (kF − |k|) ,                              (E27)
+
+where again A = L2, and the extra factor of 2 comes from the sum over spin index σ1.  Evaluating this integral [48],
+we obtain the exchange energy per electron:
+                                                 2 ∫  1                       (               )(
+                          ϵx(rs, µ, p) = −√πrs                      P 3s tanh   2√2Psx/µ          arccos x − x√1 − x2),                     (E28)
+                                                     0  dx  ∑s=+,−
+
+where P± = √1 ± p and p is the polarization ratio, as was defined in Eq. (5) in the main text.
+   For n = 2, the second-order correction
+
+                                                  (      1          )                           ⟨Φ0| ˆH1|n⟩⟨n| ˆH1|Φ0⟩
+                              E(2) = ⟨Φ0| ˆH1                    ˆH1   |Φ0⟩connected = ∑                E0 − En         .                           (E29)
+                                                    E0 −  ˆH0                              n̸=0
+
+   Substituting the interacting part of the Hamiltonian  ˆH1 into the numerator of Eq. (E29), we obtain
+     1       ′∑  ∑        ′∑   ∑
+  (2A)2                             v(q)v(q′)⟨Φ0| ˆa†k+q,σ1ˆa†p−q,σ2ˆap′,σ′2ˆak′,σ′1 |n⟩⟨n| ˆa†k′+q′,σ′1ˆa†p′−q′,σ′2ˆap′,σ′2ˆak′,σ′1 |Φ0⟩ .   (E30)
+           k p q σ1σ2 k′ p′ q′ σ′1σ′2
+
+The     final     factor    ⟨n| ˆa†k′+q′,σ′1ˆa†p′−q′,σ′2ˆap′,σ′2ˆak′,σ′1 |Φ0⟩     in     Eq.     (E30)     equals     1     when    |n⟩        =
+ˆa†k′+q′,σ′1ˆa†p′−q′,σ′2ˆap′,σ′2ˆak′,σ′1 |Φ0⟩  but  otherwise  vanishes.    This  is  due  to  the  orthogonality  of  the  plane  wave
+orbitals in the non-interacting state.  Therefore, Eq. (E30) reduces to
+          1       ′∑  ∑        ′∑   ∑
+       (2A)2                             v(q)v(q′)⟨Φ0| ˆa†k+q,σ1ˆa†p−q,σ2ˆap′,σ′2ˆak′,σ′1ˆa†k′+q′,σ′1ˆa†p′−q′,σ′2ˆap′,σ′2ˆak′,σ′1 |Φ0⟩ .        (E31)
+                k p qσ1σ2  k′ p′ q′σ′1σ′2
+
+Now we can apply Wick’s theorem and sum all contractions.  This n = 2 term corresponds to the scattering of two
+electrons.  The two electrons are excited to unoccupied states and then fall back to either their original states or their
+                                                                                                                                                   21
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                         FIG. A4.  The exchange (a) and direct (b) term represented by Goldstone diagrams.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                           FIG. A5.  A diagram in the third order perturbation.
+
+
+each other’s original states [36, 48]. The denominator in Eq. (E29) is the energy difference between the non-interacting
+ground state and the state with two-electron excitation from the ground state:
+
+                                                     (p + q)2
+                                                          2       + (−k − q)22       − p22  − k22 .                                                       (E32)
+
+  Similar to what we did in calculating the first-order correction, we obtain the second-order correction
+                      ∫                  ∫                ∫                                     [                                       ]
+    ϵ(2)c   (µ) =  k2F8π3d2qv(|q|kF )                                      q2 + q · (p + k)       v(|q + p + k|kF ) − av (|q|kF )         .     (E33)
+                                           |p+q|>1 d2p      |k+q|>1 d2kθ(1 − p)θ(1 − k)
+
+Note that µ = rs/d and kF  ∝ r−1s   .  Here p, k, q are all in the unit of Fermi vector kF .  θ(x) is the heavyside step
+function defined in Eq. (E15).
+  The first term in Eq. (E33) is the exchange term and the second term is the direct term.  These two terms can be
+represented by the Goldstone diagrams shown in Fig. A4(a) and Fig. A4(b), respectively. We point out that Eq. (E33)
+is a function of µ and doesn’t explicitly depend on rs  (v(|q|kF ) ∝ k−1F  ).  In addition, it is guaranteed to be finite
+because even in the absence of screening the correlation energy of the second-order perturbation does not diverge [38].
+  For  n  =  3,  the  third-order  perturbation  can  be  conveniently  represented  with  Goldstone  diagrams.   Since  all
+diagrams in the same order should give the same asymptotic limit, we study a single diagram in the third order, as
+shown in Fig. A5.  From this diagram, we can see the third-order correction is proportional to
+          1      A4       ∫        ∫        ∫       ∫
+       (2A)3   (2π)8 k4F      d2k     d2p      d2q      d2q′v(|q|kF )v(|q′|kF )v(|q + q′|kF )
+       θ(1 − p) [1 − θ(1 − p − q)] θ(1 − k) [1 − θ(1 − k − q)] [1 − θ(1 − p − q − q′)] [1 − θ(1 − k − q − q′)]                                 (E34)
+
+                                               q · (q + p + k)  q′ · (2q + p + k + q′)                                               ,
+
+where again all the momentum are in the unit of kF .
+                                                                                                                                                    22
+
+                                                        3.    Strongly screened limit
+
+                                                               a.    Power counting
+
+  From the previous analysis, we find that the nth term is proportional to:
+                                                       ∫      ∫       [∫      ]n−1 f(p, k, q1,··· , qn−1)
+                                  An+1  1An k2(n+1)F       dp     dk       dq                 k2(n−1)            vn,                                (E35)
+                                                                                                F
+
+where f(p, k, q1,··· , qn−1) is the constraint that the momentum involved in the process of electron interactions must
+satisfy, for example the θ functions in Eq. (E27).  A is again the area of the cell that contains the electrons.  Note
+that A = Nπr2s, where N  denotes the total number of electrons.  The momenta p, k, and qi here are all in units of
+the Fermi wave vector kF .
+  The interaction
+
+                                                   v ∝ tanh({p, k, q1, q2, ..., qn−1}µ−1){p, k, q1, q2, ..., qn−1}kF       ,                                                    (E36)
+
+
+where {p, k, q1, q2, ..., qn−1} represents different linear combination of all the momentum involved.  The thermody-
+namic limit is taken by letting both N → ∞ and A → ∞, while keeping N/A fixed.  Noting that kF ∝ r−1s   , we find
+that the nth term is proportional to
+                                       ∫      ∫      [∫       ]n−1 (tanh({p, k, q1, q2, ..., qn−1}µ−1)           )n
+                                rn−2s     dp     dk       dq                 {p, k, q1, q2, ..., qn−1}                .                              (E37)
+
+
+  In  the  strongly  screened  limit  of  the  Fermi  gas,  the  electron-electron  interaction  becomes  short-ranged  due  to
+effective screening of the long-range Coulomb potential.  The physics of the dilute, short-range interacting Fermi gas
+has been studied extensively using perturbation theory, expanding in powers of the electron density [50].  In dual-gate
+devices, the screened Coulomb interaction strength, scaling as 1/µ, suppresses the logarithmic divergence caused by
+the particle-particle fluctuations,  enabling a perturbative treatment of the interaction effects.  We expect that the
+n-th order term in the perturbation series exhibits the scaling behavior:
+                               ∫      ∫       [∫      ]n−1 (tanh({p, k, q1, q2, ..., qn−1}µ−1))n
+                                  dp      dk       dq                 {p, k, q1, q2, ..., qn−1}               ∝ µ−n,                            (E38)
+
+To conclude, the nth order contribution scales as
+
+                                                                      rn−2s    µ−n                                                                          (E39)
+
+This power counting analysis is accurate up to logarithmic corrections.  In the following two subsections, we further
+analyze the structure of these logarithmic corrections.
+
+
+
+                                                            b.    Spin-unpolarized case
+
+  The leading order of the asymptotic behavior in the strongly screened limit comes from the second-order correction
+shown in Eq. (E33).  As µ → ∞, following Zecca et.  al [40], we work in the polar coordinates and split the radial
+integration over q (q = |q|) into two parts
+                                                          ∫  ∞         ∫  q1       ∫  ∞
+                                                                                         dq,                                                            (E40)
+                                                           0    dq =    0    dq +    q1
+
+where 1 ≪ q1 ≪ µ.
+  In the first part, since q ∈ [0, q1], we have qkF d → 0 as µ = rs/d → ∞.  Similarly, because p and k lie below the
+Fermi surface, we also have |q + p + k|kF d → 0.  Expanding the tanh functions in Eq. (E33) into Taylor series.  we
+                                                                                                                                                      23
+
+obtain                ∫               ∫                ∫
+
+   1ϵ(2)c   (µ) = k2F            d2q
+                 8π3    0<q<q1          |p+q|>1 d2p      |k+q|>1 d2kθ(1 − p)θ(1 − k)q2 + q · (p + k)
+                [|q + p + k|kF d −  1                                                               qkF d −  1
+                                          3(|q + p + k|kF d)3 + O ((|q + p + k|kF d)5)                        3(qkF d)3 + O (qkF d)5             (E41)
+                  (qkF d −  1                     |q + p + k|kF)2 ]                                                  qkF                 −
+
+                a               3(qkF d)3 + O (qkF d)5            .
+                                      qkF
+
+Taking the leading order terms, we obtain the asymptotic limit of the first part:
+                                            ∫               ∫                ∫                                             ( 1   )
+                    1ϵ(2)c   (µ) =   1 − a             d2q                                                                          ,               (E42)
+                                  2aπ3µ2      0<q<q1          |p+q|>1 d2p      |k+q|>1 d2kθ(1 − p)θ(1 − k)q2 + q · (p + k)  = Oµ2
+
+where we have used the definition µ ≡ rs/d and Eq. (E21).  Here
+                                                               {
+                                                         a =     1,  spin polarized
+                                                                 2,  spin unpolarized.                                                               (E43)
+
+   In the second part, q ∈ [q1,∞).  Now the arguments in tanh are no longer small.  In this case, since |k| < 1 and
+|p| < 1, we have
+                                                                  |q + p + k| ≈ q.                                                                     (E44)
+Substitute  it  into  Eq.  (E33),  and  note  that  when  q ≥  q1 ≫  1,  the  constraints |p + q|  >  1  and |k + q|  >  1  are
+automatically satisfied.  In this case, the integrals over p and k can be performed independently, and each of them
+equals 1.  This yields:
+                                                                    ∫  ∞
+                                              2ϵ(2)c   (µ) = 1 − a        dq tanh2(qkF d)
+                                                               4      q1            q3        .
+                                                                    ∫  1/kF d                     ( 1   )
+                                                         = 1 − a4              dq (kF d)2q      + O µ2
+                                                                      q1                       ( 1    )                                          (E45)
+
+                                                         = −1 − a4   ln(kF d)(kF d)2 + O          µ2
+                                                                    lnµ        ( 1   )
+                                                         = 1 − a2    µ2  + O      µ2    ,
+
+where we have used the definition µ ≡ rs/d and Eq. (E21).
+   Combining with Eq. (E42), and noting that a = 2 in the spin-unpolarized case, the leading order is then:
+                                                                                                    ( 1   )
+                                          ϵ(2)c   (µ) = 1ϵ(2)c   (µ) + 2ϵ(2)c   (µ) = −0.5lnµµ2  + O   µ2    .                                         (E46)
+
+
+
+                                                              c.    Spin-polarized case
+
+   In the spin-polarized case, which corresponds to a = 1, both Eq. (E42) and Eq. (E45) vanish.  The leading order in
+the asymptotic limit comes from the third-order perturbation.
+   To derive the asymptotic limit from the third-order perturbation shown in Eq. (E34), we decompose the double
+integral over an infinite domain into four separate double integrals with finite and infinite limits,
+                    ∫  ∞     ∫  ∞          ∫  q1     ∫  q1        ∫  q1     ∫  ∞         ∫  q1                  ∫  ∞      ∫  ∞
+                                                                                  dq′ +                   dq +        dq        dq′,               (E47)
+                     0    dq   0    dq′ =    0    dq  0    dq′ +    0    dq  q1            0    dq′ ∫  ∞q1        q1       q1
+For the first term, expanding the potentials v(|q|kF ), v(|q′|kF ), and v(|q + q′|kF ) in Eq. (E34) in Taylor series and
+retaining leading order terms yields:
+                        1   ∫       ∫        ∫        ∫                                                                 ( rs  )
+                       kF      d2k      d2p      d2q      d2q′               (kF d)3f(k, p, q, q′)q · (q + p + k)  q′ · (2q + p + k + q′) = Oµ3,                   (E48)
+                                                                                                                                                    24
+
+where we again have used the definition µ ≡ rs/d and Eq. (E21) and f(k, p, q, q′) represents the product of all θ
+functions in the numerator in Eq. (E34) for simplicity.
+  The second and third terms in Eq. (E47) are the same, so we evaluate the second term only.  The second term is
+small compared to the first term because in the denominator q′ ∈ [q1,∞).  Since 1 ≪ q1 < q′, θ(1 − p − q − q′) =
+θ(1 − k − q − q′) = 0 and 2q + p + k + q′ ≈ q′.  Substituting them back and expanding v(|q|kF ) into Taylor series,
+Eq. (E34) can be simplified to be
+       ∫  ∞                        ∫       ∫        ∫  q1     ∫  2π
+  2πd        dq′ tanh2(q′dkF )q′4     d2k      d2p                                               q · (q + p + k)                                 (E49)
+         q1                                           0    dq  0    dθq θ(1 − p) [1 − θ(1 − p − q)] θ(1 − k) [1 − θ(1 − k − q)]
+Splitting the integral over q′ similar to what we did in Eq. (E45), we obtain
+
+                                                              (kF d)2 + O((kF d)3),                                                                 (E50)
+Substituting Eq. (E50) back to Eq. (E49) and using Eq. (E21) and the definition µ ≡ rs/d, we find the asymptotic()
+behavior to be:  O        rs  .
+                         µ3
+  The fourth term in Eq. (E47) is small compared to the second and third terms because in the denominator both
+q′ ∈ [q1,∞) and q ∈ [q1,∞).  The integrand is less singular than the small q and q′ limit.  We expect the asymptotic()
+behavior to be O        rs   .  We validated it numerically by fitting the results from the integral.  Therefore,
+                        µ3
+                                                                               ( rs  )
+                                                               ϵ(3)c   (µ) = O   µ3                                                             (E51)
+
+
+
+                                                          4.    Infinite density limit
+
+  In  the  infinite  density  limit,  where  rs  →  0  while  keeping  the  screening  strength  µ  finite,  the  scaling  behavior
+differs from that of the strongly screened limit discussed in the previous subsections.  According to Eq. (E37), terms
+corresponding to n > 2 vanish at rs  = 0.  Consequently,  the n = 2 term becomes the exact correlation energy at
+rs = 0.  This key observation is utilized in the main text to analyze the system’s behavior in the infinite density limit.
+  Furthermore, when taking the infinite density limit (rs → 0) first and then considering the strongly screened limit,
+power counting suggests that the correlation energy scales as 1/µ2.  However, a more thorough analysis, similar to
+that in the previous subsections, reveals distinct behaviors for the spin-polarized and spin-unpolarized cases.
+  In the spin-unpolarized case,  the naive power counting holds,  and the correlation energy indeed scales as 1/µ2.
+Conversely,  for  the  spin-polarized  case,  the  prefactor  of  the  1/µ2  term  vanishes  exactly.   The  next-leading-order
+correction arises from from keeping the higher-order term in one of the v(q) in the second-order perturbation result,
+i.e., Eq. (E41).  This correction is of the order 1/µ4.
+  The resulting scaling of the second-order correlation energy ϵ(2)c   (µ) can be summarized as follows:
+
+                                                         (    )       (    )
+                                                        O     1   + O      rs   ,  spin polarized
+                                         ϵ(2)c   (µ) =       µ4           µ5(   )
+                                                     −0.5 ln(µ)             1    ,  spin unpolarized.                                            (E52)
+                                                                µ2   + O     µ2
+
+
+                                                    Appendix F: Hartree Fock energy
+
+  The Hartree-Fock (HF) energy is composed of electrostatic (Hartree) energy, exchange (Fock) energy, and kinetic
+energy.   The  Hartree  energy  cancels  out  due  to  the  presence  of  the  background.   The  exchange  energy,  owing  to
+translational  invariance,  is  equivalent  to  the  first-order  perturbation  energy  with  respect  to  the  electron-electron
+interaction [36, 48].  Thus, the HF energy can be expressed as:
+                                               ϵHF =   1     (1 + p)2 + (1 − p)2
+                                                        2r2s            2               + ϵx(rs, µ, p),                                                 (F1)
+where the first term is the kinetic energy, and the second term is the exchange energy shown in Eq. (E28).  It can be
+rewritten as :
+
+                                                    ϵx(rs, µ, p = 0) = ϵCoulx    (rs, p)F(µ, p),                                                       (F2)
+                                                                                                                                                  25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. A6.  The total S(k) obtained under various gate screening in the spin-unpolarized case.  The first column is with rs = 2,
+the second column rs = 5, the third column rs = 10, and the right column rs = 20.
+
+
+where
+                                              ∫  1                      (            )(
+                              F(µ, p) = 3                     P 3s tanh   2√2Psx         arccos x − x√1 − x2)         .                              (F3)
+                                           4   0  dx  ∑s=+,−                   µ
+
+  To conveniently implement the exchange energy to a computer routine, we use a Pad´e form to fit it. Let Q± = P±/µ
+and the two terms in Eq. (E28) can be rewritten as:
+                                                                            (            )(
+                          ±ϵx(rs, µ, p) = Cx                                  2√2Q±x         arccos x − x√1 − x2).                         (F4)
+                                               rs  (µQ±)3 ∫  10  dx tanh
+
+Now we fit this one-dimensional function
+                                                  ∫  1           (          )(
+                                       f(Q) =                      2√2Qx        arccos x − x√1 − x2).                                         (F5)
+                                                   0  dx tanh
+Note that the above integral can be solved analytically when Q → 0 or Q → ∞.  This gives two known asymptotic
+limits:  f(Q → 0) =  πQ4√2  and f(Q → ∞) = 2/3.  We find the following expression gives a reasonable fit:
+
+
+                                                             π
+                                                 f(Q) =     4√2Q + 1.328Q2 +  23 × 2.79Q3
+                                                            1 + 2.447Q + 3.61Q2 + 2.79Q3 ,                                                    (F6)
+
+with the known asymptotic constraints satisfied.  Therefore, the exchange energy can now be approximated by
+
+                                            ϵx(rs, µ, p) = −√2        1 [P 3+f(Q+) + P 3−f(Q−)] .                                               (F7)
+                                                                π    rs
+
+
+                                                  Appendix G: Static structure factor
+
+  Line cuts for a range of rs  in the spin-unpolarized case are shown in Fig. A6.  The results for the spin-polarized
+case are shown in A7.
+                                                                                                                 26
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. A7.  The same as Fig. A6 but for the spin-polarized case.

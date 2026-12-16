@@ -1,0 +1,382 @@
+                                  Renyi Entropy of the Interacting Fermi Liquid
+
+                                               Jeremy  McMinis  and  Norm  M.  Tubman
+                                       Department  of  Physics,  University  of  Illinois,  Urbana  IL
+                                                          (Dated:  October 28, 2018)
+                  We perform quantum Monte Carlo calculations to determine how the Renyi entropies, Sn, of the
+                interacting Fermi liquid depend on Renyi order, n, and scale as a function of system size, L.  Using
+                the swap operator and an accurate Slater-Jastrow wave function, we compute Renyi entropies for
+                spinless fermions interacting via the Coulomb and modiﬁed P¨oschl-Teller potentials across a range of
+                correlation strengths.  Our results show that interactions increase the Renyi entropies and increase
+                the prefactor of their scaling laws.  The relationships between Renyi entropies of diﬀerent order n
+                are also modiﬁed.  Additionally, we investigate the eﬀect of the swap operator on the Fermi liquid
+                wave function to determine the source of the L logL scaling form.
+
+
+  Entanglement  is  a  central  concept  in  quantum  infor-                for the Coulomb potential, Helium-3, and several related
+mation theory, and has become increasingly important in                     Fermi liquid systems [37, 38, 41–43].
+studies of quantum many body models of condensed mat-                          Hamiltonians  and  Trial  Wave  Functions-  We  choose
+ter [1–7].  The Renyi entropies computed from a spatially                   two inter-particle potentials, the Coulomb and the mod-
+reduced  density  matrix  provide  a  measure  of  entangle-                iﬁed  P¨oschl-Teller  potential  (MPT),  to  test  if  our  re-
+ment, through non-local correlations in the ground state                    sults are sensitive to the range of the interaction poten-
+wave  function  [2,  3,  8].   The  scaling  laws  for  these  en-          tial.  Spin polarized electrons interact via the long range
+tropies provide a “ﬁngerprint” for quantum phases [6, 9–                    Coulomb  potential  [44].   The  MPT  potential  is  a  well
+12].  For 1D systems these scaling laws can often be com-                   tested short range potential for the Fermi gas [45–47].  If
+puted analytically using results from conformal ﬁeld the-                   the range of the potential is important to the Renyi en-
+ory [12, 13].  In higher dimensions the Renyi entropies are                 tropies then we could expect some qualitative diﬀerence
+more diﬃcult to compute and are often calculated using                      between the scaling laws computed for these potentials.
+numerical techniques [14–25].  No general results for in-                      The Hamiltonian for the spinless non-interacting elec-
+teracting systems in higher dimension are available, mod-                   tron  gas  in  Hartree  units  is HFG  = −∑                 ∇2i
+                                                                                                                                      i  2  .    The
+els must be addressed individually and results can diﬀer                    exact  fermionic  ground  state  for  this  Hamiltonian  is
+greatly from their non-interacting counterparts [18, 19].                   ΨFG(R)  =⟨R|(∏k<kf c†k|0⟩).   For  the  interacting  elec-
+  One  of  the  most  fundamental  models  in  condensed                    tron gas HHEG  =−∑               ∇2i
+matter is the Fermi liquid [26]. The Renyi entropies of the                 rij  = |ri−rj|  is  the  distance  between  electron i  andi2   +∑i<jr−1ij   +C(rs), where
+non-interacting Fermi liquid in two dimensions have been                    j, and the constant, C(rs), is due to a uniform positive
+conjectured to scale as L logL [21, 27–30].  This scaling                   background  charge.   For  the  MPT  potential HMPT  =
+law is equivalent to the Widom conjecture and has been                              ∇2
+veriﬁed numerically for lattice and continuum Hamiltoni-                    −∑i      2   +V0∑i    i<j cosh−2(rij).  The parameter V0  can
+ans [29–33].  High dimensional bosonization and confor-                     be tuned to increase the correlation of the system and the
+mal ﬁeld theory studies have predicted that the scaling                     eﬀective range is set to the Wigner-Seitz radius, rs = 1
+law of the Renyi entropies for the interacting and non-                     [45].
+interacting Fermi liquid are identical [34–36].  These re-                     We    use    a    Slater-Jastrow    trial    wave    function,
+sults imply that the relationship between Sn of diﬀerent                    J (R)ΨFG(R),  for these interacting  Hamiltonians.  The(∑       )
+order, Sn =  12(1 +  1n)S1, should also hold when interac-                  Jastrow  is  of  the  formJ (R)  =  exp             i<jU(rij)      and
+tions are included [13, 34].                                                adds  additional  correlation  between  particle  pairs.    It
+  In this work, we use variational quantum Monte Carlo                      is a reasonably accurate form that can be quickly com-
+(VMC)  to  test  these  predictions.   Speciﬁcally,  we  com-               puted  [37,  48,  49].   For  the  electron  gas  wave  function,
+pute  the  Renyi  entropy  scaling  forms  for  two  diﬀer-                 ΨHEG(R),  we eliminate the divergence in the electron-
+ent  inter-particle  potentials  and  compare  them  to  the                electron  energy  as rij →  0  by  including  a  cusp  in  the
+non-interacting  results.     VMC  provides  an  accurate                   Jastrow [50, 51].  For the MPT wave function, ΨMPT (R),
+framework  for  the  calculation  of  interacting  and  non-                there is no singularity in the potential and therefore no
+interacting quantum states in a many body framework,                        cusp in the Jastrow.
+and is expected to produce reliable results for well opti-                     Renyi Entropy and the Swap Operator- The Renyi en-
+mized trial wave functions [37].  High quality trial wave                   tropies are deﬁned as
+function  forms  and  robust  optimization  schemes  have
+been developed to accurately compute observables [37–                                         Sn(ρA) =     11−n log (Tr(ρnA))               (1)
+40].   These  have  been  used  to  calculate  benchmark  en-
+ergies for the electron gas and Fermi liquid parameters                     with the spatially reduced density matrix,ρA, of a system
+                                                                                                                                                  2
+
+partitioned into two regions, A and B.  Using VMC we
+are  able  to  compute  unbiased  estimates  of Sn  for  trial
+wave functions using the swap operator [52],
+
+     exp((1−n)Sn(ρA)) = Tr (ρnA)⟨                              ⟩
+          =    Ψ⊗ Ψ···⊗ Ψ| ˆSWAPn|Ψ⊗ Ψ···⊗ Ψ                     .  (2)
+
+The swap operator computes Tr(ρnA) by cyclically swap-
+ping  coordinates  between n  statistically  independent
+copies  of  the  system,  each  sampling  Ψ2.   For  instance,
+we can compute S2 using,
+                 ⟨                             ⟩
+     Tr(ρ2A) =     Ψ⊗ Ψ| ˆSWAP2|Ψ⊗ Ψ                                        FIG. 1. S2/L as a function of logL, L =√π⟨N⟩, for (Left)
+                 ∫|Ψ(R1)|2|Ψ(R2)|2 Ψ(R1               Ψ(R2                  the non-interacting electron gas and (Right) the interacting
+                                               A,R2B)     A,R1B)
+              =              ∫|Ψ(R1)|2|Ψ(R2)|2                 (3)Ψ(R1)Ψ(R2)gas at rs = 5.  The bold black line is S2. SN, Sσ, and SV  are
+                                                                            the factorization of S2 as in eqn.  4.  The logL boundary law
+                                                                            violation comes from the sign of the swap, it is the only term
+where RiA  represents the electronic spin and spatial co-                   that continues to increase asL gets large.  For the interacting
+ordinates  in  region A  for  copy i, Ri  =  (RiA,RiB)  and                 system atrs = 5, the Jastrow increases the contribution from
+Ψ(R) =⟨R|Ψ⟩.                                                                SV .
+  Computing Renyi Entropies- In practice, the expecta-
+tion value of Tr(ρnA) decays rapidly as regionA increases
+in  size  [21].   To  compute  Renyi  entropies  for  large  re-
+gions we factorize the swap operator into two parts: sign,
+Sσ, and magnitude, SM  [21].  These two pieces are com-
+puted separately then summed to obtain the full value.
+This factorization is not an approximation and does not
+change  the  values  we  compute  for Sn.   The  magnitude
+component can be further factorized intoSM =SV +SN,
+withSN due to swapped copies having diﬀerent numbers
+of particles in region B, and SV  from the absolute value
+of the swap when they do have the same number.  The
+estimators for the full factorization,
+        1        (⟨ ˆ           ⟩)
+     1−n log          SWAPn         =⟨SN⟩ +⟨SV⟩ +⟨Sσ⟩,  (4)
+
+can be found in the supplementary material.
+  Source  of  the  Area  Law  Violation-  In Fig.  1 we plot
+the contributions to S2  from the factorization in eqn.  4
+for the non-interacting Fermi liquid and the interacting                    FIG.  2.   (Top)  We  scan  a  single  particle  from r1  through
+electron gas at rs = 5.  The contribution to S2 from the                    the  circular  region A  and  plot  SWAP2(r1),  deﬁned  in  the
+sign of the swap operator grows asL increases, while the                    Letter body, for ΨFG.  The white dot is the scanned particle
+other contributions plateau or decrease.  This indicates                    at  it’s  original  position, r1,  in  the  lower  left  of  Region A.
+that as L gets large the sign of the swap operator is the                   The  swap  operator  exchanges  the  red  (blue)  particles  from
+only component that can be responsible for the leading                      copy Ri (Rj) outside of region A.  The red (blue) regions are
+                                                                            positive (negative), with saturation representing magnitude.
+scaling  behavior.   We  note  that  previous  studies  found               (Bottom) The average amplitude of SWAP2(r), wherer is the
+the same qualitative behavior [21].                                         distance from the center of regionA.  SWAP2(r) is larger than
+  We investigate the spatial structure of the amplitude                     it’s average value in the interior and decays rapidly near the
+of  the  swap  operator  in  Fig.   2.   The  upper  plot  shows            boundary.  The sign behaves similarly.
+SWAP2(r1) = Ψ(R1)Ψ(R1A,R2B)Ψ(R2)Ψ(R2A,R1B), withˆ
+r1 a coordinate in R1: R1 ={r1,r2,...,rNe}.  This plot
+is  produced  by  swapping  all  particles  in  region B  then              center of region A.  This average amplitude, just as the
+scanning a single particle initially located at r1, through                 average sign, is approximately constant in the center and
+regionA and plotting the amplitude of the swap operator.                    decays as particles are moved out to the edge.  This sug-
+The lower plot shows the normalized average amplitude                       gests that the change in sign of the swap operator due
+of the swap operator as a function of distance from the                     to particles near the boundary drives the log violation of
+                                                                                                                                                 3
+
+the area law.                                                                             rs     m           l         Z       Corr
+  Heuristically, we can justify the Jastrow modifying the                                  1  0.005(1)   0.001(1)  0.922(1)   0.991
+L logL andL scaling terms.  The Jastrow can change the                                     5  0.035(1)   0.001(3)  0.614(1)   0.990
+leading  scaling  law  of  the  Renyi  entropies  by  changing                            10  0.053(2)   0.027(3)  0.419(1)   0.988
+the particle distribution.  It can also create additional L                               20  0.073(2)   0.065(4)  0.272(1)   0.985
+
+dependence by destroying the short range correlations in                    TABLE I. rs  is the Wigner-Seitz radius of the electron gas.
+the Jastrow for the particles in region A near region B.                    rs = 0 is the non-interacting system.  ∆S2/L =l+m logL. Z
+We expect the diﬀerence in the Renyi entropies between                      is the quasi particle renormalization factor.  Corr= (EVMC−
+the  interacting  and  non-interacting  systems  to  be  well               EHF )/(EDMC−EHF ) is the ratio of correlation energy the
+ﬁt by these corrections,  ∆S2/L = (SHEG                                     wave function recovers and provides a metric for wave function
+                                               2  −SFG2   )/L =             quality.
+l +m logL.
+  Computational Details- All QMC calculations are per-                                    V0      m          l         Z       Corr
+formed in QMCPACK[53].  We parameterize the Jastrow                                       10  0.032(1)   0.007(2)  0.708(3)   0.984
+by a ﬂexible B-Spline function with ﬁxed cusp conditions                                  20  0.062(1)   0.028(1)  0.487(4)   0.981
+depending  on  the  potential  and  optimize  them  using  a
+variant of the linear method [40, 54].  A more accurate                     TABLE II. V0  is the strength of the potential for the modi-
+Slater-Jastrow-Backﬂow  wave  function  was  also  tested                   ﬁed P¨oschl-Teller (MPT) potential.  All other labels are as in
+[55].  Using this wave function Renyi entropy results for                   Table I.
+S2 atrs = 5 were the same as the Slater-Jastrow values.
+The only changes were in the orbital contributions to the
+Renyi entropy.  Backﬂow increased the determinant and                       larger in magnitude that the kinetic energy.  At rs  = 1
+decreased the Jastrow contributions to the swap magni-                      the  Coulomb  energy  is  approximately  equal  to  the  ki-
+tude.                                                                       netic  energy  and  interactions  do  not  signiﬁcantly  alter
+  For the electron gas, the swap operator forS2 was used                    S2.  As Coulomb interactions become stronger, the Renyi
+without factorization for circular regions A up to⟨N⟩ =                     entropy S2  increases.  For rs  = 20 the Coulomb energy
+16 for a simulation cell of 137 electrons and with the sign                 is an order of magnitude larger than the kinetic energy,
+factorization technique for⟨N⟩ = 16, 25, and 36 in 261                      and the Renyi entropy is increased relative to the non-
+electron systems.  We computed S2 for regions of⟨N⟩ =                       interacting Fermi gas.  The higher order Renyi entropies,
+1  though  16  for  the  137  particle  simulation  cell  using             reported in the supplementary material and shown in Fig.
+the unfactorized estimator for the MPT potential.  When                     4, show the same qualitative trend.
+factorization is unnecessary we are able to increase our                       We ﬁnd ∆S2/L is well ﬁt to the two parameter form
+computational eﬃciency by computing the swap operator                       l +m logL.  The ﬁtting parameters for the Coulomb po-
+for several regions sizes at the same time.  Approximately                  tential at allrs are presented in Table I and for the MPT
+106 CPU hours were spent on the smaller systems and the                     at allV0 in Table II. The Coulomb ﬁt is plotted in the in-
+same on the larger.  For the higher order Renyi entropies                   set of Fig.  3.  As the strength of the inter-particle poten-
+we were restricted to⟨N⟩ = 16 or fewer electrons for the                    tial is increased so too is the prefactor of the leading scal-
+261 electron system.                                                        ing term, m.  We compute the quasi particle renormal-
+  We rescale all lengths, L→ L/(√πrs) = √π⟨N⟩,  so                          ization factor, Z, to determine how strong inter-particle
+that Sn(L)  for  the  non-interacting  Fermi  liquid  has  no               correlations are and compare scaling laws between diﬀer-
+rs  dependence.  Under this rescaling,  all interacting Sn                  ent model potentials [49].  The scaling laws for the MPT
+will collapse to the non-interacting Sn if interactions are                 potentials show qualitative agreement with the interact-
+irrelevant.   We  use  a  logL  x-axis  to  highlight  the  log             ing electron gas with the sameZ.  AsZ increases so does
+linear nature of Sn/L and ∆Sn/L.                                            the slope of ∆S2/L.  These slopes are almost linear with
+  Results- We ﬁnd that interactions increase the Renyi                      Z  and  are  plotted  in  Fig.   5.   We  note  that  ﬁnite  size
+entropies and increase the prefactor in their scaling law.                  corrections to Z may not preserve this relationship [49].
+More  strongly  correlated  Hamiltonians  produce  ground                      On the left of Fig. 4, ∆Sn/L is plotted for the Coulomb
+state  wave  functions  with  stronger  particle  correlations              potential for a region of size⟨N⟩ = 6.25.  The simple rela-
+and larger Renyi entropies.  We also ﬁnd that Coulomb                       tionship between non-interacting Sn does not hold when
+interactions change the simple relationship between the                     Coulomb interactions are included.  Interactions increase
+Renyi entropies of diﬀerent order n.                                        the Renyi entropies for all n.  As shown on the right of
+  The non-interacting data is well ﬁt by the leading scal-                  Fig.  4, upon rescaling, Sn               Sn
+                                                                                                          L →   2n1+n  L , the non interacting
+ing  form  predicted  by  the  Widom  conjecture, S(L)  =                   Renyi entropy is made constant.  The diﬀerence between
+m0(L/l0) log(L/l0) withm0 = 0.032(2) andl0 = 0.113(5)                       the interacting and non-interactingSn decreases asn gets
+[29, 30, 33].                                                               larger.  The growth of the error bars as L andn increase
+  As  shown  in  Fig.    3,  Coulomb  interactions  modify                  prevent a good ﬁt for their scaling laws and the relation-
+the Renyi entropies when the Coulomb energy becomes                         ship between Sn of diﬀerent order n.
+                                                                                                                                                       4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.  (Main Plot) S2/L for the spin polarized interacting                   FIG.  5.   Slope  diﬀerence, m  (∆S2/L  = l +m logL),  as  a
+electron gas atrs = 1, 5, 10, 20 and the non-interacting Fermi                 function of 1−Z, one minus the quasi particle renormalization
+liquid. L  is  scaled  so  that  without  interactions  all  lines  lie        factor,  for  the  Coulomb  and  modiﬁed  P¨oschl-Teller  (MPT)
+on top of ΨFG results.  The high density rs = 1 data falls on                  potential  at  all  correlation  strengths  considered.   Lines  are
+top of the non-interacting liquid while the lower density, more                guides to the eye from linear ﬁts constrained to go through
+strongly correlated, gasses have larger Renyi entropies.  The                  the origin.
+ΨFG reference is the exact non-interactingS2 computed using
+the  same  number  of  particles  as  the  interacting  system  for
+each L.  (Inset) ∆S2/L = (SHEG2  −SFG2   )/L plotted against                   decay as the subregion length increases for both the inter-
+logL.   The  Renyi  entropy  for  the  interacting  case  appears              acting and non-interacting cases [33].  Fits are performed
+to  scale  the  same  as  the  non-interacting  case  with  a  larger
+prefactor.  The lines are from a ﬁt to ∆S2/L = l +m logL                       on  ∆S2/L  to  minimize  the  eﬀect  of  oscillations  on  the
+shown in Table I.                                                              ﬁtted parameters.
+                                                                                  The degree to which the trial wave function represents
+                                                                               the Fermi liquid depends on it’s overlap with the exact
+                                                                               ground state wave function.  We estimate the quality of
+                                                                               our trial wave function by looking at the amount of cor-
+                                                                               relation  energy  the  VMC  recovers  relative  to  the  ﬁxed
+                                                                               node  diﬀusion  quantum  Monte  Carlo  result, Ecorr   =
+                                                                               EDMC−EHF  [37].  We recover more than 98% of this
+                                                                               correlation energy for all densities and potentials, shown
+                                                                               in  Table  I  and  II.  Also  because  the  Slater-Jastrow  and
+                                                                               Slater-Jastrow-Backﬂow Renyi entropies are similar, we
+                                                                               expect them to be accurate.
+                                                                                  Conclusions  and  Future  Work-  In  this  work  we  have
+                                                                               performed the ﬁrst ab initio calculation of the Renyi en-
+FIG. 4.  For the Coulomb potential:  (Left) ∆Sn/L, for n =                     tropy of the interacting Fermi liquid.  Our results show
+2, 3, 4 for region A size logL≈ 1.5,⟨N⟩ = 6.25. Sn increases                   that, for this system, interactions modify the scaling be-
+as correlations increase and decreases as n increases.  (Right)                havior  of  the  Renyi  entropies.   As  particle  correlations,
+
+ 2n  Sn                                                                        quantiﬁed by Z, are strengthened, the prefactor for the
+1+n  L  forn = 2, 3, 4.  Besides some small L oscillations, this               leading scaling behavior of the Renyi entropies increases.
+scaling makes the non-interacting Renyi entropies linear inn.
+Interactions modify this relationship and the rescaled Renyi                   These  results  hold  for  all  wave  function  forms,  correla-
+entropies decrease as n gets larger.                                           tion strengths, and inter particle potentials considered in
+                                                                               this work.  We also ﬁnd the relationship between Sn  of
+                                                                               diﬀerent  order n  changed.   The  source  of  the  disagree-
+   Error analysis- For these calculations there are two pri-                   ment with recent theoretical predictions is not clear and
+mary sources of error,  ﬁnite size eﬀects,  and trial wave                     deserves further investigation [34–36].  Work is currently
+function bias.  Finite size eﬀects come from two places,                       underway  improving  the  eﬃciency  of  computing  higher
+one is a function of the number of electrons in the system,                    order Renyi entropies and investigating related systems
+the other is from subleading corrections to the Renyi En-                      such  as  the  paramagnetic  electron  gas  and  the  Wigner
+tropy scaling law.  By integrating out regions that are a                      crystal.
+small  fraction  of  the  system  size,  we  minimize  interac-                   Acknowledgements-  We  would  like  to  thank  David
+tions of region A and it’s periodic neighbors.  For small                      Ceperley, Eduardo Fradkin, Sarang Gopalakrishnan, and
+subregions we see oscillations, small relative to S2, that                     Benjamin  Hsu  for  conversations.   This  work  was  sup-
+                                                                                                                                                               5
+
+ported by the National Science Foundation and EFRC-                                     Rev. Lett. 107, 020402 (2011).
+Center for Defect Physics sponsored by the U.S. DOE,                               [24]V. Murg,  F. Verstraete,  O. Legeza,   and R. M. Noack,
+Oﬃce of Basic Energy Sciences.  This work used the Ex-                                  Phys. Rev. B 82, 205105 (2010).
+treme  Science  and  Engineering  Discovery  Environment                           [25]J. Lou, S. Tanaka, H. Katsura,  and N. Kawashima, Phys.
+(XSEDE), which is supported by National Science Foun-                                   Rev. B 84, 245128 (2011).
+dation  grant  number  OCI-1053575.,  and  resources  pro-                         [26]D. Pines and P. Nozi`eres,       The Theory of Quantum Liq-
+vided  by  the  Innovative  and  Novel  Computational  Im-                              uids:  Normal Fermi liquids, Theory of quantum liquids
+                                                                                        (W. A. Benjamin, 1966).
+pact  on  Theory  and  Experiment  (INCITE)  at  the  Oak                          [27]M. Cramer, J. Eisert,  and M. B. Plenio, Phys. Rev. Lett.
+Ridge Leadership Computing Facility at the Oak Ridge                                    98, 220603 (2007).
+National Laboratory, which is supported by the Oﬃce of                             [28]S.  Farkas  and  Z.  Zimbor´as,  J.  Math.  Phys.      48,  102110
+Science of the U.S. Department of Energy under Contract                                 (2007).
+No.  DE-AC05-00OR22725.                                                            [29]D.  Gioev  and  I.  Klich,  Phys.  Rev.  Lett.       96,  100503
+                                                                                        (2006).
+                                                                                   [30]M. M. Wolf, Phys. Rev. Lett.      96, 010404 (2006).
+                                                                                   [31]T. Barthel, M.-C. Chung,  and U. Schollw¨ock, Phys. Rev.
+                                                                                        A 74, 022329 (2006).
+ [1]M. A. Nielsen and I. L. Chuang,     Quantum computation                        [32]W. Li, L. Ding, R. Yu, T. Roscilde,  and S. Haas, Phys.
+     and quantum information  (Cambridge University Press,                              Rev. B 74, 073103 (2006).
+     New York, NY, USA, 2000).                                                     [33]P.  Calabrese,  M.  Mintchev,   and  E.  Vicari,  Europhys.
+ [2]M.  M.  Wolf,  F.  Verstraete,  M.  B.  Hastings,   and  J.  I.                     Lett. 97, 20009 (2012).
+     Cirac, Phys. Rev. Lett. 100, 070502 (2008).                                   [34]B. Swingle, Phys. Rev. Lett.      105, 050502 (2010).
+ [3]H. Li and F. D. M. Haldane, Phys. Rev. Lett.    101, 010504                    [35]B. Swingle, Phys. Rev. B      86, 035116 (2012).
+     (2008).                                                                       [36]W. Ding, A. Seidel,  and K. Yang, Phys. Rev. X      2, 011012
+ [4]G. Vidal,  J. I. Latorre,  E. Rico,   and A. Kitaev, Phys.                          (2012).
+     Rev. Lett. 90, 227902 (2003).                                                 [37]W. M. C. Foulkes,  L. Mitas,  R. J. Needs,   and G. Ra-
+ [5]M.  Levin  and  X.-G.  Wen,  Phys.  Rev.  Lett.     96,  110405                     jagopal, Rev. Mod. Phys. 73, 33 (2001).
+     (2006).                                                                       [38]D. M. Ceperley and B. J. Alder, Phys. Rev. Lett.      45, 566
+ [6]T.  J.  Osborne  and  M.  A.  Nielsen,  Phys.  Rev.  A     66,                      (1980).
+     032110 (2002).                                                                [39]C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,    and  G.  B.
+ [7]H. Li and F. D. M. Haldane, Phys. Rev. Lett.    101, 010504                         Bachelet, Phys. Rev. Lett. 88, 256601 (2002).
+     (2008).                                                                       [40]C. J. Umrigar,  J. Toulouse,  C. Filippi,  S. Sorella,   and
+ [8]All the information in the entanglement spectrum is also                            R. G. Hennig, Phys. Rev. Lett. 98, 110201 (2007).
+     contained in the full set of Renyi entropies.                                 [41]B. Tanatar and D. M. Ceperley, Phys. Rev. B      39, 5005
+ [9]P.  Calabrese  and  J.  Cardy,  J.  Stat.  Mech.-Theory  E                          (1989).
+     2004, P06002 (2004).                                                          [42]Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev.
+[10]E. Fradkin and J. E. Moore, Phys. Rev. Lett.      97, 050404                        B 53, 7376 (1996).
+     (2006).                                                                       [43]D. Ceperley, G. V. Chester,  and M. H. Kalos, Phys. Rev.
+[11]A.  Kitaev  and  J.  Preskill,  Phys.  Rev.  Lett.      96,  110404                 B 16, 3081 (1977).
+     (2006).                                                                       [44]N. Ashcroft and N. Mermin,       Solid State Physics  (Saun-
+[12]J. Eisert, M. Cramer,  and M. B. Plenio, Rev. Mod. Phys.                            ders College, Philadelphia, 1976).
+     82, 277 (2010).                                                               [45]J. Carlson, S.-Y. Chang, V. R. Pandharipande,  and K. E.
+[13]P.  Calabrese  and  A.  Lefevre,  Phys.  Rev.  A      78,  032329                   Schmidt, Phys. Rev. Lett. 91, 050401 (2003).
+     (2008).                                                                       [46]A. J. Morris, P. Lopez Rios,  and R. J. Needs, Phys. Rev.
+[14]S. R. White, Phys. Rev. Lett.      69, 2863 (1992).                                 A 81, 033619 (2010).
+[15]U. Schollw¨ock, Rev. Mod. Phys.      77, 259 (2005).                           [47]X. Li, J. c. v. Kolorenˇc,  and L. Mitas, Phys. Rev. A      84,
+[16]F.  Verstraete,  M.  M.  Wolf,  D.  Perez-Garcia,   and  J.  I.                     023615 (2011).
+     Cirac, Phys. Rev. Lett. 96, 220601 (2006).                                    [48]Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev.
+[17]P. Corboz, J. Jordan,   and G. Vidal, Phys. Rev. B      82,                         B 50, 1684 (1994).
+     245119 (2010).                                                                [49]M. Holzmann, B. Bernu, V. Olevano, R. M. Martin,  and
+[18]A. B. Kallin, M. B. Hastings, R. G. Melko,  and R. R. P.                            D. M. Ceperley, Phys. Rev. B 79, 041308 (2009).
+     Singh, Phys. Rev. B 84, 165134 (2011).                                        [50]D. Ceperley, Phys. Rev. B      18, 3126 (1978).
+[19]N. M. Tubman and J. McMinis, ArXiv e-prints   (2012),                          [51]T. Kato, Commun. Pur. Appl. Math.      10, 151 (1957).
+     arXiv:1204.4731 [cond-mat.str-el].                                            [52]M.  B.  Hastings,  I.  Gonz´alez,  A.  B.  Kallin,   and  R.  G.
+[20]A.   Sterdyniak,   A.   Chandran,   N.   Regnault,   B.   A.                        Melko, Phys. Rev. Lett. 104, 157201 (2010).
+     Bernevig,   and P. Bonderson, Phys. Rev. B 85, 125308                         [53]J.  Kim,  K.  Esler,  J.  McMinis,  B.  Clark,  J.  Gergely,
+     (2012).                                                                            S.  Chiesa,  K.  Delaney,  J.  Vincent,    and  D.  Ceperley,
+[21]Y.  Zhang,  T.  Grover,   and  A.  Vishwanath,  Phys.  Rev.                         “QMCPACK simulation suite,” http://qmcpack.cmscc.
+     Lett. 107, 067202 (2011).                                                          org.
+[22]L. Tagliacozzo, G. Evenbly,  and G. Vidal, Phys. Rev. B                        [54]C.  de  Boor,        A  Practical  Guide  to  Splines  (Springer-
+     80, 235127 (2009).                                                                 Verlag, 1978).
+[23]M. P. Zaletel, J. H. Bardarson,   and J. E. Moore, Phys.                       [55]Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev.
+                                                                                        B 48, 12037 (1993).
+                                                                                                                                                    6
+
+                                                   SUPPLEMENTARY MATERIAL
+
+                                                               VMC Estimator
+
+  The VMC estimator can be factorized as,
+                                                        (⟨                       ⏐⏐⏐ Ψ2⊗ Ψ2⟩)
+                                          S2 =− log        Ψ2⊗ Ψ2⏐⏐⏐ ˆSWAP2                                                                       (5)
+                                                        (⟨ ˆ         ⟩)
+                                              =− log       SWAP2                                                                                  (6)
+                                                                        ⟨            ⟩      ⟨ ˆ         ⟩  
+                                                        ⟨δN1,N2⟩×         | ˆSWAP2|           SWAP2                                                    (7)
+                                              =− log                       ⟨δN1,N2⟩ ×       ⟨            ⟩
+                                                                                              | ˆSWAP2|
+                                              =⟨SN⟩ +⟨Sσ⟩ +⟨SV⟩.                                                                                      (8)
+                                      ⟨SN⟩ =− log (⟨δN1,N2⟩)                                                                                             (9)⟨⟩
+                                                           | ˆSWAP2|                                                                                        (10)
+                                       ⟨SV⟩ =− log           ⟨δN1,N2⟩
+
+                                                          ⟨ ˆ         ⟩  
+                                                        ⟨   SWAP2      ⟩                                                                                   (11)
+                                       ⟨Sσ⟩ =− log
+                                                            | ˆSWAP2|
+
+where SN  is the number ﬂuctuation contribution, Sσ is the sign contribution, and SV  is the magnitude contribution.
+The  Kronecker  delta, δN1,N2,  is  one  when  copy  1  and  2  have  the  same  number  of  particles  in  region B  and  zero
+otherwise.
+To more eﬃciently compute the sign we sample a diﬀerent probability distribution, the swap magnitude,
+                                       ∫|Ψ(R1)|2|Ψ(R2)|2( Ψ(R1                              ⏐⏐⏐ Ψ(R1                 ⏐⏐⏐)
+                                                                       A,R2B)  Ψ(R2A,R1B)         A,R2B) Ψ(R2A,R1B)
+                                                                     Ψ(R1)       Ψ(R2) /        Ψ(R1)   ⏐⏐⏐ Ψ(R2)
+                             ⟨Sσ⟩ =                   ∫|Ψ(R1)|2|Ψ(R2)|2⏐⏐⏐ Ψ(R1              Ψ(R2                                               (12)
+                                                                                     A,R2B)      A,R1B)
+                                                                                   Ψ(R1)       Ψ(R2)
+
+where RiA  represents  the  electronic  spin  and  spatial  coordinates  in  region A  for  copy i, Ri   =  (RiA,RiB)  and
+Ψ(R) =⟨R|Ψ⟩.  This computes the sign of the swap operator from the regions in R1, R2 that contribute most to S2.
+The  magnitude  and  particle  number  contributions  decay  more  slowly  than  the  sign  contribution  and  are  sampled
+over the original distribution, Ψ2⊗ Ψ2.
+
+
+
+
+                                                             Higher Order Renyi
+
+  Because the expectation value of the swap operator can be negative when the value is small and the error is large, we
+are unable to plot the full range of values forS3 andS4 in Figure 6.  It can be seen that for the region sizes we are able
+to compute, the qualitative trends forSn(L) shown forS2 in the Letter also hold forS3 andS4,SHEGn      (L)>SFGn   (L).
+                                                                                                                                                   7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6. S3/L and S4/L plotted against logL.  The smallest region contains⟨N⟩ = 4 particles and the largest⟨N⟩ = 6.25.

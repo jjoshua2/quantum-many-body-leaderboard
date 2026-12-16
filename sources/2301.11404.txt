@@ -1,0 +1,989 @@
+A Quantum Monte Carlo study of the structural, energetic, and magnetic
+properties of two-dimensional (2D) H and T phase VSe2
+Daniel Wines,1, a) Juha Tiihonen,2 Kayahan Saritas,3 Jaron Krogel,3 and Can Ataca4, b)
+1)Materials Science and Engineering Division, National Institute of Standards and Technology (NIST), Gaithersburg,
+MD 20899
+2)Department of Physics, Nanoscience Center, University of Jyväskylä, P.O. Box 35, Finland
+3)Material Science and Technology Division, Oak Ridge National Laboratory, Oak Ridge,
+Tennessee 37831
+4)Department of Physics, University of Maryland Baltimore County, Baltimore MD 21250
+(Dated: 30 January 2023)
+Previous works have controversially claimed near-room temperature ferromagnetism in two-dimensional (2D) VSe2,
+with conﬂicting results throughout the literature. These discrepancies in magnetic properties between both phases (T
+and H phase) of 2D VSe2 are most likely due to the structural parameters being coupled to the magnetic properties.
+Speciﬁcally, both phases have a close lattice match and similar total energies, which makes it difﬁcult to determine
+which phase is being observed experimentally. In this study, we used a combination of density functional theory
+(DFT), highly accurate diffusion Monte Carlo (DMC) and a surrogate Hessian line-search optimization technique to
+resolve the previously reported discrepancy in structural parameters and relative phase stability. With DMC accuracy,
+we determined the freestanding geometry of both phases and constructed a phase diagram. Our ﬁndings demonstrate
+the successes of the DMC method coupled with the surrogate Hessian structural optimization technique when applied
+to a 2D magnetic system.
+I. INTRODUCTION
+One of the most promising two-dimensional (2D) mag-
+netic materials that has been extensively studied experimen-
+tally and theoretically is 2D VSe2. Similar to other 2D tran-
+sition metal dichalcogenides (such as MoS2)1, VSe2 exists
+in two phases, the T (octahedral phase (1T)-centered honey-
+combs) phase which is metallic and the H (the trigonal pris-
+matic phase (2H)-hexagonal honeycombs, see Fig. 1) phase
+which is semiconducting. Several experimental and theoret-
+ical studies have controversially claimed near-room tempera-
+ture ferromagnetism in VSe2, with conﬂicting results through-
+out the literature. Density functional theory (DFT) along with
+classical Monte Carlo simulations have been used to obtain
+a) b)1T-VSe 2 2H-VSe2
+FIG. 1. Top and side view of the atomic structure of monolayer VSe2
+in the a) 1T and b) 2H phase.
+a)Electronic mail: daniel.wines@nist.gov
+b)Electronic mail: ataca@umbc.edu
+an estimate of the Curie temperature of H-VSe2 (291 K)2, but
+the model Ising Hamiltonian used did not take into account the
+magnetic anisotropy energies, which are essential for an accu-
+rate estimation of the Curie temperature of a 2D lattice. The
+Curie temperature of multilayered 2D H-VSe2 has been ex-
+perimentally measured to be 425 K, with the ferromagnetism
+softening as the thickness of the sample increases3. Addi-
+tionally, the experimental Curie temperature for monolayer T-
+VSe2 has ranged from 300 K to 470 K4,5 depending on which
+substrate is used (MoS2, graphite, SiO2-coated silicon). The
+experimental magnetization of T-VSe2 has also been met with
+controversy, with values of 15 µB and 5 µB (per formula unit)
+being reported from two separate studies4,6. Insight has also
+been reported with regards to how the ferromagnetism is en-
+hanced with defects, molecular adsorption and the choice of
+substrate for VSe24,5,7. A wide range of values have also been
+reported for the charge density wave (CDW) transition tem-
+perature for T-VSe2, ranging from 120 K to 350 K3,6,8–10.
+These discrepancies in the electronic and magnetic proper-
+ties of either phase of 2D VSe2 arise from the structural pa-
+rameters of each phase being coupled closely to the magnetic
+and electronic properties and the external factors (substrates,
+defects) of the individual samples. One example of this has
+been a reported discrepancy on which phase (T or H) is en-
+ergetically more favorable. Both the T and H phases have a
+close lattice match and similar total energies, which makes it
+difﬁcult to determine which phase is being observed experi-
+mentally. Recently, it has been reported experimentally that
+the T phase is favored for bulk VSe2, but with dimension-
+ality decrease, the H phase is favored3,11. It has also been
+reported that a T-to-H phase transition can be realized by ther-
+mal annealing11. This same structural phase transition has
+even been reported by applying a biaxial strain of ≈ 3 % (from
+calculated results)7,11,12. Researchers have proposed that this
+lattice strain can be induced by the mismatch that occurs from
+arXiv:2301.11404v1  [cond-mat.str-el]  26 Jan 2023
+2
+putting 2D VSe2 on a substrate7,12.
+From a computational perspective, results for VSe2 depend
+heavily on which methodology is employed. In most cases,
+DFT with an empirical Hubbard correction (+U) for corre-
+lated electrons is used13. For example, if the U correction is
+applied for T and H-VSe2, the T phase is more energetically
+favorable, while if no U correction is applied, the H phase
+is more favorable14. In addition to the discrepancies in re-
+sults calculated with DFT+U, results between van der Waals
+(vdW) corrected functionals and hybrid functionals are also
+inconclusive14 in terms of predicting the relative phase stabil-
+ity. In order to alleviate the uncertainty in DFT methods, more
+sophisticated methods can be used such as Diffusion Monte
+Carlo (DMC)15. DMC is a correlated, many-body electronic
+structure method that has demonstrated success for the elec-
+tronic and magnetic properties of a variety of bulk and 2D
+systems16–24. This method has a weaker dependence on the
+starting density functional and U parameter and can success-
+fully achieve results with an accuracy beyond the DFT+U 15.
+Due to the fact that T and H-VSe2 have structural parame-
+ters that are coupled to their electronic and magnetic proper-
+ties, it makes it difﬁcult to produce conclusive results that rely
+solely on DFT or DFT+U. For this reason, we employed our
+recently developed energy-based surrogate Hessian method
+for structural optimization with stochastic electronic structure
+theories (such as DMC)22 to obtain the geometry of T and
+H-VSe2 with DMC accuracy, resulting in high-accuracy bond
+lengths that resolve previous functional dependent structural
+discrepancies. After obtaining an accurate geometry for both
+structures, we constructed a phase diagram between T and H-
+VSe2 using DMC calculated energies and obtained accurate
+magnetic properties of each structure. The accurate estimates
+for lattice geometry, relative phase energy and the DMC phase
+diagram assist in clarifying previously inconclusive theoreti-
+cal and experimental results regarding T and H phase VSe2.
+For full details of the computational methods used, see the
+Supporting Information (SI).
+As an initial starting point for our study, we performed
+benchmarking DFT and DFT+U calculations using a variety
+of density functionals (local density approximation (LDA)25,
+Perdew-Burke-Ernzerhof (PBE)26, and strongly constrained
+and appropriately normed (SCAN)27 meta-GGA functionals,
+see SI for more details) and the Vienna Ab initio Simulation
+Package (VASP) code for monolayer T-VSe2 and H-VSe2.
+The goal of these simulations were to assess how sensitive
+the relative energy between the T and H phase is with re-
+spect to functional and material geometry. Another goal of
+these simulations was to benchmark the structural parameters
+of each material with respect to several density functionals. It
+is advantageous to perform these reference calculations with
+VASP and PAW pseudopotentials as a precursor to the more
+expensive DMC calculations due to the fact that they require
+a much smaller cutoff energy and are more cost effective for
+a large number of simulations. It is important to note that
+for all DFT and DMC simulations, we assumed a ferromag-
+netic ground state for both T and H-VSe2. Although recent
+reports have suggested that T-VSe2 could be experimentally
+paramagnetic3, we infer that this paramagnetism can be in-
+duced by magnetic anisotropy. In addition, the modeling of
+paramagnetism with computational methods imposes a great
+challenge, which is why we focus on the freestanding ferro-
+magnetic ground states of both phases. A more robust treat-
+ment of the magnetic structure can be explored in future work,
+but is beyond the scope of this work which primarily focuses
+on determining the geometric structure and phase stability of
+2D T and H-VSe2.
+In Fig. 2 we present a comprehensive look at the difference
+in total energy between T-VSe2 and H-VSe2, using several
+DFT functionals under different geometric constraints. We
+performed these calculations for a variety of U values in three
+different ways: fully relaxing the structure at each value of U
+(Fig. 2 a) ), ﬁxing the lattice and atomic positions to the U
+= 0 eV relaxed geometry of that particular functional and cal-
+culating the static energy at each value of U (Fig 2 b)), ﬁxing
+the lattice to the U = 0 eV relaxed geometry of that particular
+functional and relaxing just the atomic positions at each value
+of U (Fig. 2 c)). The results in Fig. 2 indicate that there is
+a signiﬁcant disagreement between DFT functionals, U value
+used, and material geometries, with all three factors playing
+a signiﬁcant role in the energy difference between T and H
+phase. Speciﬁcally, regardless of relaxation method, all bare
+(no U correction) SCAN, PBE, and PBEsol functionals pre-
+dict H favorable, while bare LDA predicts T favorable. For
+all functionals, there is a critical value of U that reverses the
+relative phase stability, which is dependent on functional and
+relaxation method. The SCAN functional with a U correction
+predicts T phase favorable, with larger energy differences. As
+seen in Fig. 2, the trends in the relative phase stability be-
+tween Fig. 2 b) and c) are nearly identical, but signiﬁcantly
+vary from Fig. a). This implies that the density functional is
+strongly coupled to material geometry, but the lattice constant
+change has more of an effect on phase stability than atomic
+positions and bond distances. This is most prevalent for higher
+U values (> 2 eV), where the relaxed geometry changes more
+drastically with U. The interrelated nature of the material’s
+geometry, density functional, and value of U are reasons to
+seek out higher levels of theory beyond DFT/DFT+U such as
+DMC to accurately determine the optimal geometry and rela-
+tive energy between the phases of 2D VSe2.
+The relaxed lattice constants, V-Se distances, and T - H en-
+ergies from Fig. 2 a) are presented in Table I and Fig. 3,
+along with additional VASP reference calculations performed
+with the vdW corrected functionals (PBE-D228, PBE-D329,
+SCAN+rvv1030). The DMC computed parameters are also
+given for comparison in Table I and Fig. 3 (more discussion
+to follow). We observe a ≈ 7 % variability in lattice constant
+across the different methods for T-VSe2 and a ≈ 4 % variabil-
+ity in lattice constant across the different methods for H-VSe2.
+Between both phases, we observe a ≈ 3 % variability in V-Se
+distance (dV−Se). Most strikingly, the energy difference be-
+tween the T and H phases (ET−H) drastically varies depend-
+ing on the material geometry and computational methodology,
+ranging from -0.2 eV/f.u. to 0.06 eV/f.u.. Due to the fact
+that a strain-induced phase transition has been reported be-
+tween T- and H-VSe27,11,12, we decided to perform additional
+VASP benchmarking calculations that involved the applica-
+3
+0 1 2 3 4
+U (eV)
+0 1 2 3 4
+U (eV)
+0 1 2 3 4
+U (eV)
+-0.6
+-0.5
+-0.4
+-0.3
+-0.2
+-0.1
+0
+0.1
+T - H Energy (eV/f.u.)
+-0.3
+-0.2
+-0.1
+0
+0.1
+-0.05
+ 0.05
+-0.15
+-0.25
+-0.35 T - H Energy (eV/f.u.)
+-0.3
+-0.2
+-0.1
+0
+0.1
+-0.05
+ 0.05
+-0.15
+-0.25
+-0.35 T - H Energy (eV/f.u.)
+PBE
+LDA
+SCAN
+PBESOL
+Full relaxation
+Fixed lattice/relaxed positions
+Fixed lattice/positions
+a) b)
+c)
+FIG. 2. Relative (T - H) energy between T and H phase 2D VSe2 as a function of U parameter for several density functionals and methods of
+atomic relaxation: a) fully relaxing the structure, b) ﬁxing the lattice and atomic positions to the U = 0 eV relaxed geometry of that particular
+functional and calculating the static energy, c) ﬁxing the lattice to the U = 0 eV relaxed geometry of that particular functional and relaxing just
+the atomic positions. The dotted line indicates 0 eV.
+TABLE I. Tabulated results for lattice constant, V-Se distance, and relative energy (T - H) for both T and H phase 2D VSe2 for several
+computational methods. DMC error bars (standard error about the mean) are included in parenthesis.
+T-VSe2 H-VSe2
+Method a (Å) dV−Se (Å) a (Å) dV−Se (Å) ET−H (eV/f.u.)
+PBE 3.336 2.489 3.333 2.502 0.045
+PBE+U=2 3.435 2.526 3.364 2.520 -0.008
+LDA 3.228 2.438 3.229 2.445 -0.026
+LDA+U=2 3.277 2.455 3.266 2.464 0.045
+SCAN 3.387 2.486 3.329 2.486 0.045
+SCAN+U=2 3.462 2.524 3.353 2.502 -0.202
+PBEsol 3.262 2.458 3.272 2.471 0.013
+PBEsol+U=2 3.323 2.483 3.301 2.487 0.025
+PBE-D2 3.323 2.484 3.318 2.496 0.010
+PBE-D3 3.315 2.485 3.319 2.497 0.042
+SCAN+rvv10 3.379 2.481 3.319 2.482 0.051
+DMC 3.414(12) 2.505(7) 3.335(8) 2.503(5) 0.06(2)
+tion of tensile and compressive strain for each monolayer. We
+performed these calculations for PBE, SCAN, and LDA (with
+U = 0 eV and U = 2 eV), starting from the U = 0 eV geom-
+etry for each functional. The resulting equations of state are
+depicted in Fig. S3. As seen in the ﬁgure, the equation of
+state and resulting strain-induced phase transition is entirely
+dependent on the functional and U value, with no consistent
+trend.
+The strong sensitivity of each monolayer with respect to
+geometry and functional are grounds for using a higher-order
+method such as DMC to obtain a statistically accurate estimate
+of the lattice parameters and relative energy between phases.
+Prior to performing the DMC/line-search calculations, we op-
+timized our nodal surface (orbitals selected for DFT wave-
+function generation). Since DMC has the zero-variance prop-
+erty, it means that as the trial wave function approaches the
+4
+ET-H  - E T-H (DMC) (eV/f.u.)
+dV-Se  - d V-Se (DMC) (Å) dV-Se  - d V-Se (DMC) (Å)
+a - aDMC (Å)
+a - aDMC (Å)
+T-VSe 2
+H-VSe2
+a)
+b) c)
+FIG. 3. A summary of the deviation of the geometric properties rel-
+ative to the DMC calculated geometric properties for a) T-VSe2 and
+b) H-VSe2 and c) the the deviation of T - H energy relative to the
+DMC calculated T - H energy for a variety of DFT functionals (U =
+2 eV), where the DMC error bar (standard error about the mean) is
+represented by the red bars.
+exact ground state, the statistical ﬂuctuations in the energy
+reduce to zero15. Although there have been instances where
+various sophisticated methods have been used to optimize the
+nodal surface31–34, we employed the PBE+U approach, where
+the Hubbard (U) value was used as a variational parameter
+to optimize the nodal surface using DMC (similar to other
+successful DMC studies of magnetic materials16,20,21,24,35–37).
+We performed these calculations for both T and H-VSe2 (24
+atom supercells), where we tuned the U value from (1 to 4) eV
+while creating the trial wavefunction and computed the DMC
+energy. The results of these calculations are depicted in Fig.
+S4, where we observe that U = 2 eV yields the lowest energy
+for both phases. It is important to note that for the H phase,
+the DMC energies for U = 1 and U = 2 eV are statistically
+identical. Based on this, we created the trial wavefunction us-
+ing PBE+U (U = 2 eV) for all subsequent DMC calculations
+within the surrogate Hessian line-search for both phases (all
+52 DMC energy evaluations). Since we obtained an optimal
+U value of 2 eV for both materials, we focused our DFT+U
+benchmarking efforts more on U = 2 eV (Fig. 3, Fig 5, Table
+I, Fig. 2, Fig. S3).
+Based on the DMC line-search results, we determined ac-
+curate bounds on the lattice parameter (a) and off-plane dis-
+placement of Se (z), within an error tolerance of 0.018 Å or
+lower for both parameters. This translates to within ≈ 0.5%
+accuracy in a parameter set of a and dV−Se with 95% con-
+ﬁdence. Convergence (absence of signiﬁcant displacements
+2.45
+2.50
+2.55
+2.60
+V-Se distance (˚A)
+T-phase
+H-phase
+Fit eqm. (T)
+Fit eqm. (H)
+LS eqm. (T)
+LS eqm. (H)
+3.2 3.3 3.4 3.5 3.6 3.7 3.8
+Lattice constant (˚A)
+−2459.5
+−2459.0
+−2458.5
+Energy/f.u. (eV)
+PES (T)
+PES (H)
+FIG. 4. (Top) The phase diagram of 2D VSe2 in terms of a and
+dV−Se. The phase boundary (solid line, black) is estimated from
+bicubic ﬁts. To assure quality of the ﬁts, the estimated ±0.01 eV
+error contours (dotted line) and the minima from the ﬁts (’x’) and the
+line-search (’o’) are all well separated. (Bottom) Slices of the PES at
+dV−Se = 2.505 Å.
+outside of the error tolerance) was achieved after two parallel
+line-search iterations for both phases. This convergence is il-
+lustrated in Fig. S5, where the convergence of the parameter
+offsets of a and z and the convergence of the total energy per
+f.u. are depicted for both T and H phase 2D VSe2 for the ini-
+tial DFT relaxed structure (1) and both subsequent iterations
+of DMC (2 - 3). In addition, the ﬁnal energy of both of the
+ﬁtted structures (square points) are given.
+The ﬁnal geometric parameters and relative phase energies
+determined with DMC are given in Table I and Fig. 3. For
+T-VSe2, we determined a lattice constant of 3.414(12) Å and
+a V-Se distance of 2.505(7) Å . For H-VSe2, we determined a
+lattice constant of 3.335(8) Å and a V-Se distance of 2.503(5)
+Å . The DMC ﬁnite-size extrapolated energy difference (T
+- H) between the two phases was determined to be 0.06(2)
+eV/f.u., indicating that in freestanding form at the equilibrium
+geometry, H-VSe2 is favored over T-VSe2. When comparing
+these DMC results to the other DFT functionals in Table I and
+Fig. 3, it is clear that very few DFT functionals can repro-
+duce the DMC results for lattice constant, V-Se distance and
+relative energy difference. The SCAN functional comes the
+closest to reproducing all three simultaneous DMC values, but
+still falls slightly short for the V-Se distances of both phases
+and the lattice constant of T-VSe2. The fact that SCAN+U
+successfully predicts the structural properties (for H-VSe2)
+and the fact that SCAN+rvv10 produces an energy difference
+closest to the average DMC energy difference for both phases
+loosely implies that a simultaneous description of correlated
+magnetism and vdW interactions are both needed to correctly
+represent the physics of VSe2. Experimental measurements of
+5
+the lattice constant and V-Se distance of freestanding mono-
+layer VSe2 are scarce and often times dependent on external
+factors such as the substrate (more discussion to follow) and
+sample preparation technique4,5,38,39. However, Chen et al.38
+have recently reported a lattice constant of 3.4 Å for thin ﬁlms
+of T-VSe2 and Liu et al.39 have recently reported a lattice
+constant of 3.3 Å for epitaxially grown monolayer H-VSe2.
+Both of these measured values are in excellent agreement with
+our DMC computed lattice constants. Additionally, we deter-
+mined the near-equilibrium PES of both T and H 2D VSe2
+with DMC accuracy, which are both depicted in Fig. S6.
+The phase diagram presented in Fig. 4 is based on similar
+ﬁts to data, where the z displacement has been remapped to
+dV−Se. This DMC phase diagram can directly be compared to
+the energy vs. strain DFT benchmarking calculations in Fig.
+S3, which emphasizes the need for an accurate representation
+of the phase boundary between the two phases. The freestand-
+ing geometries of both T and H lie in the energetic H phase,
+but a slice of the phase diagram along dV−Se = 2.505 Å in-
+dicates that the T phase becomes favorable over H at biaxial
+strain of a /greaterorsimilar 3.5 Å. This implies that in freestanding form,
+once T-VSe2 is positively strained at least ≈ 2.5 %, T phase is
+favored over H. Alternatively, if freestanding H-VSe2 is pos-
+itively strained at least ≈ 5 %, T phase is also favored over
+H This strain can easily be accomplished by placing mono-
+layer VSe2 on a substrate with signiﬁcant lattice mismatch. In
+fact, this type of mismatch has been reported to alter the mate-
+rial properties4,5,40,41, signiﬁcantly contributing to the contro-
+versies of T and H-VSe2 (for energetic favorability, magnetic
+properties). Whether or not the changes in energetic favorabil-
+ity or magnetic properties with respect to the substrate are due
+to lattice mismatch or more complicated interactions between
+the substrate and the monolayer remains to be answered and
+is beyond the scope of this work, which has focused solely on
+the freestanding forms of T and H-VSe2. However, such cal-
+culations can be employed for future work using higher order
+methods such as DMC. The proximity of the phase boundary
+between T and H phase (Fig. 4) is emphasized by the small en-
+ergy difference between the two phases (0.06(2) eV/f.u., at the
+equilibrium geometry) between the two curves. Since this en-
+ergy difference is so close to room temperature (≈ 0.024 eV),
+this implies that a process such as thermal annealing can eas-
+ily induce a phase transition. In fact, recently it was demon-
+strated that a structural phase transition of multilayer VSe2
+from T to H occurs through annealing at 650 K, along with a
+metal-insulator transition11.
+To gain a deeper understanding of the magnetic properties
+of 2D T and H-VSe2, we extracted the spin densities (using a
+trial wavefunction at U = 2 eV and 24 atom supercell at the
+ﬁnal equilibrium geometry predicted by DMC/line-search).
+The spin density isosurfaces of each phase (ρup - ρdown) are
+depicted in the insets of Fig. 5 a) and c) for T-VSe2 and H-
+VSe2 respectively. For both phases, we observe the V atoms
+are highly spin-polarized, while the Se atoms are slightly an-
+tiparallel with respect to the V atoms. For more calculation
+details regarding spin density, see SI.
+We went on to plot the radial averaged spin densities as a
+function of distance, separately for V and Se for T and H-VSe2
+(depicted in Fig. 5 a) - d)). This allows us to view the spa-
+tial variations in spin density. Additionally, we benchmarked
+these V and Se radially averaged densities with PBE+U (U
+= 2 eV) using NC pseudopotentials at the equilibrium geom-
+etry (the calculation required to create the trial WF for the
+subsequent DMC runs). As seen in Fig. 5 a) and c), there is
+a substantial difference in the V spin density between DMC
+and PBE+U (U = 2 eV) for both T and H phase. This same
+substantial difference between DMC and PBE+U also occurs
+for the total charge density. This discrepancy is most preva-
+lent near the radial density peak (peak of d orbital) and can
+be attributed to the fact that DFT functionals (even with the
+added Hubbard correction) tend to delocalize and unsuccess-
+fully capture 3d orbitals. This large discrepancy in the spin
+densities highlights the need for more accurate, many-body
+computational methodologies for correlated materials such as
+VSe2, where DFT fails. In contrast, there is closer agreement
+between the DMC and PBE+U spin densities for Se in T and
+H-VSe2 (see Fig. 5 b) and d).
+Finally, we estimated the site-averaged atomic magnetic
+moments per V and Se for both T and H phase by integrating
+the DMC and PBE+U spin densities depicted in Fig. 5. At the
+DMC level, we estimated a magnetic moment of 1.06(2) µB
+for V and -0.09(2) µB for Se in T-VSe2 and a magnetic mo-
+ment of 1.02(1) µB for V and -0.14(1) µB for Se in H-VSe2.
+At the PBE+U (U = 2 eV) level, we estimated a magnetic mo-
+ment of 1.30 µB for V and -0.12 µB for Se in T-VSe2 and a
+magnetic moment of 1.40 µB for V and -0.15 µB for Se in H-
+VSe2. Consistent with the radial spin density results in Fig.
+5, we ﬁnd that the DMC and PBE+U magnetic moments for
+Se are in much closer agreement than for V (for both T and
+H phase). By analyzing the spin densities and obtaining the
+on-site magnetic moments, we obtain a clear picture of how
+the magnetization of each ion depends on the computational
+method used, serving as a benchmark for the magnetic prop-
+erties of 2D VSe2.
+In this work, we used a combination of DFT, DMC and
+a recently developed surrogate Hessian line-search optimiza-
+tion technique to resolve the previously reported discrepancy
+in structural parameters and relative phase stability of mono-
+layer T-VSe2 and H-VSe2. Using these methods, we deter-
+mined the lattice constant and V-Se distance (with DMC ac-
+curacy) to be 3.414(12) Å and 2.505(7) Å respectively for T-
+VSe2 and 3.335(8) Å and 2.503(5) respectively for H-VSe2.
+In addition, we ﬁnd the relative energy between the phases (T
+- H) to be 0.06(2) eV/f.u. at the DMC level, indicating that
+in freestanding form, H-VSe2 is more energetically favorable
+than T-VSe2. We went on to obtain a phase diagram between
+T and H phase from the PES and determined that a phase tran-
+sition can be induced by strain or mechanisms such as ther-
+mal annealing. Additionally, we benchmarked the magnetic
+properties such as spin density and on-site magnetic moment
+for both phases and ﬁnd substantial differences between DMC
+and DFT. The results of this study demonstrate the successes
+of the DMC method coupled with the surrogate Hessian line-
+search structural optimization technique when applied to a 2D
+magnetic system. The estimates for lattice constant, bond
+distance, relative phase energy and the extracted structural-
+6
+a) b)
+c) d)
+4̟r2[ρup  - ρ down  ]  (N e/Å)
+4̟r2[ρup  - ρ down  ]  (N e/Å)4̟r2[ρup  - ρ down  ]  (N e/Å)
+4̟r2[ρup  - ρ down  ]  (N e/Å)
+T-VSe 2 (V) T-VSe 2 (Se)
+H-VSe2 (V) H-VSe2 (Se)
+r (Å) r (Å)
+r (Å) r (Å)
+MV= 1.30 µB
+MV= 1.06(2) µB
+MV= 1.40 µB
+MV= 1.02(1) µB
+MSe = -0.12 µB
+MSe = -0.09(2) µB
+MSe = -0.15 µB
+MSe = -0.14(1) µB
+FIG. 5. The radially averaged spin density (ρup - ρdown) as a function of distance, calculated with DMC and PBE+U (U = 2 eV) of a) V and
+b) Se for 2D T-VSe2 and c) V and d) Se for 2D H-VSe2. The inset of a) and c) depicts the spin isosurface density of T-VSe2 and H-VSe2
+respectively, where the isosurface value was set to 6 x 10−3 e/Å3. The standard error about the mean for DMC is indicated by error bars in
+blue.
+dependent phase diagram assist in clarifying previously incon-
+clusive theoretical and experimental results regarding T and H
+phase VSe2.
+II. CODE AVAILABILITY STATEMENT
+Software packages mentioned in the article can be found at
+https://github.com/usnistgov/jarvis. Please note that the use of
+commercial software (VASP) does not imply recommendation
+by the National Institute of Standards and Technology.
+III. COMPETING INTERESTS
+The authors declare no competing interests.
+IV. ACKNOWLEDGMENTS
+The authors thank the National Institute of Standards
+and Technology for funding, computational, and data-
+management resources. The authors thank Dr. Kamal
+Choudhary and Dr. Francesca Tavazza for fruitful discus-
+sions. We acknowledge grants of computer capacity from
+the Finnish Grid and Cloud Infrastructure (persistent identi-
+ﬁer urn:nbn:ﬁ:research-infras-2016072533).
+REFERENCES
+1C. Ataca, H. ¸Sahin, and S. Ciraci, “Stable, single-layer MX2 transition-
+metal oxides and dichalcogenides in a honeycomb-like structure,” The Jour-
+nal of Physical Chemistry C 116, 8983–8999 (2012).
+2H.-R. Fuh, C.-R. Chang, Y.-K. Wang, R. F. L. Evans, R. W. Chantrell, and
+H.-T. Jeng, “Newtype single-layer magnetic semiconductor in transition-
+metal dichalcogenides vx2 (x = s, se and te),” Scientiﬁc Reports 6, 32625
+(2016).
+3X. Wang, D. Li, Z. Li, C. Wu, C.-M. Che, G. Chen, and X. Cui, “Ferromag-
+netism in 2d vanadium diselenide,” ACS Nano, ACS Nano 15, 16236–16241
+(2021).
+4M. Bonilla, S. Kolekar, Y. Ma, H. C. Diaz, V. Kalappattil, R. Das, T. Eggers,
+H. R. Gutierrez, M.-H. Phan, and M. Batzill, “Strong room-temperature
+ferromagnetism in VSe2 monolayers on van der Waals substrates,” Nature
+Nanotechnology 13, 289–293 (2018).
+5W. Yu, J. Li, T. S. Herng, Z. Wang, X. Zhao, X. Chi, W. Fu, I. Abdelwahab,
+J. Zhou, J. Dan, Z. Chen, Z. Chen, Z. Li, J. Lu, S. J. Pennycook, Y. P.
+Feng, J. Ding, and K. P. Loh, “Chemically exfoliated vse2 monolayers
+with room-temperature ferromagnetism,” Advanced Materials 31, 1903779
+(2019), https://onlinelibrary.wiley.com/doi/pdf/10.1002/adma.201903779.
+6G. Duvjir, B. K. Choi, I. Jang, S. Ulstrup, S. Kang, T. Thi Ly, S. Kim, Y. H.
+Choi, C. Jozwiak, A. Bostwick, E. Rotenberg, J.-G. Park, R. Sankar, K.-S.
+Kim, J. Kim, and Y. J. Chang, “Emergence of a metal–insulator transition
+and high-temperature charge-density waves in vse2 at the monolayer limit,”
+Nano Letters, Nano Letters 18, 5432–5438 (2018).
+7
+7D. W. Boukhvalov and A. Politano, “Unveiling the origin of room-
+temperature ferromagnetism in monolayer vse2: the role of extrinsic ef-
+fects,” Nanoscale 12, 20875–20882 (2020).
+8S. Sahoo, U. Dutta, L. Harnagea, A. K. Sood, and S. Karmakar, “Pressure-
+induced suppression of charge density wave and emergence of supercon-
+ductivity in 1t − vse2,” Phys. Rev. B 101, 014514 (2020).
+9J. Feng, D. Biswas, A. Rajan, M. D. Watson, F. Mazzola, O. J. Clark, K. Un-
+derwood, I. Markovi´c, M. McLaren, A. Hunter, D. M. Burn, L. B. Duffy,
+S. Barua, G. Balakrishnan, F. Bertran, P. Le Fèvre, T. K. Kim, G. van der
+Laan, T. Hesjedal, P. Wahl, and P. D. C. King, “Electronic structure and
+enhanced charge-density wave order of monolayer vse2,” Nano Letters 18,
+4493–4499 (2018).
+10P. Chen, W. W. Pai, Y.-H. Chan, V. Madhavan, M. Y. Chou, S.-K. Mo,
+A.-V. Fedorov, and T.-C. Chiang, “Unique gap structure and symmetry of
+the charge density wave in single-layer vse2,” Phys. Rev. Lett. 121, 196402
+(2018).
+11D. Li, X. Wang, C.-m. Kan, D. He, Z. Li, Q. Hao, H. Zhao, C. Wu, C. Jin,
+and X. Cui, “Structural phase transition of multilayer vse2,” ACS Applied
+Materials & Interfaces 12, 25143–25149 (2020).
+12G. V. Pushkarev, V. G. Mazurenko, V. V. Mazurenko, and D. W.
+Boukhvalov, “Structural phase transitions in vse2: energetics, electronic
+structure and magnetism,” Phys. Chem. Chem. Phys. 21, 22647–22653
+(2019).
+13S. L. Dudarev, G. A. Botton, S. Y. Savrasov, C. J. Humphreys, and A. P.
+Sutton, “Electron-energy-loss spectra and the structural stability of nickel
+oxide: An LSDA+U study,” Phys. Rev. B 57, 1505–1509 (1998).
+14Z. I. Popov, N. S. Mikhaleva, M. A. Visotin, A. A. Kuzubov, S. Entani,
+H. Naramoto, S. Sakai, P. B. Sorokin, and P. V. Avramov, “The electronic
+structure and spin states of 2d graphene/vx2 (x = s, se) heterostructures,”
+Phys. Chem. Chem. Phys. 18, 33047–33052 (2016).
+15W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal, “Quantum
+Monte Carlo simulations of solids,” Rev. Mod. Phys. 73, 33–83 (2001).
+16K. Foyevtsova, J. T. Krogel, J. Kim, P. R. C. Kent, E. Dagotto, and F. A.
+Reboredo, “Ab initio Quantum Monte Carlo calculations of spin superex-
+change in cuprates: The benchmarking case of Ca2CuO3,” Phys. Rev. X 4,
+031003 (2014).
+17B. Busemeyer, M. Dagrada, S. Sorella, M. Casula, and L. K. Wagner,
+“Competing collinear magnetic structures in superconducting FeSe by ﬁrst-
+principles quantum Monte Carlo calculations,” Phys. Rev. B 94, 035108
+(2016).
+18D. Wines, K. Saritas, and C. Ataca, “A ﬁrst-principles Quantum Monte
+Carlo study of two-dimensional (2D) GaSe,” The Journal of Chemical
+Physics 153, 154704 (2020).
+19D. Wines, K. Saritas, and C. Ataca, “A pathway toward high-throughput
+quantum Monte Carlo simulations for alloys: A case study of two-
+dimensional (2d) GaSxSe1−x,” The Journal of Chemical Physics 155,
+194112 (2021).
+20D. Wines, K. Saritas, and C. Ataca, “Intrinsic ferromagnetism of two-
+dimensional (2d) mno2 revisited: A many-body quantum monte carlo and
+dft+u study,” The Journal of Physical Chemistry C 126, 5813–5821 (2022).
+21D. Wines, K. Choudhary, and F. Tavazza, “A systematic dft+u and quantum
+monte carlo benchmark of magnetic two-dimensional (2d) crx3 (x = i, br,
+cl, f),” (2022).
+22J. Tiihonen, P. R. C. Kent, and J. T. Krogel, “Surrogate hes-
+sian accelerated structural optimization for stochastic electronic struc-
+ture theories,” The Journal of Chemical Physics 156, 054104 (2022),
+https://doi.org/10.1063/5.0079046.
+23H. Shin, J. T. Krogel, K. Gasperich, P. R. C. Kent, A. Benali, and
+O. Heinonen, “Optimized structure and electronic band gap of mono-
+layer GeSe from Quantum Monte Carlo methods,” Phys. Rev. Materials
+5, 024002 (2021).
+24D. Staros, G. Hu, J. Tiihonen, R. Nanguneri, J. Krogel, M. C. Bennett,
+O. Heinonen, P. Ganesh, and B. Rubenstein, “A combined ﬁrst principles
+study of the structural, magnetic, and phonon properties of monolayer cri3,”
+The Journal of Chemical Physics, The Journal of Chemical Physics 156,
+014707 (2021).
+25P. Hohenberg and W. Kohn, “Inhomogeneous electron gas,” Phys. Rev. 136,
+B864–B871 (1964).
+26J. P. Perdew, K. Burke, and M. Ernzerhof, “Generalized gradient approxi-
+mation made simple,” Phys. Rev. Lett. 77, 3865–3868 (1996).
+27J. Sun, A. Ruzsinszky, and J. P. Perdew, “Strongly constrained and appro-
+priately normed semilocal density functional,” Phys. Rev. Lett. 115, 036402
+(2015).
+28S. Grimme, “Semiempirical GGA-type density functional constructed with
+a long-range dispersion correction,” Journal of Computational Chemistry
+27, 1787–1799 (2006).
+29S. Grimme, S. Ehrlich, and L. Goerigk, “Effect of the damp-
+ing function in dispersion corrected density functional theory,”
+Journal of Computational Chemistry 32, 1456–1465 (2011),
+https://onlinelibrary.wiley.com/doi/pdf/10.1002/jcc.21759.
+30H. Peng, Z.-H. Yang, J. P. Perdew, and J. Sun, “Versatile van der Waals
+density functional based on a meta-generalized gradient approximation,”
+Phys. Rev. X 6, 041005 (2016).
+31Y. Kwon, D. M. Ceperley, and R. M. Martin, “Effects of three-body and
+backﬂow correlations in the two-dimensional electron gas,” Phys. Rev. B
+48, 12037–12046 (1993).
+32Y. Kwon, D. M. Ceperley, and R. M. Martin, “Effects of backﬂow corre-
+lation in the three-dimensional electron gas: Quantum monte carlo study,”
+Phys. Rev. B 58, 6800–6806 (1998).
+33P. López Ríos, A. Ma, N. D. Drummond, M. D. Towler, and R. J. Needs,
+“Inhomogeneous backﬂow transformations in quantum monte carlo calcu-
+lations,” Phys. Rev. E 74, 066701 (2006).
+34M. Bajdich, M. L. Tiago, R. Q. Hood, P. R. C. Kent, and F. A. Reboredo,
+“Systematic reduction of sign errors in many-body calculations of atoms
+and molecules,” Phys. Rev. Lett. 104, 193001 (2010).
+35T. Ichibha, A. L. Dzubak, J. T. Krogel, V. R. Cooper, and F. A. Reboredo,
+“cri3 revisited with a many-body ab initio theoretical approach,” Phys. Rev.
+Materials 5, 064006 (2021).
+36K. Saritas, J. T. Krogel, S. Okamoto, H. N. Lee, and F. A. Reboredo, “Struc-
+tural, electronic, and magnetic properties of bulk and epitaxial LaCoO3
+through Diffusion Monte Carlo,” Phys. Rev. Materials 3, 124414 (2019).
+37K. Saritas, J. T. Krogel, P. R. C. Kent, and F. A. Reboredo, “Diffusion
+monte carlo: A pathway towards an accurate theoretical description of man-
+ganese oxides,” Phys. Rev. Materials 2, 085801 (2018).
+38G. Chen, S. T. Howard, A. B. Maghirang, K. Nguyen Cong, R. A. B.
+Villaos, L.-Y. Feng, K. Cai, S. C. Ganguli, W. Swiech, E. Morosan, I. I.
+Oleynik, F.-C. Chuang, H. Lin, and V. Madhavan, “Correlating structural,
+electronic, and magnetic properties of epitaxial Vse2 thin ﬁlms,” Phys. Rev.
+B 102, 115149 (2020).
+39Z.-L. Liu, X. Wu, Y. Shao, J. Qi, Y. Cao, L. Huang, C. Liu, J.-O. Wang,
+Q. Zheng, Z.-L. Zhu, K. Ibrahim, Y.-L. Wang, and H.-J. Gao, “Epitaxially
+grown monolayer vse2: an air-stable magnetic two-dimensional material
+with low work function at edges,” Science Bulletin 63, 419–425 (2018).
+40A. Karn, Y. H. Chan, U. Chazarin, P. Chen, and W. W. Pai, “Modiﬁcation
+of monolayer 1t-vse2 by selective deposition of vanadium and tellurium,”
+AIP Advances 12, 035240 (2022), https://doi.org/10.1063/6.0001402.
+41D. Song, Y. Zhou, M. Zhang, X. He, and X. Li, “Structural and transport
+properties of 1t-vse2 single crystal under high pressures,” Frontiers in Ma-
+terials 8 (2021), 10.3389/fmats.2021.710849.
+Supporting Information: A Quantum Monte
+Carlo study of the structural, energetic, and
+magnetic properties of two-dimensional (2D) H
+and T phase VSe2
+Daniel Wines,∗,† Juha Tiihonen,‡ Kayahan Saritas,¶ Jaron Krogel,§ and Can
+Ataca∗,‖
+†Materials Science and Engineering Division, National Institute of Standards and
+Technology (NIST), Gaithersburg, MD 20899
+‡Department of Physics, Nanoscience Center, University of Jyv¨askyl¨a, P.O. Box 35,
+Finland
+¶ Department of Applied Physics, Yale University, New Haven CT 06520
+§ Material Science and Technology Division, Oak Ridge National Laboratory, Oak Ridge,
+Tennessee 37831
+‖Department of Physics, University of Maryland Baltimore County, Baltimore MD 21250
+E-mail: daniel.wines@nist.gov; ataca@umbc.edu
+Computational Methods
+Density functional theory (DFT) benchmarks for the T and H phase of 2D VSe2 were per-
+formed using the Vienna Ab initio Simulation Package (VASP) code with projector aug-
+mented wave (PAW) pseudopotentials. 1,2 For these calculations, the local density approxi-
+S1
+arXiv:2301.11404v1  [cond-mat.str-el]  26 Jan 2023
+mation (LDA), 3 Perdew-Burke-Ernzerhof (PBE), 4 and strongly constrained and appropri-
+ately normed (SCAN) 5 meta-GGA functionals were used with the added Hubbard correction
+(U)6 to treat the on-site Coulomb interaction of the 3d orbitals of the V atoms. At least 20
+˚A of vacuum was given between periodic layers of VSe2 in the c-direction. In addition, we
+used a reciprocal grid of 24x24x1 and a kinetic energy cutoﬀ of 400 eV.
+Our Quantum Monte Carlo (QMC) simulations used DFT-PBE to generate the trial
+wavefunction for ﬁxed-node diﬀusion Monte Carlo (DMC) calculations. The Quantum
+Espresso (QE) 7 code was used for our DFT calculations to create the trial wavefunction.
+This trial wavefunction was created for the ferromagnetic conﬁguration of 2D VSe2 using
+diﬀerent U values with the goal of variationally determining the optimal nodal surface (U
+value that yields the lowest total energy). For V, we used norm-conserving (NC) RRKJ
+(OPT) pseudopotentials 8 and for Se, we used NC Burkatzki-Fillipi-Dolg (BFD) pseudopo-
+tentials.9 After testing at the DFT level, a kinetic energy cutoﬀ of 4,080 eV (300 Ry) and
+a k-grid of 6x6x1 was used (see Fig. S1 and S2) to generate trial wavefunctions for DMC.
+To accelerate the line-search method convergence for the metallic T phase, we increased the
+k-grid to 12x12x1.
+After the trial wavefunction was generated with DFT, Variational Monte Carlo (VMC)
+and DMC10,11 calculations were performed using the QMCPACK 12,13 code. The single de-
+terminant DFT wavefunction is converted into a many-body wavefunction by use of the Jas-
+trow parameters, 14,15 which assist in modeling electron correlation with the goal of reducing
+the statistical uncertainty in DMC calculations. 16,17 Up to two-body Jastrow 18 correlation
+functions were included, where the linear method 19 was used to minimize the variance and
+energy of the VMC energies. The cost function of the variance optimization is 100 % vari-
+ance minimization and the cost function of the energy optimization is split as 95 % energy
+minimization and 5 % variance minimization, which has been proven to reduce the uncer-
+tainty of DMC calculated results. 16 The Nexus20 software suite was used to automate the
+DFT-VMC-DMC workﬂow. The locality approximation 17 was used to evaluate the nonlocal
+S2
+part of the pseudopotentials in DMC and an optimal timestep of 0.01 Ha−1 was determined
+for DMC simulations due to the fact that it yielded an acceptance ratio greater than 99 %
+(see Table S1). A full summary of the VMC and DMC methods can be found in reference. 10
+The total charge density and spin density was extracted from our DMC calculations.
+The spin density is deﬁned as the diﬀerence between the spin-up contribution to the total
+charge density and the spin-down contribution to the total charge density (ρup −ρdown). We
+used an extrapolation scheme on the DMC charge densities with the goal of eliminating the
+bias that occurs from using a mixed estimator. Since the charge density estimator does not
+commute with the ﬁxed-node Hamiltonian, the DMC charge density was obtained from a
+mixed estimator between the pure ﬁxed-node DMC and VMC densities. The extrapolation
+formula takes the form: 10
+ρ1 = 2ρDMC −ρVMC + O[(Φ − ΨT)2] (1)
+where ρDMC and ρVMC are the DMC and VMC charge densities respectively. Φ is the trial
+wavefunction from the DMC Hamiltonian and ΨT is the trial wavefunction from VMC.
+In addition, we integrated the DFT+U and DMC spin densities up to a cutoﬀ radius
+rcut (which we deﬁne as 1.34 ˚A , due to the fact that it is approximately half of the V-Se
+bond distance in 2D T and H-VSe2) in order to estimate the site-averaged atomic magnetic
+moment per V and Se. To obtain these magnetic moments per atom (MA), we sum over the
+spherically interpolated spin densities:
+MA = 4π
+∫ rcut
+0
+r2ρs(r)dr ≈ 4π
+rcut/∆r∑
+i=0
+r2 i ρs(ri)∆r (2)
+where ri is the distance from the center of the atom to a given point on the grid and ∆r is
+the radial grid size.
+To optimize the structural parameters of both T and H-VSe2 according to the DMC po-
+tential energy surface (PES), we use a surrogate Hessian accelerated optimization method. 21
+S3
+In the method, we consider the PES around equilibrium as the second-order expansion in
+Wyckoﬀ parameter space, p:
+E(p) = E0 + 1 2(p−p0)THp(p−p0), (3)
+where Hp is the Hessian, or the force-constant matrix, E0 is the energy minimum and p0
+the energy-minimizing parameters. Diagonalizing the parameter Hessian, i.e., Hp = U T ΛU,
+forms an optimal basis for a conjugate line-search in the parameter space, namely the eigen-
+vectors U. The line-searches along U can be conducted in parallel, and ideally, they locate
+the minimum in just one parallel iteration within the quadratic region. Here, we conduct
+the line-search according to a set of 2 parameters: the lattice constant a and the Wyckoﬀ
+parameter z, which is the unsigned displacement of the Se atoms along the z axis (see Fig.
+1). For reporting purposes, the line-search parameters a and z are remapped to a and d,
+where d is the V-Se distance.
+In the surrogate Hessian scheme, we obtain a cheap but relatively accurate Hessian from
+DFT, and use it to the inform line-search on the DMC PES, in particular by providing the
+search directions. We also resample the DFT PES to predict ﬁtting errors. Thus, we may
+minimize the computational cost of the DMC runs, while maintaining an error tolerance.
+The surrogate DFT PES was based on QE with a 4,080 eV (300 Ry) cutoﬀ using PBE with
+no DFT+U correction. The DMC PES was based on DFT-PBE with U = 2 eV orbitals
+and ﬁnite-size extrapolation through supercell sizes of 9 and 24 atoms. Each line-search was
+based on a 3rd order polynomial ﬁt and set to contain 7 points, or displaced geometries,
+totaling 13 energy evaluations per phase, per iteration. However, alternative techniques,
+including (bi)polynomial ﬁtting, were used in some parts to incorporate auxiliary DMC
+data and ensure convergence to the quadratic region. Eﬀectively, two parallel line-search
+iterations for both phases were carried out, and the convergence was claimed in the absence
+of signiﬁcant displacements.
+S4
+a) b)
+Figure S1: The total energy per atom of the unit cell (3 atoms) of 2D a) T-VSe2 and b)
+H-VSe2 as a function of plane wave cutoﬀ energy for the norm-conserving pseudopotentials
+calculated with DFT using the PBE functional at a k-point grid of 6x6x1. The results show
+a converged cutoﬀ energy of 4,080 eV (300 Ry) for both phases.
+a) b)
+Figure S2: The total energy per atom of the unit cell (3 atoms) of 2D a) T-VSe2 and b)
+H-VSe2 as a function of K-point grid for the norm-conserving pseudopotentials calculated
+with DFT (PBE) at the converged cutoﬀ energy (see Fig. S1). The results show a converged
+k-point grid of 6x6x1 (36) for both monolayers. The number of K-points was scaled appro-
+priately to obtain the converged grid depending on the supercell size and shape for all DFT
+and DMC calculations.
+S5
+PBE (U = 0) PBE (U = 2)
+SCAN (U = 0) SCAN (U = 2)
+3.15 3.25 3.35 3.45 3.55 3.15 3.25 3.35 3.45 3.55
+3.15 3.25 3.35 3.45 3.553.15 3.25 3.35 3.45 3.55
+-18.04
+-18.00
+-17.96
+-17.92
+-17.88
+-17.84
+-16.00
+-15.95
+-15.90
+-15.85
+-15.80
+-15.65
+-15.75
+-15.70
+-59.90
+-59.85
+-59.80
+-59.75
+-58.70
+-59.65
+-58.10
+-58.00
+-57.90
+-57.80
+-57.70
+-57.60
+Total Energy (eV)Total Energy (eV)
+Total Energy (eV)Total Energy (eV)
+Lattice Constant (Å)
+Lattice Constant (Å)
+Lattice Constant (Å)
+Lattice Constant (Å)
+3.05 3.15 3.25 3.35
+-18.04
+-18.00
+-17.90
+-17.80
+Total Energy (eV)
+Lattice Constant (Å)
+LDA (U = 0)
+3.05 3.15 3.25 3.35
+Lattice Constant (Å)
+LDA (U = 2)
+-20.30
+-20.20
+-20.15
+-20.10
+Total Energy (eV)
+-20.25
+-20.05
+T
+H
+Figure S3: Total energy as a function of lattice strain for T (blue) and H (red) phase 2D
+VSe2, calculated with various functionals and U values. Density functionals include LDA,
+PBE, and SCAN.
+S6
+Table S1: Tabulated results for the DMC timestep convergence of a 12 atom cell of 2D
+T-VSe2 and H-VSe2. The acceptance ratio of 0.99 indicates that 0.01 Ha−1 is an appropriate
+timestep to use for all subsequent DMC simulations.
+T-VSe2
+Timestep (Ha−1) DMC Total Energy (Ha) Error (Ha) Acceptance Ratio
+0.02 -361.730 0.001 0.985
+0.01 -361.709 0.002 0.994
+0.005 -361.709 0.003 0.997
+0.002 -361.702 0.002 0.999
+H-VSe2
+Timestep (Ha−1) DMC Total Energy (Ha) Error (Ha) Acceptance Ratio
+0.02 -361.673 0.001 0.985
+0.01 -361.657 0.002 0.994
+0.005 -361.654 0.002 0.998
+0.002 -361.657 0.003 0.999
+1 2 3 4
+U (eV)
+-2460.30
+-2460.25
+-2460.20
+-2460.15
+-2460.10
+-2460.05
+-2460.00
+-2459.95
+Total Energy (eV/f.u.)
+T
+H
+Figure S4: DMC calculated total energies of a 24-atom supercell (normalized per formula
+unit (f.u.)) of 2D T (blue) and H (red) phase VSe2 calculated as a function of the U
+parameter used to variationally determine the optimal trial wave function. The DMC error
+bars represent the standard error about the mean.
+S7
+1.0 1.5 2.0 2.5 3.0
+−0.02
+−0.01
+0.00
+0.01
+a (˚A)
+1.0 1.5 2.0 2.5 3.0
+−0.010
+−0.005
+0.000
+0.005
+0.010
+z (˚A)
+1 2 3
+Iteration
+-2459.55
+-2459.6
+-2459.65
+-2459.7
+E/f.u. (eV)
+T
+H
+Figure S5: The convergence of the a and z parameters and DMC energies per f.u. for both
+T (blue) and H (red) phase of 2D VSe2 based on parallel line-search iterations along the
+DMC PES. The starting parameters (iteration 1) are from DFT, the zero oﬀset is the mean
+over iterations 2 and 3, and dotted lines indicate the error tolerances for each case (95 %
+conﬁdence). The DMC energies from respective equilibrium geometries are plotted with
+1SEM (one standard error of the mean) uncertainties, with extra squares marking energies
+from the predicted minimum geometry.
+S8
+3.00 3.25 3.50 3.75 4.00
+Lattice constant (˚A)
+1.0
+1.2
+1.4
+1.6
+1.8
+2.0
+Z-oﬀset (˚A)
+LS eqm.
+Fit eqm.
+LS #0
+LS #1
+3.00 3.25 3.50 3.75 4.00
+Lattice constant (˚A)
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+Figure S6: Contour reconstructions of the DMC PESs (eV) of T (left) and H (right) phases of
+2D VSe2 with respect to a and z parameters. The contours are based on bicubic ﬁts to sparse
+data, and thus, subject to biases and statistical uncertainties not indicated in the ﬁgures.
+The markers (’x’ and ’+’) indicate data points from two parallel line-search iterations.
+References
+(1) Kresse, G.; Furthm¨uller, J. Eﬃcient iterative schemes for ab initio total-energy calcu-
+lations using a plane-wave basis set. Phys. Rev. B 1996, 54, 11169–11186.
+(2) Kresse, G.; Joubert, D. From ultrasoft pseudopotentials to the projector augmented-
+wave method. Phys. Rev. B 1999, 59, 1758–1775.
+(3) Hohenberg, P.; Kohn, W. Inhomogeneous Electron Gas. Phys. Rev. 1964, 136, B864–
+B871.
+(4) Perdew, J. P.; Burke, K.; Ernzerhof, M. Generalized Gradient Approximation Made
+Simple. Phys. Rev. Lett. 1996, 77, 3865–3868.
+(5) Sun, J.; Ruzsinszky, A.; Perdew, J. P. Strongly Constrained and Appropriately Normed
+Semilocal Density Functional. Phys. Rev. Lett. 2015, 115, 036402.
+(6) Dudarev, S. L.; Botton, G. A.; Savrasov, S. Y.; Humphreys, C. J.; Sutton, A. P.
+S9
+Electron-energy-loss spectra and the structural stability of nickel oxide: An LSDA+U
+study. Phys. Rev. B 1998, 57, 1505–1509.
+(7) Giannozzi, P. et al. QUANTUM ESPRESSO: a modular and open-source software
+project for quantum simulations of materials. Journal of Physics: Condensed Matter
+2009, 21, 395502.
+(8) Krogel, J. T.; Santana, J. A.; Reboredo, F. A. Pseudopotentials for quantum Monte
+Carlo studies of transition metal oxides. Phys. Rev. B 2016, 93, 075143.
+(9) Burkatzki, M.; Filippi, C.; Dolg, M. Energy-consistent pseudopotentials for Quantum
+Monte Carlo calculations. The Journal of Chemical Physics 2007, 126, 234105.
+(10) Foulkes, W. M. C.; Mitas, L.; Needs, R. J.; Rajagopal, G. Quantum Monte Carlo
+simulations of solids. Rev. Mod. Phys. 2001, 73, 33–83.
+(11) Needs, R. J.; Towler, M. D.; Drummond, N. D.; R´ıos, P. L. Continuum Variational and
+Diﬀusion Quantum Monte Carlo calculations. Journal of Physics: Condensed Matter
+2009, 22, 023201.
+(12) Kim, J. et al. QMCPACK: an open source ab initio quantum Monte Carlo package for
+the electronic structure of atoms, molecules and solids. Journal of Physics: Condensed
+Matter 2018, 30, 195901.
+(13) Kent, P. R. C. et al. QMCPACK: Advances in the development, eﬃciency, and applica-
+tion of auxiliary ﬁeld and real-space Variational and Diﬀusion Quantum Monte Carlo.
+The Journal of Chemical Physics 2020, 152, 174105.
+(14) Slater, J. C. The Theory of Complex Spectra. Phys. Rev. 1929, 34, 1293–1322.
+(15) Jastrow, R. Many-Body Problem with Strong Forces. Phys. Rev. 1955, 98, 1479–1484.
+(16) Umrigar, C. J.; Filippi, C. Energy and Variance Optimization of Many-Body Wave
+Functions. Phys. Rev. Lett. 2005, 94, 150201.
+S10
+(17) Mitas, L.; Shirley, E. L.; Ceperley, D. M. Nonlocal pseudopotentials and Diﬀusion
+Monte Carlo. The Journal of Chemical Physics 1991, 95, 3467–3475.
+(18) Drummond, N. D.; Towler, M. D.; Needs, R. J. Jastrow correlation factor for atoms,
+molecules, and solids. Phys. Rev. B 2004, 70, 235119.
+(19) Umrigar, C. J.; Toulouse, J.; Filippi, C.; Sorella, S.; Hennig, R. G. Alleviation of the
+Fermion-Sign Problem by Optimization of Many-Body Wave Functions. Phys. Rev.
+Lett. 2007, 98, 110201.
+(20) Krogel, J. T. Nexus: A modular workﬂow management system for quantum simulation
+codes. Computer Physics Communications 2016, 198, 154 – 168.
+(21) Tiihonen, J.; Kent, P. R. C.; Krogel, J. T. Surrogate Hessian accelerated structural op-
+timization for stochastic electronic structure theories. The Journal of Chemical Physics
+2022, 156, 054104.
+S11

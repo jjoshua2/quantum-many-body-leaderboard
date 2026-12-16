@@ -1,0 +1,861 @@
+              Feasibility study of continuous electronic Pomeranchuk cooling with a
+                                                flavor-degenerate Wigner crystal
+
+                 Robin J. Dolleman,1, 2, 3,∗  Ammon Fischer,4, 5  Lennart Klebl,6, 7  Alexander Rothstein,1, 8
+                  Dante M. Kennes,4, 5  Bernd Beschoten,1  Florian Libisch,9  and Christoph Stampfer1, 8,†
+                  1JARA-FIT and 2nd Institute of Physics,  RWTH Aachen University,  52074 Aachen,  Germany
+                                 2HFML-FELIX,  Toernooiveld  7,  6525ED  Nijmegen,  The  Netherlands
+                                       3Radboud  University,  Institute  for  Molecules  and  Materials,
+                                        Heyendaalseweg  135,  6525  AJ,  Nijmegen,  The  Netherlands
+                                4Institute  for  Theory  of  Statistical  Physics,  RWTH  Aachen  University,
+                       and  JARA  Fundamentals  of  Future  Information  Technology,  52062  Aachen,  Germany
+                                   5Max  Planck  Institute  for  the  Structure  and  Dynamics  of  Matter,
+                                   Center  for  Free  Electron  Laser  Science,  22761  Hamburg,  Germany
+           6I. Institute for Theoretical Physics, University of Hamburg, Notkestraße 9-11, 22607 Hamburg, Germany
+                                            7Institute  for  Theoretical  Physics  and  Astrophysics,
+                                   University  of  W¨urzburg,  Am  Hubland,  97074  W¨urzburg,  Germany
+                       8Peter  Gr¨unberg  Institute  (PGI-9),  Forschungszentrum  J¨ulich,  52425  J¨ulich,  Germany
+                                   9Institute  for  Theoretical  Physics,  TU  Wien,  1040  Wien,  Austria
+
+                   Achieving sub-millikelvin electron temperatures in nanoelectronic devices could unveil new trans-
+                port phenomena, extend quantum coherence times, and enhance the precision of quantum metrology.
+                However, maintaining such low temperatures continuously remains a long-standing challenge.  Here,
+                we propose and simulate an on-chip cooling cycle that harnesses the entropy difference between an
+                electron liquid (EL) and a Wigner crystal (WC) in flavor-degenerate flat-band materials.  Cooling
+                is driven by a current through a device with a locally gated region.  Within this region, the charge
+                carrier density is tuned such that a WC forms beneath the gate.  As carriers transition from an EL
+                to WC phase, their entropy increases, extracting heat and the sliding WC advects this heat along
+                the device.  The heat is then released when carriers transition back to the EL phase, which estab-
+                lishes distinct hot and cold regions and a steady temperature gradient over the device.  Simulations
+                show  net  cooling  for  sufficiently  low  current  densities  typically  below  1  nAµm       −1  ,  whereas  Joule
+                heating dominates at higher currents.  Within the gated region, we estimate cooling powers of up to
+                8.4 aWµm          −1    at a bath temperature of 4 mK.  Our approach can achieve electron temperatures well
+                below 1 mK under suitable conditions, promising a route towards continuous on-chip cooling in this
+                temperature regime.  Our approach applies to any flat-band material with low-energy flavor degen-
+                eracy (valley and/or orbital) and low disorder, including gapped Bernal-stacked bilayer graphene,
+                rhombohedral-stacked multilayer graphene, and magic-angle twisted bilayer graphene.
+
+
+                     I.    INTRODUCTION                                        electrically isolated from the refrigerator, cooling must be
+                                                                               achieved via an electrically insulating substrate.  In this
+   Electron temperatures below 1 mK in micro- and na-                          indirect  pathway,  heat  flows  only  via  electron–phonon
+noelectronic devices open the door to probe exotic quan-                       and  phonon–phonon  processes,  whose  thermal  conduc-
+tum  phases  that  occur  at  very  small  energy  scales  [1].                tances  drop  rapidly  on  approaching  sub-mK  tempera-
+These include, for example, fractional (anomalous) quan-                       tures [35–39]. As a result, the lowest continuously achiev-
+tum Hall states [2–7], non-Abelian states of matter [8,9],                     able temperature in nanoelectronic devices with dilution
+ordered spin states [10–13], the ground state of Wigner                        refrigeration remains about 4 mK [40–43], and reaching
+crystals (WCs) at zero magnetic field [14–20],  and cer-                       sub-mK electron temperatures is challenging.
+tain  superconducting  phases  [21–23].   Lower  tempera-                          To overcome this limitation, researchers adopt on-chip
+tures also help improve thermalization, which is key to                        refrigeration methods that cool the electrons directly, cir-
+reducing  errors  in  semiconductor  and  superconducting                      cumventing the unfavorable thermal resistances inherent
+quantum devices [24–27], and enhancing the precision of                        to  cooling  through  the  substrate  [1, 44].    Several  ap-
+quantum  metrology  tools  like  quantum  Hall  resistance                     proaches rely on quantum dots or superconducting tun-
+standards [28,29] and charge pumps [30–32].                                    nel junctions as energy filters to selectively remove hot
+   At present, most nanoelectronic devices are cooled us-                      electrons  [39, 44–49].   However,  extending  these  tech-
+ing dilution refrigerators, which rely on the phase sepa-                      niques to the sub-millikelvin regime faces significant chal-
+ration and entropy difference in a liquid  3He/4He mix-                        lenges.  For superconducting tunnel junctions, the cool-
+ture [34].  However, since electronic devices are typically                    ing efficiency is limited by non-equilibrium quasiparticle
+                                                                               fluctuations  [50],  subgap  leakage  in  the  superconduct-
+                                                                               ing  density  of  states,  and  slow  electron–electron  relax-
+∗ dolleman@physik.rwth-aachen.de                                               ation [47,51].  Quantum-dot–based refrigerators, in con-
+† stampfer@physik.rwth-aachen.de
+                                                                               trast, require extremely stable and narrow energy levels
+                                                                                                                                                           2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  (a) Illustration of the triangular lattice of charge carriers in the WC. Each charge carrier in confined within a potential
+created by the surrounding carriers.  (b) Exemplary band structures of magic-angle twisted bilayer graphene (MATBG) and
+gapped  rhombohedrally  stacked  multilayer  graphene  (rMLG);  for  two  layers,  rMLG  corresponds  to  Bernal-stacked  bilayer
+graphene.   Depending  on  the  system,  each  carrier  can  carry  an  orbital  and/or  valley  degree  of  freedom  close  to  the  band
+gaps.  (c) Evolution of the four lowest energy states of a confined charge carrier in a valley-degenerate system as a function of
+out-of-plane magnetic field (schematically).KandK                             ′ indicate the valleys and +/−indicates the spin direction.  (d) Entropy
+per particle versus temperature for both the Wigner crystal (WC) phase and electron liquid (EL) forn= 9.75×10                    10 cm−2    in
+a graphene-like flat band system, assumingm              ∗/me = 0.4.  (e) Estimated alignment temperatureT                  N  within a Wigner crystal
+versus charge carrier densityn  WC  for the case of exchange and dipole interactions with different values ofg    eff.  The vertical
+dashed line corresponds tor    s = 31.  (f) Coexistence lines between the WC and EL phases in the density-temperature phase
+diagram (blue lines) for a graphene-like system near a band edge and assuming an effective massm        ∗/me = 0.4.  Only lines with
+rs <50 are included due to the applicability of the model for the chemical potentials [33].
+
+
+and are therefore highly sensitive to charge noise origi-                        of  the  device  architecture.   More  recently,  an  entropy-
+nating from the host material or transmitted through the                         based  cooling  mechanism  has  been  proposed,  in  which
+measurement circuitry [52, 53].   An alternative on-chip                         electrons are driven through a high-entropy region and
+approach exploits adiabatic demagnetization of a metal-                          thereby extract heat from an electronic bath as their en-
+lic refrigerant, cooling the sample leads via hyperfine cou-                     tropy increases [60].  This concept relies on the enhanced
+pling between electrons and nuclear spins [54–58].  While                        electronic entropy associated with nodal structures inπ-
+combining  on-chip  and  off-chip  adiabatic  demagnetiza-                       phase-biased superconducting tunnel junctions.  Experi-
+tion has enabled sub-mK electron temperatures [58], this                         mentally realizing this mechanism remains nontrivial, as
+technique  is  inherently  one-shot  and  sustains  ultralow                     it  requires  sufficiently  precise  control  of  the  phase  bias
+temperatures only for a limited duration (up to 85 hours).                       and junction parameters, while limiting disorder broad-
+                                                                                 ening to preserve the entropy-enhancing density-of-states
+   Theoretically,    quantum-confinement–based   cooling                         features.
+schemes have been proposed, in which a gate-controlled
+adiabatic redistribution of electrons into additional sub-                          In this work, we propose a continuous on-chip refrig-
+bands  decreases  the  electron  temperature   [59].   How-                      eration technique that similarly exploits large electronic
+ever, the implementation remains single-shot and contin-                         entropy, but instead derives it from a phase transition be-
+uous sub-mK cooling would require a considerable scaling                         tween a two-dimensional (2D) electron liquid (EL) and a
+                                                                                                                                                         3
+
+flavor-degenerate Wigner crystal (WC). A WC is a phase                          anda= (πn)           −1/2      is the average distance between charge
+of matter emerging when charge carriers crystallize into a                      carriers.  Here,nis the charge carrier density,m           ∗ is the
+lattice due to Coulomb repulsion dominating over kinetic                        charge carrier effective mass,ethe elementary charge,ε              0
+energy at sufficiently low carrier densities and tempera-                       the vacuum permittivity,ε ′r  the relative in-plane dielec-
+tures [Fig.1(a)] [61,62].  WCs are typically realized in                        tric constant, andℏthe reduced Planck constant.  Quan-
+very clean 2D systems and can be further stabilized by                          tum  Monte  Carlo  simulations  indicate  that  atT=  0
+flat electronic bands, which may arise intrinsically or be                      the EL becomes unstable and a triangular WC forms for
+generated by Landau level formation in strong magnetic                          rs ≳31 [33].
+fields  [14–20, 63–67].   At  zero  magnetic  field,  the  WC                      In  the  WC  phase,  each  carrier  occupies  the  ground
+features a large entropy because the exchange coupling                          state  of  the  electrostatic  potential  well  formed  by  its
+Jbetween localized carriers is exponentially suppressed                         neighbors  [see  Fig.1(a)].   As  shown  in  Fig.1(b),  de-
+as their separation increases,  leaving nearly degenerate                       pending on the system the ground state can be orbital
+local  moments  at  each  lattice  site  [68, 69].    As  a  re-                and/or  valley  degenerate.   Spin–orbit  coupling  lifts  the
+sult, heating or a magnetic field stabilises the WC phase                       spin degeneracy, resulting in a flavor-degenerate ground
+via a mechanism analogous to the Pomeranchuk effect in                          state.  As a concrete and well-studied example we con-
+3He [18,19,70]. We demonstrate here that these proper-                          sider  gapped  Bernal  bilayer  graphene,  where  the  spin-
+ties allow the Wigner crystal to extract heat and thereby                       orbit gap ∆SO  typically has values in the range 40µeV
+reduce the electron temperature of an electronic device.                        to 80µeV  [77–81].  This corresponds roughly to a tem-
+   In our approach, we consider a 2D, flavor-degenerate                         perature scale ofT    SO ≈0.5 K to 0.9 K.  In the absence
+material  with  a  hexagonal  lattice,   representative  of                     of  interactions  between  neighboring  carriers,  the  flavor
+graphene-like  systems.   Here,  ”flavor”  denotes  the  low-                   degeneracy holds at zero magnetic field [71].
+energy  internal  degeneracy:   near  the  K/K’  points  of                        When neighboring carriers interact, however, this de-
+rhombohedrally stacked graphene this is commonly val-                           generacy can be lifted.  In a WC, this can occur through
+ley  [71],  whereas  near  the  moir´e-induced  band  gap  in                   exchange processes arising from the Pauli exclusion prin-
+magic-angle twisted bilayer graphene (MATBG) near the                           ciple, as well as through magnetic dipole–dipole interac-
+center of the mini-Brillouin zone this degeneracy is or-                        tions between the carriers.  If exchange (ex) dominates,
+bital  [Fig.1(b)]  [72].   To  obtain  typical  parameter  val-                 the relevant energy scale is set by the exchange coupling,
+ues for a flat-band material, such as the electron-liquid                       which  scales  asJ∝exp(−γ              √rs)  withγ≈1  [18, 68],
+entropy and the effective charge-carrier mass, we use ex-                       and  defines the  flavor  alignment  temperatureT              N,ex     via
+perimental  estimates  from  MATBG  near  full  filling  of                     kBTN,ex    =J.  Whenk                  BT > J, the local flavors are effec-
+the moir´e lattice, assuming a moir´e superlattice density                      tively free.  Figure1(e) estimatesT                                 N,ex    versusn, assum-
+ns = 2.6×10         12 cm−2  , which corresponds to a twist angle               ing  pair  exchange  with  energy  scaleJ         2  dominates  and
+θ≈1.1       ◦ [73–75].                                                          J2 =k    BTN,ex    (see green trace) [82].  We note that on a
+   We first discuss the WC entropy in multilayer graphene                       triangular WC, three-particle ring exchangeJ            3 can com-
+and, using the Clausius-Clapeyron equation, derive the                          pete withJ         2 due to geometric frustration [69], but their
+phase diagram versus charge carrier densitynand tem-                            magnitudes are similar, so we takeJ  2 as a representative
+peratureT(Sec.II). Next, we propose a thermodynamic                             scale.  Asn     WC  increases, the average distanceaandr                        s
+cooling cycle that exploits the phase transition between                        decrease,  enhancing  exchange  and  raisingT             N,ex   .   Typi-
+the EL and the WC (Sec.III). Finite element simulations                         cally,T N,ex    is of order 1–10 mK foraon the order of tens
+indicate that this cooling cycle could be highly effective at                   of nanometres, while in a more dilute WC it can fall well
+ultralow temperatures, cooling electrons to below 1 mK                          below 1 mK.
+while  achieving  cooling  powers  of  up  to∼8  aWµm             −1  .            If  instead  dipole–dipole  (dd)  interactions  dominate,
+A successful implementation of this device scheme would                         the  alignment  temperature  is  set  by  the  characteristic
+constitute a significant advance in the continuous cooling                      scale
+of electron temperatures,  opening new opportunities in                                                                  (g  effµB)2
+quantum computing, electronic transport studies, as well                                             TN,dd   ∼   zµ0
+as quantum sensing and metrology.                                                                                4πk  B     4a  3     .                   (2)
+                                                                                Considering an effectiveg-factor in the range ofg        eff = 20–
+ II.    ENTROPY OF A WIGNER CRYSTAL AND                                         100,  based  on  experimental  results  on  gapped  Bernal
+                     ELECTRON LIQUID                                            stacked bilayer graphene [83,84], we find that dipole in-
+                                                                                teractions only become important at lown   WC and large
+   The strength of interactions between itinerant charge                        orbital  magnetic  moments  [see  red  and  blue  traces  in
+carriers  is  characterized  by  the  dimensionless  Wigner-                    Fig.1(e)].  Consequently, we expect that in all practical
+Seitz radiusr           s  =a/a    B  [76], wherea                B  is the (effective)devices, the dipolar interactions are subleading and in the
+Bohr radius,                                                                    following we assume that exchange driven flavor ordering
+                                                                                determines the alignment temperature (T  N,ex    =T    N).
+                          aB = 4πε  0ε′rℏ2                                         In addition to the flavor degeneracy, the WC can also
+                                     m∗e2   ,                         (1)       carry entropy through lattice vibrations (phonons).  We
+                                                                                                                                                      4
+
+investigate this contribution in Appendix C and find that                                        III.    COOLING CYCLE
+at  temperatures≲10  K  the  flavor  contribution  domi-
+nates, while phonon contributions remain small.  Thus,                           Next we show that the entropy difference between the
+we expect that forT     N < T  < TSO, the specific entropy                    EL and WC phases can be harnessed to realise a contin-
+isS   WC  =nk    Bln(2) due to valley or orbital degeneracy,                  uous refrigeration cycle.  The heat extracted during an
+while forT  > T     SO it increases toS    WC =nk    Bln(4).  Fig-            isothermal transition is given byQ  cool = ∆S T.  There-
+ure1(d) illustrates the expected entropy per particle as                      fore, forT     N < T  < TSO ∆Sincreases with decreasingT
+a function of temperature for the WC phase, where we                          [see Fig.1(d)], which is favorable for cooling.  Moreover,
+ignore the small phonon contribution to the entropy for                       the EL–WC fraction is gate-tunable via the charge car-
+simplicity.   Importantly,  for  a  sufficiently  lown   WC  the              rier density [Fig.1(f)]; the transition can thus be driven
+WC phase retains high entropy even at sub-mK temper-                          electrostatically.  Building on these points,  we design a
+atures, a key factor that enables the continuous cooling                      continuous, gate-controlled cooling cycle.
+cycle proposed in Sec.III.                                                       The  proposed  cooling  cycle  is  illustrated  in  the  en-
+                                                                              tropy–temperature  (S–T)  diagram  shown  in  Fig.2(a)
+                   A.    Pomeranchuk effect                                   and  corresponds  to  an  idealized  isothermal  process.   A
+                                                                              possible  experimental  realization  of  this  cycle  is  shown
+                                                                              schematically in Fig.2(b). Flat-band graphene (MATBG
+  In this subsection, we examine how entropy shapes co-                       or  rMLG)  is  encapsulated  in  hexagonal  boron  nitride
+existence between the WC and EL phases near the melt-                         (hBN),  providing  an  electrically  insulating,  atomically
+ing transition.  In contrast to the WC, the EL has sup-                       flat interface.  A bottom gate biases the device to a low-
+pressed  low-Tentropy  because  interactions  lift  the  fla-                 entropy phase with carrier densityn  EL  (assumed to be
+vor  degeneracy  of  the  itinerant  carriers.   To  represent                100% EL), while a local top gate drives a high-entropy
+the EL entropy, we use the entropy data calculated for                        staten          WC (100% WC). The local top gate allows for inde-
+MATBG  within  the  mean-field  Dirac-revival  model  of                      pendent control of carrier density and displacement field
+Ref. [73], interpolating these data as a function ofnand                      in the WC region, enabling control over inversion sym-
+T. The resulting EL entropy is substantially smaller than                     metry breaking or the band gap [72,77], thereby avoiding
+that of the WC at lowT, as illustrated in Fig.1(c) for                        unintended lifting of the flavor degeneracy. An additional
+n= 9.75×10              10  cm−2  .  This entropy difference controls         global top gate ensures that the EL regime can be tuned
+the shape of the phase diagram.                                               to  high  densities,  ensuring  that  the  WC  melts  and  en-
+  As  noted  in  Ref.  [20],  a  sharp  first-  or  second-order              tropy is suppressed.  When a current flows through the
+EL–WC transition is precluded; instead an intermediate                        device, the charge carriers undergo a heat cycle compris-
+microemulsion phase appears.  Moreover, small quantum                         ing the following steps:
+corrections render the exact value ofr   s where melting oc-                  (1→2)Carriers move from a low–entropy EL state (n              EL)
+curs not well constrained.  Accordingly, we approximate                                 to  a  high–entropy  WC  state  (n  WC),  absorbing
+the EL–WC transition by coexistence lines in thenversus                                 heat  from  the  electron  system  and  lowering  its
+Tphase diagram.  Along these lines, chemical potentials                                 temperature.
+and volumetric fractions of the two phases remain con-
+stant, and their slopes are determined by the Clausius-                       (2→3)Heat is advected along the device by the sliding
+Clapeyron relation (derived in the Appendix A):                                         WC beneath the top gate.
+                       dn                                                     (3→4)Carriers return to a low–entropy EL state, releas-
+                       dT    =−   SWC −S    ELµWC −µ    EL ,                      (3)   ing heat and locally raising the electron temper-
+                                                                                        ature.
+whereS            WC andS       EL are the entropy densities of the WC        (4→1)Carriers complete the loop and return to region
+and EL phase, andµ       WC  andµ       EL their chemical poten-                        (1), ready for the next cycle.
+tials.  We plot the coexistence lines by numerically inte-
+grating Eq. (3) in thenversusTphase diagram, start-                           Because heat is absorbed on the left side of the top gate
+ing from specific values ofr   s  atT= 0 K, as shown in                       and released on the right side, a temperature gradient de-
+Fig.1(d).  The thick blue line represents the coexistence                     velops across the device.  An electronic payload bonded
+line forr     s = 31, with additional lines spaced at ∆r    s = 3             to the cold side is thereby cooled. In the following subsec-
+to depict the broader region of phase transition. Because                     tions, we assess the device performance via simulations
+∆S=S          WC −S    EL  changes sign with  increasingT,  the               that compare the cooling power against Joule dissipation
+slope  dn/dTalso  changes  sign.   Thus,  at  certain  fixed                  and parasitic heat leaks.
+densitiesnthe WC fraction increases with temperature,
+essentially “freezing by heating”,  underscoring the cen-
+tral  role  of  the  entropy  difference.   This  behavior,  the                                 A.    Finite element model
+electronic analogue of the Pomeranchuk effect in 3He [85],
+has been predicted when a WC competes with an EL un-                             To model the heat flow we assume a uniform current
+der weak spin–orbit coupling [18,70].                                         density  across  the  device  width,  which  justifies  a  one-
+                                                                                                                                                                       5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  (a) Sketch of the proposed thermodynamic cycle as an ideal isothermal process in the entropy–temperature diagram.
+(b)  Schematic  of  the  locally  top-gated  multilayer  graphene  device  and  the  simplified  one-dimensional  model  used  for  the
+simulations.  (c) Exemplary spatial distribution ofn    EL andn       WC that is assumed for the simulations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.  Simulations to determine the minimum possible electron temperature.  Fixed simulation parameters are the electrical
+resistivityR  s = 1 kΩ, bath temperatureT              bath = 4 mK.  (a) Temperature in the cold region as a function of bias current for
+different values of the relative Lorenz numberλ    WC.  (b) Exemplary temperatureT(x) for different values of the bias current
+I, for the casen          EL  = 2.6×10         11  cm−2  ,n WC  = 4.88×10            10  cm−2    andλ       WC  = 1×10     −6  .  (c) Temperature in the cold region
+as a function of bias current for different densitiesn  WC in units of cm−2  , assumingλ                  WC = 1×10     −6  .  (d) Minimal attainable
+temperature as a function ofn    WC.
+                                                                                                                                                          6
+
+dimensional  finite-element  model  along  the  positionx                       does not rely on a specific device size, significantly larger
+such as illustrated in Fig.2(b). In calculating the drift ve-                   structures  may  exhibit  enhanced  WC  thermal  conduc-
+locityv  d(x), we assume fixed spatial distributions of the                     tivity and consequently reduced cooling (Appendix C).
+charge carrier densitiesn                 EL(x) andn            WC(x) for the ELIn our simulations, we therefore varyλ      WC to assess how
+and  WC  phases,  respectively,  and  impose  current  con-                     thermal backflow influences the device performance.
+servation  throughout  the  device  [see  Fig.2(c)  and  Ap-
+pendix B]. The temperature profile can then be obtained
+by solving the one-dimensional convection-diffusion equa-                                  B.    Minimum attainable temperature
+tion that describes the transport of heat by charge carri-
+ers:                                                                               To evaluate the minimum attainable temperature, we
+                −∂   x(κ∂  xT−v      dCVT) + ˙q    V = 0,              (4)      impose a zero-flux (Neumann) boundary at positionx=
+                                                                                −1µm, and a fixed (Dirichlet) boundaryT=T                               bath  at
+whereκ(x) is the thermal conductivity of the charge car-                        x=  2µm  [Fig.3(a)].   For  a  fixed  currentI,  we  solve
+riers,C          V(x)  is  the  volumetric  heat  capacity  and  ˙q      V(x)   Eq. (4) to obtain the temperature profileT(x).  Figure3
+is the volumetric heat flow.  We model the local thermal                        shows  results  for  a  device  sheet  resistanceR                   s  =  1  kΩ
+conductivity and heat capacity by interpolating between                         andT       bath = 4 mK, representative of state-of-the-art elec-
+their values in the pure EL and WC phases, weighted by                          tron temperatures under dilution refrigeration [40].  Fig-
+the local phase fractions (see Appendix B). The volumet-                        ure3(b) shows example traces ofT(x) for various bias
+ric source term is given by  ˙q V =  ˙q Joule + ˙q cool + ˙q phonon,            currentsI.  At very low currents (e.g.  0.63 pA), the de-
+corresponding  to  Joule  heating,  entropic  cooling  and                      vice shows noticeable cooling, staying within 20% ofT    N
+electron-phonon coupling (see Appendix B). We choose a                          up to a current of approximately 7.9 pA. Beyond this, the
+geometry that is 3µm long, where the central 1-µm-long                          temperature rises as Joule heating becomes more promi-
+section contains the WC, and the outer section contains                         nent, with net heating observed for 63 pA. At this cur-
+the  EL  [see  Fig.2(b)].   The  dimensions  of  the  device                    rent, the maximum WC temperature rises to 61 mK as
+were chosen to be representative of typical encapsulated                        a  consequence  of  its  low  thermal  conductivity.   This  is
+graphene based devices reported in literature.                                  still  well  within  WC  region  of  the  phase  diagram  [see
+   A key performance factor is the WC thermal conduc-                           Fig.1(d)], so the WC should remain stable.  The transi-
+tivity, which should be minimized to suppress heat back-                        tion  from  cooling  at  low  currents  to  heating  at  higher
+flow from the hot to the cold region.  In a diffusive elec-                     currents  is  expected  because  the  cooling  contribution
+tron gas, thermal and electrical transport are linked by                        scales linearly with current, whereas Joule heating scales
+the Wiedemann-Franz (WF) relation,                                              quadratically.
+                                                                                   In  Fig.3(a)  we  plot  the  average  temperature  over
+                              κ=L      0Tσ,                             (5)     −1µm<  x  <0µm  as  a  function  ofI for  different
+                                                                                λWC.    Whenλ            WC  =  1  (when  the  WC  thermal  con-
+whereσ is   the   electrical   conductivity   andL                      0    =  ductivity  follows  the  standard  WF  law),  little  cooling
+2.44×10         −8   V2 K−2    is  the  Lorenz  number.   In  the  WC           is observed.  This is because a high thermal conductiv-
+phase,  however,  electrical  transport  is  governed  by  ad-                  ity  drives  backflow  of  heat  from  the  hot  region  to  the
+vection associated with the collective sliding of the crys-                     cold  region,  reducing  the  temperature  gradient.   Con-
+tal, whereas heat backflow from hot to cold is dominated                        versely,  decreasingλ                    WC  suppresses backflow and yields
+by phonon conduction.  Because charge and heat trans-                           progressively  stronger  cooling.   In  the  limitλ         WC →0,
+port proceed through distinct physical channels, the WF                         the minimum temperature converges to a value close to
+relation  breaks  down  in  the  WC,  leading  to  a  strongly                  the alignment temperatureT              N.
+suppressed thermal conductivity, κ WC ≪L     0TσWC.  To                            Figure3(c) showsT(x=−1µm) as a function ofIfor
+introduce a physically intuitive scale for the WC thermal                       various values ofn    WC, withλ         WC fixed at 1×10     −6  .  The
+conductivity, we parametrize it as                                              minimum temperature follows the trend set byT  N  and
+                       κWC =λ    WCL0TσWC,                     (6)              Tbath.  However, two interesting deviations are noted [see
+                                                                                Fig.3(d)]:
+where the dimensionless parameterλ                    WC  controls an ef-           1.Dense WCs (n     WC >1.8×10             10 cm−2  ) can exhibit
+fective Lorenz numberL    WCeff   =λ    WCL0.  This expression                          an  apparent  undershoot,  withT         min  falling  below
+is not meant to represent a microscopic WF law for the                                  bothT       N  andT       bath.   This  occurs  because  dS/dT
+WC phase, but rather serves as a convenient phenomeno-                                  peaks nearT         N  [Fig.1(d)], increasing the heat ca-
+logical  parametrization  to  explore  the  consequences  of                            pacityC  V =TdS/dTand thereby enhancing the
+suppressed thermal transport relative to electrical trans-                              convection term in Eq. (4).
+port.   For  the  EL  phase,  we  assume  that  the  standard
+WF relation remains valid.  In Appendix C, we estimate                              2.Dilute WCs (n     WC <1.8×10             10 cm−2  ) remain above
+thatκ        WC  is vanishingly small at the low temperatures                           TN at finiteλ          WC because the cooling power dimin-
+considered here, primarily due to finite-size effects in our                            ishes  in  very  dilute  crystals,  making  it  harder  to
+micron-scale device.  While the cooling mechanism itself                                overcome the backflow and Joule heating.
+                                                                                                                                                       7
+
+The  simulations  indicate  that  sub-millikelvin  tempera-                    tropy extraction rate ∆ ˙Sext  =   ˙Qcool/T.  For our device
+tures are achievable only for sufficiently dilute WCs, in                      we find 0.022–2.1 fW/K, close to the experimentally re-
+the  example  in  Fig.3(d)  forn               WC ≲4.5×10             10  cm−2 ported  value  of∼1.8−5.4  fW/K  for  a  quantum  dot
+(corresponding tor    s ≳42).  However, extremely dilute                       refrigerator  [47].   Considering  the  considerably  smaller
+WCs with densities close to 0 cm−2   show higher temper-                       volume of our atomically thin device, the efficacy of the
+atures, which can be attributed to a reduction of cooling                      cooling  is  competitive  with  the  quantum  dot  refrigera-
+power.   Therefore,  the results seem to suggest a trade-                      tor  devices.   The  primary  advantage  of  the  WC-based
+off:  higher density boosts cooling power, whereas lower                       cooler, however, is not the cooling power.  Instead, it is
+density enables the lowest temperatures.  We explore the                       the  fact  that  the  cooling  remains  effective  in  the  sub-
+impact of carrier density on the cooling power in the next                     millikelvin regime,  where other continuous coolers such
+subsection.                                                                    as normal-insulating-superconductor (NIS) junctions and
+                                                                               quantum-dot refrigerators lose efficiency.
+
+              C.    Cooling power of the device
+                                                                                      IV.    DISCUSSION AND CONCLUSIONS
+   To estimate the device’s cooling power,  we impose a
+Dirichlet boundary conditionT(x=−1µm)  =  4 mK.                                   In summary, we propose a cooling cycle that exploits
+The inset of Fig.4(a) shows representativeT(x) traces.                         the  large  entropy  difference  between  the  EL  and  WC
+We obtain the cooling power from the total heat flux at                        phase to reduce electron temperatures to sub-millikelvin
+the left boundary   ˙Qcool = (−κ∂     xT)A    c, whereA           c  is the    levels.  Under optimal conditions,  our simulations indi-
+device cross-section.  Figure4(a) plots              ˙Qcool  for several       cate  cooling  powers  between  0.08  and  8.4  aW  per  mi-
+sheet resistancesR    s as a function of the currentI.  The                    crometre of device width, and electron temperatures well
+peak  cooling  power   ˙Qmax  depends  strongly  onR     s,  un-               below 1 mK. In addition, we highlight the effect of en-
+derscoring that lowering the sheet resistance is important                     tropy  on  the  EL–WC  phase  diagram,  revealing  “freez-
+for improving performance. ForR    s in the range 0.1 kΩ to                    ing by heating” reminiscent of the Pomeranchuk effect in
+10 kΩ, we estimate a cooling power of 0.08 aW to 8.4 aW                        3He.
+atT    bath = 4 mK and optimal WC density.  The effect of                         For  the  experimental  implementation  of  this  cooling
+then      WC  is also evident in Fig.4(c):           ˙Qmax  initially in-      cycle,  several  technical  challenges  must  be  addressed.
+creases withn         WC.  However, whenT          N exceedsT               bath theHigh-quality samples with low electrostatic disorder are
+magnetic moments in the WC become aligned, suppress-                           essential to minimise the resistanceR                   s caused by the slid-
+ing the entropy and causing   ˙Qmax to drop sharply with                       ing WC. To date, WC transport has been studied mainly
+increasingn                    WC [inset of Fig.4(d)].                         in  the  pinned  regime,  where  pinning  opens  a  Coulomb
+   For comparison of these cooling powers to the litera-                       gap and the resistance is very high [88]. With sufficiently
+ture,  we  estimate  the  electron–phonon  heat  leak  using                   low disorder and weak pinning, a WC driven above its de-
+the single-layer graphene model of Ref. [36],       ˙Qphonon  =                pinning threshold may enter a collectively sliding regime
+ΣA(T         4e −T    4p ), where Σ is a coupling constant.  Taking            with sufficiently low dissipation for the proposed cooling
+Σ≈50 mWm     −2  K−4    atT    e  =  4 mK andT       p  =  10 mK               cycle [67,89,90].  Further research is necessary to deter-
+over the entire device area, this gives  ˙Qphonon ≈1.5 zW.                     mine which values of the sheet resistanceR                   s are realistic
+Based  on  this  rough  estimate,  we  argue  that  the  most                  in this regime.  A second key experimental challenge is
+important heat load is likely from the metallic contacts.                      the thermal isolation from the metallic contacts that con-
+Using the WF relation, the minimum contact resistance                          nect to the sample.  Because the predicted cooling pow-
+Rc necessary to reduce the electron temperature ∆Tby                           ers are in the attowatt regime, heat conduction from the
+1 mK is given by:                                                              contacts can easily overwhelm the cooling effect, which
+                                                                               might be overcome by employing sub-Sommerfeld ther-
+                        Rc = L0 Tbath ∆T˙Qcool      ,                          mal conductivity materials.  An optimal device geometry
+                                                                               should additionally incorporate a short but wide top gate
+implyingR                 c  ∼7 kΩ  to  700 kΩ  ifR      s  ranges  between    to reduce dissipation and enhance cooling power, while
+0.1 kΩ  to  10 kΩ.    Such  large  electrical  contact  resis-                 remaining  sufficiently  small  to  suppress  heat  backflow
+tances would be challenging in practice and reveal a cen-                      through phonon modes in the WC phase.  A wide device
+tral device-design constraint:  the contacts must strongly                     could also operate at larger total currents, relaxing the
+suppress  parasitic  heat  flow  while  still  allowing  low-                  stringent demands on current-noise levels in the experi-
+dissipation  current  injection.   Therefore,  contact  mate-                  mental setup.  Overall, realizing this cooling scheme will
+rials  with  sub-Sommerfeld  thermal  conductivities,  such                    require simultaneous optimization of WC sliding trans-
+as  superconducting  metals  [86]  or  correlated  semimet-                    port, contact thermal isolation, and device geometry.
+als  [87],  could  be  employed  to  minimize  parasitic  heat                    In   principle,   any   flat-band,   low-disorder   material
+leaks while keepingR             c low.                                        with  a  low-energy  flavor  degeneracy  could  host  a  WC
+   To  enable  fair  comparison  across  on-chip  coolers  op-                 phase  suitable  for  sub-mK  electron  cooling.   In  partic-
+erating  at  different  base  temperatures,  we  use  the  en-                 ular,  multilayer  graphene  systems  such  as  magic-angle
+                                                                                                                                                      8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.  Cooling power and its dependence on sheet resistance,T                     bath = 4 mK andλ       WC = 1×10     −6  .  (a) Cooling power   ˙Qcool
+versus current for several sheet resistancesR                     s, the colours correspond to panel (b).  Inset shows the temperature profileT(x)
+for currentsI= 25 pA andI= 100 pA.  (b) The maximum cooling power              ˙Qmax as a function ofR    s.  (c)  ˙Qcool versus current
+for  different  densitiesn                 WC  (units  cm−2  ).   With  increasingn     WC  the  cooling  power  initially  increases  (left  panel),  reaches  a
+maximum and then rapidly decreases (right panel).  The colour scale corresponds to panel (d).  (d) Maximum cooling power
+˙Qmax as a function ofn    WC.
+
+
+twisted  multilayers  [91, 92]  offer  orbital  and  valley  de-              is the center of the superlattice Brillouin zone),  reduc-
+generacy  and  flat  bands,  while  rhombohedral-stacked                      ing sensitivity to effective-mass anisotropy and enhanc-
+graphene [93,94] offer valley-degenerate flat bands under                     ing the robustness of the WC entropy.  Going forward,
+an applied displacement field.  Recently proposed moir´e                      we suggest to investigate the temperature-dependent en-
+materials with low-energy states near theM-points—the                         tropy of these materials combined with electronic trans-
+midpoints of the edges of the hexagonal Brillouin zone—                       port experiments, to establish whether the proposed cool-
+provide  another  promising  platform,  as  their  threefold                  ing cycle can,  indeed,  be established.  Its realization in
+valley degeneracy could yield an enhanced entropy in the                      nanoelectronic devices could enhance quantum technolo-
+WC  phase  [95].   However,  an  important  consideration                     gies and precision metrology,  and open new avenues to
+for  multi-valley  systems  is  that  the  exchange  coupling                 explore correlated electron phenomena at ultra-low tem-
+may  not  be  governed  solely  by  pair-  or  ring  exchange                 peratures.
+between  neighboring  carriers.   Recent  work  [96]  shows
+that effective-mass anisotropy can couple valleys through
+phonon zero-point motion in the WC, potentially leading                                          ACKNOWLEDGMENTS
+to valley ordering and entropy reduction. While the mag-
+nitude of this effect remains uncertain, it suggests that                        The authors thank N. Drummond for sharing the data
+minimizing anisotropy — for instance by careful material                      from Ref. [33] and thank K. Ensslin, Y.M. Blanter and
+choice  or  small  displacement  fields  —  could  be  impor-                 S. Rotkin for valuable discussions.  This work was sup-
+tant  for  maximizing  the  WC  entropy.   For  this  reason,                 ported by the Deutsche Forschungsgemeinschaft (DFG,
+orbitally  degenerate  materials  —  such  as  magic-angle                    German  Research  Foundation)  -  544940953,   by  the
+twisted bilayer graphene near full filling of the flat bands                  Deutsche  Forschungsgemeinschaft  (DFG,  German  Re-
+— may exhibit a more robust WC entropy when the com-                          search  Foundation)  under  Germany’s  Excellence  Strat-
+bined twofold rotation and time-reversal symmetry (C  2T)                     egy – Cluster of Excellence Matter and Light for Quan-
+is preserved [72].  Here,  the degeneracy originates from                     tum Computing (ML4Q) EXC 2004/2 – 390534769 and
+states at the same crystal momentum (the Γs point which                       HFML-FELIX,  a  member  of  the  European  Magnetic
+                                                                                                                                                        9
+
+Field Laboratory (EMFL).                                                                           2.    Charge conservation
+
+       Appendix A: Clausius-Clapeyron equation                                    While  simulating  we  account  for  the  two  phases  by
+                                                                               defining a densityn  EL(x) for the EL phase, andn            WC(x)
+                                                                               for the WC phase, which both smoothly vary as a func-
+   Considering two phases along the coexistence lines, we                      tion of position.  To take the stray fields of the top gate
+enforce the chemical potentials to be constant:µ   WC  =                       into account, we assume a smooth step with a width of
+µEL,  whereµ            WC,  µEL  correspond  to  the  WC  and  EL             γ =  50 nm, giving the two density profiles:
+phase,  respectively.   While  maintaining  constant  pres-                                                         (x)                     (x−L      )
+sure,  we examine changes dnand dTalong the coexis-                              nEL(x) =n      ∗EL − n∗EL                  + n∗EL
+tence curve, expressed asµ   ′i =µ   i + dµ  i:(∂µWC)(∂µWC)                                              2   tanh      γ         2   tanh        γ
+                                                                                                                                                    (B2)
+                   ∂n         dn+        ∂T         dT=                                                              (x   )                  (x−L       )
+                   (∂µELT)              (∂µELn)                     (A1)       nWC(x) =n      ∗WC + n∗WC                    − n∗WC
+                                 dn+                   dT.                                                2    tanh     γ         2    tanh        γ
+                       ∂n      T            ∂T       n                                                                                              (B3)
+Utilizing the Maxwell relation                                                 wheren         ∗EL,n ∗WC are the uniform densities far away from
+                     (∂Si)              (∂µi   )                               the EL/WC interface.  Note, that we choose to place the
+                                                                               left side of the top gate at positionx= 0µm and the
+                        ∂n     T  =−       ∂T    n ,                 (A2)      right  side  is  at  positionx=L=  1µm.   An  example
+yields[∂µWC                                                                    of  a  density  profile  used  in  the  simulation  is  shown  in
+                       ]    dn         [∂SWC                 ]                 Fig.2(c).  We varied the width of the transition region
+                                                                               γin  our  benchmark  simulations,  and  find  that  it  has
+      ∂n   − ∂µEL∂n      T  dT    =−       ∂n   − ∂SEL∂n      T .  (A3)        low  impact  on  the  temperature  and  was  therefore  not
+Integrating  once  over  the  carrier  density  leads  to  the                 studied further.  The densities affect the drift velocityv   d
+Clausius-Clapeyron equation for then–Tphase diagram:                           as a function of position and since the currentImust be
+                        dn                                                     conserved, we can write:
+
+                       dT    =−   SWC −S    ELµWC −µ    EL ,                   (A4)           I
+where the integration constant has been omitted due to                                       W  =ev    d(x)n      EL(x) +ev        d(x)n      WC(x)        (B4)
+the limiting case whereS            WC ≡S    EL resulting in dn/dT=            whereWis the width of the sample.  Solving this equa-
+0.                                                                             tion for a fixed currentIdirectly yields thev          d(x) term
+   To determineµ                    WC andµ       EL, we useµ= dE/dn, where    which is used in Eq. (4).
+Eis  the  internal  energy.   These  energies  are  obtained
+from the energy as a function ofr    s using quantum Monte
+Carlo simulations from Ref. [33].  We assume thatµ              EL                    3.    Thermal conductivity and heat capacity
+corresponds to the paramagnetic fluid andµ       WC  to the
+antiferromagnetic crystal as described within Ref. [33].                          Our  model  also  takes  into  account  that  both  phases
+                                                                               have different thermal conductivitiesκ                           1 andκ       2, such that
+Appendix B: Additional details on the finite element                           κ(x)  is  a  function  ofx.   To  accommodate  this  in  the
+                             simulations                                       model, we describe the thermal conductivity as:
+
+
+                1.    Entropy of the WC phase                                                   κ(x) =k          1 nEL(x)n∗EL    +k    2 nWC(x)n∗WC   .           (B5)
+
+   In our model, the entropy as a function of temperature                      For the EL phase, we assume the thermal conductivity
+for the solid Wigner phase is approximated by:[1(4(T−T          N))]           is determined by the WF relation, soλ    EL = 1, while we
+    SWC(T)                                                                     varyλ      WC for the WC phase.
+      kBn    = ln(2)        2 + 12 tanh           TN           .   (B1)           For the convection term, we need to take into account
+                                                                               the volumetric heat capacity of both phases. For this, we
+This  function  shows  a  step  width  corresponding  to                       use a similar approach as above and assume that:
+0.5k     BT,  consistent  with  Monte  Carlo  simulations  [97].
+We note that this model is simplified to roughly capture                             CV(x) =     dS   EL
+TN and to capture some key physical aspects, for example                                           dT    T nEL(x)n∗EL    + dS   WCdT     T nWC(x)n∗WC   .     (B6)
+ensuring thatS        WC ≈0 and that dS      WC/dT≈0 atT= 0.
+Since our simulations focus on ultralow temperatures, ef-                      Note, that dS   WC/dT= 0 whenT≫T                       N, meaning that
+fects  of  spin-orbit  coupling  and  phononic  contributions                  convection only impacts the heat transport through the
+to the entropy are ignored.                                                    WC phase near the alignment temperatureT              N.
+                                                                                                                                                              10
+
+                           4.    Heat fluxes                                       density we obtain:
+
+
+                                                                                                                        4√3e  2n3/2
+   Finally,  we  need  to  take  into  account  the  position-                                               ωp =
+dependent heat flux  ˙q V.  We start with the heat source                                                            2√2ε  0ε′rm∗ .                     (C4)
+term due to the entropy change  ˙q cool.  If we consider an                           Using  the  dispersion  relations,  we  can  calculate  the
+infinitesimal section dx, we find for the volumetric heat                          internal energy of each branch as:
+source  ˙q cool:
+                                                                                                               kmax∫
+                      ˙q cool =−   ∆s T v    ddn   WC                                                  Uj =           k        ℏω
+                                      hg        dx     ,                (B7)                                         2π  eℏω/k  BT −1   dk             (C5)
+                                                                                                              kmin
+whereh            g  =  0.67  nm  is  the  thickness  of  the  MATBG               The integration limits are determined by either the sam-
+layers.  Note that, when dn   WC/dx >0,  ˙q          cool <0 results               ple sizeL: k           min  =  2π/Lor the lattice constant of the
+in  net  cooling  power  while  if  dn   WC/dx  <0,  ˙q          cool  >0          WCa   0: k max  =  2π/a  0.   To  estimate  the  thermal  con-
+results in the release of heat.  In addition,  we take the                         ductivity  in  the  ballistic  limit,  we  assume  a  heat  flux
+effect of Joule heating into account                                               Qj   =U   jvj   =U   jdω/dkis  emitted  by  each  phonon
+                             ˙q Joule =  RsI2                                      branch:
+                                        W 2hg                         (B8)                                   ωmax∫
+                                                                                                    Qj =             k           ℏω
+whereh           g ≈0.67 nm is the thickness of the MATBG. For                                                     2πh  g eℏω/k  BT −1   dω.           (C6)
+simplicity,  we  take  the  square  resistivityR  s  to  be  uni-                                           ωmin
+form over the sample geometry, regardless of the phase.
+Finally, we need to take the heat flow between the elec-                           Whereω             min  andω       max  are determined from the disper-
+tron and phonon bath into account.  To do this, we use                             sion relations.  Next, this function is evaluated at differ-
+the results obtained in Ref. [36] on single-layer graphene,                        ent  temperaturesT                1  andT       2,  and  the  effective  thermal
+and assume  ˙q phonon = Σ(T      4e −T    4p ), where we take Σ = 50               conductivity follows from Fourier’s law:
+mW/m2K4. We assume this to be uniform over the sam-
+ple geometry for both phases.                                                                            κeff,j    = Qj(T  2)−Q     j(T  1)(T2−T   1)                        (C7)
+
+                                                                                                                               L
+
+  Appendix C: Ballistic phonon heat transport in a                                 and the total thermal conductivityκ  eff  =κ    eff,1     +κ    eff,2    .
+                           Wigner crystal                                          Fig.5(a) showsκ               eff  as a function of temperature for a
+                                                                                   sample sizeL= 1µm andL= 10µm.  For the micron
+   To estimate the backflow of heat mediated by phonons                            sizes  example  used  in  the  main  text,  the  thermal  con-
+in the WC phase, we consider a simplified ballistic model,                         ductivity is vanishingly small at temperatures below∼
+which provides an upper bound on the thermal conduc-                               70 mK. However, increasing the sample size considerably
+tivity by neglecting scattering. The phonon dispersion of                          increases the thermal conductivity.
+a WC contains 2 branches [98], which can be described
+by:
+                  ω1(k) =ω       p√a0k[1−C(a              0k)]              (C1)           1.    Phononic contribution to WC entropy
+
+                                                                                      From Eq.C5we can also evaluate the volumetric heat
+                           ω2(k) =Bω       pa0k                      (C2)          capacities of each phonon branch as:
+
+wherea            0  is  the  length  of  the  primitive  Bravais  lattice                                        CV,j = dU  j
+vector,kis the momentum,B=  0.1905,C=  0.09074                                                                               dT                              (C8)
+are numerical constants andω       p a characteristic frequency                    Next we can integrate the relation (at constant volume
+given by:                                                                          and particle number):
+
+                         ω2p =          e22ε  0ε′rm∗Aca0                      (C3)                             CV,jdT=TdS             j                        (C9)
+
+whereA           c  is the primitive unit cell area (of the Wigner                 and assumeS             j|T=0   = 0 to obtain the phononic contribu-
+crystal).  Expressing this in terms of the charge carrier                          tions to the entropy shown in Fig.5(b).
+                                                                                                                                                               11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.  (a) Relative Lorenz numberλ    WC versus temperature for a sample lengthsL= 1µm andL= 10µm.  (b) Contribution
+of the phonon branches to the entropy per particle.  Inset shows the two phonon branches.
+
+
+
+
+
+
+ [1]A. T. Jones, C. P. Scheller, J. R. Prance, Y. B. Kalyoncu,                     [11]P. Simon, B. Braunecker, and D. Loss, Magnetic ordering
+     D.  M.  Zumb¨uhl,  and  R.  P.  Haley,  Progress  in  Cooling                       of nuclear spins in an interacting two-dimensional elec-
+     Nanoelectronic  Devices  to  Ultra-Low  Temperatures,J.                             tron gas,Phys. Rev. B77, 045108 (2008).
+     Low Temp. Phys.201, 772 (2020).                                               [12]B. Braunecker and P. Simon, Interplay between Classical
+ [2]S.  Chesi  and  D.  Loss,  Quantum  Hall  Ferromagnetic                              Magnetic Moments and Superconductivity in Quantum
+     States  and  Spin-Orbit  Interactions  in  the  Fractional                          One-Dimensional  Conductors:  Toward  a  Self-Sustained
+     Regime,Phys. Rev. Lett.101, 146803 (2008).                                          Topological  Majorana  Phase,Phys.  Rev.  Lett.111,
+ [3]W. Pan, K. W. Baldwin, K. W. West, L. N. Pfeiffer, and                               147202 (2013).
+     D.  C.  Tsui,  Fractional  quantum  Hall  effect  at  Landau                  [13]C.  P.  Scheller,  T.-M.  Liu,  G.  Barak,  A.  Yacoby,  L.  N.
+     level fillingν= 4/11,Phys. Rev. B91, 041301 (2015).                                 Pfeiffer, K. W. West, and D. M. Zumb¨uhl, Possible Evi-
+ [4]N. Samkharadze, I. Arnold, L. N. Pfeiffer, K. W. West,                               dence for Helical Nuclear Spin Order in GaAs Quantum
+     and  G.  A.  Cs´athy,  Observation  of  incompressibility  at                       Wires,Phys. Rev. Lett., 066801 (2014).112
+     ν= 4/11 andν= 5/13,Phys. Rev. B91, 081109 (2015).                             [14]J.    Yoon,    C.    C.    Li,    D.    Shahar,    D.    C.    Tsui,
+ [5]T. Werkmeister, J. R. Ehrets, M. E. Wesson, D. H. Na-                                and  M.  Shayegan,  Wigner  Crystallization  and  Metal-
+     jafabadi,  K.  Watanabe,  T.  Taniguchi,  B.  I.  Halperin,                         Insulator Transition of Two-Dimensional Holes in GaAs
+     A.  Yacoby,  and  P.  Kim,  Anyon  braiding  and  telegraph                         atB= 0,Phys. Rev. Lett.82, 1744 (1999).
+     noise  in  a  graphene  interferometer,Science388,  730                       [15]T. Knighton, Z. Wu, J. Huang, A. Serafin, J. S. Xia, L. N.
+     (2025).                                                                             Pfeiffer, and K. W. West, Evidence of two-stage melting
+ [6]H. Park, J. Cai, E. Anderson, Y. Zhang, J. Zhu, X. Liu,                              of Wigner solids,Phys. Rev. B97, 085135 (2018).
+     C. Wang, W. Holtzmann, C. Hu, Z. Liu, T. Taniguchi,                           [16]J.   Falson,    I.   Sodemann,    B.   Skinner,    D.   Tabrea,
+     K.  Watanabe,  J.-H.  Chu,  T.  Cao,  L.  Fu,  W.  Yao,  C.-                        Y. Kozuka, A. Tsukazaki, M. Kawasaki, K. von Klitzing,
+     Z. Chang, D. Cobden, D. Xiao, and X. Xu, Observation                                and J. H. Smet, Competing correlated states around the
+     of  fractionally  quantized  anomalous  Hall  effect,Nature                         zero-field Wigner crystallization transition of electrons in
+     622, 74 (2023).                                                                     two dimensions,Nat. Mater.21, 311 (2022).
+ [7]Z.  Lu,  T.  Han,  Y.  Yao,  A.  P.  Reddy,  J.  Yang,  J.  Seo,               [17]M.  S.  Hossain,  M.  K.  Ma,  K.  A.  V.  Rosales,  Y.  J.
+     K. Watanabe, T. Taniguchi, L. Fu, and L. Ju, Fractional                             Chung,  L.  N.  Pfeiffer,  K.  W.  West,  K.  W.  Baldwin,
+     quantum  anomalous  Hall  effect  in  multilayer  graphene,                         and M. Shayegan, Observation of spontaneous ferromag-
+     Nature626, 759 (2024).                                                              netism in a two-dimensional electron system,Proc. Natl.
+ [8]C.  Nayak,  S.  H.  Simon,  A.  Stern,  M.  Freedman,  and                           Acad. Sci. U.S.A.117, 32244 (2020).
+     S. Das Sarma, Non-Abelian anyons and topological quan-                        [18]B.  Spivak  and  S.  A.  Kivelson,  Phases  intermediate  be-
+     tum computation,Rev. Mod. Phys.80, 1083 (2008).                                     tween a two-dimensional electron liquid and Wigner crys-
+ [9]A. Stern, Non-Abelian states of matter,Nature464, 187                                tal,Phys. Rev. B70, 155114 (2004).
+     (2010).                                                                       [19]B. Spivak, Phase separation in the two-dimensional elec-
+[10]P. Simon and D. Loss, Nuclear Spin Ferromagnetic Phase                               tron  liquid  in  MOSFET’s,Phys.  Rev.  B67,  125205
+     Transition in an Interacting Two Dimensional Electron                               (2003).
+     Gas,Phys. Rev. Lett.98, 156401 (2007).                                        [20]B. Spivak and S. A. Kivelson, Transport in two dimen-
+                                                                                         sional electronic micro-emulsions,Ann. Phys.321, 2071
+                                                                                                                                                              12
+
+     (2006).                                                                       [38]F. C. Wellstood, C. Urbina, and J. Clarke, Hot-electron
+[21]E.  Schuberth,  M.  Tippmann,  L.  Steinke,  S.  Lausberg,                           effects in metals,Phys. Rev. B49, 5942 (1994).
+     A. Steppke,  M. Brando,  C. Krellner,  C. Geibel,  R. Yu,                     [39]F. Giazotto, T. T. Heikkil¨a, A. Luukanen, A. M. Savin,
+     Q. Si, and F. Steglich, Emergence of superconductivity                              and J. P. Pekola, Opportunities for mesoscopics in ther-
+     in the canonical heavy-electron metal YbRh2Si2,Science                              mometry  and  refrigeration:   Physics  and  applications,
+     351, 485 (2016).                                                                    Rev. Mod. Phys.78, 217 (2006).
+[22]H. Zhou, L. Holleis, Y. Saito, L. Cohen, W. Huynh, C. L.                       [40]D. I. Bradley, R. E. George, D. Gunnarsson, R. P. Ha-
+     Patterson,  F.  Yang,  T.  Taniguchi,  K.  Watanabe,  and                           ley,  H.  Heikkinen,  Yu.  A.  Pashkin,  J.  Penttil¨a,  J.  R.
+     A. F. Young, Isospin magnetism and spin-polarized su-                               Prance, M. Prunnila, L. Roschier, and M. Sarsby, Nano-
+     perconductivity in Bernal bilayer graphene,Science375,                              electronic primary thermometry below 4 mK,Nat. Com-
+     774 (2022).                                                                         mun.7, 10455 (2016).
+[23]A. P. Mackenzie and Y. Maeno, The superconductivity                            [41]J.  S.  Xia,  E.  D.  Adams,  V.  Shvarts,  W.  Pan,  H.  L.
+     of Sr2RuO4 and the physics of spin-triplet pairing,Rev.                             Stormer,  and  D.  C.  Tsui,  Ultra-low-temperature  cool-
+     Mod. Phys.75, 657 (2003).                                                           ing of two-dimensional electron gas,Physica B280, 491
+[24]Y. Makhlin, G. Sch¨on, and A. Shnirman, Quantum-state                                (2000).
+     engineering with Josephson-junction devices,Rev. Mod.                         [42]N. Samkharadze, A. Kumar, M. J. Manfra, L. N. Pfeif-
+     Phys.73, 357 (2001).                                                                fer, K. W. West, and G. A. Cs´athy, Integrated electronic
+[25]R. Hanson, L. P. Kouwenhoven, J. R. Petta, S. Tarucha,                               transport and thermometry at milliKelvin temperatures
+     and L. M. K. Vandersypen, Spins in few-electron quan-                               and  in  strong  magnetic  fields,Rev.  Sci.  Instrum.82,
+     tum dots,Rev. Mod. Phys.79, 1217 (2007).                                            053902 (2011).
+[26]J. Clarke and F. K. Wilhelm, Superconducting quantum                           [43]Z.  Iftikhar,  A.  Anthore,  S.  Jezouin,  F.  D.  Parmen-
+     bits,Nature453, 1031 (2008).                                                        tier,  Y. Jin,  A. Cavanna,  A. Ouerghi,  U. Gennser, and
+[27]J.  P.  Pekola,  O.-P.  Saira,  V.  F.  Maisi,  A.  Kemppinen,                       F. Pierre, Primary thermometry triad at 6 mK in meso-
+     M. M¨ott¨onen, Y. A. Pashkin, and D. V. Averin, Single-                             scopic circuits,Nat. Commun.7, 12908 (2016).
+     electron current sources:  Toward a refined definition of                     [44]J.   T.   Muhonen,   M.   Meschke,   and   J.   P.   Pekola,
+     the ampere,Rev. Mod. Phys.85, 1421 (2013).                                          Micrometre-scale  refrigerators,Rep.  Prog.  Phys.75,
+[28]W. Poirier and F. Schopfer, Resistance metrology based                               046501 (2012).
+     on the quantum Hall effect,Eur. Phys. J. Spec. Top.172,                       [45]H.  L.  Edwards,   Q.  Niu,  and  A.  L.  de  Lozanne,  A
+     207 (2009).                                                                         quantum-dot  refrigerator,Appl.  Phys.  Lett.63,  1815
+[29]R. Ribeiro-Palau, F. Lafont, J. Brun-Picard, D. Kazazis,                             (1993).
+     A.  Michon,   F.  Cheynis,   O.  Couturaud,   C.  Consejo,                    [46]S.   Rajauria,   P.   S.   Luo,   T.   Fournier,   F.   W.   J.
+     B. Jouault, W. Poirier, and F. Schopfer, Quantum Hall                               Hekking,  H.  Courtois,  and  B.  Pannetier,  Electron  and
+     resistance standard in graphene devices under relaxed ex-                           Phonon  Cooling  in  a  Superconductor–Normal-Metal–
+     perimental conditions,Nat. Nanotechnol.10, 965 (2015).                              Superconductor  Tunnel  Junction,Phys.  Rev.  Lett.99,
+[30]F. Piquemal and G. Genev`es, Argument for a direct real-                             047004 (2007).
+     ization of the quantum metrological triangle,Metrologia                       [47]J. R. Prance, C. G. Smith, J. P. Griffiths, S. J. Chorley,
+     37, 207 (2000).                                                                     D. Anderson, G. A. C. Jones, I. Farrer, and D. A. Ritchie,
+[31]S.  P.  Giblin,  M.  Kataoka,  J.  D.  Fletcher,  P.  See,  T.  J.                   Electronic Refrigeration of a Two-Dimensional Electron
+     B. M. Janssen, J. P. Griffiths, G. A. C. Jones, I. Farrer,                          Gas,Phys. Rev. Lett.102, 146602 (2009).
+     and D. A. Ritchie, Towards a quantum representation of                        [48]F.   Vischi,   M.   Carrega,   P.   Virtanen,   E.   Strambini,
+     the ampere using single electron pumps,Nat. Commun.                                 A. Braggio, and F. Giazotto, Thermodynamic cycles in
+     3, 930 (2012).                                                                      Josephson junctions,Sci. Rep.9, 3238 (2019).
+[32]M. R. Connolly,  K. L. Chiu,  S. P. Giblin,  M. Kataoka,                       [49]H. Rabani, F. Taddei, O. Bourgeois, R. Fazio, and F. Gi-
+     J. D. Fletcher, C. Chua, J. P. Griffiths, G. A. C. Jones,                           azotto, Phase-dependent electronic specific heat of meso-
+     V. I. Fal’ko, C. G. Smith, and T. J. B. M. Janssen, Gi-                             scopic  Josephson  junctions,Phys.  Rev.  B78,  012503
+     gahertz quantized charge pumping in graphene quantum                                (2008).
+     dots,Nat. Nanotechnol.8, 417 (2013).                                          [50]P. J. de Visser, J. J. A. Baselmans, P. Diener, S. J. C.
+[33]N.  D.  Drummond  and  R.  J.  Needs,  Phase  Diagram  of                            Yates, A. Endo, and T. M. Klapwijk, Number Fluctua-
+     the  Low-Density  Two-Dimensional  Homogeneous  Elec-                               tions of Sparse Quasiparticles in a Superconductor,Phys.
+     tron Gas,Phys. Rev. Lett.102, 126402 (2009).                                        Rev. Lett.106, 167004 (2011).
+[34]H. Zu, W. Dai, and A. T. A. M. de Waele, Development of                        [51]J. P. Pekola, T. T. Heikkil¨a, A. M. Savin, J. T. Flyktman,
+     dilution refrigerators—A review,Cryogenics121, 103390                               F. Giazotto, and F. W. J. Hekking, Limitations in Cool-
+     (2022).                                                                             ing Electrons using Normal-Metal-Superconductor Tun-
+[35]L.  Casparis,  M.  Meschke,  D.  Maradan,  A.  C.  Clark,                            nel Junctions,Phys. Rev. Lett.92, 056804 (2004).
+     C.  P.  Scheller,  K.  K.  Schwarzw¨alder,  J.  P.  Pekola,  and              [52]L.  C.  Camenzind,  L.  Yu,  P.  Stano,  J.  D.  Zimmerman,
+     D. M. Zumb¨uhl, Metallic Coulomb blockade thermome-                                 A. C. Gossard, D. Loss, and D. M. Zumb¨uhl, Hyperfine-
+     try  down  to  10  mK  and  below,Rev.  Sci.  Instrum.83,                           phonon spin relaxation in a single-electron GaAs quan-
+     083903 (2012).                                                                      tum dot,Nat. Commun.9, 3454 (2018).
+[36]C.  B.  McKitterick,  D.  E.  Prober,  and  M.  J.  Rooks,                     [53]D. Maradan, L. Casparis, T.-M. Liu, D. E. F. Biesinger,
+     Electron-phonon cooling in large monolayer graphene de-                             C. P. Scheller,  D. M. Zumb¨uhl,  J. D. Zimmerman, and
+     vices,Phys. Rev. B93, 075410 (2016).                                                A.  C.  Gossard,  GaAs  Quantum  Dot  Thermometry  Us-
+[37]J. T. Karvonen, L. J. Taskinen, and I. J. Maasilta, Elec-                            ing Direct Transport and Charge Sensing,J. Low Temp.
+     tron–phonon  interaction  in  thin  copper  and  gold  films,                       Phys.175, 784 (2014).
+     Phys. Status Solidi C1, 2799 (2004).
+                                                                                                                                                              13
+
+[54]M. Palma, C. P. Scheller, D. Maradan, A. V. Feshchenko,                              (2010).
+     M. Meschke, and D. M. Zumb¨uhl, On-and-off chip cooling                       [72]E. Y. Andrei and A. H. MacDonald, Graphene bilayers
+     of  a  Coulomb  blockade  thermometer  down  to  2.8 mK,                            with a twist,Nat. Mater.19, 1265 (2020).
+     Appl. Phys. Lett.111, 253105 (2017).                                          [73]A. Rozen, J. M. Park, U. Zondiner, Y. Cao, D. Rodan-
+[55]D.  I.  Bradley,  A.  M.  Gu´enault,  D.  Gunnarsson,  R.  P.                        Legrain, T. Taniguchi, K. Watanabe, Y. Oreg, A. Stern,
+     Haley,  S.  Holt,  A.  T.  Jones,  Yu.  A.  Pashkin,  J.  Pent-                     E.  Berg,  P.  Jarillo-Herrero,  and  S.  Ilani,  Entropic  evi-
+     til¨a, J. R. Prance, M. Prunnila, and L. Roschier, On-chip                          dence for a Pomeranchuk effect in magic-angle graphene,
+     magnetic cooling of a nanoelectronic device,Sci. Rep.7,                             Nature592, 214 (2021).
+     45566 (2017).                                                                 [74]Y. Cao, V. Fatemi, S. Fang, K. Watanabe, T. Taniguchi,
+[56]S.  Autti,  F.  C.  Bettsworth,  K.  Grigoras,  D.  Gunnars-                         E. Kaxiras, and P. Jarillo-Herrero, Unconventional super-
+     son,  R.  P.  Haley,  A.  T.  Jones,  Yu.  A.  Pashkin,  J.  R.                     conductivity in magic-angle graphene superlattices,Na-
+     Prance, M. Prunnila, M. D. Thompson, and D. E. Zmeev,                               ture556, 43 (2018).
+     Thermal Transport in Nanoelectronic Devices Cooled by                         [75]Y. Cao, V. Fatemi, A. Demir, S. Fang, S. L. Tomarken,
+     On-Chip Magnetic Refrigeration,Phys. Rev. Lett.131,                                 J.  Y.  Luo,   J.  D.  Sanchez-Yamagishi,   K.  Watanabe,
+     077001 (2023).                                                                      T. Taniguchi, E. Kaxiras, R. C. Ashoori, and P. Jarillo-
+[57]N.  Yurttag¨ul,  M.  Sarsby,  and  A.  Geresdi,  Indium  as  a                       Herrero,  Correlated  insulator  behaviour  at  half-filling
+     High-Cooling-Power  Nuclear  Refrigerant  for  Quantum                              in  magic-angle  graphene  superlattices,Nature556,  80
+     Nanoelectronics,Phys. Rev. Appl.12, 011005 (2019).                                  (2018).
+[58]M. Sarsby, N. Yurttag¨ul, and A. Geresdi, 500 microkelvin                      [76]B. Tanatar and D. M. Ceperley, Ground state of the two-
+     nanoelectronics,Nat. Commun.11, 1492 (2020).                                        dimensional electron gas,Phys. Rev. B39, 5005 (1989).
+[59]S.   Autti,   J.   R.   Prance,   and   M.   Prunnila,   On-chip               [77]L.   Banszerus,   B.   Frohn,   T.   Fabian,   S.   Somanchi,
+     quantum confinement refrigeration overcoming electron-                              A.  Epping,  M.  M¨uller,  D.  Neumaier,  K.  Watanabe,
+     phonon heat leaks,Phys. Rev. B111, L161404 (2025).                                  T. Taniguchi, F. Libisch, B. Beschoten, F. Hassler, and
+[60]L.  Aliani  and  V.  Kornich,  Cooling  of  electrons  via  su-                      C. Stampfer, Observation of the Spin-Orbit Gap in Bi-
+     perconducting tunnel junctions and their arrays exhibit-                            layer Graphene by One-Dimensional Ballistic Transport,
+     ing nodal lines, arXiv10.48550/arXiv.2511.08342(2025),                              Phys. Rev. Lett.124, 177701 (2020).
+     2511.08342.                                                                   [78]L.  Banszerus,  S.  M¨oller,  C.  Steiner,  E.  Icking,  S.  Trel-
+[61]C.  C.  Grimes  and  G.  Adams,  Evidence  for  a  Liquid-                           lenkamp, F. Lentz, K. Watanabe, T. Taniguchi, C. Volk,
+     to-Crystal   Phase   Transition   in   a   Classical,    Two-                       and C. Stampfer, Spin-valley coupling in single-electron
+     Dimensional Sheet of Electrons,Phys. Rev. Lett.42, 795                              bilayer graphene quantum dots,Nat. Commun.12, 5250
+     (1979).                                                                             (2021).
+[62]E.  Wigner,  On  the  Interaction  of  Electrons  in  Metals,                  [79]A.   Kurzmann,   Y.   Kleeorin,   C.   Tong,   R.   Garreis,
+     Phys. Rev.46, 1002 (1934).                                                          A. Knothe, M. Eich, C. Mittag, C. Gold, F. K. de Vries,
+[63]E. Y. Andrei, G. Deville, D. C. Glattli, F. I. B. Williams,                          K. Watanabe, T. Taniguchi, V. Fal’ko, Y. Meir, T. Ihn,
+     E. Paris, and B. Etienne, Observation of a Magnetically                             and K. Ensslin, Kondo effect and spin–orbit coupling in
+     Induced Wigner Solid,Phys. Rev. Lett.60, 2765 (1988).                               graphene quantum dots,Nat. Commun.12, 6004 (2021).
+[64]Yu. P. Monarkha and V. E. Syvokon, A two-dimensional                           [80]C.  Tong,  A.  Kurzmann,  R.  Garreis,  W.  W.  Huang,
+     Wigner crystal (Review Article),Low Temp. Phys.38,                                  S.  Jele,  M.  Eich,  L.  Ginzburg,  C.  Mittag,  K.  Watan-
+     1067 (2012).                                                                        abe, T. Taniguchi, K. Ensslin, and T. Ihn, Pauli Block-
+[65]T. Smole´nski, P. E. Dolgirev, C. Kuhlenkamp, A. Popert,                             ade of Tunable Two-Electron Spin and Valley States in
+     Y. Shimazaki, P. Back, X. Lu, M. Kroner, K. Watanabe,                               Graphene Quantum Dots,Phys. Rev. Lett.128, 067702
+     T. Taniguchi, I. Esterlis, E. Demler, and A. Imamo˘glu,                             (2022).
+     Signatures of Wigner crystal of electrons in a monolayer                      [81]L. Banszerus, K. Hecker, L. Wang, S. M¨oller, K. Watan-
+     semiconductor,Nature595, 53 (2021).                                                 abe, T. Taniguchi, G. Burkard, C. Volk, and C. Stampfer,
+[66]Y.-C. Tsui, M. He, Y. Hu, E. Lake, T. Wang, K. Watan-                                Phonon-limited valley lifetimes in single-particle bilayer
+     abe, T. Taniguchi, M. P. Zaletel, and A. Yazdani, Direct                            graphene  quantum  dots,Phys.  Rev.  B112,  035409
+     observation of a magnetic-field-induced Wigner crystal,                             (2025).
+     Nature628, 287 (2024).                                                        [82]D. Hirashima,  K. Kubo, and M. Katano, Multiple-spin
+[67]A.  M.  Seiler,  M.  Statz,  C.  Eckel,  I.  Weimer,  J.  P¨ohls,                    exchange  in  a  two-dimensional  Wigner  crystal,Physica
+     K. Watanabe, T. Taniguchi, F. Zhang, and R. T. Weitz,                               E10, 117 (2001).
+     Signatures of sliding Wigner crystals in bilayer graphene                     [83]C.  Tong,  R.  Garreis,  A.  Knothe,  M.  Eich,  A.  Sacchi,
+     at zero and finite magnetic fields,Nat. Commun.16, 8921                             K. Watanabe, T. Taniguchi, V. Fal’ko, T. Ihn, K. Ensslin,
+     (2025).                                                                             and A. Kurzmann, Tunable Valley Splitting and Bipolar
+[68]M. Roger, Multiple exchange in         3He and in the Wigner                         Operation in Graphene Quantum Dots,Nano Lett.21,
+     solid,Phys. Rev. B30, 6432 (1984).                                                  1068 (2021).
+[69]B.  Bernu,  L.  Cˆandido,  and  D.  M.  Ceperley,  Exchange                    [84]S.   M¨oller,   L.   Banszerus,   A.   Knothe,   L.   Valerius,
+     Frequencies in the 2D Wigner Crystal,Phys. Rev. Lett.                               K.  Hecker,   E.  Icking,   K.  Watanabe,   T.  Taniguchi,
+     86, 870 (2001).                                                                     C.  Volk,  and  C.  Stampfer,  Impact  of  competing  en-
+[70]B. Spivak, S. V. Kravchenko, S. A. Kivelson, and X. P. A.                            ergy  scales  on  the  shell-filling  sequence  in  elliptic  bi-
+     Gao, Colloquium:  Transport in strongly correlated two                              layer graphene quantum dots,Phys. Rev. B108, 125128
+     dimensional  electron  fluids,Rev.  Mod.  Phys.82,  1743                            (2023).
+     (2010).                                                                       [85]R.  C.  Richardson,  The  Pomeranchuk  effect,Rev.  Mod.
+[71]M.  Koshino  and  E.  McCann,  Parity  and  valley  degen-                           Phys.69, 683 (1997).
+     eracy in multilayer graphene,Phys. Rev. B81, 115315
+                                                                                                                                                                14
+
+[86]K.  C.  Fong,  E.  E.  Wollman,  H.  Ravi,  W.  Chen,  A.  A.                         twisted trilayer graphene,Nat. Phys.18, 522 (2022).
+     Clerk, M. D. Shaw, H. G. Leduc, and K. C. Schwab, Mea-                         [93]L.  Holleis,  T.  Xie,  S.  Xu,  H.  Zhou,  C.  L.  Patterson,
+     surement of the Electronic Thermal Conductance Chan-                                 A. Panigrahi, T. Taniguchi, K. Watanabe, L. S. Levitov,
+     nels  and  Heat  Capacity  of  Graphene  at  Low  Tempera-                           C. Jin, E. Berg, and A. F. Young, Fluctuating magnetism
+     ture,Phys. Rev. X3, 041008 (2013).                                                   and Pomeranchuk effect in multilayer graphene,Nature
+[87]Y.-Y.  Wang,  X.  Rao,  Y.  Zhou,  X.-D.  Zhu,  X.  Zhao,                             640, 355 (2025).
+     G. Chen, N. Li, H. Liang, T.-L. Xia, and X.-F. Sun, Un-                        [94]T.  Han,  Z.  Lu,  G.  Scuri,  J.  Sung,  J.  Wang,  T.  Han,
+     usual violation of the Wiedemann–Franz law at ultralow                               K.   Watanabe,   T.   Taniguchi,   L.   Fu,   H.   Park,   and
+     temperatures  in  topological  compensated  semimetals,                              L. Ju, Orbital multiferroicity in pentalayer rhombohedral
+     Nat. Commun.16, 53 (2025).                                                           graphene,Nature623, 41 (2023).
+[88]B. I. Shklovskii, Coulomb gap and variable range hopping                        [95]D.  C˘alug˘aru,  Y.  Jiang,  H.  Hu,  H.  Pi,  J.  Yu,  M.  G.
+     in a pinned Wigner crystal,Phys. Status Solidi C1, 46                                Vergniory, J. Shan, C. Felser, L. M. Schoop, D. K. Efetov,
+     (2004).                                                                              K. F. Mak, and B. A. Bernevig, Moir´e materials based
+[89]X. Zhu, P. B. Littlewood, and A. J. Millis, Sliding motion                            on M-point twisting,Nature643, 376 (2025).
+     of a two-dimensional Wigner crystal in a strong magnetic                       [96]V.  Calvera,  S.  A.  Kivelson,  and  E.  Berg,  Pseudo-spin
+     field,Phys. Rev. B50, 4600 (1994).                                                   order  of  Wigner  crystals  in  multi-valley  electron  gases,
+[90]P. Brussarski, S. Li, S. V. Kravchenko, A. A. Shashkin,                               Low Temp. Phys.49, 679 (2023).
+     and M. P. Sarachik, Transport evidence for a sliding two-                      [97]R. A. Sauerwein and M. J. de Oliveira, Entropy of spin
+     dimensional quantum electron solid,Nat. Commun.9, 1                                  models  by  the  Monte  Carlo  method,Phys.  Rev.  B52,
+     (2018).                                                                              3060 (1995).
+[91]J.  M.  Park,  Y.  Cao,  L.-Q.  Xia,  S.  Sun,  K.  Watanabe,                   [98]L.  Bonsall  and  A.  A.  Maradudin,  Some  static  and  dy-
+     T.  Taniguchi,  and  P.  Jarillo-Herrero,  Robust  supercon-                         namical properties of a two-dimensional Wigner crystal,
+     ductivity in magic-angle multilayer graphene family,Nat.                             Phys. Rev. B15, 1959 (1977).
+     Mater.21, 877 (2022).
+[92]X.  Liu,  N.  J.  Zhang,  K.  Watanabe,  T.  Taniguchi,  and
+     J. I. A. Li, Isospin order in superconducting magic-angle

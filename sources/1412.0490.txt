@@ -1,0 +1,905 @@
+            Implementation of the Linear Method for the optimization of
+                           Jastrow-Feenberg and Backﬂow Correlations
+
+
+                                      M. Motta, G. Bertaina, D. E. Galli, E. Vitali∗
+                            Universit`a degli Studi di Milano, Via Celoria 16, 20133,  Milano, Italy.
+
+
+
+
+
+Abstract
+We present a fully detailed and highly performing implementation of the Linear Method [J. Toulouse and
+C.  J.  Umrigar  (2007),  [1]]  to  optimize  Jastrow-Feenberg and  Backﬂow Correlations  in  many-body  wave-
+functions, which are widely used in condensed matter physics. We show that it is possible to implement such
+optimization scheme performing analytical derivatives of the wave-function with respect to the variational
+parameters achieving the best possible complexity O(N 3) in the number of particles N.
+
+Keywords:  Quantum Monte Carlo; Variational Monte Carlo; Optimization
+PACS:    02.70.Ss;   05.30.Fk;   05.30.Jp
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ∗Corresponding author, Tel.  +390250317664
+    Email address: ettore.vitali@unimi.it  (E. Vitali)
+
+
+Preprint submitted to Computer Physics Communications                                                                                       August 10, 2018
+1.  Introduction                                                     One  of  the  most  widely  employed  scheme  to  alter
+  Within   modern   theoretical   condensed   matter                 the variational parameters is the correlated sampling
+physics,  a  very  important  role  is  played  by  Wave-            (CS) method[3], in which a set of conﬁgurations dis-
+Function(WF) based methodologies [2, 3].  In partic-                 tributed according to |Ψ(p0, R)|2 is generated, p0 be-
+ular, in the realm of Quantum Monte Carlo (QMC)                      ing  the  current  parameter  conﬁguration.   With  the
+techniques [3] at zero temperature, accurate approxi-                purpose of minimizing the energy, such conﬁgurations
+mations of the ground state or of some excited states                are used to estimate E(p) relying on the expression:
+of  the  investigated  system  are  crucial.    For  simu-                             ∫ dR|Ψ(p0, R)|2W(R)EL(p, R)
+lations  of  Bose  systems  in  their  ground  state,  al-                   E(p) =          ∫ dR|Ψ(p0, R)|2W(R)             (4)
+though  projector  ground  state  QMC  methods  have
+been  shown  to  yield  exact[4,  5,  6,  7,  8]  results  re-       where:
+gardless of the employed trial wave-function, an ac-
+curate choice of latter improves the eﬃciency of the
+algorithm  and  provides  a  deep  insight  into  the  be-             W(R) =  |Ψ(p, R)|2|Ψ(p0, R)|2    EL(p, R) =  ˆHΨ(p, R)Ψ(p, R)     (5)
+havior of the system[9, 10].  On the other hand, for
+excited  states  of  Bose  systems  and  for  Fermi  sys-            The main advantage of the CS technique is that the
+tems, the need of accurate WFs is a necessity stem-                  sampling of |Ψ(p0, R)|2  for a single parameter con-
+ming  from  the  sign  or  phase  problem  [11].    Once             ﬁguration p0  gives access to  the  value  of  the E(p),
+given the Hamiltonian of a physical system, a func-                  in principle, for any parameter conﬁguration p. E(p)
+tional form for the many-body wave-function is typi-                 is then minimized with respect to p computing the
+cally guessed combining physical intuition and math-                 energy  gradient  within  the  forward  diﬀerence  ap-
+ematical  arguments  based  on  the  imaginary  time                 proximation  and  updating  p  with  the  Levenberg-
+evolution[12,  13,  14].   In  general,  some  parameters            Marquardt method [16, 17].
+p ∈ P ⊆ Rn, usually called variational parameters,                      Although   minimization   of  E(p)   using   the   CS
+remain to be determined. One thus deals with a fam-                  method has often been successful, in some cases the
+ily of WFs:                                                          procedure can exhibit a numerical instability[18]:  it
+          p ↦→ |Ψ(p)⟩,   ⟨R|Ψ(p)⟩ = Ψ(p, R)         (1)              is  well  known,  in  particular,  that  the  CS  method
+                                                                     may give inaccurate results  when the  nodal surface
+where R denotes the many-body conﬁguration (pos-                     of a  many-fermion trial wave-function is  allowed to
+sibly  including  spins)  of the  system.   An  extremely            change during the optimization process.  In fact, un-
+important  issue  concerns  the  development  and  im-               less the nodal surfaces of Ψ(p0, R) and Ψ(p, R) co-
+plementation of eﬃcient tools to ﬁnd optimal param-                  incide, massive ﬂuctuations in the weights occur on
+eters.  This aim is  pursued choosing a  suitable  cost              conﬁgurations close to the zeros of |Ψ(p0, R)|2, deter-
+function  to  be  optimized,  typically  the  expectation            mining drastic statistical errors in the CS estimate of
+value of the hamiltonian, the energy:                                E(p).
+                                                                        More  recent  optimization  schemes[19,  20,  21,  22,
+                  E(p) = ⟨Ψ(p)| ˆH|Ψ(p)⟩                             23, 24, 25, 1] require explicit calculations of deriva-
+                              ⟨Ψ(p)|Ψ(p)⟩                     (2)    tives of the form:
+or the energy variance [15]:                                                          ⏐⏐⏐⏐      ⟩          ⏐⏐⏐⏐     ⟩
+                             ( ˆH − E(p))2 |Ψ(p)⟩                                       ∂Ψ(p)      ,     ˆH ∂Ψ(p)                   (6)
+                     ⟨Ψ(p)|                                                               ∂pi                 ∂pi
+          S(p) =              ⟨Ψ(p)|Ψ(p)⟩                    (3)     with the aim of minimizing (2) and/or (3).
+
+If the number of parameters is large, systematic pro-                   Although  (6)  are  nothing  but  derivatives,  their
+cedures to ﬁnd out the minimum have to be devised.                   na¨ıve  calculation  and  algorithmic  implementation
+
+
+                                                                   2
+leads,  especially  in  the  case  of  non-linear  parame-                where |Ψ0⟩ = |Ψ(p0)⟩ and |Ψj⟩ = | ∂Ψ∂pj (p0)⟩.
+ters,  to  very  computationally  demanding  optimiza-                    The normalization constraint:
+tion  algorithms.   It  thus  becomes  necessary  to  de-                    0 = ∂pj ⟨ ˜Ψ(p)| ˜Ψ(p)⟩ = 2 ⟨∂pj ˜Ψ(p)| ˜Ψ(p)⟩   (10)
+vise non trivial strategies to keep the complexity of
+the  calculations  favorable.   In  the  present  work  we                results  in  the  orthogonality  between |Ψ0⟩  and
+focus on a very wide class of correlated many-body                        |Ψi⟩.
+wave-functions,  very  important  for  condensed  mat-                 2.  minimizing the expectation value of the Hamil-
+ter physics: the Slater-Jastrow-Three-body-Backﬂow                        tonian operator  ˆH over the WF (8):
+(SJ3BBF) WF. We show the possibility to compute
+(6),  for  a  given  variational  parameter,  performing                                  E(p) = ⟨Ψ(p)| ˆH|Ψ(p)⟩
+analytical  derivatives,  using  at  most O(N 3)  opera-                                              ⟨Ψ(p)|Ψ(p)⟩               (11)
+tions, N  being the number of particles.  We provide                      with respect to the parameter variation ∆p.  In-
+a practical and fully detailed implementation of the                      serting (8) into (11) leads to:
+Linear Method (LM), ﬁrst conceived by Nightingale                                                                  )(  1    )
+and  Melik-Alaverdian  [25]  and  later  generalized  by                                (1 ∆pT)(E(p0)   gT
+Toulouse and Umrigar [1] and Umrigar et al.  [23] to                                                    g       H       ∆p
+the treatment of non-linear parameters.  In this pa-                          E(p) =       (1 ∆pT)(1    0)(  1           )         (12)
+per we do not address the topic of the scaling of the                                                    0    S     ∆p
+calculations with respect to the number of variational
+parameters M, which is discussed for example in the                       where E(p0) is the current value of the energy,
+very interesting paper [26]                                               gj  =  ⟨Ψ0| ˆH|Ψj⟩
+                                                                                   ⟨Ψ0|Ψ0⟩   is related to the gradient of the
+2.  The Linear Method                                                     energy by the following equality:
+
+  In order to keep a simple notation, we brieﬂy de-                                            ∂pjE(p0) = 2gj                   (13)
+scribe here the LM in the case of real-valued wave-                       which  is  easily  derived computing ∂piE(p)  and
+functions.  The non trivial generalization to the case                    recalling  (10),  and     Hij  =   ⟨Ψi| ˆH|Ψj⟩
+of complex-valued WFs is presented in Appendix  B.                                                            ⟨Ψ0|Ψ0⟩  .   Similarly,
+Within the LM, the optimization of the energy (2) is                      Sij  =   ⟨Ψi|Ψj⟩
+                                                                                   ⟨Ψ0|Ψ0⟩.  In published literature, the ma-
+pursued by iteratively:                                                   trices appearing at the numerator and denomi-
+  1.  expanding the normalized WF:                                        nator of (12) are referred to, respectively, as en-
+                                                                          ergy  and overlap matrices [21, 23, 25].
+                    | ˜Ψ(p)⟩ =      |Ψ(p)⟩                             3.  choosing  the  parameter  variation  ∆p  in  such
+                                                 1
+                                 ⟨Ψ(p)|Ψ(p)⟩2               (7)           a  way  to  minimize  (12).   The  global minimum
+     around the  current parameter conﬁguration p0                        of  (12) is  necessarily a stationary point,  where
+     to ﬁrst order in the parameter variation ∆p =                        ∂pE(p)  =  0;  the  stationarity  condition  trans-
+     p − p0:                                                              lates  into  the  following  generalized  eigenvalue
+                                                                          equation[27]:
+                                       M∑                                   (E(p0)   gT)(  1         )       (1    0)(  1     )
+                 |Ψ(p)⟩ = |Ψ0⟩ +           ∆pj |Ψj⟩          (8)                 g       H      ∆p      = E    0   S      ∆p      (14)
+                                      j=1
+     with |Ψ0⟩ = |Ψ(p0)⟩ and:                                             There are M + 1 possible parameter variations
+                                                                          {∆p(i)}M+1i=1  ,  M  being  the  number  of  param-
+                                                 |Ψ0⟩                     eters,   corresponding  to  properly  rescaled  so-(   1)
+         |Ψj⟩ =     |Ψj⟩     1                           1                lutions                of  the  generalized  eigenvalue
+                   ⟨Ψ0|Ψ0⟩   2  − ⟨Ψj|Ψ0⟩⟨Ψ0|Ψ0⟩⟨Ψ0|Ψ0⟩2      (9)                      ∆p(i)
+
+
+                                                                   3
+     equation (14) with eigenvalues {E(i)}M+1i=1  .  Such           and that:
+     parameter variations are stationary points of the                 E(p0) = ⟨EL⟩
+     energy  expectation  (12).    Moreover,  inserting                                      ⟨         ⟩           ⟨ Ψj  ⟩
+     ∆p(i) in (12) and recalling (14) leads to:                            gj = ⟨EL,j⟩ +       EL Ψj      − ⟨EL⟩
+                                                                                  ⟨ Ψi      ⟩    ⟨ ΨiΨ0 ⟩             Ψ0
+
+                      E(p0 + ∆p(i)) = E(i)               (15)              gTi  =   Ψ0 EL      −    Ψ0    ⟨EL⟩
+                                                                                  ⟨ Ψi  Ψj      ⟩     ⟨ Ψi  ⟩⟨ Ψj        ⟩
+     clearly implying that the global minimum of the                     Hij =      Ψ0  Ψ0 EL      −    Ψ0       Ψ0 EL
+     energy  expectation (12)  corresponds to  the  so-                          ⟨ Ψi       ⟩⟨Ψj    ⟩     ⟨ Ψi  ⟩⟨ Ψj    ⟩
+     lution of  (14) relative to the lowest eigenvalue.                        −    Ψ0 EL        Ψ0    +     Ψ0      Ψ0     ⟨EL⟩
+     It  is  worth  noticing  that,  for  large  parameter                       ⟨ Ψi        ⟩     ⟨ Ψi  ⟩
+     variations  ∆p(i),  the  expanded  WF  (8)  might                         +    Ψ0 EL,j     −    Ψ0     ⟨EL,j⟩
+     not be an accurate approximation for the actual                                                                            (18)
+     normalized  WF  (7).   This  could  induce  to  un-
+     physically  low  eigenvalues E(i),  that  should  be           where the symbols EL(R) =   ˆHΨ0(R)
+     regarded to  as  unreliable  estimates  for  the  en-                                               Ψ0(R)   and EL,j(R) =
+     ergy functional and rejected.                                   ˆHΨj(R)
+                                                                     Ψ0(R)  −EL(R) Ψj(R)Ψ0(R) have been introduced. The es-
+                                                                    timators (17), (18) are written in form of covariances
+                                                                    rather than mean values of products to highlight their
+                                                                    adequateness to numerical simulation, as it is a well
+2.1.  VMC estimators of Energy and Overlap Matri-                   known circumstance[21,  23,  28]  that ﬂuctuations  of
+      ces                                                           covariances are typically smaller than those of prod-
+                                                                    ucts.
+                                                                       The  estimators  for  the  elements  Hij  of  the  en-
+                                                                    ergy matrix are not symmetric in i and j  when ap-
+  The  elements  of the  energy and overlap matrices                proximated by averages over ﬁnite Monte Carlo sam-
+are estimated in Variational Monte Carlo (VMC) cal-                 ples,  whereas H  itself  is  of  course  symmetric.   The
+culations.  Introducing the symbol ⟨f⟩ to denote the                hermiticity of the energy matrix is not exploited to
+average:                                                            symmetrize the estimator (17) since, as discussed in
+                                                                    [25, 23], using a non-symmetric estimator results in
+                                                                    considerably  smaller  ﬂuctuations  in  the  parameter
+                   ∫                                                variations than using its symmetrized analog.
+           ⟨f⟩ =      dR     |Ψ0(R)|2∫  dR′|Ψ0(R′)|2 f(R)        (16)  We  remark  that,  despite  the  solution  of  a  non-
+                                                                    symmetric  eigenvalue  equation  can  lead  to  com-
+                                                                    plex  eigenvalues,  it  turns  out [25, 23] that parame-
+of  f(R)  over  the  probability  distribution  p(R)  =             ter  variations  ∆pi  corresponding  to  wave-functions
+∫  dR′|Ψ0(R′)|2   evaluated  using  a  large  number  of|Ψ0(R)|2    Ψ(p0 + ∆pi) having large overlap with the  current
+Monte Carlo conﬁgurations drawn from p(R).  It is                   wave-function Ψ(p0) correspond to eigenvalues with
+readily found that:                                                 small imaginary part.   Moreover, the  leading diver-
+                                                                    gences in (18) near the nodal surface of Ψ0, contained
+                                                                    in  the  terms   Ψi(R)  Ψj(R)
+                                                                                     Ψ0(R)  Ψ0(R)EL(R)  and   Ψi(R)Ψ0(R)EL,j(R),
+                   ⟨ Ψi       ⟩    ⟨ Ψi   ⟩⟨ Ψj    ⟩                cancel exactly [1],  granting the adequateness of the
+            Sij =         Ψj     −                          (17)    linear method to the optimization of fermionic wave-
+                      Ψ0  Ψ0          Ψ0       Ψ0                   functions.
+
+
+                                                                  4
+2.2.  Alternative Normalization                                      In the light of this observation, the denominator ap-
+  The choice (7) is very natural but not unique.  In                 pearing at the right member of  (24) is a monotoni-
+fact, a diﬀerently normalized wave-function:                         cally decreasing function of ξ ranging from 1 + Q to
+                                                                     1, so that smaller values of ξ decreases the parameter
+                   | ˜˜Ψ(p)⟩ = N(p)| ˜Ψ(p)⟩                 (19)     variations.  We remark that in some cases the choice
+has the ﬁrst-order expansion:                                        ξ = 1 can result in excessively large parameter vari-
+                                                                     ations that must be rejected; the safer choice ξ = 0,
+                                    M∑                               on the other hand, can lead to excessively small pa-
+              |Ψ(p)⟩ = |Ψ0⟩ +           ∆pj |Ψj⟩            (20)     rameter variations that slow down the convergence of
+                                   j=1                               the algorithm.  The choice ξ =  12  typically represents
+under the condition that N(p0) = 1, with:                            a good compromise between these two competing ef-
+                                                                     fects.
+               |Ψj⟩ = |Ψj⟩ + ∂N∂pj (p0)|Ψ0⟩             (21)
+                                                                     2.3.  Regularization
+The expansions (8) and (20) lie in the subspace of the                 If  the  current  parameter  conﬁguration p0  is  not
+Hilbert space spanned by the current wave-function                   suﬃciently  close  to  the  minimum  for  the  quadratic
+|Ψ0⟩ and its derivatives |Ψj⟩, implying that the pa-                 approximation of the energy to hold, or if the number
+rameter variations ∆p and ∆p corresponding to the                    of VMC samples employed to estimate the elements
+energy minimum are proportional [23]:                                of the energy and overlap matrices is too small, and
+               ∆p =                ∆p                        (22)    the  latter are insuﬃciently  accurate, the  parameter
+                       1 −∑Mj=1  ∂N∂pj (p0)∆pj                       variations ∆p(i)  proposed by the LM may give rise
+                                                                     to worse updated wave-functions.  In such situation,
+the derivatives  ∂N∂pj (p0) of the normalization function            it  is  convenient to  apply  a  Tikhonov  regularization
+should be adjusted in such a way as to improve the                   [30, 21] to the energy matrix (14) by making the sub-
+performance  of  the  algorithm.   The  empirical  evi-              stitution:
+dence  that  a  good  choice  for  nonlinear  parameters                       (E(p0)   gT     )     (E(p0)      gT       )
+is represented by:                                                                  g       H    →        g      H + αI           (26)
+
+   ∂N                            √       k Sjk∆pk
+   ∂pj (p0) = −            (1 − ξ)∑(1 − ξ) + ξ1 +∑  Sjk∆pk           α  being  a  real  positive  number,  for  large  values  of
+                                            jk ∆pj                   which the parameter variations ∆pi are easily shown
+                                                             (23)    to either diverge as ∆pi = αv + O(1), v being solu-
+has been signaled in literature[29, 23].  The constant               tion of the nonlinear system v = (g ·v) Sv, or vanish
+ξ ∈ [0, 1] there appearing is meant to be adjusted by                as ∆pi  = α−1w + O(α−2), being w = −g.  There-
+hand  during  each  iteration  so  that,  to  gain  insight          fore, vanishing parameter variations rotate from their
+into  the  rationale  behind  its  choice,  it  is  worth  in-       original direction to the steepest descent direction in
+serting (23) into (22) obtaining:                                    a nontrivial way. The parameter α ∈ (0, ∞) is meant
+                  ∆p =            ∆p                         (24)    to  be  adjusted  by  hand  before  each iteration.   The
+                          1 +        (1−ξ)Q                          criterion of choice is discussed in [1]:  for several val-
+                               (1−ξ)+ξ√1+Q                           ues  of α,  the  parameter variation associated to  the
+where  Q  = ∑              Sjk∆pk  is  a  positive  quantity,        lowest physically reasonable eigenvalue  (15)  is  used
+                  jk ∆pj                                             as an input to a VMC calculation;  then,  either the
+the overlap matrix (17) being positive-deﬁnite since:                value of α yielding the lowest VMC energy is chosen,
+           ⟨(Ψj        ⟨ Ψj   ⟩)(Ψk         ⟨Ψk    ⟩)⟩               or an interpolation is carried out to identify the best
+   Sjk =        Ψ0 −      Ψ0         Ψ0 −      Ψ0            (25)    value of α.
+
+
+                                                                  5
+3.  Application to Condensed Matter WFs                             for   some   parameter-dependent   radial   functions
+  Typical  calculations  in  condensed  matter  physics             u(p2B, r),  ξ(p3B, r) and η(pBF , r).  The VMC esti-
+involve   wave-functions   containing   two-body   and              mators for the energy and overlap matrices (17) con-
+three-body correlations for Bose systems [31, 32], and              tain the quantities (6), also occurring in the frame-
+backﬂow correlations for  Fermi systems  [33, 34, 35,               work of other optimization techniques [19, 20, 21, 22,
+32, 36].  In the case of Fermi system such trial WFs                23],  of which a  completely  explicit  and numerically
+are not positive deﬁnite; nevertheless, it is well known            eﬃcient expression will be now detailed.
+[37, 38]  that in VMC  calculations the  Monte  Carlo                  First, we immediately observe that:
+
+sampling can be restricted, without introducing any                                  Ψj(p, R)
+bias, to subsets of the conﬁguration space where the                                 Ψ(p, R)  = −∂pj Z(p, R)              (30)
+sign of the  trial wave-function is  ﬁxed,  for instance
+positive.  Within such regions the trial wave-function              is a sum of contributions, each of which is associated
+can always be written in the form:                                  to a speciﬁc part of the wave-function.  Moreover:
+Ψ(p, R) = e−Z(p,R)                                                                                 ∑(△iΨj(p, R)
+             {                                                            EL,j(p, R) = − ℏ22m               Ψ(p, R)
+Z(p, R) =       Z2B(p, R) + Z3B(p, R)                                                               i   )                           (31)
+                Z2B(p, R) + Z3B(p, R) + ZBF (p, R)                         −  Ψj(p, R)    △iΨ(p, R)
+                                                            (27)               Ψ(p, R)      Ψ(p, R)
+
+where the upper line refers to Bosons while the lower               and since:
+line to Fermions.
+  Explicitly, the two-body, three-body and backﬂow                      − △iΨj(p, R)Ψ(p, R)    = △iΨ(p, R)Ψ(p, R)  ∂pjZ(p, R)
+correlations have, quite generally, the following form:
+                     N∑                                                 + △i∂pjZ(p, R) + 2∇iΨ(p, R)
+                                                                                                   Ψ(p, R)   · ∇i∂pjZ(p, R)
+  Z2B(p, R) =            u(p2B, rij)                                                                                            (32)
+                  i<j=1
+                        N∑                                          merging (30) and (31) yields:
+  Z3B(p, R) = λT2           Gl(p3B, R) · Gl(p3B, R)         (28)                                 ∑(△i∂pjZ(p, R)
+                       l=1                                                 EL,j(p, R) =  ℏ2
+                        N∑                                                                  2m     i
+               − λT          ˜ξ(p3B, rij)                                                                        )                 (33)
+
+                      i<j=1                                                 +2∇iΨ(p, R)Ψ(p, R)   · ∇i∂pjZ(p, R)
+ ZBF (p, R) = − log (det (ϕk(xi(pBF , R))))
+where the notation p = (p2B, λT , p3B, pBF ) is used                Equations  (30)  and (33) pinpoint  the  need  of com-
+                                                                    puting the quantities ∂pjZ(p, R), ∇i∂pjZ(p, R) and
+to  separate  the  variational  parameters  into  subsets           ∑
+related to distinct WF parts.  In (28) rij  = |ri − rj|             timators of the energy and overlap matrices.  We re-i △i∂pjZ(p, R) in order to construct the VMC es-
+and:                                                                mark  that,  as  the  logarithm −Z(p, R)  of  the  trial
+      ˜ξ(p3B, r) = ξ2(p3B, r)r2                                     WF is additive in the terms associated to the many-
+                                                                    body correlations it encompasses, its derivatives with
+   Gl(p3B, R) =∑          ξ(p3B, ril) (rl − ri)                     respect to the variational parameters can be treated
+                     i⁄=l                                   (29)    separately.   In  the  forthcoming  calculations,  for  all
+   xi(pBF , R) = ri +∑η(pBF , rij) (ri − rj)                        parameter-dependent radial functions f(p, r) the no-
+                           j⁄=i                                     tation ∂pjf (i)(p, r) will be employed to indicate the
+
+
+                                                                  6
+i-th  radial  derivative  of  ∂pjf(p, r).   Moreover,  the          will prove of fundamental importance.  In fact:
+symbol rij,α will be used as a shortcut for (ri − rj)α
+with  α  =  1 . . . d,  d  being  the  dimensionality  of  the                     ∂pjZ(p, R) = −tr(ϕ−1∂pjϕ)            (42)
+system.
+                                                                    as  immediate  consequence  of  (40).   Making  use  of
+3.1.  Two-Body Correlations                                         (41), we readily obtain:
+  The contribution to the quantity Z(p, R) brought
+by the two-body Jastrow factor reads:                                    ∂riα∂pjZ(p, R) = tr(ϕ−1∂riαϕ ϕ−1∂pjϕ)
+                Z(p, R) =∑u(p2B, rkl)               (34)                  − tr(ϕ−1(∂riα∂pjϕ))                                    (43)
+
+                              k<l                                   Eventually:
+so that:                                                                                       (      (ϕ−1∂riαϕϕ−1) ∂pjϕ)
+            ∂pjZ(p, R) =∑∂pju(p2B, rkl)          (35)                 ∂2riα∂pjZ(p, R) = tr       ∂riα
+                              k<l                                                              ((ϕ−1∂riαϕϕ−1) (∂riα∂pjϕ))
+and:                                                                                      + tr
+                                                                                               (                      )
+   ∂riα∂pjZ(p, R) =∑∂pju(1)(p2B, rik)rik,α                                                − tr   ∂riαϕ−1 ∂riα∂pjϕ
+                         k⁄=i                       rik      (36)                              (                )
+                                                                                          − tr   ϕ−1∂2riα∂pjϕ
+The  laplacian ∑i △i∂pjZ(p, R)  is  readily  obtained                                                                            (44)
+from:
+   ∂2i,α∂pjZ(p, R) =∑         ∂pju(2)(p2B, rik) r2ik,α              Recalling (40), it is clear that the second and third
+                                                    r2ik            terms of (44) are equal and opposite, implying that:
+                         k⁄=i                               (37)
+                            r2ik − r2ik,α                                                     (       (ϕ−1∂riαϕϕ−1) ∂pjϕ)
+   + ∂pju(1)(p2B, rik)                                                ∂2riα∂pjZ(p, R) = tr      ∂riα
+               rik               r2ik                                                           ((ϕ−1∂riαϕϕ−1) (∂riα∂pjϕ))
+and reads:                                                                               + 2tr
+                              (∑                                                              (                )
+  ∑                                                                                      − tr   ϕ−1∂2riα∂pjϕ
+       △i∂pjZ(p, R) = 2              ∂pju(2)(p2B, rik)                                                                           (45)
+    i                           i<k)                            (38)
+   +(d − 1) ∂pju(1)(p2B, rik)                                       Observing that:
+                       rik                                                   (ϕ−1∂riαϕϕ−1) = ϕ−1∂2riαϕϕ−1
+                                                                        ∂riα
+3.2.  Backﬂow Correlations                                                                       − 2ϕ−1∂riαϕϕ−1∂riαϕϕ−1
+  The contribution to the quantity Z(p, R) brought                                                                               (46)
+by the backﬂow correlations reads:
+                 Z(p, R) = − log(det(ϕ))                (39)        the following estimator for ∂2riα∂pjZ(p, R) is found:
+where ϕki = ϕk(pBF , xi).  In order to construct the                                             (                         )
+VMC estimators of the energy and overlap matrices,                      ∂2riα∂pjZ(p, R) = tr      (ϕ−1∂2riαϕ)ϕ−1∂pjϕ
+the identities[39]:                                                            (                                          )
+                                                                         − 2tr   (ϕ−1∂riαϕ)(ϕ−1∂riαϕ)(ϕ−1∂pjϕ)
+         ∂pj det(ϕ) = det(ϕ) tr(ϕ−1∂pjϕ)             (40)                      (                                 )               (47)
+                 ∂riαϕ−1 = −ϕ−1 ∂riαϕ ϕ−1             (41)               + 2tr   (ϕ−1∂riαϕ)(ϕ−1∂riα∂pjϕ)
+                                                                              (                )
+                                                                         − tr  ϕ−1∂2riα∂pjϕ
+
+
+                                                                  7
+  Despite their slightly intricate appearance, the es-              with:
+timators (42), (43) and (47) determine  a total  com-                 ∂riα∂pjGβ(l) =
+putational  cost  of the  optimization  procedure scaling                     ∑   (                                              )
+as O(N 3).  This non-trivial result will be derived in                 = δli        δαβ∂pjξ(rlp) + ∂pjξ(1)(rlp)
+detail in Appendix  A.                                                        p⁄=l                           rlp       rlp,αrlp,β
+3.3.  Three-Body Correlations                                                       (                                             )
+  The contribution to the quantity Z(p, R) brought                     − (1 − δli)     δαβ∂pjξ(rli) + ∂pjξ(1)(rli)rli       rli,αrli,β
+by the three-body correlations reads:                                                                                            (54)
+
+                     N∑                       ∑
+  Z(p, R) = λT           G(l) · G(l) − λT          ˜ξ(rjk)   (48)   The only remaining quantity is:
+                 2   l=1                      j<k                        ∑
+                                                                              ∂2riα∂pjZ(p, R) =
+If  pj   =   λT ,   the  quantity  ∂pjZ(p, R)  is  simply                  α     (
+ 1                                                                           ∑
+λT Z(p, R) so that:                                                      λT        2∂riα∂pjGβ(l)∂riαGβ(l)
+
+                                                                             l,αβ
+     ∂riα∂pjZ(p, R) =                                                                                                        )   (55)
+      ∑                               rik,α  ˜ξ(1)(rik)       (49)       + ∂2riα∂pjGβ(l)Gβ(l) + ∂2riαGβ(l)∂pjGβ(l)
+          ∂riαGβ(l)Gβ(l) −∑            rik                                   ∑   (                                           )
+      l,β                        k⁄=i                                 −λT           ∂pj ˜ξ(2)(rip) + (d − 1)∂pj ˜ξ(1)(rip)
+and:∑                                                                        p⁄=i                                   rip
+
+        ∂2riα∂pjZ(p, R) =                                           with:
+    ∑α   (∂riαGβ(l)∂iαGβ(l) + ∂2riαGβ(l)Gβ(l))                             ∑
+                                                                       ∂pj      ∂2riαGβ(l) =
+                                                                            α  (                                                     )
+   l,α,β   (                                   )              (50)        ∑
+              ˜ξ(2)(rip) + (d − 1) ˜ξ(1)(rip)                          δil       (d + 1)∂pjξ(1)(rlp)rlp,βrlp   + ∂pjξ(2)(rlp)rlp,β
+    −∑                                 rip                                p⁄=l   (                                                    )
+       p⁄=i
+For all other parameters pj ∈ p3B:                                  +(1 − δil)     (d + 1)∂pjξ(1)(rli)rli,βrli   + ∂pjξ(2)(rli)rli,β
+     ∂pjZ(p, R) =                                                                                                                (56)
+     λT  ∑    ∂pjGβ(l)Gβ(l) − λT       ∑    ∂pj ˜ξ(rlk)       (51)
+                                                                    4.  Results
+          l,β                          l<k
+where:                                                                 The performance of the algorithm has been bench-
+            ∂pjGβ(l) =∑        ∂pjξ(rlk) (rl − rk)         (52)     marked simulating a 3D system of N = 64 4He atoms
+                                                                    interacting through the HFDHE2 potential [40] near
+                           k⁄=l                                     the  equilibrium  density  n  =  0.02186 ˚A−3,  by  mak-
+Moreover:                                                           ing  use  of  a  wave-function  encompassing  Jastrow-
+  ∂riα∂pjZ(p, R) =                                                  McMillan two-body correlations [41]:
+      ∑    (∂riα∂pjGβ(l)Gβ(l) + ∂riαGβ(l)∂pjGβ(l))                                                     ( b)m
+  λT                                                                                       u(r) = 1                              (57)
+       l,β                                                                                           2   r
+          ∑    rik,α
+   − λT         rik   ∂p ˜ξ(1)(rik)                                 and gaussian three-body correlations [34, 32]:
+          k⁄=i
+                                                            (53)                         ξ(r) = e−w2T (r−rT )2                    (58)
+
+
+                                                                  8
+     -2-2                                                                     3.2                                                           −4.2
+
+
+                         -5.73-5.73                                                                                                         −4.3
+                                                                              3.1
+     -3-3                -5.74-5.74                                                                                                         −4.4
+                                                                                3                                                           −4.5
+                         -5.75-5.75                                                                    −5.58
+     -4-4                                                                            3.14                                                   −4.6
+                              4 4       5 5      6 6      7 7      8 8        2.9
+                                             iterationiteration                                                                             −4.7
+                                                                                     3.12              −5.64
+     -5-5                                                                     2.8                                                           −4.8
+
+                                                                                     3.1
+                                                                              2.7       4.65  4.7   4.75−5.7                                −4.9
+     -6-6 0 0     1 1     2 2      3 3      4 4      5 5      6 6      7 7                                                                  −5
+                                   iterationiteration                                4.4    4.6   4.8     5 m 5.2     5.4    5.6   5.8
+
+
+Figure  1:   (color  online)  Convergence  of  the  VMC  total  en-      Figure 2:  (color online) Convergence of the Jastrow-McMillan
+ergy of N  = 64   4He atoms at equilibrium density during the            factor of N = 64   4He atoms at equilibrium density with (solid
+optimization of the Jastrow-McMillan factor with (solid) and             arrows) and without (dashed arrows) regularization.  To show
+without (dashed) regularization.                                         the  improvement  brought  by  the  regularization,  the  ﬂows  in
+                                                                         the parameter space impressed by the two algorithms are su-
+and  a  2D  system  of  N  =  26  electrons  at  Wigner-                 perposed  to  a contour  plot  of  the  energy landscape E(p)  ob-
+                                                                         tained  via  several  VMC  calculations;  dotted  lines  represent
+Seitz radius rs = 1, by making use of a wave-function                    level curves of the energy landscape.
+encompassing:
+  1.  parameter-free  RPA  two-body  correlations  [42,                  (1),  and the  ﬂow in the  parameter space impressed
+      43, 44, 35]:                                                       by the optimization algorithm is illustrated in ﬁgure
+                      √                                                  (2).   In  both  ﬁgures,  two  distinct  series  have  been
+         2nu(k) =            1
+                          S20(k) + 4v(k)mnℏ2k2    −     1S0(k)    (59)   obtained by applying the basic parameter update al-
+                                                                         gorithm described in section (2), and by improving it
+      here detailed in Fourier space with v(k) =  2πe2|k|                with the alternative normalization and regularization
+      and:                                                               procedures illustrated in subsections (2.2) and (2.3)
+                                     )           √       (  k    )2      respectively. Figures (1) and (2) show that the use of
+       π                                +   k       1 −                  alternative  normalization  and  regularization results
+       2 S0(k) = sin−1(  k2kF              2kF              2kF          in a more rapid convergence of the algorithm. We ob-
+                                                                 (60)    tain an energy −5.752(1) K, in good agreement with
+  2.  rational backﬂow correlations parametrized as in                   the  value −5.72(2) K  reported in  [45].     The  gaus-
+      [35]:                                                              sian factor has been subsequently optimized keeping
+                     η(r) = λB      1 + sBr                              the Jastrow-McMillan factor ﬁxed at the parameter
+                                                     7                   values p2B = (b, m) corresponding to the last step of
+                                   rB + wBr + r2            (61)
+  3.  and gaussian three-body correlations [34, 35, 32]:                 ﬁgure (2).  The convergence of the VMC energy is il-
+                                                                         lustrated in ﬁgure (3), and the ﬂow in the parameter
+                         ξ(r) = e−w2T (r−rT )2                (62)       space in ﬁgure (4).   A simultaneous optimization of
+                                                                         the  two-body  and three-body  correlations has  been
+4.1.  The case of  4He                                                   ﬁnally carried out, starting from the parameter val-
+   The  Jastrow-McMillan factor has  been  ﬁrst opti-                    ues corresponding to the last step of ﬁgures (2) and
+mized in absence of three-body correlations: the con-                    (4),  leading  to  the  results  illustrated  in  ﬁgures  (5)
+vergence of the  VMC  energy is illustrated in ﬁgure                     and (6).  We obtain an energy −6.675(1) K, in good
+
+
+                                                                       9
+                                                                                -6.64
+
+     -2
+
+                         -6.55                                                  -6.65
+     -3
+                          -6.6
+                                                                                -6.66
+     -4                  -6.65
+
+
+                          -6.7
+     -5                       5        6         7        8        9            -6.67
+                                             iteration
+
+     -6                                                                         -6.68
+                                                                                       0        1        2        3        4        5        6
+     -7                                                                                                      iteration
+         0      1     2      3      4      5      6      7      8     9
+                                   iteration                             Figure 5:  (color online) Convergence of the VMC total energy
+                                                                         of N = 64   4He atoms at equilibrium density during the opti-
+Figure  3:   (color  online)  Convergence  of  the  VMC  total  en-      mization of a wave function composed of a Jastrow-McMillan
+ergy of N  = 64   4He atoms at equilibrium density during the            factor and of a gaussian three-body factor.
+optimization of the gaussian three-body factor in a wave func-
+tion composed of a three-body part multiplied by a previously-
+optimized Jastrow-McMillan factor.                                       agreement with the value −6.65(2) K reported in [45].
+
+                                                                         4.2.  The case of 2D electrons
+                                                                            The backﬂow correlations have been ﬁrst optimized
+                                                                         in  absence  of  three-body  correlations:   the  conver-
+                                                                         gence of the VMC energy is illustrated in ﬁgure (7),
+      0.06                                                               and the ﬂow in the parameter space impressed by the
+      0.00                                                               optimization algorithm in ﬁgure (8).  We obtain the
+                                                                         energy −0.3846(2) Ry,  in  good  agreement  with  the
+     −0.06                                                               value −0.3839(4) Ry  reported  in  [46].      The  gaus-
+     −0.12                                                               sian factor has been subsequently optimized keeping
+                                                                         the backﬂow correlations ﬁxed at the parameter val-
+      1.92                                                               ues pBF  = (λB, sB, rB, wB) corresponding to the last
+       1.6                                                               step of ﬁgure (7).  The convergence of the VMC en-
+      1.28                                                               ergy is  illustrated in ﬁgure (9),  and the ﬂow in the
+                                                                         parameter space in ﬁgure (10).   A simultaneous opti-
+      1.04                                                               mization of the three-body and backﬂow correlations
+      0.88                                                               has been ﬁnally carried out, starting from a randomly
+                                                                         chosen parameter conﬁguration, leading to the results
+      0.72  0     1      2     3      4     5     6      7     8      9  illustrated in ﬁgures (11) and (12).  We remark that,
+                                     iteration                           although  a  more  rapid convergence of  the  backﬂow
+                                                                         parameters is attained in absence of the three-body
+Figure  4:   Convergence  of  the  gaussian  three-body  factor  of      correlations, at least for the system under study, the
+N = 64   4He atoms at equilibrium density.                               algorithm proves able  to  simultaneously handle  pa-
+                                                                         rameters with diﬀerent orders of magniture and per-
+                                                                         taining to diﬀerent parts of the WF.
+
+
+                                                                      10
+                                                                                            0.2
+
+                                                                                                                    -0.383
+                                                                                            0.1
+
+                                                                                              0                     -0.384
+
+                                                                                           -0.1                     -0.385
+
+                                                                                                                           5      6       7      8       9
+                                                                                           -0.2                                       iteration
+
+        3.16                                                                               -0.3
+
+        3.15
+        3.14                                                                               -0.4
+                                                                                                 0      1      2      3      4      5      6      7      8      9
+        3.13                                                                                                                iteration
+
+        4.72                                                                        Figure 7:  (color online) Convergence of the VMC total energy
+         4.7                                                                        of a 2D system of N = 26 electrons at rs = 1 during the opti-
+                                                                                    mization of the backﬂow correlations of a wave-function com-
+        4.68                                                                        posed  of  a  parameter-free  Jastrow-RPA  factor  and  a  Slater-
+                                                                                    backﬂow determinant.
+      −0.09
+
+      −0.12                                                                               1.0
+
+      −0.15
+
+        1.41                                                                              0.5
+        1.38
+                                                                                          0.0
+        1.35
+
+        0.88                                                                              0.9
+         0.8
+        0.72                                                                              0.6
+              0          1          2          3          4          5          6
+
+                                           iteration                                      1.0
+
+Figure  6:   Convergence  of  Jastrow-McMillan  (upper  panels)                             0
+and gaussian three-body (lower panels) factors of N = 64   4He
+atoms at equilibrium density.                                                             1.2
+
+                                                                                          0.9  0      1       2       3      4       5       6      7       8       9
+
+                                                                                                                             iteration
+
+                                                                                    Figure 8: (color online) Convergence of backﬂow correlations of
+                                                                                    a 2D system of N = 26 electrons at rs = 1 during the optimiza-
+                                                                                    tion of the backﬂow correlations of a wave-function composed
+                                                                                    of a parameter-free Jastrow-RPA factor and a Slater-backﬂow
+                                                                                    determinant.
+
+
+                                                                                11
+                                                                                            -0.3
+       -0.32                   -0.384
+                                                                                                                   -0.384
+                             -0.38425                                                      -0.32
+                                                                                                                 -0.38425
+                              -0.3845
+       -0.34                                                                                                      -0.3845
+                             -0.38475                                                      -0.34
+                                                                                                                 -0.38475
+                               -0.385
+                                      3     4     5    6     7     8     9                                         -0.385
+       -0.36                                        iteration                              -0.36                          8        9       10      11       12
+                                                                                                                                        iteration
+
+       -0.38                                                                               -0.38
+
+
+               0      1      2     3      4      5      6      7     8      9               -0.4 0           2         4         6          8        10        12
+                                         iteration                                                                           iteration
+
+Figure  9:   (color  online)  Convergence  of  the  VMC  total  en-                Figure 11:  (color online) Convergence of the VMC total energy
+ergy  of  a  2D  system  of  N  =  26  electrons  at  rs  =  1  during             of a 2D system of N = 26 electrons at rs = 1 during the simul-
+the  optimization  of  a  gaussian  three-body  factor  of  a  wave-               taneous optimization of backﬂow and three-body correlations.
+function composed of a parameter-free Jastrow-RPA factor, a
+previously-optimized Slater-backﬂow determinant and a gaus-
+sian three-body factor.
+
+
+
+
+
+       0.00                                                                                                       N      t (sec)
+
+     −0.10                                                                                                         2          0.15
+                                                                                                                  10          0.55
+     −0.20                                                                                                        26         5.90
+                                                                                                                  42        22.50
+         0.8
+                                                                                                                  58        56.97
+         0.0                                                                                                      72       108.00
+                                                                                                                  98       264.54
+
+       2.10                                                                                                      162    1141.35
+                                                                                                                 242    3727.22
+       1.00  0       1      2      3       4      5      6       7      8       9
+                                          iteration                                Table 1:  Duration per core t (in seconds) of 100 optimization
+                                                                                   blocks each made of 10 VMC steps in for several numbers  N
+Figure  10:  (color  online)  Convergence  of  the  gaussian  three-               of  electrons.   The  third  degree  polynomial  t(N)  =  a2N2 +
+body  factor  of  a  2D  system  of  N  =  26  electrons  at  rs  =  1             a3N3, with a2 = 2.72226 × 10−3 and a3 = 2.51738 × 10−4 ﬁts
+during the optimization of the gaussian three-body factor of a                     the  data  with reduced  sum of  square residuals equal  to  0.72.
+wave-function composed of a parameter-free Jastrow-RPA fac-                        Attempting to ﬁt a quartic polynomial, adding a term a4N4,
+tor, a previously-optimized Slater-backﬂow determinant and a                       we ﬁnd a coeﬃcient a4 ∼ 10−10 with negative sign, compatible
+gaussian three-body factor.                                                        with zero, conﬁrming the scaling of the algorithm.
+
+
+
+
+                                                                                12
+                                                                         In table (1) we provide estimates of the duration
+                                                                      of optimization runs, conﬁrming the cubic scaling of
+                                                                      the  methodology  in  the  number  of  particles.   The
+                                                                      duration estimates were obtained using the WTIME
+                                                                      function of the MPI library, monitoring runs in which
+       0.2                                                            solely  backﬂow correlations were  optimized.   In the
+                                                                      caption  we  show  that  the  execution  time  per  CPU
+       0.1                                                            actually scales as N 3, a further conﬁrmation of the
+                                                                      key  result  of  the  present  work,  and  a  quantitative
+       1.0                                                            estimate of the performance of the algorithm.
+
+
+       0.5                                                            5.  Conclusions
+
+       1.6                                                               We have shown that, for correlated WFs containing
+                                                                      two and three-body together with backﬂow correla-
+       0.8                                                            tions, it is possible to implement the Linear Method
+                                                                      to optimize the variational parameters with a favor-
+       1.4                                                            able complexity O(N 3), N being the number of par-
+                                                                      ticles.  We have described the algorithm in full detail
+       1.1                                                            showing the non-trivial recipes to evaluate the deriva-
+                                                                      tives with respect to the variational parameters and
+       0.0                                                            also the  overlap and the  energy matrices,  attaining
+                                                                      the best possible complexity allowed by the need to
+                                                                      perform  VMC  calculations,  which  already  scale  as
+    −0.08                                                             N 3.
+
+       1.0
+                                                                      6.  Acknowledgments
+
+       0.5                                                               We  acknowledge  the  CINECA  and  the  Regione
+                                                                      Lombardia award, under the LISA initiative, for the
+       1.4                                                            availability of high-performance computing resources
+
+                                                                      and support.  One of the authors (M. M.) would like
+       1.1                                                            to acknowledge funding provided by the Dr.  Davide
+                                                                      Colosimo Award, celebrating the memory of physicist
+       0.8                                                            Davide Colosimo.
+           0    1   2    3    4   5    6   7    8    9  10   11   12
+                                   iteration
+                                                                      Appendix  A.  Eﬃcient Optimization of Back-
+Figure  12:   (color  online)  Convergence  of  the  backﬂow  and                           ﬂow Correlations
+three-body  correlations  of  a  2D  system  of  N  =  26  electrons
+at rs = 1 during their simultaneous optimization.                        In the present section, the quantities (42), (43) and
+                                                                      (47) will be computed and proved to have computa-
+                                                                      tional cost scaling as O(N 3), N  being the number of
+                                                                      particles constituting  the  system.  The  notations of
+                                                                      reference [35], Appendix B, will be adopted.  To this
+                                                                      purpose,  the  following intermediate tensors need to
+
+
+                                                                   13
+be computed, with the numbers in brackets denoting                The quantity ∂riα∂pjZ(p, R) results from the diﬀer-
+the computational complexity:                                     ence of two terms:
+  1.  the quasiparticle coordinates and their ﬁrst and              1.  tr(ϕ−1∂riαϕ ϕ−1∂pjϕ)
+     second derivatives [N 2]:                                      2.  tr(ϕ−1(∂riα∂pjϕ))
+        xlβ = rlβ +∑       η(rlj) (rlβ − rjβ)                     which, recalling equations (43), (A.1) and the chain
+                       j⁄=l                                       rule:
+       Aαβil   = ∂riαxlβ    Bαβil   = ∂2riαxlβ           (A.1)          ∂riαϕkl =∑      Aαβil  ∂xlβϕkl
+        Cβ                     ∂pjη(rlj) (rlβ − rjβ)                                 lβ                                    (A.6)
+          l  = ∂pjxlβ =∑
+                           j⁄=l                                      ∂riα∂pϕkl =∑       Dαβil  ϕβkl +∑     l Aαβ′il   ϕββ′kl
+       Dαβil   = ∂pjAαβil     Eαβil   = ∂pjBαβil                                     β               ββ′ Cβ
+  2.  the  backﬂow  matrix  and  its  ﬁrst,  second  and          can be cast in the form [N 2]:
+     third derivatives [N 2]:                                         tr(ϕ−1∂riαϕ ϕ−1∂pjϕ) =∑Aαβ
+                                                                                                            il  GlkF βkl      (A.7)
+                        ϕkl = ϕk(xl)                                                                  lkβ
+
+                        ϕβkl = ∂ϕkl∂xlβ                           tr(ϕ−1(∂riα∂pjϕ)) =∑             il  Cβ′l  Jββ′ll    +∑Dαβil  F βll
+
+                                                                                             lββ′ Aαβ                lβ
+                      ϕββ′                               (A.2)                                                             (A.8)
+                        kl   =    ∂2ϕkl∂xlβ∂xlβ′                  The  quantity  ∂2riα∂pjZ(p, R)  results  from  a  linear
+                    ϕββ′β′′                                       combination of the terms:(       )
+                     kl       =       ∂3ϕkl∂xlβ∂xlβ′∂xlβ′′          1.  tr (ϕ−1∂2riαϕ)ϕ−1∂pjϕ
+                                                                          (                                        )
+  3.  the inverse ϕ−1 of the backﬂow matrix [N 3] and               2.  tr((ϕ−1∂riαϕ)(ϕ−1∂riαϕ)(ϕ−1∂pjϕ))
+     the tensors [at most N 3]:                                     3.  tr (ϕ−1∂riαϕ)(ϕ−1∂riα∂pjϕ)
+            F β         ϕ−1                                               (               )
+              kl =∑       kr ϕβrl                                   4.  tr ϕ−1∂2riα∂pjϕ
+                     r
+            Gkl =∑      ϕ−1kr ∂pjϕrl =∑F βklCβl                   Recalling ∂2riαϕkl =∑β Bαβil  ϕβkl+∑ββ′ Aαβil  Aαβ′il   ϕββ′kl
+                     r                   β                        the ﬁrst term can be cast in the form [N 3]:
+                                                         (A.3)              (                        )
+          Hββ′ll′   =∑  Aαβil  Aαβ′il′                               ∑
+                    iα                                                    tr (ϕ−1∂2riαϕ)ϕ−1∂pjϕ         =
+          Jββ′          ϕ−1                                           iα      (∑          )
+            kl    =∑      kr ϕββ′rl                                       ∑                                  ∑
+                     r                                             =∑                Bαβ     F β                 Hββ′
+                                                                                       il     klGlk +∑             ll   Jββ′kl  Glk
+the tensor Gkl has been explicited making use of the                   β   kl    iα                     ββ′   kl
+chain rule ∂pjϕkl  =∑β ∂pjxlβϕβkl  =∑β Cβl ϕβkl  and                                                                       (A.9)
+observing that:
+                                                                  The second term in the form [N 3]:
+        Gkl =∑ϕ−1kr ϕβrlCβl  =∑          F βklCβl            (A.4)       ∑     (                                         )
+                 r                    β                                      tr  (ϕ−1∂riαϕ)(ϕ−1∂riαϕ)(ϕ−1∂pjϕ)             =
+Recalling equations (42) and (A.3),  we readily con-                      iα            (∑              )
+clude that [N]:                                                              ∑
+                                                                      =∑          Hββ′ll′      F βklGl′k   F β′ll′
+                 ∂pjZ(p, R) = −∑          Gll               (A.5)        ββ′  ll′           k
+                                       l                                                                                  (A.10)
+
+                                                               14
+The third term in the form [N 3]:                                   wave-function.  On the other hand, diﬀerent choices
+  ∑      (                                 )                        of boundary conditions or the study of some particu-
+       tr  (ϕ−1∂riαϕ)(ϕ−1∂riα∂pjϕ)           =                      lar excited states or the presence of an external mag-
+   iα  ∑                                   ∑                        netic  ﬁeld  require  the  formalism  of  complex-valued
+=∑          Hββ′ll′  F β′l′l Jβ′β′′ll′    Cβ′′l′   +∑F βlkAαβik Dαβ′il   F β′klWFs.   The  function E(p)  to  be  optimized  with  re-
+   ll′ ββ′                             kli αββ′                     spect to pararameter variations ∆p takes the form:
+                                                          (A.11)                    (1 ∆pT)(E(p0)   gT         )(  1    )
+
+Finally, recalling that:                                                  E(p) =                    g∗      H)(  1∆p)          (B.2)
+                                                                                      (1 ∆pT)( 1    sT
+    ∂2riα∂pjϕkl =∑       Eαβil  ϕβkl +∑      il  Cβ′l  ϕββ′kl                                       s∗    S      ∆p
+                      β                ββ′ Bαβ
+  + ∑      Aαβ                                Dαβ                   where E(p0) is the current value of the energy,
+             il  Aαβ′il   Cβ′′l   ϕββ′β′′kl      + 2∑il  Aαβ′il   ϕββ′kl
+    ββ′β′′                                ββ′                                                      Ψ0| ˆH|Ψj⟩
+                                                          (A.12)                           gj = ⟨   ⟨Ψ0|Ψ0⟩                       (B.3)
+
+the fourth term can be cast in the form [N 2]:                      satisfying:
+  ∑      (                   )         (∑          )F β
+       tr  ϕ−1(∂2riα∂pjϕ)      =∑            Eαβil    ll                                ∂pjE(p0) = gj + g∗j ,                   (B.4)
+   iα                              lβ     iα
+        (∑                 )              (∑          )Cβ′          and
++2∑            Dαβil  Aαβ′il Jββ′ll    +∑        Bαβil    l  Jββ′ll                                  Ψ0|Ψj⟩
+    lββ′    iα                        lββ′   iα                                              sj = ⟨
++ ∑                  (∑     ϕ−1          )                                                          ⟨Ψ0|Ψ0⟩                       (B.5)
+            ll   Cβ′′l        lk ϕββ′β′′kl
+  lββ′β′′ Hββ′           k                                          The overlap and energy matrix are deﬁned exactly as
+                                                          (A.13)    in the real case:
+
+The  recommendations  outlined  in  the  present  Ap-
+pendix  are  to  be  respected  in  order  to  contain  the                 Sij = ⟨Ψi|Ψj⟩          Hij = ⟨Ψi| ˆH|Ψj⟩
+computational  cost  of  the  optimization  procedure.                              ⟨Ψ0|Ψ0⟩,                 ⟨Ψ0|Ψ0⟩           (B.6)
+Further  simpliﬁcations  in  the  calculation  of  the  in-
+termediate tensors (A.2) are possible in homogeneous                The  generalized  eigenvalue  problem  on  which  the
+systems, where the backﬂow orbitals are plane waves                 method relies, in the complex case, is:
+ϕil = eiki·xl.
+                                                                       (E(p0)   gT     )(  1    )       ( 1    sT)(  1      )
+Appendix  B.  Complex-valued WFs                                           g∗       H      ∆p      = E    s∗    S      ∆p       (B.7)
+
+  In this  appendix we present the generalization of                Except  for  the  care  to  take  the  complex  conjuga-
+the optimization algorithm to complex-valued WFs.                   tion whenever necessary, the most noticeable diﬀer-
+In the case of Slater determinants of plane waves, we               ence  with  respect  to  the  real  case  is  the  presence
+observe that, denoting by ∗ the complex conjugation:                of  the  vector s,  which  has  to  be  estimated.   In  the
+              det(eiki·xl)∗ = det(e−iki·xl)          (B.1)          complex  case,  in  fact,  the  normalization  constraint
+                                                                    0 = ∂pj ⟨ ˜Ψ(p)| ˜Ψ(p)⟩ implies that the overlap between
+In the study of the ground state in periodic boundary               |Ψ0⟩  and |Ψi⟩  is  a  non-vanishing  purely  imaginary
+conditions  a  set  of k-points  closed  under  the  time-          number.  The steps of the linear method, then, pro-
+reversal operation k → −k ensures the reality of the                ceed exactly as in the real case.
+
+
+                                                                  15
+References                                                          [15]  C. J. Umrigar, K. G. Wilson, and J. W. Wilkins
+[1]  J.  Toulouse  and  C.J.  Umrigar,  J.  Chem.  Phys.                Phys. Rev. Lett. 60, 1719 (1988)
+
+    126, 084102 (2007)                                              [16]  K. Levenberg, Quart. Appl. Math. 2, 164 (1944)
+[2]  For a comprehensive review of the existing numer-              [17]  D.  Marquardt,  SIAM  J.  Appl.  Math.  11,  431
+    ical  wave-function-based  methodologies  see  for                  (1963)
+    example  the  book:  A. Szabo and N.S. Ostlund,
+    Modern Quantum Chemistry:  Introduction to Ad-                  [18]  P.R.C.  Kent,  R.J.  Needs  and  G.  Rajagopal,
+    vanced  Electronic  Structure Theory,  Dover Pub-                   Phys. Rev. B  59, 12344 (1999)
+    lications (1996)
+                                                                    [19]  X. Lin, H. Zhang, and A. M. Rappe,  J. Chem.
+[3]  For  a  comprehensive review of  Quantum Monte                     Phys. 112, 2650 (2000)
+    Carlo methods  see  for  example  the  book:  M.H.
+    Kalos and P. A. Whitlock Quantum Monte Carlo,                   [20]  M.  W.  Lee,  M.  Mella,  and  A.  M.  Rappe,  J.
+    in Monte Carlo Methods, Wiley (1986).                               Chem. Phys. 112, 244103 (2005)
+
+[4]  M. H. Kalos, Phys. Rev.  128, 1891 (1962)                      [21]  C.J.  Umrigar  and  Claudia  Filippi,  Phys.  Rev.
+[5]  S.  Baroni  and  S.  Moroni,  Phys.  Rev.  Lett.  82,              Lett. 94, 150201 (2005)
+    4745 (1999)                                                     [22]  S.  Sorella,  Phys.  Rev.  B  (Rapid  Comm.)  71,
+[6]  A. Sarsa, K.E. Schmidt and W. Magro, J. Chem.                      241103 (2005)
+    Phys. 113, 1366 (2000)                                          [23]  C.J. Umrigar, J. Toulouse, C. Filippi, S. Sorella
+[7]  D. E. Galli and L. Reatto, Mol. Phys. 101, 1697                    and  R.  G.  Hennig,  Phys.  Rev.  Lett.  98,  110201
+    (2003).                                                             (2007)
+
+[8]  M. Rossi, M. Nava, L. Reatto, and D.E. Galli, J.               [24]  S. Huang, Z. Sun, and W. A. Lester Jr. J. Chem.
+    Chem. Phys. 131, 154108 (2009).                                     Phys. 92, 597 (1990)
+
+[9]  D.  E. Galli,  E.  Cecchetti,  and L.  Reatto,  Phys.          [25]  M.  P.  Nightingale  and  V.  Melik-Alaverdian,
+    Rev. Lett., 77, 5401 (1996).                                        Phys. Rev. Lett. 87, 043401 (2001)
+[10]  E. Vitali, P. Arrighetti, M. Rossi, and D.E. Galli,           [26]  S. Sorella and L. Capriotti, J. Chem. Phys. 133,
+    Mol. Phys., 109, 2855 (2011).                                       234111 (2010)
+
+[11]  R. P. Feynman and A. R. Hibbs, Quantum Me-                    [27]  We  notice  that,  in  principle,  the  generalized
+    chanics and Path Integrals, McGraw-Hill (1965)                      eigenvalue  equation  (14)  might  admit  solutions
+[12]  M. Caﬀarel and P. Claverie, J. Chem. Phys. 88,                    whose  ﬁrst  component  is  zero;   equation  (12)
+    108 (1988)                                                          shows that such solution corresponds to param-
+                                                                        eter variations that are orthogonal to the energy
+[13]  M. Caﬀarel, Stochastic methods in quantum me-                     gradient and thus remain tangent to the  hyper-
+    chanics  in Numerical Determination of the Elec-                    surface of constant energy, bringing no improve-
+    tronic  Structure  of  Atoms,  Diatomic  and  Poly-                 ments.
+    atomic  Molecules,  Kluwer  Academic  Publishers
+    (1989)                                                          [28]  J. Toulouse and C.J. Umrigar,  J.  Chem.  Phys.
+[14]  M. Holzmann, D. M. Ceperley, C. Pierleoni and                     128, 174101 (2008)
+
+    K. Esler, Phys. Rev. E  68, 046707 (2003)                       [29]  S. Sorella, Phys. Rev. B  64, 024512 (2001)
+
+
+                                                                 16
+[30]  A.N. Tikhonov and V. Y. Arsenin,  Solution  of
+    Ill-posed Problems, Winston & Sons (1977)
+
+[31]  K.E. Schmidt, M.W. Kalos, M.A. Lee and G.V.
+    Chester, Phys. Rev. Lett. 45, 573 (1980)
+
+[32]  S.  Moroni,  S.  Fantoni  and  G.  Senatore,  Phys.
+    Rev. B  52, 13547 (1995)
+
+[33]  K.E. Schmidt, M.A. Lee, M.W. Kalos and G.V.
+    Chester, Phys. Rev. Lett. 47, 807 (1981)
+
+[34]  R.  M.  Panoﬀ and  J.  Carlson,  Phys.  Rev.  Lett.
+    62, 1130 (1989)
+
+[35]  Y.  Kwon,  D.  M.  Ceperley  and  R.  M.  Martin,
+    Phys. Rev. B  48, 12037 (1993)
+
+[36]  P.  Lopez-Rios,  A.  Ma,  N.  D.  Drummond,  M.
+    D. Towler, R. J. Needs Phys. Rev. E  74, 066701
+    (2006)
+
+[37]  D. M. Ceperley, J. Stat. Phys. 63, 1237 (1991)
+
+[38]  W. M. C. Foulkes, L. Mitas, R. J. Needs, and G.
+    Rajagopal, Rev. Mod. Phys. 73, 33 (2001)
+
+[39]  J. R. Magnus and N. Neudecker, Matrix Diﬀer-
+    ential Calculus with Applications in Statistics and
+    Econometrics, Wiley (1999)
+
+[40]  R. A. Aziz,  V. P. S. Nain,  J. S. Carley, W. L.
+    Taylor and G. T. McConville J. Chem. Phys. 70,
+    4330 (1979)
+
+[41]  W. L. McMillan, Phys. Rev. 138, A422 (1964)
+
+[42]  T. Gaskell, Proc. Phys. Soc. 77, 1182 (1961)
+
+[43]  T. Gaskell, Proc. Phys. Soc. 80, 1091 (1962)
+
+[44]  B.  Tanatar  and  D.  M.  Ceperley,  Phys.  Rev.  B
+    39, 5005 (1989)
+[45]  K.  E.  Schmidt  and  D.  M.  Ceperley,   Monte
+    Carlo Techniques for Quantum Fluids, Solids and
+    Droplets  in  The  Monte  Carlo  Method  in  Con-
+    densed Matter Physics, Springer-Verlag, (1992)
+
+[46]  Y.  Kwon,  D.  M.  Ceperley  and  R.  M.  Martin,
+    Phys. Rev. B  53, 7376 (1996)
+
+
+                                                                 17

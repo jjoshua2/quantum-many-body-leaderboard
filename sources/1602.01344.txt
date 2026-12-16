@@ -1,0 +1,748 @@
+       Discovering correlated fermions using quantum Monte Carlo
+
+                                    Lucas K. Wagner and David M. Ceperley
+
+                                                         May 1, 2018
+
+Abstract                                                           century.  That program is quantum mechanics, which
+                                                                   is  most  compactly  encapsulated  in  the  many-body
+It  has  become  increasingly  feasible  to  use  quantum          Schr¨odinger equation.  The challenge in bringing this
+Monte  Carlo  (QMC)  methods  to  study  correlated                program to completion is that the Sch¨odinger equa-
+fermion systems for realistic Hamiltonians.  We give a             tion increases in dimension with the number of parti-
+summary of these techniques targeted at researchers                cles, making interacting systems intractable for more
+in  the  ﬁeld  of  correlated  electrons,  focusing  on  the       than a few particles.  The basic mathematical prob-
+fundamentals, capabilities, and current status of this             lem to be solved has not really changed in almost a
+technique.  The QMC methods often oﬀer the high-                   century.
+est  accuracy  solutions  available  for  systems  in  the            As we shall discuss,  the level of understanding of
+continuum,  and,  since  they  address  the  many-body             many  body  systems  and  the  degree  to  which  they
+problem directly, the simulations can be analyzed to               can be solved mathematically has progressed dramat-
+obtain insight into the nature of correlated quantum               ically in the intervening years.  Just as large numeri-
+behavior.                                                          cal calculations have been able to provide insight into
+                                                                   ensembles of classical particles, climate systems, and
+1    Introduction                                                  supernovae,  faster computers and better algorithms
+                                                                   have  enabled  much  better  calculations  of  quantum
+Because of their interactions, correlated fermions of-             many-body systems. The important quality that runs
+fer  unique  properties  that  are  not  possible  other-          through the applications listed here is that since the
+wise.    In  materials,  these  properties  include  mag-          QMC  techniques  directly  simulate  the  correlations
+netism,  high  temperature  superconductivity,  large              and directly work with the many-body wave function,
+magnetoresistance, and many other eﬀects.  Actually,               the  (approximate)  solutions  can  be  analyzed  to  ob-
+interactions  are  important  in  all  materials–without           tain qualitative physical information about correlated
+interactions, thes,p andd orbitals in an atom would                fermions.  In this review,  we will consider a few ex-
+be  degenerate.   However,  in  many  materials,  these            amples of correlated fermion systems where quantum
+interaction eﬀects can be folded into eﬀective single-             Monte Carlo techniques have resulted in new under-
+body pictures.  For the example of the atomic levels,              standing.  These examples run from the pure model
+it is a decent approximation to set the eﬀective energy            of  interacting  fermions,  the  electron  gas,  to  super-
+of  the  2p  orbitals  higher  than  the  2s  orbitals,  even      conducting atoms, to interacting electrons in highly
+though the diﬀerence is an interaction eﬀect.  In or-              realistic models of materials.  In all these examples,
+der to predict these eﬀective single-body pictures, it is          the  direct  simulation  of  many-body  eﬀects  leads  to
+worth developing quantum techniques to incorporate                 both higher accuracy and improved qualitative infor-
+the eﬀects of interactions and correlations from ﬁrst              mation about the physics in the material.
+
+principles.  But correlated electron systems are diﬀer-
+ent; there may be no eﬀective single-body model that               2    Solving     the     Schr¨odinger
+describes the physics well, and so many-body quan-
+tum techniques are even more important to obtain a                        equation using Monte Carlo
+qualitative understanding of the material.
+  For  condensed  matter  systems,  the  program  to               There are a number of articles that summarize the de-
+solve for the behavior of ensembles of quantum par-                tails of quantum Monte Carlo techniques[1, 2]. In this
+ticles  was  laid  down  in  the  early  part  of  the  20th       article, we seek to give the interested researcher some
+
+                                                                 1
+                                                                     ues  of A(xi).   The  variance  of A  when  sampled  ac-
+                                                                     cording to ρ must be ﬁnite so that the central limit
+                                                                     theorem applies.  Once those criteria are satisﬁed, the
+                                                                     Monte Carlo integration can be performed.  Techni-
+                                                                     cal improvements in the method often consist of sam-
+                                                                     plingρ more eﬃciently and choosingρ andA such the
+                                                                     variance of A is as small as possible.
+                                                                        The major Monte Carlo techniques can be under-
+                                                                     stood  in  this  paradigm.    Variational  Monte  Carlo
+                                                                     (VMC)  generates ρ  proportional  to  the  trial  wave
+                                                                     function squared, which allows the evaluation of the
+                                                                     properties  of  that  wave  function.   The  energy  can
+                                                                     be  optimized  with  respect  to  a  parameterization  to
+Figure    1:       Sampling    a    two-particle    function         implement the variational method.  Diﬀusion Monte
+ρ(x)   =   exp(−0.5(x21 +x22)−β/(x1−x2)2)   using                    Carlo (DMC) instead generatesρ proportional to the
+Monte Carlo techniques.                                              so-called  mixed  distribution,  which  allows  access  to
+                                                                     the  ground  state  properties.   Path  Integral  Monte
+idea of how to interpret a quantum Monte Carlo cal-                  Carlo (PIMC) generates ρ proportional to the ﬁnite-
+culation and whether or not such a calculation might                 temperature  density  matrix,  which  allows  access  to
+be necessary or useful to analyze a physical problem.                ﬁnite temperature properties.
+
+  In many-body quantum problems, the Monte Carlo
+method is usually used to perform high dimensional                   2.1    Approximation techniques:  Fixed
+integrals.  The advantage of Monte Carlo is that high                        node
+dimensional  integrals  can  be  evaluated  eﬃciently.
+This is done by sampling values of a high dimensional                PIMC  and  DMC  are  particularly  interesting  tech-
+coordinate x.   As  an  example,  consider  Fig  1.   For            niques because in the limit of inﬁnite sampling they
+the  interacting  distribution,  the  particles  avoid  one          are  exact,  they  attain  the  exact  thermal  or  ground
+another,  which  is  observed  directly  in  the  samples;           state properties.  However, for many fermion Hamil-
+whenx1 is near zero,x2 is pushed to either side.  The                tonians,  the  variance  of A  increases  exponentially
+important point here is that while one could represent               with the size of the system because A has a rapidly
+the density of samples using grids in two dimensions,                ﬂuctuating sign, which gives this the name ‘the sign
+the sampling approach scales much better when the                    problem.’  For some Hamiltonians, including the ho-
+number  of  dimensions  is  increased.   This  property              mogeneous electron gas[3],  the sign problem can be
+allows  Monte  Carlo  processes  to  access  many  body              overcome for systems with enough particles to be use-
+systems  consisting  of  thousands  of  particles  in  3D,           ful.  For some other Hamiltonians, such as half-ﬁlled
+which corresponds to sampling x with multiple thou-                  Hubbard models on the square lattice, ρ can be cho-
+sands of dimensions.  The reason this technique works                sen such that there is no sign problem. Unfortunately,
+well is similar to the reason that polls can obtain ac-              most  Hamiltonians  do  have  a  sign  problem  and  so
+curate estimates of an entire population from a small                approximation  techniques  are  necessary  to  perform
+subsection:  application of the central limit theorem.               useful calculations.
+  When evaluating an integral in Monte Carlo, one                       For ground state calculations using diﬀusion Monte
+should break the integrand down into two parts:  the                 Carlo, the most common approximation is the ﬁxed-
+probability distribution ρ and the quantity to be av-                node  approximation[3].   In  this  approximation,  the
+eraged A. ρ  must  be  non-negative  everywhere  and                 zeros of a trial wave function ΨT  are assumed to be
+must integrate to 1.  If ρ can be sampled eﬃciently,                 the  same  as  the  exact  ground  state.   The  resulting
+then the integral                                                    energy is an upper bound to the exact ground state
+                        ∫                                            energy, so multiple diﬀerent ΨT ’s can be tried to ﬁnd
+                           A(x)ρ(x)dx                         (1)    the best solution.  A very similar approach exists for
+                                                                     the ﬁnite temperature PIMC techniques[4].  For sys-
+can be evaluated by generating random variables xi                   tems for which the wave function is necessarily com-
+with probability density ρ(x) and averaging the val-                 plex,  a  generalization,  the  ﬁxed-phase  method[5]  is
+
+
+                                                                  2
+used.                                                                To obtain statistical error bars of around 2 mHartree,
+  The  ﬁxed-node  approximation  also  allows  one  to               one thus needs to generate around 5 million indepen-
+calculate the properties of excited states by preparing              dent samples, a formidable task, but certainly attain-
+a trial wave function with the appropriate symmetry.                 able with modern resources.
+Under certain conditions[6], the ﬁxed-node approxi-
+mation  for  an  excited  state  is  also  an  upper  bound
+to its energy.  This can be used to estimate gaps and                3    Homogeneous electron gas
+to calculate metal-insulator transitions.  Even when
+it’s not clear if the conditions of Ref [6] apply,  this             The homogeneous electron gas (HEG) is one of the
+technique seems to work well in practice.                            basic  models  for  condensed  matter  physics.   It  con-
+  Another  promising  approach,   not  covered  here                 sists of an inﬁnite system of interacting electrons (in
+in  detail  and  in  general  less  well-tested  than  ﬁxed          1D, 2D or 3D) at a ﬁxed density,  parameterized by
+node   diﬀusion   Monte   Carlo,   is   to   walk   in   the         rs  (deﬁned in 3D by ρe  = 3/(4πr3s) where ρe  is the
+Slater  determinant  space,  known  as  auxilliary  ﬁeld             electron number density) with a uniform static back-
+QMC,  or  AFQMC.  This  technique  has  a  diﬀerent                  ground  of  opposite  charge  to  provide  charge  neu-
+approximation[7], which may lead to higher accuracy                  trality.   Originally  proposed  as  a  model  of  a  simple
+than ﬁxed node calculations[8].                                      metal  such  as  sodium,  it  became  more  prominent
+                                                                     with the advent of density functional theory (DFT);
+2.2    Calculating quantities                                        the correlation energy of the HEG is at the kernel of
+                                                                     all  DFTs.   The  calculation  of  the  HEG  energy  is  a
+Since quantum Monte Carlo techniques work directly                   problem  that  QMC  is  ideally  suited  for  since  there
+with the many-body wave function or density matrix,                  is a simple Hamiltonian leading to relatively simple
+one can evaluate many properties that can be written                 wave functions, a simple HF state and no core elec-
+as  an  expectation  value  of  the  wave  function.   This          trons or electron-ion interactions to worry about.  Its
+is simply performing an integral using Monte Carlo                   calculation[3] was the ﬁrst fermion DMC calculation
+as explained earlier in this section, with associatedA               and still the most cited. The use of accurate QMC en-
+andρ. Similar considerations also apply;A must have                  ergies within DFT did much to advance the popular-
+ﬁnite variance.  It can sometimes be the case that a                 ity and standardization of DFT for electronic struc-
+particular  expectation  value  is  diﬃcult  or  impossi-            ture calculations.
+ble to evaluate, even if the wave function is known.                    The HEG at high density (rs < 1) approaches non-
+Some  examples  of  this  kind  of  operator  include  the           interacting fermions; perturbation methods can esti-
+one-particle Green’s function and the many-electron                  mate its properties.  In the density range of 1<rs <
+polarization operator[9] in 3D[10].                                  5 the electrons are moderately correlated and become
+  The fact that the eﬃciency of Monte Carlo tech-                    strongly correlation for rs > 5.  It was Wigner that
+niques depends mainly on the variance also works in                  conjectured  that  the  HEG  would  form  a  crystal  at
+its  favor.   Consider  that  for  a  chemical  system,  the         low density.  This phase is now known as the Wigner
+total  energy  may  be  of  order  1,000-10,000  Hartrees            crystal.  A Wigner crystal is the purest form of strong
+(a Hartree is∼27 eV). Properties of interest are of-                 correlation; the formation of the insulating localized
+ten at energy scales close to 10-100 meV, or roughly                 phase only depends on the electron-electron interac-
+1-10  mHartree,  which  corresponds  to  factors  of  105            tion, not on band eﬀects, or even fermion statistics.
+to 107  between the size of the total energy and the                 While Wigner supposed that the transition would oc-
+size of the eﬀect.                                                   cur when kinetic energy was on the order of potential
+  So  how  can  a  Monte  Carlo  method  possibly  re-               energy ( by deﬁnitionrs = 1), QMC calculations ﬁnd
+solve quantities so precisely?  The answer is the zero-              that it happens at a million times lower density,  at
+variance property.  For energy, the quantity averaged                rs = 100!
+is the local energy EL(R) = Ψ(R)−1 ˆHΨ(R).  For an                      QMC  work  since  the  1980’s  on  the  HEG  has  ex-
+eigenstate,EL(R) is a constant, and thus its variance                tended this early work. There has been exploration of
+is  zero.   For  Ψ(R)  close  to  an  eigenstate,  the  vari-        more accurate trial wave functions, for example with
+ance  of EL(R)  becomes  quite  small.   For  example,               backﬂow correlations[11] and advances in methodol-
+on recent calculations of the cuprates, while the total              ogy such as ﬁnite size scaling[12, 13].  There has been
+energy was around 3,000 Hartrees, the standard devi-                 calculation of the response of the HEG to weak elec-
+ation of the local energy was only about 4.5 Hartrees.               tric  ﬁelds[14],  of  its  momentum  distribution[15],  its
+
+
+                                                                   3
+quasi-particle strength and its eﬀective mass[16].  Re-
+cent  Path  Integral  Monte  Carlo  calculations[17,  18]
+for non-zero temperature have provided tabulations
+of  how  the  correlation  energy  of  the  HEG  changes
+with  density  and  temperature.   Finally,  there  have
+been studies of the magnetism in the Wigner crystal
+[19].                                                                Figure 2:  Ring exchanges considered for a 2D lattice.
+  However,  the  HEG  does  not  contain  all  of  the
+physics  relevant  to  materials  and  there  is  no  direct         of 20K /atom.
+experimental system on which to validate the QMC                        What we want to discuss is the magnetism in the
+methods.    In  the  next  section  we  discuss  helium,             solid  3He phase;  QMC has played a very important
+which though not an electronic system, can help val-                 role  in  understanding  the  physics.   On  pressurizing
+idate the method.                                                    liquid  3He  to  30  bars,  it  forms  a  b.c.c.   solid.   On
+                                                                     cooling down to mK temperatures, the spins form a
+4      3He:    a  strongly  correlated                               N´eel state consisting of 2 planes of up-spins followed
+                                                                     by 2 planes of down spins, the so-called uudd state.  A
+       atomic system                                                 nearest neighbor Heisenberg models for a b.c.c.  lat-
+                                                                     tice would order into an antiferromagnetic state; this
+In contrast to the HEG which lacks a direct exper-                   more complicated symmetry is unexpected.
+imental realization,  experiments on helium are very                    Thouless in the 1960’s [23], based on earlier work
+clean and precise.  At ambient pressures and low tem-                of  Herring,  formulated  an  exchange  model  for  un-
+peratures one can consider a helium atom an elemen-                  derstanding  the  magnetic  properties  of  a  quantum
+tary particle:  because the ﬁrst electronic excitation               crystal.  One can think of the atoms as spin   12  hard
+is 105  K, for temperatures when quantum eﬀects of                   spheres.  In a crystal, the atoms spend much of their
+the atoms are relevant (on the order of 1K), the prob-               times vibrating around ﬁxed lattice sites. Very rarely,
+ability of an electronic excitation is on the order of               there  is  a  multi-atom  ring  exchange:   two  or  more
+exp(−105).   The  Born-Oppenheimer  interaction  be-                 atoms  exchange  positions;  it  is  because  of  this  ex-
+tween  the  atoms  is  relatively  well  known,  both  ex-           change that the spin of the atoms, and the fact that
+perimentally and computationally, much better than                   they  are  fermions,  comes  into  play.   Implicit  in  the
+between  any  other  types  of  atoms  because  the  po-             ring exchange model is that the energies of intersti-
+larizability  of  helium  atoms  is  small.   Because  the           tials or vacancies have a much higher energy and do
+interaction  between  atoms  is  weak,  the  many-body               not  occur  at  low  temperature.   If  even  0.1%  of  lat-
+ground state is a quantum liquid, unique in the pe-                  tice sites were vacant,  then the exchange caused by
+riodic table.  The naturally occurring isotope,  4He is              vacancy motion would dominate the magnetic prop-
+a boson.  Below 2.1K it makes a transition to a bose-                erties.  It is the rate of the rare ring exchanges that
+condensed superﬂuid.  The transition and properties                  determines  the  magnetic  state  of  the  solid.   If  we
+are calculated using Path Integral Monte Carlo [20].                 callp a particular exchange, such as nearest neighbor
+The other stable isotope  3He is a spin  12  fermion.                two-body  exchange,  then  it  can  be  shown  that  the
+  Liquid   3He  is  the  simplest  strongly  correlated              low  energy  Hamiltonian  is  given  by H  = ∑pJpPσ
+fermion system that is experimentally accessible.  In                where Jp is the tunneling rate and Pσ is an operator
+3D,  at  low  temperatures,  3He  forms  a  Fermi  liquid            which causes a ring exchange of spins.  Examples of
+and was discovered to become a p-wave superﬂuid at                   exchanges for the 2D triangular lattice are illustrated
+temperatures about 1000 times lower than the fermi                   in Fig.  2.  The sum is over all possible ring exchanges.
+energy, at a mK scale [21].  Because the length scales               [24]
+in the superﬂuid are so large, and energy scales are so                 The computation of the magnetic properties is now
+small, QMC simulations have not been able to access                  reduced to two problems.  First, how to determine the
+this superﬂuid state.  It remains a challenge for the                Jp’s and second, how to solve the resulting Hamilto-
+future.  However, description of the Fermi liquid state              nian. In turns out that QMC methods are quite capa-
+has improved over the years, so that computational                   ble of determiningJp. The rate can be mapped onto a
+errors (ﬁnite-size and ﬁxed-node) are of the order of                classical problem:  what is the classical free energy to
+0.1K/atom [22]; small compared to the kinetic energy                 make such a ring exchange?  We have developed spe-
+
+                                                                   4
+cialized QMC techniques[25] to do such calculations                 ergy of the nuclei.  Second, pseudopotentials are typ-
+that  work  even  if  the  rates  are  exponentially  small         ically used to remove the core electrons.  There are
+and  have  performed  such  calculations  for  solid  3He           now pseudopotentials[28, 29, 30] that are designed for
+and for the Wigner crystal.  The second problem is                  the  high  accuracy  requirements  of  quantum  Monte
+more diﬃcult in general because the resulting Hamil-                Carlo.
+tonian is frustrated and would have a QMC sign prob-
+lem.  The most eﬀective technique is to perform an                  5.1    Trial wave functions
+exact diagonalization of the Heisenberg Hamiltonian;
+this is possible for systems of up to∼50 spins by using             The  largest  chemical  systems  that  have  been  com-
+all of the lattice symmetries [26].  One can also cal-              puted exactly have 10 or fewer electrons, which is far
+culate properties using expansions and perturbations                too few to represent a solid.  Most QMC calculations
+from high temperature or high magnetic ﬁeld.                        use  the  ﬁxed-node  (or  ﬁxed-phase)  diﬀusion  Monte
+  One  ﬁnds  something  a  little  surprising:   the  re-           Carlo technique, which requires a trial wave function
+sulting  Hamiltonian  is  not  dominated  by  a  partic-            to set the position of the nodes.  The available wave
+ular  ring  exchange  as  you  might  expect  for  tunnel-          functions  are  summarized  in  Table  1.   The  Slater-
+ing processes, but many diﬀerent ring exchanges con-                Jastrow (SJ) wave function is by far the most com-
+tribute.   To  understand  anything  at  all  about  the            mon, and often oﬀers a good compromise between ef-
+experimental  situation,  one  needs  a  model  that  in-           ﬁciency and accuracy.  While there are no strict rules,
+cludes  2,  3  and  4  particle  ring  exchanges.   This  is        the SJ wave function is often less accurate when there
+called the multi-spin Hamiltonian.  It is the competi-              is a quasi-degeneracy.  With current algorithms[31], it
+tion between these various exchanges that gives rise                is possible to optimize many parameters in these trial
+to the frustrated uudd state.  To achieve quantitative              wave functions.  It is important to remember that the
+agreement between experiment and the ab initio de-                  variational  nature  of  the  technique  is  key  here:  all
+rived exchanges, one needs to consider exchanges of 6               parameters  can  be  optimized  to  minimize  the  total
+atoms[27].  The situation for 2D helium crystals [26]               energy.
+is more complicated but also interesting,  both from                   The ﬁxed-node diﬀusion Monte Carlo method has
+experiment and from computation.  Whether such a                    only a few errors.  There are some, such as the ﬁnite
+situation of multi-spin exchanges applies to strongly               simulation cell size and the DMC timestep error, that
+correlated electronic situation is an important ques-               are  controllable  using  a  reasonable  amount  of  com-
+tion.  But we learn that the simplest models (nearest               puter time.  The only two uncontrolled errors for the
+neighbor Heisenberg) are not necessarily the correct                ground state are the ﬁxed-node error and the pseu-
+ones. Constructing such models by ﬁtting experimen-                 dopotential  error.   As  mentioned  before,  the  ﬁxed-
+tal data, is suspect.  Section 7 will discuss recent at-            node error is always positive compared to the ground
+tempts to perform such “downfolding” on electronic                  state  energy  and  thus  can  be  examined  and  mini-
+systems.                                                            mized  by  using  diﬀerent  trial  wave  functions.   The
+                                                                    pseudopotentials must be tested carefully against ex-
+5    Quantum   Monte   Carlo   for                                  periment and known results to ensure accuracy.
+      chemical systems                                              5.2    Special  considerations  for  transi-
+
+The underlying non-relativistic theory of condensed                          tion metals
+matter physics is the ﬁrst principles Hamiltonian:                  Many correlated electron systems contain transition
+
+     ˆH =−¯h∑        ∇2i             ∇2α            Zαe2            metals, in particular the 3d transition metals, which
+                    2me− ¯h∑        2mα−∑          4πϵ0riα          have special physics that must be accounted for.  In
+                 i               α             iα                   these  systems,  the  short-range  correlation  between
+        +∑         e2            ZαZβe2                             electrons  is  very  strong  because  the  3d  orbitals  are
+
+            ij  4πϵ0rij  +∑αβ    4πϵ0rαβ.                      (2)  quite  localized.   The  energy  of  the  3d  orbitals  de-
+                                                                    pends strongly on the quality of the short-range cor-
+In practice,  most calculations are performed with a                relation, which then aﬀects the degree of hybridiza-
+few  approximations  of  this  Hamiltonian.   First,  the           tion between thed orbitals and any ligands.  This was
+nuclei are usually ﬁxed, which ignores the kinetic en-              ﬁrst realized in transition metal molecules[32]; it was
+
+
+                                                                  5
+                 Table 1:  Wave functions commonly used in quantum Monte Carlo calculations.
+          Wave function                Size extensive         Cost
+      Slater-Jastrow (SJ)                    Yes             O(N 3e )
+ Multi-Slater-Jastrow (MSJ)                   No            O(N 3−4e    )
+        Backﬂow-Jastrow                      Yes             O(N 4e )
+     AGP/Pfaﬃan-Jastrow                    Diﬃcult           O(N 3e )
+
+
+                                                                    0.4 eV/formula unit, which along with the variational
+                                                                    theorem allows the method to determine the best one-
+                                                                    particle starting point in the presence of correlation.
+
+                                                                    5.3    Implementations
+                                                                    There   are   now   several   good   implementations   of
+                                                                    ﬁrst-principles   quantum   Monte   Carlo,    available
+                                                                    to   researchers.       In   particular,   QMCPACK[37],
+                                                                    CASINO[38],  and  QWalk[39]  are  full-featured  sup-
+                                                                    ported codes that can be used for production calcu-
+                                                                    lations.
+
+                                                                    6    Application  to  strongly  cor-
+                                                                           related electron systems
+Figure  3:  The  diﬀerence  in  charge  density  between            The  quantum  Monte  Carlo  methods  we  have  dis-
+PBE  and  PBE0  for  Ca2CuO2Cl2.   Blue  isosurfaces                cussed have been around in nearly their current form
+represent where PBE has more density while brown                    for  many  decades,  with  the  notable  exception  of
+represents where PBE0 has more density.                             eﬃcient  energy  optimization[31];  the  current  algo-
+                                                                    rithms are not so diﬀerent qualitatively from those in
+shown that this eﬀect is stronger than the multideter-              1971[40].  However, the implementation of these algo-
+minant character[33] in those systems.  Later, it was               rithms has been improved, though faster implemen-
+                                                                    tations,  improved  approximations,  and  more  auto-
+shown[34, 35] that this physics applies to transition               matic calculations.  Simultaneously,  computers have
+metal oxide bulk materials in a very similar way to                 become  many  orders  of  magnitude  faster  than  they
+the molecules.                                                      were in 1971, which allows the treatment of more par-
+  In Fig 3, we show the diﬀerence in density between                ticles and potentials with higher variance.  In Table 2,
+a  Slater  determinant  formed  from  DFT(PBE)  and                 we show the progress of ﬁrst-principles QMC calcula-
+DFT(PBE0), a hybrid functional.  Roughly speaking,                  tions on systems which may be called strongly corre-
+adding exact exchange to form the hybrid functional                 lated.  As can be seen, other than a few heroic calcu-
+eﬀectively  reduces  the  energy  of  the  copper dx2−y2            lations in the early 2000’s, the application of QMC to
+state  and  increases  the  penalty  for  double  occupa-           strongly correlated systems has exploded in the past
+tion, relative to the oxygen p levels.  This causes the             few years, largely due to the eﬀorts of a few groups
+magnetic moment of the copper atom to increase rel-                 as the method has become viable for these systems.
+ative  to  DFT(PBE),  and  for  the  remaining  charge
+to  settle  onto  the  oxygen p  states,  which  is  seen  in       6.1    Quantitative accuracy
+Fig 3.  This physics is relevant to 3-band models of
+the  cuprates[36],  in  which  the  relative  positions  of         One  important  reason  to  seek  out  quantum  Monte
+the p  and d  levels  are  poorly  determined  by  tradi-           Carlo is for higher accuracy and ﬁdelity to the real
+tional DFT approaches.  As it turns out,  the PBE0                  system without the need for adjustable parameters.
+orbitals have a lower energy in this system by about                For  example,  the  metal-insulator  transition  in  VO2
+
+
+                                                                 6
+Table  3:  Properties  that  can  be  calculated  for  correlated  electron  materials  using  quantum  Monte  Carlo
+techniques and typical accuracies.  Since the sample size is relatively small, these numbers are very approxi-
+mate.
+ Property                             Typical error (FN-DMC)             Typical error (DFT(PBE))
+ Atomization energy                                 5%                                 20%
+ Electronic gap                                    10%                               50-100%
+ Superexchange constant J                          10%                                100%
+ Lattice constant                                   1%                                  2%
+
+
+
+Table 2:  Progress of ﬁrst principles FN-DMC calcu-
+lations on correlated electron systems.
+ Material                            Year
+ NiO Mott insulator[41]              2001
+ MnO Mott insulator[42]              2004
+ FeO phase transition[35]            2008
+ Undoped cuprates[43, 44]            2014
+ Doped cuprates[45]                  2015
+ Cerium[46]                          2015
+ VO2 metal-insulator[47]             2015
+ Defects in ZnO[48]                  2015
+ MnO phase stability[49]             2015
+ ZnO/ZnSe gaps[50]                   2015
+ NiO[51]                             2015
+
+
+does  not  occur  in  the  most  commonly-used  density
+functional, PBE[52], which instead predicts the sys-
+tem to be metallic for both the metallic and insulating
+structure.  Hybrid functionals, which should improve
+the  accuracy,  do  not  improve  the  description[53].
+Since the basic eﬀect does not appear in these the-
+ories,  it  is  not  clear  how  to  establish  a  mechanism,
+one  of  the  main  motivations  for  a  simulation.    In
+contrast, the improved accuracy in treating correla-
+tions,  and  in  particular  the  balance  between  local-
+ized  states  and  delocalized  states,  allows  FN-DMC
+to describe the metal-insulator transition without any
+corrections.  The mechanism for the metal-insulator                  Figure  4:   Gaps  of  correlated  electron  systems  cal-
+transition could thus be ascertained in a clear way[47]              culated  by  ﬁxed  node  diﬀusion  Monte  Carlo.   Data
+and speciﬁc predictions could be made.  Similar ac-                  taken from Refs [47, 35, 50, 49, 48, 51, 44].
+curacy has been found for a number of real systems
+(Fig 4).
+  Since  the  ﬁrst  principles  many-body  wave  func-
+tion  is  calculated  in  FN-DMC,  the  total  energy  is
+a meaningful quantity, and since the method attains
+upper bounds very close to the exact energy, the to-
+tal  energy  diﬀerences  are  also  quite  accurate.   The
+atomization  energies  are  approximately  four  times
+more  accurate  than  DFT  numbers  for  correlated
+systems[54, 33, 55].  To get an idea of what this in-
+
+
+                                                                  7
+crease means for the prediction of new materials, con-               form as well as it does, as in the case of the molecular
+sider that traditional DFT obtains accuracies from±                  systems considered in Sec 5.1. In those systems, there
+70  meV/atom[56]  to±240  meV/atom[57],  depend-                     is a dramatic failure of FN-DMC based on a single de-
+ing on which energy diﬀerences are considered.  The                  terminant reference.  However, that does not seem to
+diﬀerence in enthalpy between phases is typically on                 be the case for these solids, at least so far.  Perhaps
+the order of 100 meV/atom.  So, by decreasing the er-                part of this eﬀect is due to the fact that a wave func-
+ror by a factor of four, the total energy is now more                tion with a Jastrow factor, and the ﬁxed node wave
+accurate than the energy diﬀerences between candi-                   function, include an inﬁnite number of highly relevant
+date materials,  which decreases both the false posi-                determinants in a Slater determinant expansion, even
+tive  rate  (a  structure  is  predicted  stable  when  it  is       if the expansion is not very ﬂexible.
+not),  and  the  false  negative  rate  (a  structure  is  ex-
+cluded from a search when it is actually stable) by a                6.3    Characterization of the correlated
+factor of e−16, assuming that the errors are roughly
+Gaussian distributed.  The disadvantage of the QMC                            state
+techniques  for  this  problem  is  that  the  calculations          Since  QMC  methods  simulate  electron  interactions
+are computationally expensive and may not be prac-                   explicitly,  if  one can think  of a correlation  function
+tical for high throughput; however, the next genera-                 to measure, it can probably be measured.  There are
+tion of large computational resources may enable this                a few, however, that are particularly useful.
+application.                                                            Static/equal time structure factor.  The static
+  The accuracy in total energy is also useful for ex-                structure factorS(q), the averaged squared modulus
+cited states:  by preparing a nodal surface which re-                of the Fourier transform of the electron density, is re-
+stricts  the  FN-DMC  solution  to  a  symmetry  diﬀer-              lated to the Fourier transform of the electron-electron
+ent from the ground state, information about excita-                 correlation function.  This is the frequency integral of
+tions can be gleaned.  This has been used to calcu-                  the charge-charge correlation function measured in X-
+late the gaps of both semiconductors and Mott insu-                  ray experiments, and it gives information about the
+lators accurately and to calculate the energy diﬀer-                 density-density ﬂuctuations in the system. S(q) can
+ence between diﬀerent magnetic orderings.  The abil-                 be used for correcting ﬁnite size errors in the poten-
+ity to probe magnetic energetics allows one to com-                  tial energy[59].
+pute  eﬀective  Heisenberg  exchange  constants J,  as                  Reduced density matrices.  A reduced density
+was done recently for the cuprates[43, 44].  One can                 matrix is a projection from the many-body wave func-
+take this further; in Ref [44], the coupling of the ef-              tion,  which  is  a  pure  state  but  in  a  very  high  di-
+fective Heisenberg system to phonons was also eval-                  mension,  to  a  lower  dimension.   This  can  be  done
+uated.   The  general  theory  to  use  quantum  Monte               by  partitioning  space,  or  by  partitioning  into  one-
+Carlo  techniques  to  derive  eﬀective  models  was  re-            body  (1-RDM),  two-body  (2-RDM),  and  so  on.   In
+cently developed[58], and we give an alternate deriva-               an uncorrelated theory such as Hartree-Fock, the en-
+tion in Section 7.                                                   tire state can be described in terms of the 1-RDM; it
+
+                                                                     is a matrix that has eigenvalues all equal to one or
+6.2    The  surprising  accuracy  of  the                            zero.  When correlations are introduced, the 1-RDM
+        Slater-Jastrow wave function                                 now  has  eigenvalues  that  are  between  zero  and  one
+                                                                     and  measures  the  electronic  correlation.   For  exam-
+The  fact  that  the  Slater-Jastrow  wave  function  can            ple,  the  quasiparticle  weight  in  Fermi  liquid  theory
+obtain  accurate  results  for  these  systems  is  sur-             is  given  by  a  jump  in  eigenvalues  of  the  1-RDM  in
+prising,  at  least  to  many  who  understand  quantum              a homogeneous electron gas, which was recently cal-
+Monte Carlo methods well.  After all, these systems                  culated  using  quantum  Monte  Carlo  techniques[60].
+are  termed  strongly  correlated  electrons.   In  quan-            The  1-RDMs  are  thus  a  window  into  eﬀective  low-
+tum chemistry, a system is called strongly correlated                energy theories using accurate solutions.  We will ex-
+if  the  ground  state  wave  function  is  highly  multi-           pand on this in 7.
+determinantal,  which  the  Slater-Jastrow  wave  func-                 In  principle,  even  subtle  states  like  superconduc-
+tion  is  not.    If  strongly  correlated  materials  were          tivity and superﬂuidity can be detected by comput-
+highly  multi-determinantal,  then  one  would  expect               ing  the  one  or  two  particle  reduced  density  matrix.
+that the Slater-Jastrow wave function would not per-                 According  to  Yang[61],  a  condensed  state  appears
+
+
+                                                                   8
+                                                                   DFT is incorrect[36].  The atomic energy levels are af-
+                                                                   fected signiﬁcantly by short-range correlations, which
+                                                                   are necessary to set the basic physics of the cuprates.
+                                                                   These short range correlations are also evident in the
+                                                                   values of the gap and the eﬀective superexchange con-
+                                                                   stant J.
+                                                                      In Fig 5, we show the results of performing DMC
+                                                                   calculations  on  La2CuO4,   compared  to  standard
+                                                                   DFT. We have included a hybrid DFT, DFT(PBE0),
+                                                                   which  mixes  25%  Hartree-Fock  exchange  into  the
+                                                                   DFT. This hybrid functional helps to correct the self-
+                                                                   interaction error present in generalized gradient ap-
+                                                                   proximations such as DFT(PBE), at the cost of in-
+                                                                   troducing an additional parameter in the calculation.
+                                                                   Even with this additional parameter, it is not possi-
+                                                                   ble to obtain both an accurate value for the superex-
+                                                                   change  and  the  gap,  with  DFT(PBE0)  performing
+                                                                   well for the magnetic properties, but overestimating
+                                                                   the gap signiﬁcantly.  The higher accuracy attained
+                                                                   here is not just about getting the correct quantitative
+                                                                   number.  It is a sign that the calculation has success-
+                                                                   fully  described  the  short-range  electron  correlations
+                                                                   to suﬃcient accuracy to obtain the values shown.
+Figure 5:  Summary of benchmark data for La2CuO4                      With the predictive accuracy available with DMC,
+using several methods,  from Ref [44] and references               it was then possible to calculate the ground state of a
+therein.  DMC is able to reproduce experimental val-               hole in the cuprates.  This was recently[45] done, and
+ues for several parameters that depend on treatment                a very promising candidate ground state description
+of correlation.  We have included a 0.5 eV correction              was obtained.  While there have been many propos-
+to  the  DMC  values  because  the  gap  was  calculated           als for the ground state of the hole, this one has ex-
+for the direct Γ point transition, while La2CuO4 has               tra weight because it is based on a proven accurate
+an indirect gap.                                                   method for simulating electron correlation.
+
+
+when  there  is  oﬀ-diagonal  long-range  order  in  this          7    Deriving    eﬀective    models
+density matrix.  While as far as we know, no one has                      from ﬁrst principles QMC
+demonstrated this in a realistic fermion system, it has
+been  shown  to  work  in  models  of  ultracold  atomic           QMC  is  unique  in  that  it  doesn’t  have  a  model  for
+systems[62] and in liquid  4He[20].                                the electron correlations; they are simulated directly.
+                                                                   This means that an eﬀective model can be based on
+6.4    Application to the cuprates                                 an analysis of the QMC solution as we mentioned for
+                                                                   3He in Sec.  4.
+To  make  the  application  to  chemical  Hamiltonians                Let’s call the ﬁrst principles Hilbert spaceHfp and
+more concrete, we consider recent work on the elec-                Hamiltonian Hfp.  The low-energy Hilbert space and
+tronic  structure  of  the  high  temperature  supercon-           Hamiltonian  are  thenHm  and Hm.   Then  a  good
+ducting cuprate materials[44, 43, 45]. For these mate-             low-energy Hilbert spaceHm⊆Hfp satisﬁes the con-
+rials, standard DFT calculations obtain qualitatively              straint that
+incorrect results, with no gap at all in the undoped                           |Ψ⟩∈Hfp and ⟨Ψ|Hfp|Ψ⟩≤Ec
+case, and the doping behavior is qualitatively incor-
+rect,  with  holes  occupying  copper  3d  states  instead                                           =⇒ |Ψ⟩∈Hm,           (3)
+of the oxygen 2p states.  This is because the energy
+diﬀerence between the 2p and 3d states in standard                 for a cutoﬀ energyEc. The second principle necessary
+
+
+                                                                 9
+is if|Ψ⟩∈Hm, then                                                   completely inHm.  The purpose of the QMC calcu-
+                                                                    lation is to remove contamination from high-energy
+                ⟨Ψ|Hm|Ψ⟩ =⟨Ψ|Hfp|Ψ⟩.                (4)             states from the ﬁtting wave functions.  The procedure
+By applying these principles, one can derive a method               is exact when the|Ψk⟩’s are completely contained in
+to calculate Hm from QMC calculations.                              the small Hilbert spaceHm.
+  Typically,  we  write Hm  in  second  quantization                   This technique is similar in spirit to ﬁtting an eﬀec-
+form; that is,                                                      tive classical potential to ab-initio calculations, com-
+                                                                    monly  done  in  preparation  for  molecular  dynamics
+     Hm =E0 +∑tijc†                     Vijklc†                     calculations.   In  particular,  it  is  close  to  the  force-
+                             icj +∑            ic†jclck.      (5)   matching technique, in which points are sampled in
+                     ij             ijkl                            conﬁguration space and the forces are used as a guide
+In  the  Hilbert  space  of Hfp,  the ci’s  are  one-body           to the eﬀective classical potential.  It is not necessary
+functions  in  real  space.   This  representation  allows          to ﬁt to the lowest energy conﬁguration to obtain a
+us  to  study  changes  within  the  small  Hilbert  space          high quality potential; it is only necessary to sample
+without explicitly considering degrees of freedom that              near enough to the lowest energy conﬁguration that
+may not change,  such as the occupation of core or-                 the potential includes it.
+bitals.  One can thus see how to evaluate the left hand
+side of the equation in Eqn 4.                                      8    The  place  of  ﬁrst  principles
+
+        ⟨Ψ|Hm|Ψ⟩ =E0 +∑tij⟨Ψ|c†icj|Ψ⟩                                      QMC   in   the   pantheon   of
+                                  ij
+                       +∑Vijkl⟨Ψ|c†                                        computational techniques
+                                          ic†jclck|Ψ⟩.
+                          ijkl                                      Accuracy    When  dealing  with  problems  in  elec-
+The  expectation  values  are  the  density  matrix  ele-           tronic  structure  it  is  good  to  occasionally  remem-
+ments, which can be evaluated using quantum Monte                   ber how accurate the calculations need to be, as we
+Carlo techniques[63, 64].                                           touched  upon  earlier  in  Section  2.2.   Ambient  tem-
+  There  is  thus  a  general  algorithm  that  allows  for         perature  sets  a  scale  for  many  physical  questions,
+downfolding:                                                        room  temperature  being  equal  to  26meV.  Hence  to
+                                                                    decide  which  crystal  structure  or  which  isomer  will
+  1.Sample a large number of many body wave func-                   be  stable  one  needs  to  order  them  to  a  fraction  of
+     tions{Ψk}                                                      this  energy,  say  10meV.  This  is  at  least  one  order
+                                                                    of magnitude more accurate than present day DFT
+  2.Evaluate ⟨Ψk|Hfp|Ψk⟩,  reject  any  larger  than                calculations  The  barrier  energy  of  transition  states
+     Ec.                                                            for  reactions  is  another  example  of  where  tempera-
+  3.Evaluate ⟨Ψk|c†                                                 ture  sets  the  scale  of  accuracy.   for  many  practical
+                        icj|Ψk⟩ for a complete basis{ci}.           purposes, the computational scheme that can deliver
+  4.Select a subset of  ci’s such that Eqn 3 is satisﬁed.           this precision in a robust fashion with the available
+                                                                    computation resources will be the one  that is used.
+  5.Choose  which  Hamiltonian  parameters  tij  and                It is not necessary for either DFT or QMC to be “ex-
+     Vijkl to allow to be nonzero.                                  act”, only that its error is predictably more accurate
+  6.Minimize deviations from Eqn 4 to ﬁt the Hamil-                 than 10meV for these kinds of problems.  The “sign
+     tonian parameters.                                             problem” while very important does not have to be
+                                                                    ”solved”; it is enough that the errors in relative en-
+  What  is  QMC  bringing  to  this?   It  is  generating           ergies be robustly less than 10meV.
+wave  functions  in  the  low-energy  subspace.    That
+is,  take  the  spectral  expansion  of  a  general  wave           Scalability.    The other aspect of this issue is how
+function |Ψ⟩  in  eigenfunctions  of  the  ﬁrst  princi-            methods scale with system size.  Typically one ﬁnds
+ples  Hamiltonian|Φi⟩,  with  eigenvalue Ei;  that  is,             that both DFT and QMC methods scale asymptoti-
+|Ψ⟩ =∑ici|Φi⟩.  If|Ψ⟩ contains non-zero coeﬃcients                  cally as N3, though for insulators with a large band
+for|Φi⟩ that is not an element ofHm, then the matrix                gap  the  exponent  can  be  reduced.   In  practice  the
+elements are contaminated; that is,|Ψ⟩ is no longer                 question should not be how the algorithms scale, but
+
+
+                                                                 10
+whether  one  can  do  a  large  enough  system  so  that           materials.  In system such as the cuprates and VO2,
+the  relative  ﬁnite-size  errors  can  be  made  less  than        the QMC calculations obtained high accuracy and a
+10meV. How many electrons are needed to model a                     clear picture of important physics in these materials.
+given system?  How can ﬁnite size errors be corrected                  Explicit  simulation  of  fermion  correlations  allows
+for?  How large are the computer resources?                         for analysis of the many-body physics from the sim-
+                                                                    ulation.  In solid  3He, the many-body simulation al-
+Qualitative  vs.   quantitative.    Although  QMC                   lowed  for  a  discovery  from  the  simulation  of  a  new
+has the reputation of giving accurate results with a                way  to  describe  the  physics  of  that  system.    We
+generous input of computational resources, it should                also showed recent developments in formalizing simi-
+also be realized that the whole process of the diﬀer-               lar types of analysis essentially using data mining of
+ent formulation of quantum statistical mechanics in                 the many-body space.  While these beneﬁts are not
+terms of a mapping to a stochastic process, leads to                unique to QMC, it is often one of few techniques that
+a  diﬀerent  way  of  understanding  quantum  systems,              can treat large enough systems to suﬃcient accuracy
+particularly suited to highly correlated ones.  An ex-              to make the analyses useful.
+ample is in superﬂuid  4He.  Feynman made the con-                     Acknowledgements This material is based upon
+nection between macroscopic exchange of imaginary                   work supported by the U.S. Department of Energy,
+time path integrals and the transition to the super-                Oﬃce of Science, Oﬃce of Advanced Scientiﬁc Com-
+ﬂuid.    What  came  out  of  the  struggle  to  use  this          puting  Research,  Scientiﬁc  Discovery  through  Ad-
+picture  to  simulate  liquid  helium,  were  a  theoreti-          vanced Computing (SciDAC) program under Award
+cal results:  the winding number formula to measure                 Number de-sc0008692.
+and  characterize  the  superﬂuidity,  and  the  binding
+formula to measure Bose condensation[20].  We can                   References
+expect  more  such  qualitative  understanding  coming
+from  the  stochastic  picture  that  QMC  provides  for              [1]W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,  and
+correlated fermion systems.                                               G.  Rajagopal.    Quantum  Monte  Carlo  simu-
+                                                                          lations  of  solids.   Reviews  of  Modern  Physics,
+9    Conclusion                                                           73(1):33–83, January 2001.
+
+Quantum Monte Carlo methods oﬀer a way to obtain                      [2]D. M. Ceperley.  Path integrals in the theory of
+high  ﬁdelity  simulations  of  a  many-body  quantum                     condensed helium.  Reviews of Modern Physics,
+system.  By high ﬁdelity, we mean that the simulation                     67(2):279–355, April 1995.
+has minimal approximations and simulates the many-                    [3]D. M. Ceperley and B. J. Alder. Ground state of
+body system directly, without intermediate models or                      the electron gas by a stochastic method.  Phys.
+obfuscations.  These aspects of the QMC methods en-                       Rev. Lett., 45:566, 1980.
+able discovery of correlated fermionic systems in two
+major  ways  outlined  in  this  Report:  high  accuracy              [4]D.  M.  Ceperley.   Path  integral  calculations  of
+compared  to  experimental  results  on  a  system  and                   normal  liquid   3He.    Phys.  Rev.  Lett.,  69:331,
+the ability to use the simulation to provide additional                   1992.
+data about how correlations between particles lead to                 [5]G.  Ortiz,  D.  M.  Ceperley,  and  R.  M.  Martin.
+observed properties.                                                      New stochastic method for systems with broken
+  The  high  accuracy  of  QMC  techniques  has  often                    time-reversal symmetry - 2d fermions in a mag-
+been  used  for  systems  that  are  not  typically  called               netic ﬁeld. Phys. Rev. Lett., 71:2777–2780, 1993.
+strongly  correlated,  in  order  to  provide  benchmark
+data.  In strongly correlated systems, the QMC tech-                  [6]W. M. C. Foulkes, Randolph Q. Hood, and R. J.
+niques  can  provide  qualitatively  better  results  than                Needs.    Symmetry  constraints  and  variational
+simpler techniques.  In this Report,  we summarized                       principles in diﬀusion quantum Monte Carlo cal-
+the  homogeneous  electron  gas,  of  which  QMC  cal-                    culations of excited-state energies.  Physical Re-
+culations provide benchmark data that make up the                         view B, 60(7):4558–4570, August 1999.
+foundation of density functional theory. We also sum-
+marized the recent progress in applying QMC tech-                     [7]Shiwei  Zhang  and  Henry  Krakauer.   Quantum
+niques to highly realistic models of correlated electron                  Monte Carlo Method using Phase-Free Random
+
+
+                                                                 11
+      Walks  with  Slater  Determinants.   Physical  Re-              [18]E. W. Brown, J. L. DuBois, M. Holzmann, and
+      view Letters, 90(13):136401, April 2003.                              D.  M.  Ceperley.    Exchange-correlation  energy
+ [8]S. Zhang.  Auxiliary ﬁeld quantum monte carlo                           for the three-dimensional homogeneous electron
+      for correlated electron systems.  In E. Pavarini,                     gas  at  arbitrary  temperature.    Phys.  Rev.  B,
+      E. Koch, and U. Schollwock, editors,  Emergent                        88:081102, Nov 2013.
+      Phenomena in Correlated Matter:  Lecture Notes                  [19]L. Candido, B. Bernu, and D. M. Ceperley. Mag-
+      of   the   Autumn   School   2013,   Forschungszen-                   netic  ordering  of  the  three  dimensional  wigner
+      trum  Julich. Forschungszentrum Juelich GmbH                          crystal.  Phys. Rev. B, 70:094413:1–6, 2004.
+      and Institute for Advanced Simulations, Juelich,
+      Germany, 2013.                                                  [20]D.  M.  Ceperley.   Path  integrals  in  the  theory
+ [9]Ivo Souza, Tim Wilkens, and Richard M. Mar-                             of condensed helium.  Rev.  Mod.  Phys., 67:279,
+      tin.  Polarization and localization in insulators:                    1995.
+
+      Generating function approach.  Physical Review                  [21]A.  J.  Leggett.        Quantum  Liquids.  Oxford  Uni-
+      B, 62(3):1666–1683, July 2000.                                        versity Press, 2006.
+[10]N  D  M  Hine  and  W  M  C  Foulkes.   Localiza-                 [22]Michele  Taddei,  Michele  Ruggeri,  Saverio  Mo-
+      tion lengths over metal to band insulator tran-                       roni,  and  Markus  Holzmann.    Iterative  back-
+      sitions.  Journal of Physics:  Condensed Matter,                      ﬂow  renormalization  procedure  for  many-body
+      19(50):506212, December 2007.                                         ground-state  wave  functions  of  strongly  inter-
+[11]Y.  Kwon,  D.  M.  Ceperley,  and  R.  M.  Mar-                         acting  normal  fermi  liquids.     Phys.  Rev.  B,
+      tin.  Eﬀects of backﬂow correlation in the three-                     91:115106, Mar 2015.
+      dimensional electron gas: Quantum Monte Carlo                   [23]D. J. Thouless.  Exchange in solid          3He and the
+      study.  Phys. Rev. B, 58:6800–6806, 1998.                             Heisenberg hamiltonian.  Proc.  Phys.  Soc.  Lon-
+[12]C. Lin, F.-H. Zong, and D. M. Ceperley.  Twist-                         don, 86:893, 1965.
+      averaged   boundary   conditions   in   continuum               [24]M.  Roger.   Multiple-spin  exchange  in  strongly
+      Quantum  Monte  Carlo  algorithms.   Phys.  Rev.                      correlated fermion systems. J. Low Temp. Phys.,
+      E, 64:016702, 2001.                                                   162:625–637, 2011.
+[13]S.  Chiesa,  D.  M.  Ceperley,  and  S.-W.  Zhang.                [25]D. M. Ceperley and G. Jacucci. The calculation
+      Accurate, eﬃcient and simple forces with quan-                        of  exchange  frequencies  in  bcc   3He  with  path
+      tum  Monte  Carlo  methods.   Phys.  Rev.  Lett.,                     integral Monte Carlo method.  Phys. Rev. Lett.,
+      94:036404:1–4, 2005.                                                  58:1648–1651, 1987.
+[14]S.  Moroni,  D.  M.  Ceperley,  and  G.  Senatore.                [26]G.   Misguich,   C.   Lhuillier,   B.   Bernu,   and
+      Static response and local ﬁeld factor of the elec-                    C.   Waldtmann.       Spin-liquid   phase   of   the
+      tron gas.  Phys. Rev. Lett., 75:689–692, 1995.                        multiple-spin  exchange  hamiltonian  on  the  tri-
+[15]M. Holzmann, B. Bernu, C. Pierleoni, J. McMi-                           angular lattice. Phys. Rev. B, 60:1064–1074, Jul
+      nis,    D.    M.    Ceperley,    V.    Olevano,    and                1999.
+      L.  Delle  Site.    Momentum  distribution  of  the             [27]L. Cˆandido, G.-Q. Hai, and D. M. Ceperley. Ef-
+      homogeneous  electron  gas.    Phys.  Rev.  Lett.,                    fect  of  long  cyclic  exchanges  on  the  magnetic
+      107:110402, Sep 2011.                                                 properties of bcc  3he.  Phys. Rev. B, 84:064515,
+[16]M. Holzmann, B. Bernu, V. Olevano, R. M. Mar-                           Aug 2011.
+      tin, and D. M. Ceperley. Renormalization factor
+      and eﬀective mass of the two-dimensional elec-                  [28]M. Burkatzki, C. Filippi, and M. Dolg.  Energy-
+      tron gas.  Phys. Rev. B, 79:041308, Jan 2009.                         consistent pseudopotentials for quantum Monte
+[17]E.  W.  Brown,  B.  K.  Clark,  J.  L.  DuBois,  and                    Carlo  calculations.    The  Journal  of  Chemical
+      D. M. Ceperley. Path-integral Monte Carlo sim-                        Physics, 126(23):234105–234105–8, June 2007.
+
+      ulation of the warm dense homogeneous electron                  [29]M.  Burkatzki,  Claudia  Filippi,  and  M.  Dolg.
+      gas.  Phys. Rev. Lett., 110:146405, Apr 2013.                         Energy-consistent   small-core   pseudopotentials
+
+
+                                                                   12
+     for  3d-transition  metals  adapted  to  quantum               [41]R.  J.  Needs  and  M.  D.  Towler.    THE  DIF-
+     Monte Carlo calculations. The Journal of Chem-                       FUSION     QUANTUM     MONTE     CARLO
+     ical Physics, 129(16):164115–164115–7, October                       METHOD:     DESIGNING     TRIAL     WAVE
+     2008.                                                                FUNCTIONS  FOR  NiO.    International  Jour-
+[30]J. R. Trail and R. J. Needs.  Smooth relativistic                     nal   of   Modern   Physics   B,  17(28):5425–5434,
+     Hartree–Fock pseudopotentials for H to Ba and                        November 2003.
+
+     Lu to Hg.  J. Chem. Phys., 122:174109, 2005.                   [42]Ji-Woo  Lee,  Lubos  Mitas,  and  Lucas  K.  Wag-
+[31]J. Toulouse and C. J. Umrigar.  Optimization of                       ner. Quantum Monte Carlo study of MnO solid.
+     quantum Monte Carlo wave functions by energy                         arXiv:cond-mat/0411247, November 2004.
+     minimization. J. Chem. Phys., 126:084102, 2007.                [43]Kateryna  Foyevtsova,  Jaron  T.  Krogel,  Jeong-
+[32]Lucas  Wagner  and  Lubos  Mitas.   A  quantum                        nim Kim, P.R.C. Kent, Elbio Dagotto, and Fer-
+     Monte  Carlo  study  of  electron  correlation  in                   nando  A.  Reboredo.   Ab  initio  Quantum  Mon-
+     transition  metal  oxygen  molecules.    Chemical                    teCarlo  Calculations  of  Spin  Superexchange  in
+     Physics Letters, 370(34):412–417, March 2003.                        Cuprates:  The Benchmarking Case of Ca2cuo3.
+                                                                          Physical Review X, 4(3):031003, July 2014.
+[33]Lucas K Wagner and Lubos Mitas.  Energetics
+     and dipole moment of transition metal monox-                   [44]Lucas K. Wagner and Peter Abbamonte.  Eﬀect
+     ides  by  quantum  Monte  Carlo.    The  Journal                     of electron correlation on the electronic structure
+     of  Chemical  Physics,  126(3):034105–034105–5,                      and  spin-lattice  coupling  of  high-Tc  cuprates:
+     January 2007.                                                        Quantum  Monte  Carlo  calculations.    Physical
+[34]Jindich Koloren, Shuming Hu, and Lubos Mitas.                         Review B, 90(12):125129, September 2014.
+     Wave  functions  for  quantum  Monte  Carlo  cal-              [45]Lucas  K.  Wagner.     Ground  state  of  doped
+     culations in solids:  Orbitals from density func-                    cuprates  from  ﬁrst  principles  quantum  Monte
+     tional  theory  with  hybrid  exchange-correlation                   Carlo  calculations.     arXiv:1505.08091  [cond-
+     functionals.   Physical  Review  B,  82(11):115108,                  mat], May 2015.  arXiv:  1505.08091.
+     2010.
+[35]Jindich  Koloren  and  Lubos  Mitas.    Quantum                 [46]N.   Devaux,   M.   Casula,   F.   Decremps,   and
+     Monte Carlo Calculations of Structural Proper-                       S.   Sorella.       Electronic   origin   of   the   vol-
+     ties of FeO Under Pressure. Physical Review Let-                     ume  collapse  in  cerium.    Physical  Review  B,
+     ters, 101(18):185502, October 2008.                                  91(8):081101, February 2015.
+
+[36]P. Kent, T. Saha-Dasgupta, O. Jepsen, O. An-                    [47]Huihuo  Zheng  and  Lucas  K.  Wagner.   Compu-
+     dersen,  A. Macridin,  T. Maier,  M. Jarrell,  and                   tation of the Correlated Metal-Insulator Transi-
+     T. Schulthess. Combined density functional and                       tion in Vanadium Dioxide from First Principles.
+     dynamical cluster quantum Monte Carlo calcula-                       Physical  Review  Letters,  114(17):176401,  April
+     tions of the three-band Hubbard model for hole-                      2015.
+     doped cuprate superconductors. Physical Review                 [48]Juan  A.  Santana,  Jaron  T.  Krogel,  Jeongnim
+     B, 78(3), July 2008.                                                 Kim,  Paul  R.  C.  Kent,  and  Fernando  A.  Re-
+
+[37]QMCPACK.                                                              boredo.    Structural  stability  and  defect  ener-
+[38]CASINO Version.                                                       getics  of  ZnO  from  diﬀusion  quantum  Monte
+                                                                          Carlo.       The   Journal   of   Chemical   Physics,
+[39]Lucas  K.  Wagner,  Michal  Bajdich,  and  Lubos                      142(16):164705, April 2015.
+     Mitas.   QWalk:  A  quantum  Monte  Carlo  pro-                [49]Joshua   A.   Schiller,   Lucas   K.   Wagner,   and
+     gram for electronic structure.  Journal of Com-                      Elif   Ertekin.      Phase   Stability   and   Proper-
+     putational Physics, 228(9):3390–3404, May 2009.                      ties  of  Manganese  Oxide  Polymorphs:   Assess-
+
+[40]R.C Grimm and R.G Storer.  Monte-Carlo solu-                          ment and Insights from Diﬀusion Monte Carlo.
+     tion of Schrdinger’s equation. Journal of Compu-                     arXiv:1509.08321  [cond-mat],  September  2015.
+     tational Physics, 7(1):134–156, February 1971.                       arXiv:  1509.08321.
+
+
+                                                                 13
+[50]Jaehyung   Yu,   Lucas   K.   Wagner,   and   Elif              [60]Markus Holzmann, Bernard Bernu, Carlo Pier-
+     Ertekin.  Systematic assessment of errors in dif-                    leoni, Jeremy McMinis, David M. Ceperley, Va-
+     fusion Monte Carlo calculations of semiconduc-                       lerio  Olevano,  and  Luigi  Delle  Site.    Momen-
+     tors:  case study of zinc selenide and zinc oxide.                   tum Distribution of the Homogeneous Electron
+     arXiv:1509.04114  [cond-mat],  September  2015.                      Gas.  Physical Review Letters, 107(11), Septem-
+     arXiv:  1509.04114.                                                  ber 2011.
+[51]Chandrima  Mitra,  Jaron  T.  Krogel,  Juan  A.                 [61]C.  N.  Yang.    Concept  of  Oﬀ-Diagonal  Long-
+     Santana,  and  Fernando  A.  Reboredo.    Many-                      Range Order and the Quantum Phases of Liquid
+     body    ab    initio    diﬀusion    quantum    Monte                 He and of Superconductors.  Reviews of Modern
+     Carlo  applied  to  the  strongly  correlated  ox-                   Physics, 34(4):694–704, October 1962.
+     ide  NiO.     The  Journal  of  Chemical  Physics,
+     143(16):164710, October 2015.                                  [62]Xin   Li,   Jindich   Koloren,   and   Lubos   Mitas.
+[52]John  P.  Perdew,  Kieron  Burke,  and  Matthias                      Atomic Fermi gas in the unitary limit by quan-
+     Ernzerhof.    Generalized  Gradient  Approxima-                      tum Monte Carlo methods:  Eﬀects of the inter-
+     tion  Made  Simple.     Physical  Review  Letters,                   action range.  Physical Review A, 84(2), August
+     77(18):3865, October 1996.                                           2011.
+
+[53]Ricardo   Grau-Crespo,   Hao   Wang,   and   Udo                [63]W.   L.   McMillan.      Ground   State   of   Liquid
+     Schwingenschlgl.       Why   the   Heyd-Scuseria-                    Heˆ{4}.  Physical  Review,  138(2A):A442–A451,
+     Ernzerhof   hybrid   functional   description   of                   April 1965.
+     VO    {2} phases is not correct.   Physical  Review            [64]Lucas K. Wagner.  Types of single particle sym-
+     B, 86(8):081101, August 2012.                                        metry breaking in transition metal oxides due to
+[54]Jindich  Koloren  and  Lubos  Mitas.    Applica-                      electron  correlation.   The  Journal  of  Chemical
+     tions of quantum Monte Carlo methods in con-                         Physics, 138(9):094106, 2013.
+     densed systems. Reports on Progress in Physics,
+     74(2):026502, February 2011.
+[55]Annika Bande and Arne Lchow. Vanadium oxide
+     compounds with quantum Monte Carlo. Physical
+     Chemistry Chemical Physics, 10:3371, 2008.
+[56]Geoﬀroy  Hautier,  Shyue  Ping  Ong,  Anubhav
+     Jain,  Charles  J.  Moore,  and  Gerbrand  Ceder.
+     Accuracy of density functional theory in predict-
+     ing formation energies of ternary oxides from bi-
+     nary oxides and its implication on phase stabil-
+     ity.  Physical Review B, 85(15), April 2012.
+[57]Stephan Lany.  Semiconductor thermochemistry
+     in density functional calculations.  Physical Re-
+     view B, 78(24):245207, December 2008.
+[58]Hitesh  J.  Changlani,  Huihuo  Zheng,  and  Lu-
+     cas K. Wagner.  Density-matrix based determi-
+     nation  of  low-energy  model  Hamiltonians  from
+     ab initio wavefunctions.  The Journal of Chemi-
+     cal Physics, 143(10):102814, September 2015.
+[59]Simone  Chiesa,  David  Ceperley,  Richard  Mar-
+     tin, and Markus Holzmann. Finite-Size Error in
+     Many-Body Simulations with Long-Range Inter-
+     actions.  Physical Review Letters, 97(7), August
+     2006.
+
+
+                                                                  14

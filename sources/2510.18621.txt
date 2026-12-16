@@ -1,0 +1,492 @@
+                 An integrated neural wavefunction solver for spinful Fermi systems
+
+                                         Alexander  Avdoshkin,1  Max  Geier,1  and  Liang  Fu1
+                   1Department  of  Physics,  Massachusetts  Institute  of  Technology,  Cambridge,  MA  02139,  USA
+
+                   We present an approach to solving the ground state of Fermi systems that contain spin or other
+                discrete degrees of freedom in addition to continuous coordinates.  The approach combines a Markov
+                chain Monte Carlo sampling for energy estimation that we adapted to cover the extended configura-
+                tion space with a transformer-based wavefunction to represent fermionic states.  A transformer with
+                both  continuous  position  and  discrete  spin  as  inputs  achieves  universal  approximation  to  spinful
+                generalized orbitals.  We validate the method on a range of two-dimensional material problems:  a
+                two-dimensional electron gas with Rashba spin-orbit coupling,  a noncollinear spin texture,  and a
+                quantum antiferromagnet in a honeycomb moir´e potential.
+
+
+                     I.    INTRODUCTION                                          (a)
+
+
+   Determining ground-state wave functions of interact-
+ing  quantum  many-body  systems  is  a  central  problem
+in quantum chemistry, cold atom, and condensed matter
+physics.  The electronic many-body state underlies phe-
+nomena ranging from magnetism and superconductivity
+to  fractionalization  in  topological  phases.   Its  accurate
+computation is challenging because of quantum correla-
+tions between many constituent particles.                                        (b)
+   Recently, neural network variational Monte Carlo (NN-
+VMC) [1–4] has emerged as a powerful tool to determine
+ground states of continuum quantum systems with high
+precision  [5, 6].   It  has  succeeded  in  achieving  chemi-
+cal accuracy [7,8] in molecular systems, and in solving
+strongly correlated electron problems in quantum mat-
+ter including Wigner crystals [9,10], chiral superconduc-
+tivity  [11],  fractional  quantum  Hall  liquids  [12–14]  and
+fractional Chern insulators [15,16].  NN-VMC has also
+been extensively applied to lattice systems [17] such as
+fermionic  Hubbard  model  [18–20]  and  Heisenberg  spin
+model [21–23].                                                                 FIG.  1.   (a)  Schematic  representation  of  the  VMC  training
+   Problems that involve both continuous positions and                         loop.  The wavefunction parametersθand the batch config-
+discrete spin (or pseudospin) degrees of freedom (DOFs)                        urations{ξ                 i}are  updated  by  a  series  of  consecutive  Monte
+are much less studied [15,16,24,25].  Yet, in quantum                          Carlo  sampling  steps  that  modify  the  batch  and  optimizer
+matter,  the  interplay  between  spin  and  position  DOFs                    steps  that  modify  the  wavefunction  parameters.   (b)  Archi-
+leads  to  a  variety  of  correlated  effects  such  as  antifer-             tecture of the neural network representing the wavefunction
+romagnitism [26], multiferroics [27] and skyrmions [28].                       Ψθ.   Particle  position  and  spin  (or  discrete  DOFs)  are  pro-
+Similarly,  spin-momentum  coupling,  arising  from  spin-                     cessed in streams that affect each other through the attention
+orbit  interaction,  can  produce  topologically  non-trivial                  mechanism.
+band structures leading to topological insulators [29–31]
+and Weyl/Dirac semimetals [32].                                                efficient sampling by including separate spin updates in
+   The simultaneous presence of continuous and discrete                        the Monte Carlo routine [Fig.1(a)].  Second, we estab-
+variables  provides  a  challenge  both  in  choosing  an  ap-                 lish  that  processing  both  continuous  position  and  dis-
+propriate  wavefunction  ansatz  and  in  ensuring  efficient                  crete  spin  jointly  provides  a  universal  approximator  of
+energy estimation from the Monte Carlo sampler which                           generalized orbitals employed in constructing fermionic
+is necessary for reliable optimization. In constructing the                    wavefunctions [2].
+architecture one needs to universally express correlations                        We implement this approach using a transformer neu-
+between electronic positions as well as their spin variables                   ral network [36] with determinants to enforce the Pauli
+while respecting the Pauli antisymmetry principle.  The                        principle [4] [see Fig.1(b)].  Previously, this ansatz was
+Monte Carlo sampler needs to perform updates of both                           able  to  describe  metals  [37],  charge-ordered  insulators
+types of DOFs to efficiently cover the relevant part of the                    [37], superconductors [38], topological phases [12] with-
+configuration space [15,16,24,25,33–35].                                       out prior knowledge of the system.
+   In this work, we solve both challenges: first, we achieve                      We  demonstrate  that  this  approach  is  able  to  solve
+                                                                                                                                                                2
+
+three  different  classes  of  spinful  Fermi  systems:   (i)  a                    and neural-network specific approximations for improved
+Rashba  spin-orbit  coupled  Fermi  gas,  (ii)  a  Fermi  gas                       efficiency  [2, 42–45]  perform  best  because  they  include
+with non-collinear spin texture winding in real space, (iii)                        information  on  the  wavefunction  geometry  in  parame-
+an antiferromagnet emerging from Coulomb repulsion in                               ter space.   In this work,  we employ Kronecker-factored
+a two-dimensional electron gas with honeycomb poten-                                approximate curvature [2,37,42] as optimizer, which in-
+tial.                                                                               cludes an approximation to the Fisher-information ma-
+   This article is organized as follows.  Sec.IIreviews the                         trix describing the geometry associated to the wavefunc-
+VMC method.  Sec.II Adescribes the MCMC procedure                                   tion intensity.
+including both coordinate and spin updates.   Sec.II B                                 Finally, for a good performance of VMC, one needs to
+describes the attention-based wave function ansatz that                             choose  an  ansatz  Ψθ  capable  of  giving  a  good  approx-
+can represent the most general spin-coordinate wavefunc-                            imation  to  the  wavefunction  of  interest.   In  subsection
+tion and Sec.II Cdiscusses the evaluation of local ener-                            II B, we explain how transformers can be used to give a
+gies with spinful terms.  In Sec.III, we show simulation                            fermionic wavefunction that includes arbitrary DOFs.
+results and Sec.IVcontains conclusions and outlook.
+
+         II.    VARIATIONAL MONTE CARLO                                                             A.    Spinful MCMC procedure
+
+   As other variational approaches, VMC uses an ansatz                                 We  use  a  generalized  MCMC  procedure  which  com-
+to approximate the desired quantum state.  For an (un-                              bines  coordinate  updates  with  spin  and  other  discrete
+normalized)  wavefunction  Ψθ,  whereθdenotes  the  pa-                             DOF  updates.   Each  configuration  of  the  system  with
+rameters,  the  ground  state  is  identified  by  minimizing                       Nparticles is represented by a combined state variable
+the expected energy:                                                                {ξ  i}.
+                                                                                       The procedure consists of proposing updates{ξ            i} →
+             ∑                                                                      {ξ  ′i}and accepting them with probability
+    Eθ =        {ξ},{ξ                ′} Ψ∗θ({ξ})        ˆH({ξ},{ξ                          ′})Ψ  θ({ξ       ′})∑{
+
+                                {ξ}   |Ψ θ({ξ})|          2                  ,    (1)                       |ψ ′/ψ|     2,|ψ  ′|<|ψ|
+where{ξ}stands for the configuration of the system (i.e.                                                    1,|ψ    ′| ≥ |ψ|,                                        (4)
+positions and spins of all particles) and  ˆH({ξ},{ξ                          ′}) arewhereψ=ψ({ξ                        i}) andψ        ′ =ψ({ξ        ′i}) are the amplitudes
+the matrix elements of the Hamiltonian.                                             of the wavefunctions evaluated for the old and new con-
+   For many-body systems, direct integration in Eq.  (1)                            figurations, respectively.
+becomes  prohibitively  expensive  computationally.    In                              Continuous and discrete updates are proposed and ac-
+VMC,  the  integral  is  efficiently  evaluated  by  sampling                       cepted separately, as is illustrated in Fig.1(a).  The pro-
+electron  configurationsΞfrom  the  wavefunction  inten-                            posal of real-space coordinate updates follows Gaussian
+sity|Ψ(Ξ)|              2,                                                          probability:
+
+              Eθ =E   {ξ}∼|Ψ          θ({ξ})|          2[E loc,θ  ({ξ})],              (2)
+  Eloc,θ  ({ξ}) =     ∑    Ψ−1                                                                    w(r     i →r    ′i) =    1          i|2/2σ    2,               (5)
+                             θ  ({ξ})        ˆH({ξ},{ξ                          ′})Ψ  θ({ξ       ′}),  (3)            2πσ  2 e−|r    i−r  ′
+                     {ξ   ′}
+                                                                                    withσbeing the width of the proposal.
+where the contributions of each configurationE                          loc,θ  ({ξ       ′})When  considering  flip  updates  that  change  the  total
+are called local energies.                                                          magnetizations                          z, we consider a MCMC move proposal
+   To  make  practical  use  of  Eqs.   (2)  and  (3),  we  need                    that randomly flips spinsσ         i → −σ   i with uniform proba-
+three  ingredients:  sampling  of  configurations  according                        bilitypfor each fermion,
+to|Ψ     θ({ξ})|          2, numerically exact evaluation of local ener-
+gies and a sufficiently expressive ansatz Ψθ.                                                           w(σ     i →σ    ′i) =p,  σ   i ̸=σ   ′i.                     (6)
+   As we discuss in Sec.II A, the sampling in Eq.  (2) can
+be efficiently performed via a Markov chain Monte Carlo                             A similar procedure generalizes to arbitrary pseudospin
+procedure that sequentially generates configurations{ξ}                             αi.
+that follow the probability distribution set by|Ψ    θ({ξ})|          2.               For the cases where the Hamiltonian preserves magne-
+We describe evaluation of local energies from Eq.  (3) in                           tizations              z quantization and it is preferable to remain in a
+Sec.II C.                                                                           fixeds         z sector, we implementedsector-preserving updates
+   The sampled energy expectation values and their gra-                             that permute the spin configuration without changing to-
+dients with respect to parameters are used to optimize                              tal magnetization: At each step, we first decide randomly
+the  variational  wavefunction  towards  representing  the                          the numbermof electron pairs whose spin states are go-
+ground  state  by  energy  minimization.   In  practice,  op-                       ing  to  be  swapped.   This  numbermis  drawn  from  a
+timization strategies that approximate natural gradient                             Poisson distribution with meanλ=p                 swapNe/2 whereN             e
+descent  [39],  such  as  stochastic  reconfiguration  [40, 41]                     is the total number of electrons andp       swap  a parameter.
+                                                                                                                                                              3
+
+Then,mspin swaps are performed by iterating the fol-                              the exchange ofξ    /i.  Taking the determinant at the end
+lowing proceduremtimes:  (i) Randomly and uniformly                               leads  to  an  antisymmetric  fermionic  wavefunction.   In
+select  a  pair  of  electrons,  then  (ii)  exchange  their  spin                practice, one constructs multiple sets of generalized or-
+states.  The acceptance of spin updates is decided sepa-                          bitals from the same transformer NN and the final wave-
+rately from coordinate updates.  The advantage of this                            function is a sum of Slater determinants [2,4,37].
+procedure is demonstrated in Sec.III C.                                              Ref.  [48]  established  that  transformers  are  univer-
+                                                                                  sal approximators of continuous permutation equivariant
+                                                                                  sequence-to-sequence functions.  Because the correlated
+                    B.    Neural architecture                                     orbitalsϕ              mj  (ξ  i,{ξ   /i}) are obtained directly by projection
+                                                                                  from the transformer output, the transformer universally
+   Let  us  consider Nparticles  with  positionsr                   i  and        approximates correlated orbitals.  As a consequence, any
+spin/discrete  DOFsα           i  (when  the  model  includes  spin               fermionic wavefunction that can be expressed as a sum
+(s  i) and sublattice (τ  i) DOFs we will haveα  i ={s     i, τi}).               of determinants of continuous, correlated orbitals, as in
+Our goal is to be able to represent a many-particle wave-                         Eq. (9), is universally approximated by the transformer
+function:                                                                         wavefunction architecture.
+
+            Ψ({r       1, α1},{r      2, α2}, . . . ,{r     N, αN})             (7)
+                                                                                                   C.    Evaluating local energies
+that  is  anti-symmetric  in  the  permutation  of  any  pair
+of  electrons{r                   i, αi}  ↔  {r  j, αj}.   In  what  follows,  we    We assume a Hamiltonian of the form
+introduce generalized coordinatesξ                 i ={r     i, αi}.
+   A  common  approach  is  to  start  with  a  Slater  deter-                                     H=   ∑       ∇2i
+minant detij  [ϕ j(ξ  i)] and then promote the single particle                                                  2m   +V(r) +H             spin,                (10)
+                                                                                                            i
+orbitals  to  generalized  orbitalsϕ              j(ξ  i,ξ /i)  [2–4],  where     whereV(r) includes both single particle and interaction
+ξ/i stands for all coordinates other thanξ         i with the de-                 terms andH       spin will be introduced below.
+pendence on those coordinates being permutation invari-                              Evaluating the local energies according to Eq.  (3) be-
+ant.  The generalized orbitals are motivated by the idea                          comes harder with the increasing number of off-diagonal
+ofbackflow[19,46,47] to capture electron correlations:                            matrix elements ofH.  Fortunately, the potential term is
+The state of each electron is influenced by the states of
+all other electrons.                                                              diagonal in the position and for the kinetic term reduces
+   To  achieve  maximum  expressive  power,  it  is  impor-                       to  taking  the  Laplacian  of  the  wavefunction[49]  which
+tant  to  allow  the  most  generalϕ             j(ξ  i,ξ /i).    A  com-         can be efficiently computed for neural networks by using
+mon  choice  has  beenϕ      j(ξ  i,r /i)  [16, 25],  which  allows               derivative propagation [50].
+for  the  most  general  position,  but  not  spin,  depen-                          As concrete examples,  we study two model Hamilto-
+dence.   In  Ref.   [25],  this  type  of  ansatz  was  dubbed                    nians  with  spin-dependent  terms.   The  first  one  is  the
+”spinor” as opposed to ”generalized spinor”ϕ      j(ξ  i,ξ /i).                   spatially varying Zeeman term
+In our approach, the fully expressive generalized orbitals                                              Hspin = ∑       B(r     i)·σ   i,                     (11)
+ϕj(ξ  i,ξ /i) are obtained from a neural network thatuni-
+versallyapproximates permutation equivariant sequence-                                                               i
+to-sequence functions, whenallparticle DOFs – including                           which we use in Sec.III A. The corresponding local en-
+both position and spin – are passed as inputs in a single                         ergy is evaluated as
+vector:
+                                                                                    E(local)
+                                                                                         spin    = ∑                                 αiα′Ψ(r     i, α′),  (12)
+                            li =  rxiryisi .                               (8)                    i,µ,α′ Bµ(r  i)Ψ(r       i, αi)−1  σµ
+
+                                                                                  whereσ           λαα′ denote the matrix elements of Pauli matrices
+Other DOFs, if present, should be concatenated to this                            σλ.
+vector.                                                                              The second possibility is the spin-orbit coupling
+   The fermionic wavefunction is a sum of determinants                                                  Hspin = ∑        κµν ˆp  νi σµ
+of generalized orbitals:                                                                                                           i ,                     (13)
+                                                                                                                   i,µ,ν
+                               Ndet∑      [                  ]
+        Ψ(ξ     1, . . . ,ξ N) =     detij ϕmj  (ξ  i,{ξ   /i}),        (9)       whereκ           µν  specifies the spin-orbit interaction,  i.e.κ=
+                               m=1                                                {{0,−1},{1,0}}for the Rashba coupling (see Sec.III B).
+                                                                                  In this case, the local energy takes the form
+where{ξ             /i}denotes all generalized coordinates distinct
+fromi.  Due to the structure of the attention mechanism,                              E(local)spin    =  ∑                         αiα′∂νΨ(r     i, α′). (14)
+the  generalized  orbitalsϕ              mj  (ξ  i,{ξ   /i})  are  symmetric  in                    i,µ,ν,α′ κµνΨ(r     i, αi)−1  σµ
+                                                                                                                                                        4
+
+                                                                               A common example of SOC is the Rashba term:
+
+                                                                                                    HSOC =p   xσy −p   yσx.                     (16)
+
+                                                                                  The results of simulation forp     2/2 +H      SOC are shown
+                                                                               in Fig.2B. We observe that the analytical ground state
+                                                                               energy is reached within 2,000 optimization steps, show-
+                                                                               ing that spin-momentum coupling can also be accurately
+                                                                               captured.
+
+FIG. 2.  Optimization curves for (A) the Zeeman spin-spiral
+Hamiltonian,  Eq.  (15),  with  3  electrons,  showing  the  mov-                                  C.    Antiferromagnetism
+ing average of the energy over 5 optimization steps; (B) the
+Rashba Hamiltonian, Eq. (16), with 5 electrons, showing the
+moving average of the energy over 20 optimization steps.  In                      To study antiferromagnetism, we anticipate its emer-
+both cases, we used two-dimensional period systems with pe-                    gence in a two-dimensional electron gas with honeycomb
+riod 6 in each spatial direction and spin update probability                   potential and Coulomb interaction [52–54]:
+p= 0.1.                                                                                      (                     )
+                                                                                                                             ∑   ∑         1
+                                                                                 H=   ∑        −12∇2i +V(r       i)   + rs2            |r i −r   j|, (17)
+The presence of the first derivative in Eq.  (14) makes it                                i                                   i   i̸=j
+computationally expensive compared to Eq.  (12), but it
+remains cheap compared to the Laplacian computation                            whereV(r)     =  −2V                           0 ∑3j=1  cos(g       j  · r +φ)    is
+in the kinetic energy.                                                         the     potential     with     reciprocal     lattice     vectors
+                                                                               gj    =        4π√3a  M (cos 2πj3  ,sin   2πj3  ),   lattice   constant  a  M,
+                                                                               andφcontrols  the  shape  of  the  potential  [55].    This
+              III.    SIMULATION RESULTS                                       Hamiltonian  is  an  effective  model  for  two-dimensional
+                                                                               Γ-valley   moir´e   semiconductors   in   transition   metal
+   Here we demonstrate the ability of our method to ac-                        dichalcogenides  [56].   We  here  useφ=πto  realize  a       √
+curately capture the ground states of the various model                        honeycomb  potential,  a  moir´e  lengtha            M  =        2π/ √3,
+systems.   The  hyperparameters  for  the  simulations  are                    potential  strengthV                0  =  10.0,  and  interaction  strength
+delegated to App.B.                                                            rs  = 10.  For these parameters,  our results indicate an
+                                                                               antiferromagnetic ground state.
+                          A.    Spin spiral                                       Fig.3(a) shows the energy as a function of optimiza-
+                                                                               tion step during training of the neural network wavefunc-
+   As a simple model with nontrivial spin dependence of                        tion  for  multiple  random  initialization  seeds,  compar-
+the Hamiltonian we consider the spin spiral Hamiltonian                        ing computations without spin updates and with sector-
+[51]:                                                                          preserving spin swap probabilityp  swap = 0.03.  On aver-
+                                                                               age, including spin swaps reduces the number of training
+                    H=p       2/2−JS(r)·σ,                     (15)            steps required until the antiferromagnetic state is reached
+                                                                               (as indicated by the last jump to the approximately con-
+with a particular choiceS(r) = (cos(q·r),sin(q·r),0).                          stant  energy  achieved  by  all  curves  at  large  runtime).
+The exact spectrum of this Hamiltonian (lower branch)                          Both without and with spin updates, the required num-
+isE(p) = (p             2 +q   2/4)/2−      √J2 + (q·p)         2/4.  Eq.  (15)ber of steps until the antiferromagnetic state is achieved
+lies in the same class of models as the effective model of                     varies  within  an  approximate  factor  of  two.   The  spin
+twisted MoTe2 [15].                                                            density profile confirming the antiferromagnetic order is
+   In  Fig.2A,  we  show  the  performance  of  our  model                     shown in Fig.3(b).  We verified that all curves achieve
+for 3 electrons in this Hamiltonian compared to the ex-                        an antiferromagnetic spin order equivalent to Fig.3(b).
+act value of energy.  The energy expectation of the varia-                     These results demonstrate that sector-preserving spin up-
+tional wavefunction reaches the analytically exact ground                      dates on average reduce the time until the antiferromag-
+state energy (to at least 3 significant digits) within 20,000                  netic ground state is reached.
+steps. This demonstrates that our method can accurately
+capture spatially-dependent spin textures.
+                                                                                         IV.    CONCLUSION AND OUTLOOK
+
+                  B.    Spin-orbit interaction                                    We presented a VMC solver for ground states of spinful
+                                                                               fermionic systems. It is based on a neural network ansatz
+   The spin-orbit coupling (SOC) is a relativistic correc-                     with joint embedding of all DOFs and self-attention to
+tion relevant in some chemical and solid state application.                    represent the generalized orbitals.  Energy estimation is
+                                                                                                                                                            5
+
+                                                                                 magnetic ground state in a spin-conserving Hamiltonian,
+                                                                                 enabling  sector-preserving  discrete  updates  accelerated
+                                                                                 convergence.
+                                                                                    This framework naturally extends to include layer, val-
+                                                                                 ley,  sublattice,  or  other  isospin  DOFs  which  unlocks
+                                                                                 the  simulation  of  a  wide  range  of  condensed  matter
+                                                                                 systems.   Specifically,  the  application  to  2D  materials
+                                                                                 such as multi-layer graphene [57–63] and transition metal
+                                                                                 dichalcogenides [64–69] is particularly promising because
+                                                                                 of the variety of correlated phases observed in these ma-
+FIG.  3.   Benchmark  of  spin  updates  in  the  Markov  chain                  terials.
+Monte Carlo routine at a two-dimensional electron gas with
+honeycomb potential:  (a) Energy as a function of step with
+(black)  no  spin  updates  and  (green)  spins        z  conserving  up-                            ACKNOWLEDGMENTS
+dates with spin swap probabilityp= 0.03.  The figure shows
+four runs with different random initialization for both Monte-                      We thank Xiang Li for useful discussions.  This work
+Carlo procedures.  (b) Final spin density, where the color in-
+dicates  spin  polarization  ⟨n ↑⟩−⟨n    ↓⟩                                      was supported by a Simons Investigator Award from the
+                                ⟨n ↑⟩+⟨n    ↓⟩  and  the  saturation  total      Simons  Foundation.   M.G.  acknowledges  support  from
+density⟨n   ↑⟩+⟨n     ↓⟩.                                                        the German Research Foundation under the Walter Ben-
+                                                                                 jamin program (Grant Agreement No.  526129603).  This
+                                                                                 work made use of resources provided by subMIT at MIT
+                                                                                 Physics and by the National Science Foundation under
+performed with an MCMC that employs separate posi-                               Cooperative Agreement PHY-2019786.  Numerical calcu-
+tion and spin updates.   Benchmarks on spin-spiral and                           lations in this paper build on the recently developed code
+Rashba SOC models yield accurate ground-state energies                           “PeriodicWave”,  which is publicly available on GitHub
+and spin textures. We also observed that for an antiferro-                       [70] and documented on the websitedeeppsi.ai.
+
+
+
+
+
+ [1]G.    Carleo    and    M.    Troyer,    Solving    the    quan-                [9]G.  Cassella,  H.  Sutterud,  S.  Azadi,  N.  D.  Drummond,
+     tum     many-body     problem     with     artificial     neu-                    D. Pfau,  J. S. Spencer, and W. M. C. Foulkes, Discov-
+     ral       networks,Science355,       602       (2017),                            ering  quantum  phase  transitions  with  fermionic  neural
+     https://www.science.org/doi/pdf/10.1126/science.aag2302.                          networks, Physical Review Letters130, 036401 (2023).
+ [2]D.   Pfau,    J.   S.   Spencer,    A.   G.   Matthews,   and                [10]G.  Pescia,  J.  Nys,  J.  Kim,  A.  Lovato,  and  G.  Carleo,
+     W. M. C. Foulkes, Ab initio solution of the many-electron                         Message-passing  neural  quantum  states  for  the  homo-
+     Schr¨odinger equation with deep neural networks, Physi-                           geneous  electron  gas,  Physical  Review  B110,  035108
+     cal review research2, 033429 (2020).                                              (2024).
+ [3]J.  Hermann,   Z.  Sch¨atzle,  and  F.  No´e,  Deep-neural-                  [11]C.-T. Li, T. Ong, M. Geier, H. Lin, and L. Fu, Attention
+     network solution of the electronic Schr¨odinger equation,                         is  all  you  need  to  solve  chiral  superconductivity,  arXiv
+     Nature Chemistry12, 891 (2020).                                                   preprint arXiv:2509.03683  (2025).
+ [4]I. von Glehn, J. S. Spencer, and D. Pfau, A self-attention                   [12]Y. Teng, D. D. Dai, and L. Fu, Solving and visualizing
+     ansatz  for  ab-initio  quantum  chemistry,  arXiv  preprint                      fractional quantum Hall wavefunctions with neural net-
+     arXiv:2211.13672  (2022).                                                         work, arXiv preprint arXiv:2412.00618  (2024).
+ [5]G.  Pescia,  J.  Han,  A.  Lovato,  J.  Lu,  and  G.  Carleo,                [13]Y. Qian, T. Zhao, J. Zhang, T. Xiang, X. Li, and J. Chen,
+     Neural-network  quantum  states  for  periodic  systems  in                       Describing Landau Level Mixing in Fractional Quantum
+     continuous  space,  Physical  Review  Research4,  023138                          Hall States with Deep Learning, Physical Review Letters
+     (2022).                                                                           134, 176503 (2025).
+ [6]K.  Choo,   A.  Mezzacapo,  and  G.  Carleo,  Fermionic                      [14]K. Nazaryan, F. Gaggioli, Y. Teng, and L. Fu, Artificial
+     neural-network  states  for  ab-initio  electronic  structure,                    Intelligence for Quantum Matter:  Finding a Needle in a
+     Nature communications11, 2368 (2020).                                             Haystack, arXiv preprint arXiv:2507.13322  (2025).
+ [7]D. Jiang, X. Wen, Y. Chen, R. Li, W. Fu, H. Q. Pham,                         [15]D. Luo, T. Zaklama, and L. Fu, Solving fractional elec-
+     J.  Chen,  D.  He,  W.  A.  Goddard  III,  L.  Wang,et  al.,                      tron states in twisted MoTe         2 with deep neural network,
+     Neural Scaling Laws Surpass Chemical Accuracy for the                             arXiv preprint arXiv:2503.13585  (2025).
+     Many-Electron Schr\” odinger Equation, arXiv preprint                       [16]X.  Li,  Y.  Chen,  B.  Li,  H.  Chen,  F.  Wu,  J.  Chen,
+     arXiv:2508.02570  (2025).                                                         and  W.  Ren,  Deep  Learning  Sheds  Light  on  Integer
+ [8]A. Foster, Z. Sch¨atzle, P. B. Szab´o, L. Cheng, J. K¨ohler,                       and  Fractional  Topological  Insulators,  arXiv  preprint
+     G. Cassella, N. Gao, J. Li, F. No´e, and J. Hermann, An                           arXiv:2503.11756  (2025).
+     ab initio foundation model of wavefunctions that accu-                      [17]G. Carleo, K. Choo, D. Hofmann, J. E. Smith, T. Wester-
+     rately describes chemical bond breaking, arXiv preprint                           hout, F. Alet, E. J. Davis, S. Efthymiou, I. Glasser, S.-H.
+     arXiv:2506.19960  (2025).                                                         Lin,et al., NetKet: A machine learning toolkit for many-
+                                                                                                                                                               6
+
+     body quantum systems, SoftwareX10, 100311 (2019).                             [37]M. Geier, K. Nazaryan, T. Zaklama, and L. Fu, Is atten-
+[18]Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang, D. He,                              tion all you need to solve the correlated electron prob-
+     Y.  Wu,  T.  Xiang,  M.  Qin,et  al.,  Solving  the  Hub-                          lem?, arXiv preprint arXiv:2502.05383  (2025).
+     bard model with Neural Quantum States, arXiv preprint                         [38]C.-T. Li, T. Ong, M. Geier, H. Lin, and L. Fu,Attention
+     arXiv:2507.02644  (2025).                                                          is all you need to solve chiral superconductivity(2025),
+[19]D.  Luo  and  B.  K.  Clark,  Backflow  transformations  via                        arXiv:2509.03683 [cond-mat.supr-con].
+     neural networks for quantum many-body wave functions,                         [39]S.-i. Amari, Natural Gradient Works Efficiently in Learn-
+     Physical review letters122, 226401 (2019).                                         ing,Neural Computation10, 251 (1998).
+[20]J. Robledo Moreno, G. Carleo, A. Georges, and J. Stokes,                       [40]S. Sorella, Green Function Monte Carlo with Stochastic
+     Fermionic   wave   functions   from   neural-network   con-                        Reconfiguration,Phys. Rev. Lett.80, 4558 (1998).
+     strained   hidden   states,   Proceedings   of   the   National               [41]J. Stokes, J. Izaac, N. Killoran, and G. Carleo, Quantum
+     Academy of Sciences119, e2122059119 (2022).                                        Natural Gradient,Quantum4, 269 (2020).
+[21]C. Roth, A. Szab´o, and A. H. MacDonald, High-accuracy                         [42]J. Martens and R. Grosse, Optimizing neural networks
+     variational Monte Carlo for frustrated magnets with deep                           with Kronecker-factored approximate curvature, inPro-
+     neural networks,Phys. Rev. B108, 054410 (2023).                                    ceedings of the 32nd International Conference on Inter-
+[22]N. Astrakhantsev,  T. Westerhout,  A. Tiwari,  K. Choo,                             national Conference on Machine Learning - Volume 37,
+     A.  Chen,  M.  H.  Fischer,  G.  Carleo,  and  T.  Neupert,                        ICML’15 (JMLR.org, 2015) p. 2408–2417.
+     Broken-symmetry ground states of the Heisenberg model                         [43]A. Chen and M. Heyl, Empowering deep neural quantum
+     on the pyrochlore lattice, Physical Review X11, 041021                             states through efficient optimization,Nature Physics20,
+     (2021).                                                                            1476 (2024).
+[23]K. Choo,  T. Neupert, and G. Carleo, Two-dimensional                           [44]G.   Goldshlager,    N.   Abrahamsen,   and   L.   Lin,   A
+     frustrated  J  1-J  2  model  studied  with  neural  network                       Kaczmarz-inspired approach to accelerate the optimiza-
+     quantum states, Physical Review B100, 125124 (2019).                               tion of neural network wavefunctions,Journal of Compu-
+[24]C. Adams, G. Carleo, A. Lovato, and N. Rocco, Varia-                                tational Physics516, 113351 (2024).
+     tional Monte Carlo calculations ofA≤4 nuclei with an                          [45]Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang, D. He,
+     artificial neural-network correlator ansatz, Physical Re-                          Y. Wu, T. Xiang, M. Qin, L. Wang, and D. Lv,Solving
+     view Letters127, 022502 (2021).                                                    the Hubbard model with Neural Quantum States(2025),
+[25]N.  Zhan,  W.  A.  Wheeler,  E.  Ertekin,  R.  P.  Adams,                           arXiv:2507.02644 [cond-mat.str-el].
+     and  L.  K.  Wagner,  Expressivity  of  determinantal  an-                    [46]Y.  Kwon,  D.  M.  Ceperley,  and  R.  M.  Martin,  Effects
+     zatzes for neural network wave functions, arXiv preprint                           of  three-body  and  backflow  correlations  in  the  two-
+     arXiv:2506.00155  (2025).                                                          dimensional electron gas,Phys. Rev. B48, 12037 (1993).
+[26]V. Baltz, A. Manchon, M. Tsoi, T. Moriyama, T. Ono,                            [47]R.  P.  Feynman  and  M.  Cohen,  Energy  Spectrum  of
+     and Y. Tserkovnyak, Antiferromagnetic spintronics,Rev.                             the Excitations in Liquid Helium,Phys. Rev.102, 1189
+     Mod. Phys.90, 015005 (2018).                                                       (1956).
+[27]N.   A.   Spaldin   and   M.   Fiebig,   The   Renaissance   of                [48]C.  Yun,  S.  Bhojanapalli,  A.  S.  Rawat,  S.  Reddi,  and
+     Magnetoelectric Multiferroics,Science309, 391 (2005),                              S. Kumar, Are Transformers universal approximators of
+     https://www.science.org/doi/pdf/10.1126/science.1113357.                           sequence-to-sequence  functions?,  inInternational  Con-
+[28]N. Nagaosa and Y. Tokura, Topological properties and                                ference on Learning Representations(2020).
+     dynamics  of  magnetic  skyrmions,Nature  Nanotechnol-                        [49]W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,  and  G.  Ra-
+     ogy8, 899 (2013).                                                                  jagopal,  Quantum  Monte  Carlo  simulations  of  solids,
+[29]J. E. Moore, The birth of topological insulators, Nature                            Rev. Mod. Phys.73, 33 (2001).
+     464, 194 (2010).                                                              [50]R. Li, H. Ye, D. Jiang, X. Wen, C. Wang, Z. Li, X. Li,
+[30]L. Fu and C. L. Kane, Topological insulators with inver-                            D. He, J. Chen, W. Ren,et al., Forward laplacian: A new
+     sion symmetry, Physical Review B—Condensed Matter                                  computational framework for neural network-based vari-
+     and Materials Physics76, 045302 (2007).                                            ational  Monte  Carlo,  arXiv  preprint  arXiv:2307.08214
+[31]M.  Z.  Hasan  and  C.  L.  Kane,  Colloquium:  topological                         (2023).
+     insulators, Reviews of modern physics82, 3045 (2010).                         [51]Y.   Onishi,   N.   Paul,   and   L.   Fu,   Emergent   gravity
+[32]N. P. Armitage, E. J. Mele, and A. Vishwanath, Weyl and                             and  gravitational  lensing  in  quantum  materials,  arXiv
+     Dirac semimetals in three-dimensional solids, Reviews of                           preprint arXiv:2506.04335  (2025).
+     Modern Physics90, 015001 (2018).                                              [52]Y.  Zhang,  N.  F.  Q.  Yuan,  and  L.  Fu,  Moir´e  quantum
+[33]C.  A.  Melton,  M.  C.  Bennett,  and  L.  Mitas,  Quantum                         chemistry:  Charge transfer in transition metal dichalco-
+     Monte Carlo with variable spins,The Journal of Chemi-                              genide superlattices,Phys. Rev. B102, 201115 (2020).
+     cal Physics144, 244113 (2016).                                                [53]Y.  Zhang,  H.  Isobe,  and  L.  Fu,Density  functional  ap-
+[34]C. A. Melton, M. Zhu, S. Guo, A. Ambrosetti, F. Ped-                                proach  to  correlated  moire  states:  itinerant  magnetism
+     eriva, and L. Mitas, Spin-orbit interactions in electronic                         (2020),arXiv:2005.04238 [cond-mat.str-el].
+     structure quantum Monte Carlo methods,Phys. Rev. A                            [54]D.  Luo,   D.  D.  Dai,  and  L.  Fu,  Simulating  moir\’e
+     93, 042502 (2016).                                                                 quantum  matter  with  neural  network,  arXiv  preprint
+[35]L. Gerard, M. Scherbela, H. Sutterud, M. Foulkes, and                               arXiv:2406.17645  (2024).
+     P. Grohs,Transferable Neural Wavefunctions for Solids                         [55]F. Wu, T. Lovorn, E. Tutuc, and A. H. MacDonald, Hub-
+     (2024),arXiv:2405.07599 [physics.comp-ph].                                         bard Model Physics in Transition Metal Dichalcogenide
+[36]A.   Vaswani,   N.   Shazeer,   N.   Parmar,   J.   Uszkoreit,                      Moir´e Bands,Phys. Rev. Lett.121, 026402 (2018).
+     L. Jones, A. N. Gomez,  L. Kaiser, and I. Polosukhin, At-                     [56]Y.  Zhang,  T.  Liu,  and  L.  Fu,  Electronic  structures,
+     tention is all you need, Advances in neural information                            charge  transfer,  and  charge  order  in  twisted  transition
+     processing systems30(2017).                                                        metal dichalcogenide bilayers,Phys. Rev. B103, 155142
+                                                                                                                                                              7
+
+     (2021).                                                                            Networks,Phys. Rev. Lett.130, 036401 (2023).
+[57]Y. Cao, V. Fatemi, A. Demir, S. Fang, S. L. Tomarken,
+     J.  Y.  Luo,   J.  D.  Sanchez-Yamagishi,   K.  Watanabe,
+     T. Taniguchi, E. Kaxiras, R. C. Ashoori, and P. Jarillo-
+     Herrero,  Correlated  insulator  behaviour  at  half-filling
+     in  magic-angle  graphene  superlattices,Nature556,  80
+     (2018).
+[58]Y. Cao, V. Fatemi, S. Fang, K. Watanabe, T. Taniguchi,
+     E. Kaxiras, and P. Jarillo-Herrero, Unconventional super-
+     conductivity in magic-angle graphene superlattices,Na-
+     ture556, 43 (2018).
+[59]M.   Yankowitz,    S.   Chen,    H.   Polshyn,    Y.   Zhang,
+     K.  Watanabe,  T.  Taniguchi,  D.  Graf,  A.  F.  Young,
+     and    C.    R.    Dean,    Tuning    superconductivity    in
+     twisted  bilayer  graphene,Science363,  1059  (2019),
+     https://www.science.org/doi/pdf/10.1126/science.aav1910.
+[60]H. Zhou, T. Xie, A. Ghazaryan, T. Holder, J. R. Ehrets,
+     E.  M.  Spanton,  T.  Taniguchi,  K.  Watanabe,  E.  Berg,
+     M. Serbyn, and A. F. Young, Half- and quarter-metals in
+     rhombohedral trilayer graphene,Nature598, 429 (2021).
+[61]H.    Zhou,     L.    Holleis,     Y.    Saito,     L.    Cohen,
+     W.  Huynh,  C.  L.  Patterson,  F.  Yang,  T.  Taniguchi,
+     K.    Watanabe,    and    A.    F.    Young,    Isospin    mag-
+     netism     and     spin-polarized     superconductivity     in
+     Bernal   bilayer   graphene,Science 375,   774   (2022),
+     https://www.science.org/doi/pdf/10.1126/science.abm8386.
+[62]Z.  Lu,  T.  Han,  Y.  Yao,  A.  P.  Reddy,  J.  Yang,  J.  Seo,
+     K. Watanabe, T. Taniguchi, L. Fu, and L. Ju, Fractional
+     quantum  anomalous  hall  effect  in  multilayer  graphene,
+     Nature626, 759 (2024).
+[63]Z. Lu, T. Han, Y. Yao, Z. Hadjri, J. Yang, J. Seo, L. Shi,
+     S. Ye, K. Watanabe, T. Taniguchi, and L. Ju, Extended
+     quantum anomalous Hall states in graphene/hBN Moir´e
+     superlattices,Nature637, 1090 (2025).
+[64]Y. Xu, S. Liu, D. A. Rhodes, K. Watanabe, T. Taniguchi,
+     J. Hone,  V. Elser,  K. F. Mak, and J. Shan, Correlated
+     insulating states at fractional fillings of Moir´e superlat-
+     tices,Nature587, 214 (2020).
+[65]Y.  Tang,  L.  Li,  T.  Li,  Y.  Xu,  S.  Liu,  K.  Barmak,
+     K. Watanabe, T. Taniguchi, A. H. MacDonald, J. Shan,
+     and K. F. Mak, Simulation of Hubbard model physics in
+     WSe2/WS2 Moir´e superlattices,Nature579, 353 (2020).
+[66]J.  Cai,   E.  Anderson,   C.  Wang,   X.  Zhang,   X.  Liu,
+     W.   Holtzmann,   Y.   Zhang,   F.   Fan,   T.   Taniguchi,
+     K. Watanabe, Y. Ran, T. Cao, L. Fu, D. Xiao, W. Yao,
+     and X. Xu, Signatures of fractional quantum anomalous
+     Hall states in twisted MoTe2,Nature622, 63 (2023).
+[67]E.  Redekop,  C.  Zhang,  H.  Park,  J.  Cai,  E.  Anderson,
+     O. Sheekey, T. Arp, G. Babikyan, S. Salters, K. Watan-
+     abe, T. Taniguchi, M. E. Huber, X. Xu, and A. F. Young,
+     Direct magnetic imaging of fractional Chern insulators in
+     twisted MoTe2,Nature635, 584 (2024).
+[68]Y. Xia, Z. Han, K. Watanabe, T. Taniguchi, J. Shan, and
+     K. F. Mak, Superconductivity in twisted bilayer WSe2,
+     Nature637, 833 (2025).
+[69]Y. Guo, J. Pack, J. Swann, L. Holtzman, M. Cothrine,
+     K. Watanabe, T. Taniguchi, D. G. Mandrus, K. Barmak,
+     J.  Hone,  A.  J.  Millis,  A.  Pasupathy,  and  C.  R.  Dean,
+     Superconductivity in 5.0 ◦ twisted bilayer WSe2,Nature
+     637, 839 (2025).
+[70]M. Geier and K. Nazaryan,PeriodicWave(2025).
+[71]G.  Cassella,  H.  Sutterud,  S.  Azadi,  N.  D.  Drummond,
+     D. Pfau, J. S. Spencer, and W. M. C. Foulkes, Discover-
+     ing  Quantum  Phase  Transitions  with  Fermionic  Neural
+                                                                                                                                                                           8
+
+               Appendix A: Neural architecture                                           whereNis  a  normalization  constant  [4, 37].   Now  we
+                                                                                         update the embedded vectors:
+
+   Here we describe the structure of the neural network                                              fl+1i     =h   li +W    loconcath[SelfAttn lhi  ],        (A5)
+from Fig.1(b) used to construct the generalized coordi-
+nates.                                                                                   withW         lo ∈R   dL×R   NheadsdAttnVals. After self-attention, the
+   Starting with the state vector Eq.  (8), we transformed                               MLP is applied stream-wise:
+it into a reald       feature-dimensional feature vector:                                           hl+1i     =f    l+1i     + tanh(W           l+1 fl+1  +b   l+1 ),        (A6)
+
+                                                                                         whereW            l+1  ∈R   dL ×R   dL andb       l+1  ∈R   dL. Next, we con-
+                            fi = feature(l               i),                         (A1)struct complex-valued generalized orbitals for each par-
+                                                                                         ticle:
+
+where the feature function is problem specific, for exam-                                             ϕmj  (ξ  i,ξ /i) =w   m2j  ·h li +iw     m2j+1   ·h li,         (A7)
+ple identity or a periodic function that enforces periodic
+boundary conditions [2,4,37,71].                                                         wherew           m2j  ,w m2j+1    are (real) learnable projection vectors.
+   As the next step, the feature vector is embedded into                                 Finally,  we  take  a  sum  determinant  of  the  generalized
+internal  representation  as  a  reald       L-dimensional  vector                       coordinates,  Eq.   (9),  to  obtain  the  wavefunction  that
+by a linear transformation:                                                              obeys the Pauli principle.  Note, that the orbitals do not
+                                                                                         need to be orthogonal.
+                                                                                         TABLE I. The hyperparameters used in our numerical calcu-
+                               h0i  =W    0fi,                             (A2)          lations.
+                                                                                          Parameter                    Sec.III ASec.III BSec.III C
+                                                                                          Architecture
+whereW            0 ∈R   dL ×R   dfeature.  The same matrixW              0 is ap-        Network layers                  4                4                2
+plied to the featuref             i from each electron.  Allh      0i  This is            Attention heads per layer  4                4                4
+followed by a sequence of self-attention and multi-layer                                  Attention dimension         16              16              32
+perceptron layers (MLP), like in the Psiformer architec-                                  Perceptron dimension       64              64              128
+                                                                                          # perceptrons per layer    1                1                2
+ture [2] based on original transformer [36].                                              Determinants                    4                4                4
+   Self-attention is a way to include electron correlation.                               Training
+It  is  built  out  of  “keys”,  “queries”,  and  “values”  com-                          Training iterations            2×10       4      2.5×10           3    1.5×10           5
+puted for each electron stream:                                                           Initial learning rateη         0      0.01           0.02           0.01
+                                                                                          Learning rate delayt   0       105             105            2×10       5
+                                                                                          Local energy clippingρ   5.0             5.0             5.0
+                                                                                          MCMC
+        klhi   =W    lhk  hli, q lhi   =W    lhq  hli, v lhi   =W    lhv  hli,     (A3)   Batch size                         1024          2048          1024
+                                                                                          KFAC
+                                                                                          Norm constraint                10−3             10−3            10−3
+withW         lhk  , W lhq  ∈R   dL×R   dAttn andW       lhv  ∈R   dL×R   dAttnVals.      Damping                           10−3             10−3            10−4
+Herelenumerates the layer andh= 1, . . . , N                  heads  enu-
+merates the attention head (multiple attention calcula-                                           Appendix B: Simulation hyperparameters
+tion are performed in parallel). The self-attention is then
+evaluated as
+                                                                                             We report the simulations’ hyperparameters (Sec.III)(                     )−1
+
+                                     N∑        (qlhj  ·k lhi  )                          in  TableI.  All  three  experiments  used  aη            0          1 +  tt0
+        SelfAttnlhi   =  1N              exp      √dAttn         vlhj  ,    (A4)         scheduler.
+                                    j=1

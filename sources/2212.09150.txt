@@ -1,0 +1,545 @@
+  QuantumMonteCarlostudyoftheroleofp-waveinteractionsinultracoldrepulsiveFermigases
+
+                                    Gianluca Bertaina,1 Marco G. Tarallo,1 and Sebastiano Pilati2,3
+                          1Istituto Nazionale di Ricerca Metrologica, Strada delle Cacce 91, I-10135 Torino, Italy
+                                             2School  of  Science  and  Technology,  Physics  Division,
+                                             Università  di  Camerino,  62032  Camerino  (MC),  Italy
+                                              3INFN,  Sezione  di  Perugia,  I-06123  Perugia,  Italy
+
+                  Single-component ultracold atomic Fermi gases are usually described using noninteracting many-fermion
+                models. However, recent experiments reached a regime where 𝑝-wave interactions among identical fermionic
+                atoms are important. In this paper, we employ variational and ﬁxed-node diﬀusion Monte Carlo simulations to
+                investigatetheground-statepropertiesofsingle-componentFermigaseswithshort-rangerepulsiveinteractions.
+                We determine the zero-temperature equation of state, and elucidate the roles played by the 𝑝-wave scattering
+                volumeandthe𝑝-waveeﬀectiverange. Acomparisonagainstrecently-derivedsecond-orderperturbativeresults
+                shows good agreement in a broad range of interaction strength. We also compute the quasiparticle eﬀective
+                mass,andweconﬁrmtheperturbativepredictionofalinearcontributioninthe𝑝-wavescatteringvolume,while
+                we ﬁnd signiﬁcant deviations from the beyond-mean-ﬁeld perturbative result, already for moderate interaction
+                strengths. Finally, we determine ground-state energies for two-component unpolarized Fermi gases with both
+                interspecies and intraspecies hard-sphere interactions, ﬁnding remarkable agreement with a recently derived
+                fourth-order expansion that includes𝑝-wave contributions.
+
+
+                       I.  INTRODUCTION                                       gases[31–38],butintraspeciesinteractionswerenotincluded,
+                                                                              ortheyweredescribedonlyuptotheﬁrstorderinthe𝑝-wave
+  Inultracoldatomtheory,single-component(i.e.,fullyspin-                      scattering volume𝑣 and without including eﬀects due to the
+polarized) Fermi gases are usually treated as noninteracting                  𝑝-waveeﬀectiverange𝑅. Forthesingle-component(i.e.,fully
+systems[1]. Thereasonisthat𝑠-wavescattering,whichdom-                         polarized)Fermigas,theground-statepropertieshaveonlyre-
+inatesatlowtemperatureanddensity,isinhibitedbythePauli                        cently been computed up to the second order in𝑣 [39]. It was
+exclusion principle, while 𝑝-wave scattering is strongly sup-                 pointed out that, already at this order, the role of the 𝑝-wave
+pressedatultracoldtemperatures,asobservedinseveralsem-                        eﬀectiverange𝑅mustbeaccountedfor[39–41]. Tothebestof
+inalexperiments[2–4]. Previously,variousotherexperiments                      ourknowledge,quantumMonteCarlo(QMC)resultsfordilute
+employedFeshbachresonancestoenhancetheroleof𝑝-wave                            single-component Fermi gases with intraspecies interactions
+interactions (see, e.g., Refs. [5–9]), but they were aﬀected by               have not been provided yet.
+stronglossesduetoinelasticcollisions. However,recentexper-                       Inthispaper,weemployvariationalandﬁxed-nodediﬀusion
+iments reached a high-density regime where 𝑝-wave interac-                    MonteCarlo(DMC)simulationstodeterminetheground-state
+tionsbetweenfermionicatoms[10,11]ormolecules[12]play                          propertiesofsingle-componentatomicFermigaseswithshort-
+arelevantrole. Spin-polarizedFermigasesarealsoemployed                        range repulsive interactions.  In particular, the ground-state
+astheinitialstateinhigh-precisionatomicclocks[13]. Forthis                    energy and the quasiparticle eﬀective mass are determined,
+application, the interaction energy due to𝑝-wave intraspecies                 exploring diﬀerent regimes of interaction strength. Two mod-
+scattering must be precisely known, since it induces a shift                  els for the interatomic potentials are considered, namely, the
+in the clock frequency [14–17].  Furthermore, experiments                     hard-sphere (HS) and the soft-sphere (SS) potentials.  This
+performed with single-component Fermi gases have recently                     allowsustoseparatelyanalyzetherolesplayedby𝑣 andby𝑅.
+allowed observing Pauli blocking of light scattering [18, 19].                OurQMCresultsarecomparedagainstthebeyond-mean-ﬁeld
+  Sofar,mosttheoreticalandcomputationalstudiesaddressed                       (BMF) expansion of Ref. [39].  In the case of the ground-
+interaction eﬀects in two-component Fermi gases, focusing                     state energy, good agreement is found in a broad range of
+on 𝑠-wave interspecies interactions. In particular, the zero-                 the interaction parameters. For the eﬀective mass, we con-
+temperatureequationofstate(EOS)ofspin-balancedsystems                         ﬁrm the unusual perturbative prediction of a dominant linear
+has been determined using second-order perturbation theory                    term in the 𝑝-wave scattering volume in a narrow interac-
+intheseminalarticlebyLeeandYang[20]in1957. Thisresult                         tion regime. However, we observe signiﬁcant discrepancies
+hasbeenextendedtothethird-orderterm[21–24]and,recently,                       in beyond-mean-ﬁeld corrections, possibly indicating that an
+tothefourth-orderterm[25]inthe𝑠-wavescatteringlength𝑎𝑠                        accuratedeterminationofthisFermi-liquidparameterrequires
+(see also previous estimates [26]). Importantly, these expan-                 higher-orderterms,orthatthevariationalnodalsurfaceshould
+sions have been compared against nonperturbative results, in                  beimproved. Forcompleteness,wealsodeterminetheground-
+particular against quantum Monte Carlo simulations [27–30],                   state energy of a two-component Fermi gas with both inter-
+whichproviderigorousupperboundstotheground-stateener-                         speciesandintraspecies(hard-sphere)interactions,incontrast
+giesoffermionicsystems. Thesecomparisonsturnedouttobe                         to various previous studies that considered only interspecies
+fruitful, allowing one to shed light on the regimes of validity               interactions (intraspecies interactions have been addressed in
+ofvariousquantummany-bodytechniques. Incontrast,Fermi                         Ref. [42], but only within the Fermi hypernetted-chain the-
+gases with imbalanced populations are more poorly under-                      ory).  A comparison with the recently derived fourth-order
+stood. Perturbationtheoriesdidaddressalsospin-imbalanced                      expansion [25] shows very good agreement. This represents
+                                                                                                                                                  2
+
+animportantcross-validationbetweenperturbativeresultsand                    the𝑝-wavescatteringvolume𝑣andthe𝑝-waveeﬀectiverange
+variational upper-bounds provided by QMC simulations.                       𝑅. Although the consideration of a van der Waals tail may be
+  The paper is organized as follows: the model Hamiltonian                  relevantfor𝑝-waveeﬀectsofatomicpotentials(seediscussion
+and the scattering parameters are deﬁned in Section II. The                 in the Conclusions VI), here we focus on the strictly short-
+QMCmethodstodeterminetheexpectationvaluesarebrieﬂy                          range case, to compare with existing literature [39]. In order
+described in Section III. The two procedures used to estimate               tohaveanalyticalexpressionsforthescatteringparameters,we
+the quasi-particle eﬀective mass are reviewed in more detail                consider SS potentials𝑉𝑆(𝑟) =𝑉0 for𝑟≤ 𝑅𝑆, and𝑉𝑆(𝑟) = 0
+inSubsectionsIIIAandIIIB.Ourresultsfortheground-state                       for𝑟 > 𝑅𝑆,usingvariouscombinationsofthestrength𝑉0 > 0
+energyandtheeﬀectivemassoffullypolarizedgasesarepre-                        andthediameter𝑅𝑆 soastoindependentlyvary𝑣 and𝑅. The
+sentedinSectionIV,whilethoseforbalancedrepulsivegases                       HS limit corresponds to taking𝑉0→∞. See App. A for a
+are discussed in Section V. In Section VI we draw our con-                  recap of scattering theory for these potentials.
+clusions and provide some perspective for future research. In                  In this paper, we mostly focus on the fully polarized case
+AppendixA,wereportfurtherdetailsonpartial-wavescatter-                      with 𝑁 = 𝑁↑ and 𝑁↓ =  0, where 𝑝-wave collisions give the
+ing for the considered short-range potentials.                              dominant contribution to the interaction energy. However, for
+                                                                            more generality we consider also the spin-balanced case with
+                                                                            𝑁↓=𝑁↑,where𝑝-wavecollisionscontributeonlytosublead-
+                            II.  MODEL                                      ing order in the interaction strength.  In the fully polarized
+                                                                            case (Sec. IV), we compare the results when setting𝑉↑↑ ei-
+  We consider a nonrelativistic ensemble of𝑁 (pseudo-)spin                  ther equal to a SS potential with𝑣 = 𝑅3𝑆/24 (SS24), or with
+1/2 fermions in three dimensions, described by the following                𝑣= 𝑅3𝑆/12 (SS12), or to the HS potential, which corresponds
+Hamiltonian in continuous space:                                            to𝑣 = 𝑅3𝑆/3. These three choices amount to ﬁxing three val-
+
+               𝑁𝜎∑︁           𝑁𝜎∑︁               𝑁↑,𝑁↓∑︁                    ues for the parameter𝐾0 =(𝑚𝑉0)1/2𝑅𝑆/ℏ, which relates the
+ 𝐻=−ℏ2              ∇2𝜎,𝑖+         𝑉𝜎𝜎(𝑟𝑖𝑗)+                                strengthandrangeofthepotentials. TheweakrepulsionSS24
+         2𝑚  𝜎=↑,↓          𝜎=↑,↓𝑖<𝑗              𝑖,𝑖′ 𝑉↑↓(𝑟𝑖𝑖′), (1)       potential is close to a SS model in which the 𝑠-wave eﬀec-
+               𝑖=1                                                          tive range is null, while the SS12 potential is representative
+where𝑚 isthemass, r𝑖 representsthethree-dimensional(3D)                     of an intermediate regime (see Fig. 4). In the spin-balanced
+coordinates of the𝑖-th particle,𝑟𝑖𝑗 =|r𝑖− r𝑗| is the distance               case (Sec. V), we compare the case of a HS potential present
+betweenthe𝑖-thandthe 𝑗-thparticles,andweindicatethetwo                      only in the opposite-spin sector𝑉↑↓, with𝑉↓↓ =𝑉↑↑ = 0 and
+relevant internal states by𝜎 =↑,↓. These can refer to hyper-                𝑎𝑠 =𝑅𝑠,tothecaseinwhichthesamepotentialisalsopresent
+ﬁnestates,inthecaseofalkali-metalatomsortheground-state                     in the equal-spin sector𝑉↓↓=𝑉↑↑=𝑉↑↓.
+
+manifold of alkaline-earth atoms, or orbital states, when con-
+sideringtheclockstatesofalkaline-earthatoms. Wefocuson                                                III.  METHODS
+short-range intraspecies (𝑉↑↑ and𝑉↓↓) and interspecies (𝑉↑↓)
+interaction potentials.
+  Since we include neither spin-spin nor spin-orbit interac-                   TheQMCmethodsthatweemployarethevariationalMonte
+tions, nor spin-ﬂipping external ﬁelds, the total spin popula-              Carlo(VMC)andﬁxed-nodeDMCmethods,whichstochasti-
+tions𝑁↑and𝑁↓areseparatelyconserved,besidestheirsum𝑁.                        callysolvethemany-bodySchrödingerequation,eitherwitha
+Simulationsareperformedwithperiodicboundaryconditions                       variationalwavefunctionΨ𝑇 [45],orwithanimaginary-time-
+(PBC)inacubicboxofsize𝐿=(𝑁/𝑛)1/3,where𝑛=𝑛↑+𝑛↓                               projected wavefunctionΨ𝜏 = 𝑒−𝜏  ˆ𝐻Ψ𝑇, whose nodal surface
+is the total particle density and 𝑛𝜎 are the partial densities.             (where the wavefunction is zero) is constrained to that of the
+TheFermiwavevectorofthe↑componentis𝑘𝐹 =(6𝜋2𝑛↑)1/3                           guiding functionΨ𝑇 so asto removethe fermionicsign prob-
+and its Fermi energy is𝐸𝐹 =ℏ2𝑘2𝐹/2𝑚.                                        lem[46]. Inbothcasesexpectationvaluesofvariousoperators
+  In the low-energy limit, the above Hamiltonian is custom-                 canbeobtained: inparticular,bothmethodsprovideanupper
+arily simpliﬁed by setting𝑉𝜎𝜎 = 0, since the scattering am-                 bound for the exact ground-state energy. While the precision
+plitude for two fermions with the same spin does not con-                   of the results can be increased at will, by reducing the error-
+tain even-wave contributions, in particular the 𝑠-wave term,                bar due to stochastic sampling, the accuracy of the results is
+while higher-order terms, starting from the 𝑝-wave one, are                 aﬀected by a few factors. For VMC, results fully depend on
+suppressed, so that the interspecies interactions quantitatively            the chosenΨ𝑇, which must therefore be suitably optimized;
+dominatetheEOS.However,inthecaseofspin-polarizedsys-                        forDMC,resultsareaﬀectedonlybyinaccuraciesinthenodal
+tems, or when accurate determination of the EOS is required,                surface, besides ﬁnite time-step and walker-population-size
+takingintoaccountatleastthe𝑝-wavecontributionfrom𝑉𝜎𝜎                        biases, which can be properly extrapolated to zero [47–51].
+is crucial.                                                                    In  this  paper,  we  use  a  trial  (or  guiding,  for
+  Close to broad 𝑠-wave Feshbach resonances, the 𝑠-wave                     DMC) wavefunction of the standard Jastrow-Slater form
+scatteringlength𝑎𝑠 issuﬃcienttodescribetheeﬀectsofshort-                    Ψ𝑇(R↑, R↓) = 𝐽(R↑, R↓)𝐷↑(R↑)𝐷↓(R↓), where R𝜎 refers
+rangeinteractionsinafermionicatomicgas[43]. Conversely,                     to all the coordinates of fermions with spin𝜎. The antisym-
+it has been argued [39–41, 44] that an accurate description of              metry of the wavefunction upon exchange of two fermions
+𝑝-wave dominated Fermi gases requires speciﬁcation of both                  with the same spin is guaranteed by the Slater determi-
+                                                                                                                                                   3
+
+nants 𝐷𝜎, where the single-particle orbitals are taken to                    where 𝜇 is the chemical potential of the↑ particles. By deﬁ-
+be plane waves 𝑒𝑖k𝑙r𝑖.   In order to fulﬁll PBC, the al-                     nition of 𝜇,𝜀(k) = 0 for momenta in the last reference shell,
+lowed k𝑙 have components(𝑘𝑥,𝑘𝑦,𝑘𝑧) =(𝑛𝑥,𝑛𝑦,𝑛𝑧)2𝜋/𝐿,                          when|k|=𝑘𝑁𝐹 . Weareinterestedintheslopeofthedispersion
+where 𝑛𝑥,𝑦,𝑧 are integer numbers.  The Jastrow factor is                     relation close to the Fermi momentum because the deﬁnition
+a symmetric product of two-body correlations 𝐽(R↑, R↓) =                     of the eﬀective mass is
+˛𝑁↑,𝑁↓
+  𝑖,𝑗  𝑓↑↓(𝑟𝑖𝑗) ˛𝑁↑𝑖,𝑖′ 𝑓↑↑(𝑟𝑖𝑖′) ˛𝑁↓𝑗,𝑗′ 𝑓↓↓(𝑟𝑗𝑗′). Notice that the                               ℏ2𝑘𝑁𝐹
+pair correlations 𝑓𝜎𝜎′(𝑟) depend only on relative distances                           𝜀(k) ≃         𝑚∗ (𝑘−𝑘𝑁𝐹)= 2𝑚𝑚∗𝐸𝑁𝐹( ˜𝑘− 1)    (3)
+and that we take them to be the analytical𝑠-wave solution of                                𝑘∼𝑘𝑁𝐹
+the corresponding two-body problem, even in the same-spin                    where 𝐸𝑁𝐹 = ℏ2(𝑘𝑁𝐹)2/2𝑚 is the Fermi energy for the ﬁnite
+case 𝜎′ = 𝜎.  The reason for this choice is that the pur-
+pose of the Jastrow factor is to smoothen the local energy                   systemof𝑁 fermions,and  ˜𝑘 =𝑘/𝑘𝑁𝐹 . WeﬁtEq.(3),withthe
+𝐸𝐿(R↑, R↓) = ⟨R↑, R↓|  ˆ𝐻|Ψ𝑇⟩/⟨R↑, R↓|Ψ𝑇⟩, while proper                      inclusion of a constant oﬀset (namely the chemical potential)
+antisymmetry is taken care of by𝐷𝜎. This is arguably an ac-                  and a quadratic term∝( ˜𝑘− 1)2, to the QMC data of Eq. (2)
+curate choice for moderate interactions, while for strongly re-              forvariouswavevectors. Therangeofvalidityofthequadratic
+pulsiveorattractiveinteractions,aPfaﬃanwavefunctioncould                     expansionaroundtheFermisurfacecouldinprinciplebenar-
+be more suited, where two-particle orbitals are directly anti-               row; for a ﬁnite system, the discrete grid of wavevectors puts
+symmetrized and can themselves be antisymmetric [52, 53].                    a lower bound on the size of the momentum range that can
+  In determining the pair correlations 𝑓𝜎𝜎′(𝑟), we impose                    be ﬁtted with suﬃcient precision, therefore ﬁnite-size eﬀects
+the boundary conditions 𝑓𝜎𝜎′( ¯𝑅𝜎𝜎′)= 1 and 𝑓′𝜎𝜎′( ¯𝑅𝜎𝜎′)=                   are introduced and diﬀerent numbers of fermions have to be
+0, where   ¯𝑅𝜎𝜎′ are variational parameters that play the role               considered, in order to assess the thermodynamic limit.
+of a healing length. We optimize   ¯𝑅𝜎𝜎′ with the stochastic
+reconﬁguration method [54], which requires the evaluation of
+the analytic derivatives of the trial wavefunction with respect                           B.  Finite-size eﬀects and eﬀective mass
+to the parameters. Since the above boundary conditions yield
+implicitequationsfor  ¯𝑅𝜎𝜎′,weuseDini’stheoremonimplicit                       Thedispersionapproachrequiresalargenumberofsimula-
+function derivation.                                                         tions, involving both diﬀerent particle numbers and diﬀerent
+                                                                             momenta. Analternativeapproachwasproposed,thatinvolves
+                                                                             the evaluation of only the zero-total-momentum ground-state
+      A.  Dispersion relation for single particle excitations                energy for diﬀerent particle numbers [56, 57]. In spite of its
+                                                                             relatively limited computational cost, this method has been
+  In the context of QMC simulations of fermionic systems,                    much less frequently used, perhaps due to its reliance on the
+the evaluation of the Fermi-liquid theory eﬀective mass 𝑚∗                   validity of Fermi-liquid theory and its rigorous demonstrabil-
+is usually performed via the calculation of the single-particle              ity only in the weakly interacting regime. We report here its
+dispersionthroughenergyestimatesusingdiﬀerentnodalsur-                       derivation for completeness.
+faces, compatible with ﬁnite total momentum (see Ref. [55]                     Fermi-liquidtheory[58,59]postulatesaone-by-onecorre-
+for a recent account and results on the electron gas).                       spondencebetweenparticlesofanoninteractingFermigasand
+  Forafullypolarizedsystem,let𝐸(𝑁) bethetotalenergyof                        quasiparticles in the Fermi liquid, which are therefore labeled
+𝑁↑=𝑁 fermionswithdensity𝑛,where𝑁 correspondstoﬁll-                           by wavevector k, in a homogeneous system (here we neglect
+ing only closed shells (we consider 𝑁 = 33, 57, 81, 123, 171)                spinsinceweareconsideringafullypolarizedsystem). Quasi-
+and the total momentum is zero, since all the single-particle                particle energies𝜀 are determined in a self-consistent fashion
+orbitals in the Slater determinant are matched and maxi-                     asthefunctionalderivativeoftheenergydensity𝑒withrespect
+mally symmetric. Each closed shell contains all the wavevec-                 to the variation of their distributions𝑛(k) upon perturbation:
+tors corresponding to the same integer modulus square 𝑀 =                                                ∫
+𝑛2𝑥+𝑛2𝑦+𝑛2𝑧. The last closed shell in the reference conﬁg-                                         𝛿𝑒=       𝑑𝜏𝜀(k)𝛿𝑛(k),             (4)
+uration deﬁnes the Fermi wavevector for this ﬁnite system,
+𝑘𝑁𝐹 = 2𝜋√𝑀max/𝐿. By keeping the volume𝑉 = 𝑁/𝑛 ﬁxed,                          with 𝑑𝜏 = 𝑑k/(2𝜋)𝑑, where 𝑑 is the dimensionality.  In
+weaddafermionwithwavevector kinashellwith𝑀 > 𝑀max,                           general, the quasiparticle energies depend on the variation
+corresponding to momentumℏ𝑘 =ℏ|k|= 2𝜋ℏ√𝑀/𝐿, and we                           of the occupations, and a linear expansion is considered
+denotetheresultingtotalenergyby𝐸(𝑁+1, k). Alternatively,                     𝜀(k) = 𝜀0(k)+ ∫ 𝑑𝜏′𝑓(k, k′)𝛿𝑛(k′).  For the moment we
+we add a vacancy, by removing a fermion with 𝑀≤ 𝑀max,                        neglectthequasiparticleinteractionfunction 𝑓,andonlycon-
+and we denote the resulting total energy by𝐸(𝑁− 1, k). For                   sidertheequilibriumterm𝜀0(k),whichcanbeexpandedclose
+a homogeneous system, the choice of the speciﬁc wavevector                   to the Fermi surface as in Eq. (3).
+within a shell is irrelevant. The dispersion relation is deﬁned                We now specialize our discussion to a ﬁnite system of 𝑁
+as                                                                           fermionsinacubicboxofvolume𝑉 withPBCatzerotempera-
+                       {                                                     ture. Theequilibriumdistributionofquasiparticlesinthiscase
+         𝜀(k)+𝜇=         𝐸(𝑁+ 1, k)−𝐸(𝑁)  𝑘 > 𝑘𝑁𝐹                   (2)      is a sum over the wavevectorsK ={k𝑖} allowed by PBC, up
+                         𝐸(𝑁)−𝐸(𝑁− 1, k)  𝑘≤ 𝑘𝑁𝐹                             to the Fermi wavevector: 𝑛0(k) =(2𝜋)𝑑 ˝k𝑖∈K𝛿(k− k𝑖)/𝑉,
+                                                                                                                                                  4
+
+with the normalization constraint on the total density 𝑛 =
+∫ 𝑑𝜏𝑛0(k). We consider particle numbers that correspond to
+
+ﬁlling only closed shells, such that the setK is closed upon
+all the system symmetries [60]. As a perturbation from the
+equilibriumof𝑁 particlesinavolume𝑉 =𝑁/𝑛,weconsidera
+variationofnumberandvolumesuchthatthedensityremains
+ﬁxed𝑛= 𝑁′/𝑉′ [57]. The new equilibrium quasiparticle dis-
+tributionisthus𝑛′0(k)=(2𝜋)𝑑 ˝k′𝑖∈K′𝛿(k−k′𝑖)/𝑉′,wherethe
+wavevectors inK′ are those compatible with PBC in volume
+𝑉′,andthesamenormalizationasfor𝑛0(k) holds. Letuscon-
+sider the variation of the occupations𝛿𝑛(k)=𝑛′0(k)−𝑛0(k):
+forsuﬃcientlylarge𝑁 and𝑁′,wecansubstitute𝛿𝑛(k)withits
+average in a neighborhood of k of size larger than the typical
+spacingbetweenwavevectorcoordinatesinK andK′,namely,
+2𝜋/𝑉 1/𝑑 and 2𝜋/𝑉′1/𝑑, respectively. The resulting smeared
+function is close to zero for 𝑘≪ 𝑘𝑁𝐹,𝑘𝑁′𝐹 , since well inside
+theFermispherethePBCwavevectorsareequallyspaced;ob-                         Figure 1. DMC interaction energy of a fully polarized Fermi gas
+viously, it is zero for 𝑘 ≫ 𝑘𝑁𝐹,𝑘𝑁′𝐹 , while it can have large              interacting with the HS, SS12, and SS24 potentials as a function of
+ﬂuctuations for 𝑘 ≃ 𝑘𝑁𝐹 ≃ 𝑘𝑁′𝐹 , due to the diﬀerent sym-                   𝛼, compared to the linear and BMF predictions.  Empty symbols
+metry of the last closed shells for diﬀerent particle numbers.              correspond to VMC simulations.
+For this reason, the diﬀerence in energy density between two
+Fermi liquids with diﬀerent particle numbers is determined                   IV.  ANALYSIS OF THE FULLY POLARIZED FERMI GAS
+by the quasiparticles close to the Fermi surface, and we can
+safely extend Eq. (3) to wavevectors far from the Fermi sur-
+face, where 𝛿𝑛≈  0. In this derivation, we can now assume                      The main focus of this paper is on a spin-polarized Fermi
+thatthedependenceof𝜇 and𝑘𝐹 onthenumberofparticlesis                         gas, where 𝑛 = 𝑛↑ and interaction eﬀects at low energy are
+negligiblebecauseitcontributesonlytosecondorderin𝛿𝑛. It                     mainly accounted for by𝑝-wave contributions.
+is convenient then to write𝜀0(k)≈ ℏ22𝑚∗(𝑘2−𝑘2𝐹), so that                       Thezero-temperatureFermi-liquidtheorytreatmentofsuch
+                                                                            asystemhasbeenrecentlyperturbativelystudiedinRef.[39].
+         ∫       [ ℏ2              ]                                        Inparticular,thecorrection𝜖 tothenon-interactingenergyper
+   𝛿𝑒≈       𝑑𝜏   2𝑚∗(𝑘2−𝑘2𝐹)        𝛿𝑛(k)                                  particle, 𝐸/𝑁 = 𝐸𝐹(3/5+𝜖), has been calculated to be, to
+             ∫                                                              the second order in the scattering volume and the dominant
+      = 𝑚        𝑑𝜏ℏ2𝑘2    (𝑛′0(k)−𝑛0(k)) = 𝑚         (𝑡′0−𝑡0) ,  (5)       order in the eﬀective range,
+         𝑚∗          2𝑚                          𝑚∗                                                (    9                         )
+where we have used the normalization constraint of the occu-                           𝜖 =  6𝛼5𝜋−    35𝜋𝜁− 2066− 312 log 21155𝜋2    𝛼2,     (6)
+pations and the deﬁnition of the kinetic-energy density of the
+ideal Fermi gas𝑡0= ∫ 𝑑𝜏𝑛0(k)ℏ2𝑘2/2𝑚.                                        where 𝛼 = 𝑘3𝐹𝑣 and 𝜁 = 𝑘𝐹𝑅.  Both 𝛼 and 𝜁 are small
+   Since 𝑡0 is tabulated, relation (5) provides a relatively                in the weakly interacting limit (see App. A). Strikingly, the
+straightforward method to determine the eﬀective mass with                  eﬀectiverangeappearsinthedenominator,indicatingthatthe
+only the evaluation of the total energy of closed shell sys-                coeﬃcientofthesecond-ordertermin𝑣 isstronglydependent
+tems with diﬀerent particle numbers. It also provides a ﬁnite-              on the eﬀective range, in the weakly interacting regime.
+size correction to the energies from QMC simulations of 𝑁                      Theaboveexpressionhasbeenobtainedforagenericpoten-
+fermions, by letting𝑁′→∞ and using𝑡∞0 = 3𝐸𝐹/5 for a po-                     tial; however, when considering a speciﬁc class of potentials,
+larized3Dsystem,withstraightforwardgeneralizationtoother                    liketheSSonesandtheirlimit,theHSone,𝜁 and𝛼arenotin-
+polarizations. Weusethiscorrectionwhenreportingenergies                     dependent: inthiscaseEqs.(A3),(A4)allowonetoconsider𝜁
+in Secs. IV and V, but approximating 𝑚∗ = 𝑚. The error-                     asanimplicitfunctionof𝛼,orequivalentlyofthedensity𝑛𝑅3𝑆,
+bars then include QMC statistical uncertainty and an estimate               havingﬁxedthedimensionlessstrength𝐾0tothreerepresenta-
+of residual ﬁnite-size eﬀects based on the above correction.                tive values. Therefore, Eq. (6) can be viewed as an expansion
+Thesearesummedinquadratureandtheresultissmallerthan                         in𝛼, where the ﬁrst and the last terms are the eﬀective-range-
+the symbol size.                                                            independent linear and quadratic contributions, respectively,
+   In order to take into account also second order corrections              while the second term is of order𝛼5/3. The coeﬃcient of this
+inthevariationofoccupationsandtheroleofthequasiparticle                     term is very large for small 𝐾0, while it decreases when ap-
+interaction𝑓,Eq.(5)canbeextendedwithaphenomenological                       proachingtheHSlimit. Asaresultofthecompetitionbetween
+term of type𝑐/𝑁𝜈, where𝑐 and𝜈 are parameters to be ﬁtted                    the 𝛼5/3 and 𝛼2 terms, the BMF correction to the energy is
+from the QMC data [56, 61]. This correction is expected to                  negative for small𝛼, but changes sign for suﬃciently large𝛼.
+be relevant only for small number of fermions, or when the                     In Fig. 1, we compare the above perturbative prediction
+interactions are strong.                                                    for the zero-temperature equation of state with VMC (empty
+                                                                                                                                                    5
+
+                                                                             the eﬀective mass determination we only employ VMC simu-
+                                                                             lations, whose energies are very close to the DMC ones (see
+                                                                             Fig.1). Forsomepoints,wehaveinfactevaluatedtheeﬀective
+                                                                             mass also with DMC (not shown), ﬁnding compatible values
+                                                                             with VMC, albeit with larger uncertainty bars. We consider
+                                                                             both the ﬁt of the single-particle dispersion of Sec. IIIA, for
+                                                                             𝑁 =𝑁↑= 123 fermions (and also for𝑁 = 33, 57 with the HS
+                                                                             model at some selected values of𝛼), and with the ﬁnite-size
+                                                                             method of Sec. IIIB ﬁtting results for 𝑁 =  33, 57, 81, 123,
+                                                                             and 𝑁 = 171 in some cases. For both methods, we increase
+                                                                             the uncertainty bars up to 0.02 when we notice that removing
+                                                                             someparticlesizesormomentafromtheﬁtsyieldsdiﬀerences
+                                                                             in the output eﬀective mass exceeding the error bars. We also
+                                                                             noticethatfor𝛼 & 1,acorrectionoftype 1/𝑁2,asmentioned
+                                                                             in Sec. IIIB, is important to obtain reduced 𝜒2≃ 1, without
+                                                                             signiﬁcantly aﬀecting the value of𝑚∗.
+Figure 2. VMC determination of the inverse eﬀective mass, oﬀset                 Weﬁndthatthetwowaysofevaluatingtheinverseeﬀective
+by 1 as a function of𝛼, compared to the perturbative prediction of           mass in QMC are consistent, provided that the dispersion re-
+Eq.(7).  Shown are results for both the ﬁnite-size method (empty             lationiscalculatedforasuﬃcientlyhighnumberoffermions.
+squares, for the HS model) and the dispersion method with𝑁 = 123             Inparticular,weobservethattheHSresultsat𝛼= 0.5and 1.5
+particles(lightgrayﬁlledsquares,reddiamonds,andbluecirclesfor                calculated with the dispersion method with 𝑁 =  33, 57, 123
+theHS,SS12,andSS24models,respectively). Forselectedvaluesof                  particlesareconsistentwitheachotherandwiththeresultfrom
+𝛼, the dispersion method for the HS model is also used with𝑁 = 33            the ﬁnite-size method within≃ 0.05. We ﬁnd that the QMC
+(black ﬁlled squares) and 𝑁 =  57 (dark gray squares). Inset: the            resultsareconsistentwiththeeﬀective-range-independentlin-
+range𝛼≤ 0.15 is highlighted.                                                 ear correction predicted by Eq. (7) for 𝛼 <  0.1.  A strong
+                                                                             dependency on the chosen potential, namely, on the eﬀective
+                                                                             range,isobservedfor𝛼≃ 0.15. Also,inthisregime,theQMC
+symbols) and DMC (full symbols) simulation results for the                   results with diﬀerent potentials depart from the BMF correc-
+HS, SS12, and SS24 potentials, with varying 𝛼 ≤  4.  The                     tioninEq.(7). Thisisinstrikingcontrastwiththeconsistency
+same 𝛼 corresponds to diﬀerent 𝜁, depending on the poten-                    oftheperturbativeandQMCmethodsfortheequationofstate,
+tial.  VMC and DMC results show very few discrepancies,                      which is generically apparent up to𝛼≃ 1. For𝛼 ≲  0.1, the
+which indicates that the variational optimization of the Jas-                errorbars are too large to make conclusive statements regard-
+trow factor is satisfactory. All the considered systems follow               ing the accuracy of the BMF correction.  However, further
+the perturbative eﬀective-range-independent linear prediction                reducingQMCerrorbarsinthisregimewouldrequireonenot
+for 𝛼  ≲  0.5, while BMF eﬀective-range-dependent contri-                    only to increase statistics, but also to better assess the possi-
+butions are manifest for stronger repulsion. Consistently with               ble residual role of ﬁnite-size eﬀects and of the chosen ﬁtting
+Eq.(6),departuresfromthelinearbehaviorarelargerthesofter                     function, signiﬁcantly increasing the computational burden.
+the repulsive potential is (corresponding to smaller eﬀective-                  Theoriginofthediscrepancyofbeyond-mean-ﬁeld𝑝-wave
+range). Also, the regime of quantitative agreement between                   eﬀects in the eﬀective mass can be two-fold: on the perturba-
+perturbative and DMC predictions goes from 𝛼 ≲  1 for the                    tiveside,itmightbethatconvergenceinthisquantityrequires
+SS24potentialto𝛼 ≲ 2fortheHSpotential. Inthelattercase                       resummationofhigherorderterms,especiallyforsmalleﬀec-
+one can also observe a change of concavity of the equation                   tiverange;ontheQMCside,itmightbethatthenodalsurface
+of state, in qualitative agreement with the discussion in the                in both the VMC and DMC calculations plays an important
+previous paragraph.                                                          role, as for the electron gas [55], a question that will be worth
+  Ref.[39]alsoprovidestheBMFexpressionfortheeﬀective                         investigating in the future.
+mass of the quasiparticles in the fully polarized case, which
+has been deduced to be
+                           [  1                           ]                       V.  ROLE OF EQUAL-SPIN INTERACTION IN THE
+        𝑚                                                                                         SPIN-BALANCED CASE
+        𝑚∗ = 1+ 2𝛼𝜋 −       𝜋𝜁− 8(313− 426 log 2)315𝜋2     𝛼2.   (7)
+                                                                                This section focuses on balanced (i.e., unpolarized) Fermi
+Diﬀerently from the𝑠-wave case, this expression varies from                  gases, namely, on the case 𝑛↑ = 𝑛↓ = 𝑛/2.  In this case,
+the non-interacting case 𝑚∗ = 𝑚 already at the mean-ﬁeld                     the Fermi wavevector and energy are 𝑘𝐹 = (3𝜋2𝑛)1/3 and
+level. Intherangeof𝛼 thatweareconsidering,theBMFcor-                         𝐸𝐹 =ℏ2𝑘2𝐹/2𝑚, respectively. The HS potential is adopted to
+rectionisdominatedbythenegativeeﬀective-range-dependent                      modelbothintra-andinterspeciesscatterings. Itisworthem-
+contribution, since the last term has a very small coeﬃcient.                phasizing that, with this model, all scattering parameters, in-
+  We show our QMC results for the inverse eﬀective mass in                   cludingthes-wavescatteringlengthandeﬀectiverange,aswell
+Fig.2. Duetothedemandingcomputationalrequirements,for                        as the p-wave scattering volume and eﬀective range, are ﬁxed
+                                                                                                                                                      6
+
+by the HS diameter𝑅𝑆 only. In particular, the s-wave scatter-
+inglengthis𝑎𝑠 =𝑅𝑆,andtheinteractionparameterconsidered
+in Section IV can be written as𝛼= (3𝜋2𝑛)3𝜈=(𝑘𝐹𝑅𝑆)3/3.
+Followingthestandardconvention,herewediscussourresults
+in terms of the interaction parameter 𝑘𝐹𝑎𝑠. Our ﬁxed-node
+DMC results are compared with various perturbative expan-
+sions from the literature. One of our main goals is to inspect
+the role of intraspecies interactions, making comparison with
+thecasewhereonlyinterspeciesinteractionsareaccountedfor
+in the DMC simulations. Notice that intraspecies interactions
+aﬀect the itinerant ferromagnetic transition [42, 62, 63]. The
+DMC energy per particle𝐸/𝑁 is shown in Fig. 3, as a func-
+tion of 𝑘𝐹𝑎𝑠. In the broad regime 𝑘𝐹𝑎𝑠  ≲  0.5, the results
+obtained with only interspecies interactions closely match the
+correspondingresultsincludingalsotheintraspecieschannels.
+However, for 𝑘𝐹𝑎𝑠≃ 1, sizable deviations occur. This indi-
+cates the increased role of 𝑝-wave scattering in this regime.                 Figure 3. DMC equation of state (blue circles) of a spin-balanced
+Notably, the perturbative equation of state for this system has               Fermigaswithhard-sphereinteractionbothintheoppositeandinthe
+been recently extended up to the fourth order [25].  When                     equal spin sectors. The energy per particle𝐸/𝑁 is plotted vs the in-
+specialized to the HS model, the equation of state reads                      teractionparameter𝑘𝐹𝑎𝑠. Theupperhorizontalaxisreportsthecor-
+                                                                              respondingvaluesof𝛼. Thisiscomparedtoperturbativeexpansions
+                    𝐸            𝑗max∑︁                                       with increasing order from [25], and with the third-order expansion
+                    𝑁 =  35𝐸𝐹        𝐶𝑗(𝑘𝐹𝑎𝑠)𝑗,           (8)                 byPera et al.[36]. Asareference,theDMCresultsintheabsenceof
+                                 𝑗=0                                          intraspecies interactions are also shown (black crosses) [28, 64].
+
+where(𝐶0,𝐶1,𝐶2,𝐶3,𝐶4) = (1, 0.354, 0.186, 0.384, 0.001),
+and the integer 𝑗max ≤  4 is the chosen expansion order in                    been separately elucidated. The eﬀective mass has also been
+the interaction parameter 𝑘𝐹𝑎𝑠. A third-order expansion has                   determined, ﬁnding deviations from the recently derived per-
+beenprovidedalsoinRef.[36]forarbitrarynumberofcompo-                          turbative expansion already for moderately strong interaction
+nents and populations imbalances. When specialized to two                     strength, where agreement is instead found for the equation
+balanced components, this expansion closely agrees with the                   of state. Furthermore, the equation of state for the balanced
+corresponding result of Ref. [25] with 𝑗max = 3 (see Fig. 3).                 conﬁguration has been determined, making comparison with
+It is worth pointing out that, when specialized to the single-                previous studies that considered only interspecies scattering.
+component case, the third-order expansion of Ref.[36] corre-                  Notably, we have found good agreement with the recently de-
+sponds to Eq. (6) truncated to the ﬁrst order in the scattering               rived fourth-order perturbative expansion.
+volume𝑣. In particular, eﬀects due to 𝑝-wave eﬀective range                      Wehopethatourﬁndingswillfavorthefurtherdevelopment
+𝑅 are not accounted for. From Fig. 3, one also notices that                   ofmany-bodytheoriesforFermigases,whichshouldtakeinto
+thecontributionofthefourth-orderterm(𝑗 = 4)isverysmall.                       account 𝑝-wave scattering eﬀects [65–67]. Indeed, ultracold
+Notice that, also in the balanced case, these third- and fourth-              atom experiments reached high-density regimes where these
+order expansions do not account for the eﬀect of the 𝑝-wave                   eﬀects become relevant. The 𝑝-wave parameters, scattering
+eﬀective range 𝑅. Notably, these expansions barely deviate                    volume and eﬀective range, are also relevant to describe 𝑝-
+from the DMC results including also intraspecies scattering.                  waveFeshbachresonancesintheresonantregime[44,68,69].
+Theresidualdiscrepancymightbeattributedtotheﬁxed-node                         Futureresearchshouldcheckwhethertheregimeofreliability
+constraint, meaning that a more accurate nodal surface or an                  of the perturbative expansion is reduced or not, when con-
+unbiased released node technique would provide lower ener-                    sidering diﬀerent potentials with the same scattering volume
+gies, in agreement with the perturbation theory. On the other                 andeﬀectiverange,establishinguniversalityintermsofthese
+hand, it is also plausible that beyond-fourth-order terms, or                 twoscatteringparameters. Itwillalsoberelevanttostudythe
+terms depending on 𝑅, would provide the missing contribu-                     eﬀective mass by means of more computationally demand-
+tion to exactly match the DMC results.                                        ing, but more accurate, DMC simulations, possibly including
+                                                                              backﬂow correlations [70].
+                                                                                 Strictly speaking, the results presented in this paper and
+                        VI.  CONCLUSION                                       in [39] are valid for short-range potentials, which admit an
+                                                                              eﬀective-range expansion in powers of 𝑘2 for the scattering
+  The role of intraspecies interactions in (pseudo-)spin-1/2                  amplitude of any partial wave. This is also the case for the
+Fermigaseswithshort-rangerepulsivepotentialshasbeenin-                        𝑠-waveamplitudeofrealisticatomicpotentialsasymptotically
+vestigatedviaﬁxed-nodediﬀusionandvariationalMonteCarlo                        decaying with a van der Waals tail−𝐶6/𝑟6. However, scatter-
+simulations. Theground-stateenergyperparticleforthefully                      ing theory for such potentials predicts that the eﬀective-range
+polarized gas has been determined and the roles of the 𝑝-                     expansion of the 𝑝-wave amplitude contains also a term pro-
+wavescatteringvolumeandofthe𝑝-waveeﬀectiverangehave                           portional to 𝑘 [71].  On the one hand, it has been argued
+                                                                                                                                                  7
+
+that this term is negligible when considering large 𝑝-wave
+scattering volumes, for example in two-channel models de-
+scribing𝑝-waveFeshbachresonances[68];ontheotherhand,
+this fact highlights the opportunity to investigate more the
+many-bodyconsequencesofavanderWaalstailintheweakly
+interactingregimeofpolarizedFermigases,andweleavethis
+endeavor for future studies.  Van der Waals potentials also
+fulﬁlluniversalrelationsbetweenscatteringparametersofdif-
+ferentpartialwaves[72]. Thisproperty,togetherwithdensity
+shifts in an optical clock, was used in Refs. [17, 73] to es-
+timate the values 𝑣1/3𝑔𝑔 =  76.6(4)𝑎0, 𝑣1/3𝑒𝑒 =−119(18)𝑎0 and
+𝑣1/3𝑔𝑒+=−169(23)𝑎0,fortwo 87𝑆𝑟atomsinafullypolarizednu-
+clear spin conﬁguration and symmetric electronic states|𝑔𝑔⟩,
+|𝑒𝑒⟩ and(|𝑔𝑒⟩+|𝑒𝑔⟩)/√2, respectively, where the relevant
+(pseudo-)spin levels are𝑔=1S0 and𝑒=3P0. These scattering
+parameters correspond to𝛼≪  1 at the densities of standard
+atomic clocks, indicating that the linear contribution due to               Figure 4. Low-energy scattering parameters of the SS potential, in
+the 𝑝-wave scattering volume is suﬃcient to estimate density                units of the range 𝑅𝑆, as a function of the dimensionless strength
+shifts in such cases. A relevant extension of this paper is to              𝐾0. Two vertical lines mark the two considered SS potentials, while
+consider diﬀerent conﬁnement geometries, such as the quasi-                 arrows indicate the HS limits.
+two-dimensionalones,thatallowonetoreachtheLamb-Dicke
+regime in optical lattice clocks. Finally, combining accurate               reduced mass for equal mass particles.  In the 𝑠-wave case()
+QMC methods with the simulation of laser-driven interacting                  𝑓0(𝑘)−1=     −  1                     −𝑖𝑘 where𝑎𝑠 and𝑟𝑠 arethe
+atomic systems with generic polarization and conﬁnement is                                  𝑎𝑠+ 𝑟𝑠2𝑘2+𝑂[𝑘4]
+still an open problem.                                                      𝑠-wave scattering length and eﬀective range, respectively.
+  Data to reproduce the ﬁgures in this paper are available                     The𝑝-wave case reads
+online (Ref. [74]).                                                                                  (                         )
+                                                                                         𝑓1(𝑘)−1=     −  1𝑣𝑘2−   12𝑅+𝑂[𝑘2]       −𝑖𝑘,     (A2)
+
+                     ACKNOWLEDGMENTS                                        where, for dimensionality reasons,𝑣 is the 𝑝-wave scattering
+                                                                            volume, while 𝑅 is the 𝑝-wave eﬀective range. Notice that
+  We acknowledge useful comments by S. Zhang. G.B. ac-                      some authors deﬁne the 𝑝-wave eﬀective range as the inverse
+knowledges useful discussions with P. Pieri, N. Cuzzuol and                 of𝑅,whichisthenaneﬀectivemomentum,possiblyincluding
+J. D’Alberto, concerning the calculation of eﬀective masses.                the factor 2 in the deﬁnition [75]. Notice also the minus sign,
+S.P. acknowledges interesting discussions with J. Pera and J.               that we introduced to follow the convention used in [39].
+Boronat.  This work was partially supported by the Italian                     Here, we consider the SS model potential and adapt the
+Ministry of University and Research under the PRIN2017                      results in [75], with𝐾20 =𝑚𝑉0𝑅2𝑆/ℏ2. The 𝑝-wave scattering
+project CEnTraL (Grant No. 20172H2SC4). S.P. acknowl-                       volume is:                    (                  )
+edges PRACE for awarding access to the Fenix Infrastructure
+resources at Cineca, which are partially funded by the Euro-                                    𝑣= 𝑅3𝑆3    1− 3𝐾0𝐶0− 1𝐾20      ,          (A3)
+pean Union’s Horizon 2020 research and innovation program
+through the ICEI project under Grant No. 800858. G.B. ac-                   with𝐶0= coth𝐾0. The𝑝-wave eﬀective range is:
+knowledgestheCINECAawardsIscrC-SEMIPRO(2019)and                                                           (𝐾20+ 3− 3𝐾0𝐶0)2
+IscrC-BF2D (2021), for the availability of high performance
+computing resources and support.                                                𝑅=  5𝑅𝑆9                  (         )          (          )    .
+                                                                                           15𝐾20𝐶20− 5     2𝐾20+ 3    𝐾0𝐶0+      2𝐾20+ 5    𝐾20
+    Appendix A: Partial wave scattering amplitude in three                                                                                    (A4)
+                             dimensions                                        In the HS limit when𝑉0→∞, one obtains𝑣 = 𝑅3𝑆/3 and
+                                                                            𝑅 =  5𝑅𝑆/18. Some authors therefore also use the auxiliary
+  The expansion of the low-energy scattering amplitude in                   deﬁnitionfora𝑝-wavescatteringlength𝑎𝑝 =(3𝑣)1/3,because
+                                                                            it results in𝑎𝑝 = 𝑅𝑆 for the HS potential. For𝑉0→ 0, one
+three dimensions, for angular momentum number𝑙, reads:                      obtains𝑣→𝑅3𝑆𝐾20/45and𝑅→ 7𝑅𝑆𝐾20/90. So,intheweakly
+                                                                 )          interacting limit both the scattering volume and the eﬀective
+𝑓𝑙(𝑘)−1=𝑘 cot[𝛿𝑙(𝑘)]−𝑖𝑘 =𝑘−2𝑙 (− 1𝑎𝑙+𝑟𝑙2𝑘2+𝑂[𝑘4]                  −𝑖𝑘,      rangearepositive(usingtheconventioninRef.[39])andsmall.
+                                                                 (A1)          For completeness we report here also the𝑠-wave scattering
+wheretherelativemomentumis𝑘2= 2𝜇𝐸/ℏ2,𝐸 isthekinetic                         length and eﬀective range for the SS potential:
+energy of the two scattering particles and 𝜇 = 𝑚/2 is the                                         𝑎𝑠 =𝑅𝑆(1− 1/𝐶0𝐾0) ,           (A5)
+                                                                                                                                                                    8
+             (                                                     )
+  𝑟𝑠 =𝑅𝑆      1−             1                                        .  (A6)        𝑟𝑠→−6𝑅𝑆/5𝐾20. Notice that𝑟𝑠 changes sign and is inﬁnite
+                    3(1− 1/𝐶0𝐾0)2+              1𝐾20(1− 1/𝐶0𝐾0)                      and negative for small𝑉0.
+                                                                                         In Fig. 4, we show the 𝑝-wave scattering volume and ef-
+   In the HS case, one has𝑎𝑠 = 𝑅𝑆 and𝑟𝑠 = 2𝑅𝑆/3, while in                            fective range for the SS potential, together with their 𝑠-wave
+the weakly interacting regime one obtains𝑎𝑠→ 𝑅𝑆𝐾20/3 and                             counterparts.
+
+
+
+
+
+ [1]S.Giorgini,L.P.Pitaevskii,andS.Stringari,Theoryofultracold                              341, 632 (2013).
+      atomic Fermi gases, Rev. Mod. Phys.80, 1215 (2008).                            [18]A. B. Deb and N. Kjærgaard, Observation of Pauli blocking
+ [2]S.Gupta,Z.Hadzibabic,M.W.Zwierlein,C.A.Stan,K.Dieck-                                    in light scattering from quantum degenerate fermions, Science
+      mann, C. H. Schunck, E. G. M. van Kempen, B. J. Verhaar,                              374, 972 (2021).
+      and W. Ketterle, Radio-frequency spectroscopy of ultracold                     [19]Y.Margalit,Y.-K.Lu,F.Ç.Top,andW.Ketterle,PauliBlocking
+      fermions, Science300, 1723 (2003).                                                    of Light Scattering in Degenerate Fermions, Science 374, 976
+ [3]M. W. Zwierlein, Z. Hadzibabic, S. Gupta, and W. Ketterle,                              (2021).
+      Spectroscopicinsensitivitytocoldcollisionsinatwo-statemix-                     [20]T. D. Lee and C. N. Yang, Many-body problem in quantum
+      ture of fermions, Phys. Rev. Lett.91, 250404 (2003).                                  mechanics and quantum statistical mechanics, Phys. Rev. 105,
+ [4]A. Omran, M. Boll, T. A. Hilker, K. Kleinlein, G. Salomon,                              1119 (1957).
+      I.Bloch,andC.Gross,MicroscopicObservationofPauliBlock-                         [21]C. DeDominicis and P. C. Martin, Energy of Interacting Fermi
+      inginDegenerateFermionicLatticeGases,Phys.Rev.Lett.115,                               Systems, Phys. Rev.105, 1417 (1957).
+      263001 (2015).                                                                 [22]V. N. Eﬁmov, A Rareﬁed Fermi Gas and the Two-body Scatter-
+ [5]C. A. Regal, C. Ticknor, J. L. Bohn, and D. S. Jin, Tuning  𝑝-                          ing Problem, Zh. Eksp. Teor. Fiz. 49, 188 (1965), [Sov. Phys.
+      Wave Interactions in an Ultracold Fermi Gas of Atoms, Phys.                           JETP 22, 135 (1966)].
+      Rev. Lett.90, 053201 (2003).                                                   [23]R.Bishop,Ground-stateenergyofadiluteFermigas,Ann.Phys.
+ [6]J. Zhang, E. G. M. van Kempen, T. Bourdel, L. Khaykovich,                               77, 106 (1973).
+      J.Cubizolles,F.Chevy,M.Teichmann,L.Tarruell,S.J.J.M.F.                         [24]N. Kaiser, Resummation of fermionic in-medium ladder dia-
+      Kokkelmans, and C. Salomon,𝑃-wave Feshbach resonances of                              grams to all orders, Nucl. Phys. A860, 41 (2011).
+      ultracold 6Li, Phys. Rev. A70, 030702(R) (2004).                               [25]C. Wellenhofer, C. Drischler, and A. Schwenk, Eﬀective ﬁeld
+ [7]J. P. Gaebler, J. T. Stewart, J. L. Bohn, and D. S. Jin,  𝑝-Wave                        theory for dilute Fermi systems at fourth order, Phys. Rev. C
+      Feshbach Molecules, Phys. Rev. Lett.98, 200403 (2007).                                104, 014003 (2021).
+ [8]Y. Inada, M. Horikoshi, S. Nakajima, M. Kuwata-Gonokami,                         [26]G. A. Baker, Neutron matter model, Phys. Rev. C    60, 054311
+      M. Ueda, and T. Mukaiyama, Collisional Properties of 𝑝-Wave                           (1999).
+      Feshbach Molecules, Phys. Rev. Lett.101, 100401 (2008).                        [27]G. J. Conduit, A. G. Green, and B. D. Simons, Inhomogeneous
+ [9]J.Yoshida,T.Saito,M.Waseem,K.Hattori,andT.Mukaiyama,                                    phaseformationontheborderofitinerantferromagnetism,Phys.
+      Scaling Law for Three-Body Collisions of Identical Fermions                           Rev. Lett.103, 207201 (2009).
+      with𝑝-Wave Interactions,Phys. Rev. Lett.120, 133401(2018).                     [28]S.Pilati,G.Bertaina,S.Giorgini,andM.Troyer,Itinerantferro-
+[10]F.Ç.Top,Y.Margalit,andW.Ketterle,Spin-PolarizedFermions                                 magnetism of a repulsive atomic Fermi gas: A quantum Monte
+      with𝑝-Wave Interactions, Phys. Rev. A 104, 043311 (2021).                             Carlo study, Phys. Rev. Lett.105, 030405 (2010).
+[11]V. Venu, P. Xu, M. Mamaev, F. Corapi, T. Bilitewski, J. P.                       [29]S.-Y. Chang, M. Randeria, and N. Trivedi, Ferromagnetism in
+      D’Incao, C. J. Fujiwara, A. M. Rey, and J. H. Thywissen, Uni-                         theupperbranchoftheFeshbachresonanceandthehard-sphere
+      tary p-wave interactions between fermions in an optical lattice,                      Fermi gas, Proc. Natl. Acad. Sci. U.S.A.108, 51 (2011).
+      Nature 613, 262 (2023).                                                        [30]S. Pilati, I. Zintchenko, and M. Troyer, Ferromagnetism of a
+[12]M. Duda, X.-Y. Chen, R. Bause, A. Schindewolf, I. Bloch,                                repulsive atomic Fermi gas in an optical lattice: a quantum
+      andX.-Y.Luo,Long-LivedFermionicFeshbachMoleculeswith                                  Monte Carlo study, Phys. Rev. Lett.112, 015301 (2014).
+      Tunable 𝑝-Wave Interactions (2022), [Phys. Rev. A (to be pub-                  [31]S. Kanno, Criterion for the Ferromagnetism of Hard-Sphere
+      lished)], arXiv:2202.06940.                                                           Fermi Liquid, Prog. Theor. Phys.43, 1111 (1970).
+[13]A. D. Ludlow, M. M. Boyd, J. Ye, E. Peik, and P. O. Schmidt,                     [32]S. Kanno, Criterion for the Ferromagnetism of Hard Sphere
+      Optical atomic clocks, Rev. Mod. Phys.87, 637 (2015).                                 Fermi Liquid. II, Prog. Theor. Phys.44, 813 (1970).
+[14]N. D. Lemke, J. von Stecher, J. A. Sherman, A. M. Rey, C. W.                     [33]R. A. Duine and A. H. MacDonald, Itinerant Ferromagnetism
+      Oates, and A. D. Ludlow, 𝑝-wave cold collisions in an optical                         in an Ultracold Atom Fermi Gas, Phys. Rev. Lett. 95, 230403
+      lattice clock, Phys. Rev. Lett.107, 103902 (2011).                                    (2005).
+[15]A. D. Ludlow, N. D. Lemke, J. A. Sherman, C. W. Oates,                           [34]E. Fratini and S. Pilati, Zero-temperature equation of state and
+      G. Quéméner, J. von Stecher, and A. M. Rey, Cold-collision-                           phasediagramofrepulsivefermionicmixtures,Phys.Rev.A90,
+      shift cancellation and inelastic scattering in a Yb optical lattice                   023605 (2014).
+      clock, Phys. Rev. A84, 052724 (2011).                                          [35]P.ChankowskiandJ.Wojtkiewicz,Ground-StateEnergyofthe
+[16]M. Bishof, M. J. Martin, M. D. Swallows, C. Benko, Y. Lin,                              Polarized Dilute Gas of Interacting Spin-1/2 Fermions, Phys.
+      G. Quéméner, A. M. Rey, and J. Ye, Inelastic collisions and                           Rev. B104, 144425 (2021).
+      density-dependent excitation suppression in a Sr-87 optical lat-               [36]J. Pera, J. Casulleras, and J. Boronat, Beyond universality in
+      tice clock, Phys. Rev. A84, 052716 (2011).                                            repulsive SU(N) Fermi gases (2022), arXiv:2206.06932.
+[17]M.J.Martin,M.Bishof,M.D.Swallows,X.Zhang,C.Benko,                                [37]J. Pera, J. Casulleras, and J. Boronat, Itinerant ferromagnetism
+      J.von-Stecher,A.V.Gorshkov,A.M.Rey,andJ.Ye,AQuantum                                   in dilute SU(N) Fermi gases, SciPost Phys.14, 038 (2023).
+      Many-Body Spin System in an Optical Lattice Clock, Science                     [38]P. H. Chankowski, J. Wojtkiewicz, and R. Bakhshizada, Third
+                                                                                                                                                                    9
+
+      order corrections to the ground state energy of the polarized                         dimensional electron gas, Phys. Rev. B50, 1684 (1994).
+      diluted gas of spin 1/2 fermions (2022), arXiv:2206.05076.                     [58]L. D. Landau, The theory of a Fermi liquid, Sov. Phys. JETP    3,
+[39]S. Ding and S. Zhang, Fermi-Liquid Description of a Single-                             920 (1957).
+      Component Fermi Gas with 𝑝-Wave Interactions, Phys. Rev.                       [59]A. A. Abrikosov and I. M. Khalatnikov, The Theory of a Fermi
+      Lett. 123, 070404 (2019).                                                             Liquid (the Properties of Liquid 3He at Low Temperatures),
+[40]J. Maki and S. Zhang, Role of Eﬀective Range in the Bulk                                Rep. Prog. Phys.22, 329 (1959).
+      ViscosityofResonantlyInteracting𝑠-and𝑝-WaveFermiGases,                         [60]C. Lin, F. Zong, and D. M. Ceperley, Twist-averaged bound-
+      Phys. Rev. Lett. 125, 240402 (2020).                                                  ary conditions in continuum quantum Monte Carlo algorithms,
+[41]J. Maki and T. Enss, Transport in   𝑝-Wave-Interacting Fermi                            Phys. Rev. E 64, 016702 (2001).
+      Gases, Phys. Rev. A107, 023317 (2023).                                         [61]N.D.Drummond,R.J.Needs,A.Sorouri,andW.M.C.Foulkes,
+[42]F. Arias de Saavedra, F. Mazzanti, J. Boronat, and A. Polls,                            Finite-size errors in continuum quantum Monte Carlo calcula-
+      Ferromagnetictransitionofatwo-componentFermigasofhard                                 tions, Phys. Rev. B 78, 125106 (2008).
+      spheres, Phys. Rev. A85, 033615 (2012).                                        [62]L.Yang,X.Guan,andX.Cui,Engineeringquantummagnetism
+[43]S.Simonucci,P.Pieri,andG.C.Strinati,Broadvs.narrowFano-                                 in one-dimensional trapped fermi gases with 𝑝-wave interac-
+      Feshbach resonances in the BCS-BEC crossover with trapped                             tions, Phys. Rev. A93, 051605(R) (2016).
+      Fermi atoms, EPL69, 713 (2005).                                                [63]M.Singh,S.Pilati,andG.Orso,Itinerantferromagnetisminthe
+[44]C. Luciuk, S. Trotzky, S. Smale, Z. Yu, S. Zhang, and J. H.                             repulsive hubbard chain with spin-anisotropic odd-wave attrac-
+      Thywissen, Evidence for universal relations describing a gas                          tion, Phys. Rev. A102, 053301 (2020).
+      with p-wave interactions, Nat. Phys.12, 599 (2016).                            [64]P. N. Ma, S. Pilati, M. Troyer, and X. Dai, Density functional
+[45]D. M. Ceperley, G. Chester, and M. Kalos, Monte Carlo simu-                             theory for atomic Fermi gases, Nat. Phys.8, 601 (2012).
+      lation of a many-fermion study, Phys. Rev. B16, 3081 (1977).                   [65]J.AlarcónandJ.Oller,Ladderresummationofspin1/2fermion
+[46]P. J. Reynolds, D. M. Ceperley, B. J. Alder, and W. A. Lester,                          many-body systems with arbitrary partial-wave content, Ann.
+      Fixed-nodequantumMonteCarloformolecules,J.Chem.Phys.                                  Phys.437, 168741 (2022).
+      77, 5593 (1982).                                                               [66]J. M. Alarcón and J. A. Oller, Ultracold Spin-Balanced
+[47]M.F.DePasquale,S.M.Rothstein,andJ.Vrbik,Reliablediﬀu-                                   Fermionic Quantum Liquids with Renormalized𝑃-Wave Inter-
+      sion quantum Monte Carlo, J. Chem. Phys.89, 3629 (1988).                              actions, Phys. Rev. C106, 054003 (2022).
+[48]C. J. Umrigar, M. P. Nightingale, and K. J. Runge, A diﬀu-                       [67]S. R. Beane, G. Bertaina, R. C. Farrell, and W. R. Marshall,
+      sionMonteCarloalgorithmwithverysmalltime-steperrors,J.                                Toward precision Fermi-liquid theory in two dimensions, Phys.
+      Chem. Phys.99, 2865 (1993).                                                           Rev. A107, 043314 (2023).
+[49]E. M. Inack, G. Giudici, T. Parolini, G. Santoro, and S. Pilati,                 [68]P. Zhang, P. Naidon, and M. Ueda, Scattering amplitude of
+      Understanding quantum tunneling using diﬀusion Monte Carlo                            ultracoldatomsnearthe𝑝-wavemagneticFeshbachresonance,
+      simulations, Phys. Rev. A97, 032307 (2018).                                           Phys. Rev. A82, 062712 (2010).
+[50]J. Brand, M. Yang, and E. Pahl, Stochastic diﬀerential equation                  [69]D. J. M. Ahmed-Braun, K. G. Jackson, S. Smale, C. J. Dale,
+      approach to understanding the population control bias in full                         B. A. Olsen, S. J. J. M. F. Kokkelmans, P. S. Julienne, and
+      conﬁguration interaction quantum Monte Carlo, Phys. Rev. B                            J. H. Thywissen, Probing Open- and Closed-Channel 𝑝-wave
+      105, 235144 (2022).                                                                   Resonances, Phys. Rev. Research3, 033269 (2021).
+[51]K. Ghanem, N. Liebermann, and A. Alavi, Population control                       [70]M.Motta,G.Bertaina,D.E.Galli,andE.Vitali,Implementation
+      bias and importance sampling in full conﬁguration interaction                         of the linear method for the optimization of Jastrow–Feenberg
+      quantum Monte Carlo, Phys. Rev. B103, 155135 (2021).                                  and backﬂow correlations, Comp. Phys. Commun. 190, 62
+[52]M. Bajdich,  L. Mitas,  G. Drobný,  L. K. Wagner, and                                   (2015).
+      K. E. Schmidt, Pfaﬃan Pairing Wave Functions in Electronic-                    [71]B.Gao,Quantum-defecttheoryofatomiccollisionsandmolec-
+      Structure Quantum Monte Carlo Simulations, Phys. Rev. Lett.                           ular vibration spectra, Phys. Rev. A58, 4222 (1998).
+      96, 130201 (2006).                                                             [72]Z. Idziaszek and P. S. Julienne, Universal rate constants for
+[53]M. Bajdich, L. Mitas, L. K. Wagner, and K. E. Schmidt, Pfaf-                            reactive collisions of ultracold molecules, Phys. Rev. Lett. 104,
+      ﬁanpairingandbackﬂowwavefunctionsforelectronicstructure                               113202 (2010).
+      quantumMonteCarlomethods,Phys.Rev.B77,115112(2008).                            [73]X. Zhang, M. Bishof, S. L. Bromley, C. V. Kraus, M. S.
+[54]M. Casula, C. Attaccalite, and S. Sorella, Correlated geminal                           Safronova,P.Zoller,A.M.Rey,andJ.Ye,Spectroscopicobser-
+      wave function for molecules: An eﬃcient resonating valence                            vationofSU(N)-symmetricinteractionsinSrorbitalmagnetism,
+      bond approach., J. Chem. Phys.121, 7110 (2004).                                       Science345, 1467 (2014).
+[55]S. Azadi, N. D. Drummond, and W. M. C. Foulkes, Quasipar-                        [74]G. Bertaina, M. G. Tarallo, and S. Pilati, Data for: Quantum
+      ticleEﬀectiveMassoftheThree-DimensionalFermiLiquidby                                  MonteCarlostudyoftheroleofp-waveinteractionsinultracold
+      Quantum Monte Carlo, Phys. Rev. Lett.127, 086401 (2021).                              repulsive Fermi gases, 10.5281/zenodo.7516666 (2023).
+[56]B. Tanatar and D. M. Ceperley, Ground state of the two-                          [75]H. W. Hammer and D. Lee, Causality and the eﬀective range
+      dimensional electron gas, Phys. Rev. B 39, 5005 (1989).                               expansion, Ann. Phys.325, 2212 (2010).
+[57]Y. Kwon, D. M. Ceperley, and R. M. Martin, Quantum Monte
+      Carlo calculation of the Fermi-liquid parameters in the two-

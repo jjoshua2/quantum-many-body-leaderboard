@@ -1,0 +1,647 @@
+               Finite-size correction in many-body  electronic structure calculations
+                                                        of magnetic systems
+
+                                          Fengjie  Ma,  Shiwei  Zhang,  and  Henry  Krakauer
+                         Department  of  Physics,  College  of  William  and  Mary,  Williamsburg,  VA  23187.
+
+                  We extend the post-processing ﬁnite-size (FS) correction method, developed by Kwee, Zhang, and
+               Krakauer [Phys.  Rev.  Lett. 100, 126404 (2008)], to spin polarized systems.  The method estimates
+               the FS  eﬀects  in  many-body electronic  structure calculations  of  extended systems  by a  modiﬁed
+               density functional theory (DFT) calculation, without having to repeat expensive many-body sim-
+               ulations.  We construct a uniﬁed FS DFT exchange-correlation functional for spin unpolarized and
+               fully spin polarized systems, under the local density approximation.  The results are then interpolated
+               to arbitrary spin polarizations.  Generalization to other functional forms in DFT are discussed.  The
+               application of this FS correction method to several typical magnetic systems with varying supercell
+               sizes demonstrates that it consistently removes most of the FS errors, leading to rapid convergence
+               of the many-body results to the inﬁnite size limit.
+
+               PACS numbers:  71.15.-m, 02.70.Ss, 71.15.Nc, 71.10.-w
+
+
+                    I.    INTRODUCTION                                      the focus of FS correction methods.
+                                                                               It has been shown8–11  that using a modiﬁed periodic
+  Many-body  simulation  methods,   such  as  diﬀusion                      Coulomb potential instead of the  standard Ewald form
+Monte  Carlo  (DMC)1–3  and  auxiliary  ﬁeld  Quantum                       of the electron-electron repulsion can signiﬁcantly reduce
+Monte Carlo (AFQMC),4  are capable of yielding highly                       FS errors in the calculated ground-state energy and ac-
+accurate results for electronic systems.  In extended sys-                  celerate convergence. More recently, Chiesa et al.12 intro-
+tems, however, because of the use of periodic boundary                      duced a 2B FS correction based on the random phase ap-
+conditions (PBC), ﬁnite-size (FS) errors arise in many-                     proximation analysis of the momentum distribution and
+body (MB) calculations, which are often larger than the                     2B structure factor, which achieves similar results. Both
+statistical and other systematic errors.  The FS error re-                  of these approaches are internal correction methods. The
+ﬂects the spurious interactions of the system, modeled by                   former requires modiﬁcation of the form of the electron-
+a ﬁnite-size simulation cell (supercell), with its own pe-                  electron Coulomb interaction, and the latter requires cal-
+riodic images. The long-range nature of the Coulomb in-                     culation of the structure factor in the MB calculation.
+teraction in electronic systems exacerbates the problem,                       The  method  of  Kwee,  Zhang,  and  Krakauer  (KZK)
+and makes the FS error more pronounced. To reduce this                      is an external FS correction approach.13  The idea is to
+error, calculations have to be performed using larger and                   have independent-electron calculations which mimic the
+larger simulation cells, in order to extrapolate the results                FS behavior of MB  calculations.  KZK developed a FS
+to  the  inﬁnite  limit  of  the  supercell  size.   The  compu-            exchange-correlation (XC) functional which describes the
+tational  cost  of  MB  calculations  is  typically  high.   For            eﬀect  of  electron-electron  interaction  in  the  spirit  of  a
+example,  QMC methods  scale  with  system  size  as  N 3-                  local-density  approximation  (LDA)  in  DFT  and  which
+N 4, with large prefactors.  Other MB methods typically                     takes into account the ﬁnite  size of the  simulation cell.
+have signiﬁcantly worse scaling. Thus convergence of MB                     A functional was parametrized for spin-unpolarized sys-
+calculations with supercell size is diﬃcult to achieve, and                 tems.  The functional has been included in the software
+accurate extrapolation is often too costly.5 FS correction                  package Quantum Espresso14  and  the  method  is  appli-
+schemes that can accelerate this convergence are there-                     cable to any MB total energy results13,15–20 as a simple,
+fore highly desirable.                                                      post-processing correction.
+                                                                               The  FS  functional  of  KZK  does  not  include  spin-
+  The behavior of the FS error in a MB calculation is dif-                  dependence,   however.     In  this  paper   we  generalize
+ferent from that in a standard density-functional theory                    the  method  to  arbitrarily  spin-polarized  systems,  and
+(DFT) calculation6,7 (or other independent-electron cal-                    parametrize a FS XC functional based on the local spin-
+culations), as we further discuss in Sec. II.  The MB FS                    density approximation (LSDA). The new functional in-
+error consists of a part that is essentially parallel with the              cludes KZK, but will allow FS corrections in systems with
+corresponding FS error in a DFT calculation of the same                     spin-polarization or magnetic order, for example in many
+supercell.  This part, which will be termed the one-body                    transition-metal oxide solids.  In such systems the eﬀect
+(1B)  FS  error, is  easier to  correct.   The  residual error,             of electron correlation is generally stronger, and the need
+which will be termed the two-body (2B) FS error, is due                     for MB calculations is greater. The complexity of the sys-
+to the approximate treatment of electron interactions in                    tems  also  means  our  ability  to  systematically  simulate
+the extended system by the electrons in the simulation                      larger  and  larger  supercells  will  be  more  limited.   Ac-
+cell plus their images.  The 1B and 2B errors are largely                   curate and simple FS corrections will therefore be very
+separable (see Sec. II).  The correction of the 2B errors is                valuable.  In the applications we illustrate how the new
+                                                                                                                                                      2
+
+FS LSDA functional can help accelerate convergence of                                                             -7.2
+the MB results in various systems.                                                    0.25                                           DFT
+  The  remainder  of  the  paper  is  organized  as  follows.                                                     -7.6               QMC
+In Sec. II,  we  describe the  overall formalism of our FS                             0.2
+correction  and  deﬁne  some  notations.   In  Sec.  III,  we                                                       -8
+present the  FS  XC  functionals,  with  the  exchange  and                           0.15
+correlation  parts  each  in  a  separate  subsection,  and  a                         0.1                        -8.4
+summary  of  the  parameter  values  of  the  result  of  our                                                         1x1x1             2x2x2              3x3x3
+parametrization in the last subsection. In Sec. IV, several                                         Γ  (0,0,0)
+                                                                                      0.05          L  (0.5,0.5,0.5)
+applications are presented to illustrate the FS correction                                          Baldereschi
+method. We further discuss several aspects of the method                                0           (0.148,0.311,0.459)
+in Sec. V before summarizing in Sec. VI.                                                   1x1x1 (2-atom)                                                        3x3x3 (54-atom)2x2x2 (16-atom)
+                                                                                                                supercell size
+
+                    II.    PRELIMINARIES                                      FIG. 1:  (Color online) Diﬀerent behaviors of the FS errors in
+                                                                              DFT and MB calculations, and the separation of the 1B and
+  We will consider zero-temperature total energy calcu-                       2B FS errors.  The diﬀerences between the calculated AFQMC
+lations  in  a  cubic  supercell  of  side  length  L,  with  M               and DFT-LDA total energies in bulk silicon are shown in the
+atoms in it.  Twist boundary conditions13,21 will usually                     main graph for three special k-points:  Γ (blue circle), L (red
+be applied, the many-body generalization of k-points in                       triangle),  and  the  Baldereschi22  mean-value k-point  (green
+independent-electron  calculations.   The  FS  error  for  a                  square).  The inset shows the calculated ground-state energy.
+given twist k is deﬁned as                                                    The dashed lines are DFT-LDA results, while the solid lines
+                                                                              are  corresponding  AFQMC  results.   The  supercell  sizes  are
+                  ∆E(k, L) ≡ E∞ − E(k, L),                  (1)               indicated on the horizontal axes.
+
+
+where each E  denotes  per  atom  energy, and E∞  is the                         This is illustrated in Fig. 1, which shows the total en-
+corresponding result at the inﬁnite supercell limit.                          ergy diﬀerence  of  bulk  silicon between QMC  and stan-
+  The FS error can be separated into 1B and 2B parts,                         dard DFT LDA calculations.  Three special k-points are
+which  are  also  referred  to  as  independent-particle  and                 used:  Γ,  L,  and  the  Baldereschi22  mean-value  k-point.
+Coulomb  FS  errors.8  The  1B  FS  error  arises  from  in-                  The 1B FS errors are seen to be rather parallel between
+complete k-point integration, i.e., a discrete momentum                       the independent-electron and MB calculations.  The en-
+space mesh:                                                                   ergy diﬀerence between QMC and DFT results, the 2B
+                                                                              FS error in QMC, is essentially independent of k-points,
+            ∆E1B(k, L) ≡ ∑          E(k, L) − E(k, L),          (2)           consistent  with  Eq.  (4).   The  1B  FS  error  in  the  MB
+                                {k}                                           calculation  can  thus  be  removed by  applying  a  correc-
+                                                                              tion ∆E1BDFT(k, L) from standard DFT. This is frequently
+where  in  the  ﬁrst  term  on  the  right  the  sum  is  over  a             done in practice.  (Note that sometimes the 1B FS error
+suﬃciently large set of k-points (with appropriate weight                     has a diﬀerent size dependence compared with that of the
+if  necessary) to  reach convergence.   Below we  will  also                  total ∆E(k, L),  as for the  L-point in Fig. 1.   Applying
+use the notation ∆E({k}, L) to denote this term.  In a                        this 1B FS correction would make the FS error larger.13)
+standard DFT calculation, because of Bloch’s theorem,                         A residual 2B FS error remains, however, which decays
+the 1B FS error is the only form of FS error:                                 slowly with supercell size.
+  E∞DFT = EDFT({k} → ∞, L) = EDFT({k′} → ∞, L′),                                 To consider the 2B FS error in the framework of DFT,
+                                                                              speciﬁcally LSDA, we review how standard LSDA implic-
+                                                                     (3)      itly removes the 2B FS eﬀect, leaving only 1B FS error,
+i.e.,  ∆EDFT(k, L)  =  ∆E1B(k, L)  in  DFT.  In  Eq.  (3),                    which can be eliminated using suﬃciently dense k-point
+diﬀerent  choices  of  the  simulation  cell  lead  to  diﬀerent              grids.   The  many-electron  Hamiltonian  in  a  simulation
+requirements on the set {k} over which to sum, but for                        cell is (in Rydberg atomic units):
+each choice of L, the inﬁnite limit can be achieved with
+enough k-points.  The usual approach is to simply inte-                          H = −∑∇2i +∑Vion(ri) +∑                     V FS(|ri − rj|) ,   (5)
+grate over a dense k-point grid using the primitive cell.                                   i           i                i<j
+  The 2B FS error is the residual beyond the 1B FS error:
+          ∆E2B(k, L)  ≡  ∆E(k, L) − ∆E1B(k, L)                                where  i  labels  an  electron,  ri  is  the  electron  position,
+                                                                              the ionic potential on i can be local or non-local, and the
+                           =  E∞ − E({k}, L).                   (4)           sum runs over all electrons. We have suppressed the elec-
+                                                                              tron spin index, but spin is assumed to be present.  The
+Thus ∆E2B(k, L) is independent of the k twist, i.e., it is                    Coulomb interaction V FS between electrons depends on
+the FS error aside from k-point sampling errors.                              the supercell size L (and its shape), due to modiﬁcation
+                                                                                                                                                3
+
+by the PBC, for example, via the Ewald method.9  The                                       III.    FS XC FUNCTIONAL
+corresponding LSDA, as usually formulated, introduces
+a ﬁctitious mean-ﬁeld system of electrons with the same                       In this section we discuss the FS XC functional in the
+external potential and the same spin conﬁguration, with                    HEG. We will use N  to denote the total number of elec-
+the single-electron Hamiltonian:6,7                                        trons in the supercell of volume Ω ≡ L3, and N↑ and N↓
+                                                                           for spin-↑ and spin-↓, respectively.  For convenience, we
+HDFT = −∇2 + Vion(r) + VH(r) + V ∞xc (n↑(r), n↓(r), r) ,                   will refer to the  majority spin as ↑-spin below,  i.e.,  as-
+                                                                  (6)      suming N↑ ≥ N↓.  The density is as usual speciﬁed by rs,
+where the  XC potential depends on the electronic den-                     the radius of a sphere containing one electron on average,
+sities for the two spin species, and the Hartree term de-                  which is related to the charge density by 4πr3s/3 ≡ 1/n.
+pends on the total density.  The densities nσ(r) are de-                   The  fractional spin  polarization parameter ζ  is  deﬁned
+termined self-consistently, with Fermi statistics imposed                  as the ratio of spin density and charge density:
+on the occupied orbitals (eigenfunctions of HDFT).  The
+LSDA XC functional in Eq. (6) has an ∞ in the super-                                                  ζ = n↑ − n↓n↑ + n↓ ,                             (9)
+script:  V ∞xc  is supposed to be the XC functional of the
+inﬁnite system.                                                            where  n↑  (n↓)  is  the  electronic  density  of  spin  compo-
+  The key is that using V ∞xc  removes any 2B FS eﬀect.                    nent up (down).  The total charge density is n=n↑+n↓.
+Typically V ∞xc  is obtained from QMC results on the ho-                   The spin unpolarized state corresponds to ζ  = 0, while
+mogeneous electron gas (HEG), extrapolated to inﬁnite                      the fully spin polarized state to ζ  = 1.  The desired FS
+size.1,23,24 Because LSDA yields an independent-electron                   XC  functional  εxc(L; n↑, n↓)  is  thus  equivalently  writ-
+problem, in which the Hamiltonian is only dependent on                     ten  as  εxc(rs, L, ζ)  in  the  HEG.  The  total  XC  energy
+the electronic densities, Bloch’s theorem can be applied.                  is  εxc(rs, L, ζ)  =  εx(rs, L, ζ) + εc(rs, L, ζ).   We  discuss
+The  only  requirement  for  size  convergence  is  the  con-              the exchange and correlation energies separately in Sec.’s
+vergence of the densities, which are fully deﬁned by the                   III A  and  III B  and  summarize  our  parametrized  func-
+periodicity of the system once the primitive cell is spec-                 tional with numerical parameter values in Sec. III C.
+iﬁed.  The extrapolation of FS HEG data to the inﬁnite
+size was important in that it eliminated the size depen-
+dence in the XC functional, making the theory consistent                                 A.    Exchange energy functional
+at the thermodynamic limit.
+  To have an LSDA theory for the FS supercell, we must                        The exact total energy of the HEG can be separated
+recover the FS dependence of the interaction term, and                     into the HF energy, which is the sum of kinetic energy
+make it parallel to the MB Hamiltonian:                                    and  the  exchange  energy,  and  the  remainder,  which  is
+                                                                           termed correlation energy.  The kinetic energy is simply
+HFS                                                                        given by a sum of the energies of independent electrons
+  DFT = −∇2 + Vion(r) + VH(r) + V FSxc (n↑(r), n↓(r), r) ,                 ﬁlled from the  lowest single-particle energy state up to
+                                                                  (7)      the Fermi surface.  The exchange energy from the ﬁlled
+where the FS V FSxc   represents the XC eﬀects in the ﬁnite                Fermi sphere can be calculated analytically, and is of the
+simulation cell in which the MB calculation is carried out.                form ∝  1/rs.   The  asymptotic  expression of  the  corre-
+Within DFT, the XC energy functional ε∞xc is constructed                   lation energy in the high density region was derived by
+based on the calculations of the HEG, and then applied                     Gell-Mann and Brueckner,27  which is used in combina-
+to  realistic  system  by  the  LSDA  approximation.1,23–26                tion  with  DMC  results  at  various  densities1  to  obtain
+Below, we examine the electron gas in ﬁnite cubic super-                   a parametrized ﬁt24  of the LSDA XC energy.  As men-
+cells (of linear size L) to obtain an ansatz for the FS XC                 tioned, all of these are at the inﬁnite size limit.
+energy εxc(L; n↑, n↓),  from which we can derive the FS                       In  ﬁnite-sized  supercells,  the  HF  exchange  energy  of
+XC potential V FSxc  .  A functional will be parametrized as               the  HEG scales as 1/L.  The  FS error in the  exchange
+a function of L.  With such a functional, LSDA calcula-                    energy  per  electron,  ∆εx(rs, L)  ≡  ε∞x (rs) − εx(rs, L),
+tions can be carried out in the same supercell as the MB                   scales13 as 1/rs, with a coeﬃcient ∆υ(N) which is only
+calculation.   The  diﬀerence  between  the  FS  LSDA  and                 dependent on N  (i.e., the ratio of L/rs), not on rs.  The
+the inﬁnite LSDA results (e.g., from usual dense k-point                   FS  exchange  energy  approaches  the  inﬁnite  size  limit
+calculations), ∆EFSDFT(k, L), will provide an estimate of                  from below.  ∆υ(N) decays smoothly like 1/N 2/3  when
+the MB FS error. The FS corrections used in the remain-                    averaged over many k-points.23 Thus the ﬁrst order cor-
+der of the paper can be summarized as:                                     rection of exchange energy will be of order rs/L2. We will
+                                                                           include a next-order term in the parametrization, r2s/L3,
+             ∆DFT1B = EDFT(∞) − EDFT(L) ,                                  which follows the same scaling relation.
+             ∆DFT2B = EDFT(L) − EFSDFT(L) ,                       (8)         In a system with two spin components,  each compo-
+             ∆DFTFS = ∆DFT1B + ∆DFT2B .                                    nent contributes independently to the total exchange en-
+                                                                           ergy.  There is no exchange interaction between opposite
+                                                                                                                                                   4
+
+spins.  Thus, for a system of polarization ζ, the exchange                   HEG exchange energies.  The  other coeﬃcients  are ob-
+energy is given by                                                           tained from a ﬁt and by continuity conditions at γx.  As
+                                                                             described in Sec. III C, we choose the same γx for p = 0
+     εx(rs, ζ) = 1 + ζ                                                       and p = 1, hence for all polarizations ζ.  At rs = γx, we
+                      2   εx(rs↑, 0) + 1 − ζ2   εx(rs↓, 0)       (10)        require the exchange potential and its ﬁrst derivative to
+where εx(rs, 0) is the exchange energy of the unpolarized                    be  continuous  for all polarizations.  The  conditions  are
+system with total density given by rs, and the density for                   straightforward to impose at p = 0 and p = 1.  For an
+the spin up (down) component is given by rs↑ = rs(1 +                        arbitrary spin polarization, the spin interpolation func-
+ζ)−1/3  (rs↓  =  rs(1 − ζ)−1/3).   With  this  relation,  we                 tion f(ζ) in Eq. (11) depends on the spin density.  The
+can obtain the FS exchange energy for an arbitrary spin                      exchange potential is given by
+
+polarization.                                                                      νx,↑(↓)(rs, L, ζ) = ∂(n εx(rs, L, ζ))
+  However, the FS exchange energy for spin unpolarized                                                          ∂n↑(↓)
+system is discontinuous as given by KZK.13 At low den-                              = νx(rs, L, 0) + f(ζ)[νx(rs, L, 1) − νx(rs, L, 0)]
+sities, the exchange energy is forced to go to zero rapidly,
+because in the ﬁnite supercell there will only be less than                         + n ∂f(ζ)
+one  electron  in  each  spin  component  when  rs  is  larger                           ∂n↑(↓) [εx(rs, L, 1) − εx(rs, L, 0)].                (14)
+than some threshold γx.  In this regime,  the functional                     We see that, if the energy diﬀerence between the polar-
+form from scaling, i.e., rn−1s    /Ln, would diverge.  A dif-                ized and unpolarized systems, εx(rs, L, 1)-εx(rs, L, 0), is
+ferent functional form is  used instead,  and the  two are                   made continuous at rs = γx, the exchange potential will
+joined at rs = γx by requiring the exchange potential to                     be continuous for any ζ.  It is easy to show that conti-
+be  continuous,  which resulted  in  a  discontinuity  in  the               nuity of the ﬁrst derivative of the exchange potential is
+exchange energy. With this form of the exchange energy,                      also satisﬁed with these conditions.  We calculate the ex-
+the use of Eq. (10) would lead to multiple discontinuities                   change energies for diﬀerent supercell sizes by averaging
+in  a  partially  polarized  system,  and  an  exchange  that                over k-points.  The quality of the ﬁts is consistent with
+tends to be too high in the intermediate densities which                     that in Ref. 13.  Numerical values of the parameters are
+connect the two density regimes.                                             given in Sec. III C.
+  Instead of the formula in Eq. (10), we will make an in-
+terpolation between spin unpolarized and fully polarized
+systems.  The interpolation formula24,25 is                                               B.    Correlation energy functional
+
+εx(rs, L, ζ) = εx(rs, L, 0)+f(ζ)[εx(rs, L, 1)−εx(rs, L, 0)],                    Unlike the exchange energy, the correlation energy con-
+                                                                  (11)
+with the function f(ζ) deﬁned as                                             sists of both intra- and inter-spin contributions.  There
+                                                                             is no exact mapping of the correlation energy at an arbi-
+             f(ζ) = (1 + ζ)4/3 + (1 − ζ)4/3 − 2                              trary polarization from spin unpolarized results.  Within
+                                   24/3 − 2               .          (12)    standard DFT, the correlation energy for partial spin po-
+                                                                             larization is obtained from an interpolation between spin
+The formula in Eq. (11) gives the exchange energy for any                    unpolarized and fully spin polarized systems, as we have
+polarization by interpolation bwteeen the exchange ener-                     done with the exchange energy.  We will follow the same
+gies for unpolarized and fully polarized systems.  When                      procedure. Below, we ﬁrst construct the energy functions
+L is inﬁnite, this formula reduces to the exact relation in                  for the two end-point systems of p = 0 and p = 1.
+Eq. (10).  The use of this formula also makes the treat-                        In Ref. 13, the correlation energy of unpolarized system
+ment of the exchange consistent with that of the corre-                      of the HEG is expressed separately for high, intermedi-
+lation (see Sec. III B),  for which there is  no analogy of                  ate, and low density regions.  In the high density region,
+Eq. (10).                                                                    the formula is parameterized by ﬁtting to Ceperley and
+  We will parametrize the exchange energies for the two                      Alder’s extrapolation ﬁt1,28–30
+end point systems in the following form:                                          εc(rs, L) = ε∞c  (rs) − ∆εx(rs, L)
+                 a0(p)                                                                     + [b1(rs) − 1]∆εK(rs, L) + b2(rs)/N ,   (15)
+                      rs   +  a1(p)L2  rs +  a2(p)L3  r2s ,       if rs ≤ γx ;
+εx(rs, L, p) =                                                             where the parameters b1(rs) and b2(rs) were written as
+                    a3(p)L5
+                       r6s     +  a4(p)L6r7s     +  a5(p)L7r8s     ,    other.low  order  polynomials  in  r1/2s     and  r−1/2s     ,  respectively,
+                                                                  (13)       and ﬁtted to tabulated data for unpolarized systems.30,31
+Here p has two discreet values: p = 0 for spin unpolarized                   (Note that here ∆εx(rs, L) and ∆εK(rs, L) are given by
+while p = 1 for fully polarized.  The formula is the same                    εx(rs, L)-ε∞x (rs) and εK(rs, L)-ε∞K (rs), respectively.)  To
+as that in Ref. 13 for the high density region, but we have                  avoid the divergence at suﬃciently large rs  or small N,
+introduced two additional terms in the low density part.                     the  correlation energy is  set to  zero.  In the  intermedi-
+The  values  of  a0(p)  are  determined  by  the  inﬁnite  size              ate density region, a polynomial function is used whose
+                                                                                                                                                               5
+
+
+       0                                                                                -0.02
+           a)
+    -0.05                                                       QMC
+                                                           L =   4.000 Bohr             -0.03
+                                                           L =   7.533 Bohr
+     -0.1                                                  L = 10.259 Bohr
+                               p = 0                       L = 12.824 Bohr              -0.04
+    -0.15                                                  L = 18.000 Bohr
+
+
+       0                                                                                -0.05
+           b)
+                                                                                                                                             L=10.300 & N=20
+    -0.03                                                        QMC                                                                         L=12.824 & N=20
+                                                           L =   4.376 Bohr             -0.06                                                L=  7.533 & N=24
+                                                           L =   5.000 Bohr                                                                  PW Interpolation
+                                                           L =   7.533 Bohr                                                                  PZ  Interpolation
+    -0.06                                                  L = 10.300 Bohr
+                                                           L = 12.824 Bohr              -0.070                         0.2                        0.4                        0.6                        0.8                         1
+                               p = 1                       L = 15.000 Bohr
+                                                           L = 18.000 Bohr                                                    ζ
+    -0.09                                                  L =        ∞
+
+        0                   2                   4                   6                   8                  10                 12FIG.  3:  (Color  online)  Interpolations  of  the  FS  correlation
+                                         rs                                        energy for  partial  spin polarizations  in  the HEG. Three  su-
+                                                                                   percell sizes are shown, each with two lines showing the two
+FIG. 2: (Color online) Quality of the new FS correlation func-                     interpolation schemes.  Corresponding FS AFQMC results are
+tional.  a) The new parametrization of the correlation energy                      shown together with statistical error bars.
+functional  for  the  spin  unpolarized  HEG  is  compared  with
+AFQMC  data  and  with  the  previous  functional  of  KZK.13
+The  solid  lines  are  the  new  form  given  by  Eq.  (16),  while
+the dashed lines are from KZK. b) The parametrized correla-                        the  other  two are  determined by  continuity  conditions.
+tion energy for fully spin polarized HEG systems is compared                       We require the correlation energy and its ﬁrst derivative
+with AFQMC data.  Solid lines represent the ﬁts while sym-                         to be continuous at γc(p).  Our choice of γc(p) and the
+bols  are from AFQMC at ﬁnite sizes.  Statistical  error bars                      ﬁnal parameter values are given in Sec. III C.
+in the AFQMC results are smaller than the symbol size.  The
+inﬁnite size LSDA result is also shown for p = 1.                                     We perform phaseless AFQMC4 calculations of the cor-
+                                                                                   relation energies  of the  HEG,  for  p  =  1  and  p  =  0,  in
+parameters were completely determined from continuity                              ﬁnite  supercells  at  typical  densities.   With  each  choice
+conditions.    For  fully  polarized  systems,  the  available                     of N  and L,  we average the  total energy over multiple
+ﬁnite-size  data  from  QMC  were  not  as  detailed.    We                        k-points.   The  results  are  shown  in  Fig.  2.   it  is  seen
+instead  modify  the  procedure  above,  by  generating  FS                        that the new parametrized functions ﬁt all the AFQMC
+HEG data in the intermediate density regime and ﬁtting                             data well.   Figure  2a  also shows a  comparison between
+them  to  obtain  a  uniﬁed  function  extending  to  higher                       the new functional and that of KZK for unpolarized sys-
+densities.                                                                         tems. The two ﬁts are almost indistinguishable, except in
+   We  parameterize the  spin unpolarized and fully  spin                          the intermediate region, where the new function shows a
+polarized correlation energies by a new uniﬁed function                            slightly better ﬁt to AFQMC results, especially for small
+with only two density regions:                                                     lattice  sizes.   As  mentioned,  in  the  approach  of  KZK,
+                                                                                the  functional form at high  density  is  fully  determined
+                     ε∞c  (rs, p) −  a1(p)L2  rs +  g(rs,L,p)L3     ,    if rs ≤ γc;by existing DMC data.  AFQMC data were only used to
+εc(rs, L, p) =                                                                     guide the choice of the boundaries which separated the
+                  0,                                               other.        high density regime from the intermediate and low den-
+                                                                        (16)       sity regimes.  In contrast, the current approach only had
+The  functional  form  is  chosen  to  approach  the  correct                      AFQMC data at intermediate densities to determine the
+asymptotic value at high density, where we have used the                           functional form for rs ≤ γc. The good agreement between
+Perdew-Zunger (PZ) parametrization24 for the function                              the two parametrizations across the density range is thus
+ε∞c  (rs, p).  The leading FS term a1(p) exactly cancels its                       very  reassuring.   Contrary  to  the  exchange  energy,  the
+counterpart  in  the  exchange  energy  to  ensure  that  the                      correlation energy approaches the thermodynamic limit
+total XC energy scales as O(1/L3) as expected.  For the                            from above, as illustrated in Fig. 2b.
+1/L3 term, we choose the functional form                                              We have now obtained the FS correlation energy for-
+                                                                                   mulas for spin unpolarized (p = 0) and fully spin polar-
+ g(rs, L, p) ≡ g1(L, p) rs ln(rs) + g2(L, p) rs + g3(p) r1/2s                      ized (p = 1) systems, with which we can interpolate to
+               + g4(p) r3/2s    ln(rs) + g5(p) r3/2s    + g6(p) r2s.               arbitrary spin polarization ζ.  As mentioned, the interpo-
+                                                                        (17)       lation of the correlation energy is not exact. In standard
+                                                                                   DFT, two forms have been widely adopted:24–26,32  that
+The last four parameters are determined by the ﬁts, while                          of PZ as we have used for the exchange in Eq. (11), and
+                                                                                                                                                   6
+
+TABLE I: Coeﬃcients in the parametrized FS LSDA XC func-                     precise value of γ.  We have veriﬁed that this is indeed
+tionals for spin unpolarized and fully polarized systems.  All               the case in typical supercell sizes. In principle, γx should
+values are given in Rydberg atomic units.  The choices of the                depend on the spin polarization ζ.  For the fully polar-
+continuity densities γx and γc are given in Sec.  III C.                     ized system, N = 1 signals the transition point, while for
+                      p=0                      p=1                           the unpolarized system, N = 2.  We have taken them to
+          i    ai(0)        gi(0)        ai(1)       gi(1)                   be the same value, which simpliﬁes the interpolation and
+          0 −0.9163                   −1.1545                                makes the functional easier to implement, because all val-
+          1 −2.2037                   −1.7491                                ues of ζ  share the same γx.  The form of the correlation
+          2   0.4710                    0.2967                               energy is continuous and it is easier to have diﬀerent γ
+          3   0.2339        0.2109      0.1812      0.7528                   values for diﬀerent p.  We have thus chosen γc for p = 0
+          4 −0.4880         8.4987    −0.4515       3.3314                   to be the same as in KZK for consistency.
+          5   0.1847    −13.6840        0.1786    −5.1050                      In the correlation energy, there are six parameters in
+          6               −4.6977                 −2.3048                    the formula of Eq. (17).  We only need to ﬁt the last four,
+                                                                             since the other two, g1  and g2, are fully determined by
+that of Perdew and Wang (PW):                                                the continuity conditions.  This is why they have a de-
+                                                                             pendence on lattice size L.  In the applications below, we
+                                                                             have used the PZ interpolation scheme in the correlation
+    εc(rs, L, ζ) = εc(rs, L, 0) + αc(rs) f(ζ)f ′′(0)[1 − ζ4]                 energy,  i.e.,  using  the  same  interpolation  as  in  the  ex-
+                                                                             change energy.  The 1/L2 term is then exactly canceled
+                    +[εc(rs, L, 1) − εc(rs, L, 0)]f(ζ)ζ4,   (18)             at any polarization,  leaving only  1/Ω and higher  order
+                                                                             terms in the FS errors.
+where  αc(rs)  is  the  spin  stiﬀness  function  which  in-
+cludes  additional  ﬁtting  parameters.     The  interpola-
+tions  for  several  diﬀerent  supercell  sizes  are  shown  in                                  IV.    APPLICATIONS
+Fig.  3.    In  the  PW  results,  we  have  ﬁxed  the  αc(rs)
+at  the  inﬁnite-size  values  without  further  parametriza-                  We consider four examples here to illustrate the appli-
+tion.   It  is  seen  that  the  two  schemes  give  similar  re-            cation of the new FS LSDA functional.  The four prob-
+sults.   Compared to  the  actual  FS  data  from  AFQMC                     lems  are  chosen to  cover diﬀerent aspects  of  the  appli-
+calculations in polarized systems, both schemes provide                      cation.  All of them have spin polarizations or magnetic
+reasonable  estimates.    Discrepancies  are  visible,  espe-                ground states which require the new spin-dependent FS
+cially  at  smaller  supercell  sizes.    In  the  applications              functional.   Calculations in  single  atoms  and  molecules
+below,  we  have  used  the  PZ  interpolation  scheme  for                  provide  systematic  MB  results  for  arbitrary  supercell
+the  correlation  energy,  due  to  its  simplicity,   i.e.,  us-            sizes which allow a detailed study of the FS convergence.
+ing the same interpolation as in the exchange energy in                      The ionization energy of Mn is calculated to study the ef-
+Eq. (11).  The PZ form is equivalent to the special choice                   fect of the FS LSDA in supercells when there is a physical
+             ′′(0)[εc(rs, L, 1) − εc(rs, L, 0)] in Eq. 18.  This
+αc(rs) = f                                                                   charge imbalance.  In the last example, transition metal
+is further discussed in Sec. V.                                              oxide systems MnO and FeO are considered to study the
+                                                                             application of the FS correction in extended systems with
+                 C.    Numerical Parameters                                  magnetic order.  In the ﬁrst three examples, we use the
+                                                                             phaseless AFQMC method4,33 in a plane-wave basis, with
+                                                                             a norm-conserving pseudopotential to carry out the MB
+  The  functional  forms  of  our  parametrized  FS  LSDA                    calculations,  before  applying  the  FS  corrections.   More
+XC functional are given in Eqs. (13), (16), and (17).  By                    systematic  AFQMC  calculations  of  atomic  and  molec-
+performing  AFQMC  calculations  and  ﬁtting  to  the  re-                   ular  systems  using  plane-wave basis  exist.4,33  Our  goal
+sults with the procedures described above, we obtain the                     here is simply to use it as an accurate MB approach for
+values of the coeﬃcients, which are given in Table I. The                    model extended systems to study FS corrections.  In the
+only remaining parameters are the densities at which the                     last example, we use existing DMC results34,35  and use
+diﬀerent pieces in the functional are joined.  For the ex-                   the new FS functional as a post-processing correction.
+change energy, we used γx = rs(N = 1) for both spin un-                        Our  ﬁrst  application  is  to  calculate  the  dissocia-
+polarized and fully polarized states.  For the correlation                   tion  energy  (De)  of  the  P2  molecule,  using  a  plane-
+energy, we chose γc = rs(N  = 1) for the fully polarized                     wave  basis  and  PBC  with  single   k-point  sampling,
+system and γc = rs(N = 0.5) for the unpolarized system.                      k = Γ.     In  both  AFQMC  and  DFT  calculations,   a
+  These choices are guided by the basic idea that beyond                     norm-conserving Kleinman-Bylander36  separable nonlo-
+γ, we have a supercell of the HEG in which there is only                     cal  LDA  pseudopotential37  is  used.     The  P  atomic
+a fraction of an electron.  The exchange (correlation) en-                   ground state  is  magnetic,  with  an electronic  conﬁgura-
+ergy needs to vanish rapidly in this regime.  Clearly the                    tion 3s[↑↓] 3p[↑↑↑], a “close-shell” system for each spin.
+location  of  γ  cannot  be  uniquely  deﬁned.   The  results                The P2 molecular ground state is non-magnetic, with 5 ↑-
+from  the  XC  functional  should  not  be  sensitive  to  the               spin and 5 ↓-spin electrons. The total energy calculations
+                                                                                                                                                         7
+
+
+   -174                                                                            -102
+        a)                                                                               a)
+   -176                                                                            -103
+
+
+   -178                                                          P                 -104                                                           Si
+
+   -180                                                                            -105
+   -356  b)                                                                        -208  b)
+
+
+                                                                                   -210
+   -360                                                                                                                                           Si2
+                                                                 P2                -212                                           DFT1B
+   -364                                        DFT1B                                                                              DFTFS
+                                               DFTFS                               -214                                           QMC
+     10                                        QMC                                    7
+         c)                                    QMC+∆DFT1B                                c)                                       QMC+∆DFT1B
+     8                                                                                6                                           QMC+∆DFTFS
+                                               QMC+∆DFTFS                             5
+     6                                                                                4
+                                                                                      3
+     4                                                                                2
+       6                    8                   10                  12                  14                  16                  188                     10                    12                    14                    16                    18
+                                    L  (Bohr)                                                                       L  (Bohr)
+
+FIG. 4:  (Color online) Convergence of the P2 molecular dis-                    FIG. 5:  (Color online) Convergence of the Si2 molecular dis-
+sociation energy vs.  supercell size.  Calculated AFQMC total                   sociation  energy  vs.  supercell  size.   Same conventions as  in
+energies  of  the P  atom  and  P2  molecule  are  shown  in  pan-              Fig. 4.
+els (a) and (b), respectively.  The corresponding De  of P2  is
+shown  in  (c).   The  inﬁnite-size limits  of  DFT  and  AFQMC
+are shown by the dashed and dot-dashed lines, respectively.                     energy  of  the  latter  converges  very  rapidly  to  the  inﬁ-
+AFQMC statistical error bars are shown but many are smaller                     nite size limit after applying the full FS correction.  The
+than the symbol size.  The orange arrow in (c) points to the                    P2 system is unpolarized, so the KZK parametrized FS
+experimental value.                                                             functional can also be applied.  Compared to the results
+                                                                                there,13 the new functional seems to slightly overestimate
+are performed in cubic supercells of size L = 7−18 Bohr.                        the  FS  error.   This  small  diﬀerence  is  from  the  choice
+Figure  4  shows  the  MB  results  from  AFQMC  calcula-                       of exchange energy discontinuity point γx, as mentioned
+tions,  as  well  as  DFT  results  from  both  the  standard,                  in  Sec.  III C.   With  the  FS  corrections,  the  calculated
+inﬁnite-size  LSDA  XC  functional  (denoted  by  DFT∞)                         De  shows  good convergence by  about  L ∼  12 Bohr,  as
+and the new FS functional (denoted by DFTFS).                                   seen in Fig. 4c.
+                                                                                   Our second application is for the Si atom and molecule.
+   The conventional DFT∞  energies converge to the in-                          These  are  “open-shell”  systems,  and  both  systems  are
+ﬁnite  limit  very rapidly,  as  expected.   The  DFTFS  cal-                   spin polarized in the ground state (3 ↑ 1 ↓ and 5 ↑ 3 ↓,
+culations  exhibit  a  signiﬁcantly  slower  convergence, re-                   respectively). The calculations are done in a similar way
+ﬂecting the 2B FS eﬀect which it is designed to capture.                        to the ﬁrst application, with planewave basis and a norm-
+For the P atom, the overall FS eﬀect is not very large,                         conserving non-local pseudopotential in a periodic super-
+but a persistent FS error can be seen in the raw AFQMC                          cell.  The  dependence  of total energies and the  dissoci-
+results.   Up  to  L  =  18 Bohr,  the  energy  is  still  about                ation  energy  with  lattice  size  L  is  presented  in  Fig.  5.
+0.15 eV  away from the  inﬁnite-size  value.   The  1B  cor-                    Similar to the P atom, the usual DFT 1B correction for
+rection with standard DFT [∆DFT1B; see Eq. (8)] is in                           the Si atom has an opposite sign from the total FS er-
+the wrong direction and leads to a larger FS error and                          ror.   With  DFTFS  corrections,  the  convergence  of  the
+slower rate of convergence.  By contrast, the DFTFS  to-                        total energy of the atom is greatly improved across the
+tal energies, which include both 1B and 2B corrections                          entire range of lattice size studied.  Similarly, for the Si2
+[Eq. (8)], show size dependence similar to the AFQMC                            molecule, the total energy becomes essentially ﬂat when
+results. After ∆DFTFS correction, the AFQMC total en-                           the  full  correction is  included,  leading  to  rapid conver-
+ergy converges to the asymptotic value rapidly, as seen                         gence to the inﬁnite-size limit.
+from the essentially ﬂat curve beyond L = 9 Bohr.                                  Although the atoms and molecules are relatively sim-
+   A similar trend is seen in the P2 molecule as shown in                       ple systems for MB calculations, they provide excellent
+Fig. 4b. In this case the 1B correction does reduce the FS                      tests for the FS correction method.  They are model sys-
+error, but only up to intermediate size L, beyond which                         tems of a molecular solid in which the supercell size can
+the  standard  DFT  has  reached  convergence.   The  MB                        be arbitrarily and systematically varied.  Because of the
+results remain unchanged for large L, where the 2B FS                           nature of the interactions and the highly inhomogeneous
+eﬀect  dominates.   The  DFTFS  calculation  again  tracks                      density distributions in the supercell, LSDA calculations
+the  FS  dependence  of  the  MB  AFQMC,  and  the  total                       are not particularly accurate, as can be seen by the ﬁnal
+                                                                                                                                                      8
+
+
+   -204
+                                                                              DFT, Makov and Payne (MP)14,38  argued that the de-
+         a)    Mn++                                                           pendence has the form:
+                                               QMC
+                                               QMC+∆DFT1B
+   -205                                        QMC+∆DFTFS                             E(L) = E(∞) − q2α
+                                                                                                             2L  + 2πqQ3L3   + O(L−5),         (19)
+                                                                              where  q  is  the  neutralizing  charge,  α  is  the  Madelung
+              Mn+                                                             constant,  and  Q  is  the  quadrupole  moment  of  the  su-
+
+   -206        Mn                                                             percell.  Thus, adding the counter-terms ∆MP(1) ≡  q2α2L
+                                                                              and  ∆MP(2)  ≡  − 2πqQ3L3    to  E(L)  accelerates  the  size-
+    26   b)   IIP                                                             convergence  of  DFT  calculations  for  charged  systems.
+
+    24                                                                        The ∆MP(1)  correction applies equally well to a many-
+                                                                              body calculation with PBC, since it depends only on the
+    22                                                                        neutralizing charge, and all AFQMC results reported be-
+
+     9   c)   IP                                                              low  for  charged  systems  include  this  important  correc-
+     8                                                                        tion.  The ∆MP(2)  correction depends on Q, which will
+     7                                                                        generally  diﬀer,  in  a  many-body  calculation,  from  the
+     60                             0.0005                          0.001                         0.0015                         0.0020                             0.0005                          0.001                         0.0015                         0.002DFT  value.   In  this  work  we  have  not  calculated  Q  in
+                              1/Ω (units of Bohr-3)                           AFQMC, but have used the DFT value.
+FIG. 6:  (Color online) Convergence of the ionization energies                   Figure 6 shows the  size convergence of total energies
+of  the Mn  atom  vs. supercell size  (plotted  as the inverse of             of Mn, Mn+, and Mn++ and the corresponding ﬁrst and
+the  supercell  volume  1/Ω).   Panel  (a)  shows  the  calculated            second ionization energies.  For Mn and Mn+ total ener-
+AFQMC total energies for Mn, Mn+, and Mn++; the corre-                        gies, ∆DFTFS removes nearly all of the FS error, while it
+sponding ﬁrst (IP) and  second  (IIP) ionization  energies  are               somewhat overcorrects for Mn++.  The ∆DFT1B correc-
+shown in panels (b) and (c).  Curves labeled QMC are from                     tions are smaller in all cases. For the ionization energies,
+raw AFQMC results [for the charged ions, the leading order                    both ∆DFT1B and ∆DFTFS are seen to overcorrect the
+∆MP(1) correction is included (see text)].  The ∆DFT1B and                    FS error.  For IP, the residual error after ∆DFTFS  cor-
+∆DFTFS corrections are as in Figs. 4 and 5 [for the charged                   rection is slightly smaller than the raw AFQMC result,
+ions,  these  corrections  also  add  the  ∆MP(2)  correction  (see           while ∆DFT1B increases the FS error.  For IIP, both FS
+text).]  Statistical error bars are shown and are about the size              corrections increase the FS error. Extrapolation of these
+of the symbols.  The heavy black dash lines indicate the inﬁ-                 results to the inﬁnite size limit, leads to IP and IIP val-
+nite size limits of the calculated results in panel (a) and the               ues of 7.27(08) and 23.15(08) eV, respectively. These are
+experimental ionization energies in panels (b) and (c).                       in reasonably good agreement with the experimental val-
+                                                                              ues of 7.43 eV and 23.07 eV, respectively.41  Because of
+                                                                              strong FS error cancellations, the raw QMC IP and es-
+DFT De’s (panel (c) in Figs. 4 and 5).  Yet the FS correc-                    pecially IIP energies show little FS eﬀect.  This magniﬁes
+tion method based on LSDA works extremely well.  This                         the residual errors in the FS correction for charged sys-
+underscores an important point, namely that for the FS                        tems.  The most likely source of the residual error would
+correction method  to  be  eﬀective,  the  system  does  not                  appear  to  be  the  discrepancy  in  applying  the  ∆MP(2)
+necessarily  have to be weakly or moderately correlated.                      directly from DFT. The MB and DFT estimates of the
+The FS correction method requires LSDA to  provide a                          quadrupole moment Q are likely to diﬀer.  We will leave
+good approximation in capturing the diﬀerence between                         further investigation of this eﬀect to a future study.  The
+the system with interaction V FS  and that with the full                      total  energies,  after  FS  correction,  show  much  smaller
+interaction V  (no PBC image interactions).13 This is not                     FS error, especially in the neutral system of Mn.  Given
+the same as requiring LSDA to work well in either system.                     the strong magnetic nature of this transition metal sys-
+As the supercell size increases, the correction decreases                     tem, this is an encouraging result for our FS correction
+and approaches zero.  One would expect the  correction                        scheme.
+to be  ineﬀective if the  supercell is less than the  size of                    The last application is for crystalline MnO and FeO.
+the XC hole, which would cause a distortion that is not                       These  materials  are  challenging  to  simulate  due  to
+captured in any LSDA approximation.                                           the  complex  interplay  of  strong  correlation  eﬀects,  p-
+  The  third  application  is  to  the  Mn  transition  metal                 d  hybridization,  and  magnetism.   We  apply  the  DFT
+atom and its ﬁrst and second ionization potentials.  The                      FS  correction  directly  to  previous  results  from  DMC
+k-point  used  here  is  (0.25,0.25,0.25).   For  charged sys-                calculations.34,35 Although the pseudopotentials used in
+tems such as Mn+ or Mn++, there is an additional com-                         our modiﬁed DFT calculations are diﬀerent from those
+plication in a supercell calculation, since charged systems                   used  in  DMC,  this  has  only  a  weak  eﬀect  on  the  FS
+are incompatible with PBC. A uniform neutralizing back-                       corrections.  As seen in Fig. 7,  the ∆DFTFS  correction
+ground is introduced to maintain charge neutrality,38 but                     greatly  reduces  the  DMC  FS  error.    In  both  materi-
+this results in a slow O(1/L) size convergence to leading                     als,  it  somewhat over-corrects and  approaches the  inﬁ-
+order.39,40  In  independent-electron  calculations  such  as                 nite limit from above.  The structure factor correction of
+                                                                                                                                                     9
+
+
+    0.4 a) MnO                            b) FeO                              of exchange consistent with  that of the  correlation, for
+                                                                              which there is no analogy of Eq. (10), and ensures can-
+     0                                                                        cellation of the 1/L2 dependence.  [As mentioned, in the
+                                                                              limit L → ∞, Eq. (11) reduces to the exact relation in
+   -0.4                                                                       Eq.  (10).]   Since  the  FS  exchange  energy  for  spin  un-
+
+   -0.8                                                                       polarized system  is  discontinuous,13  another  reason for
+          DMC                               DMC                               using Eq. (11) is  that it avoids multiple  discontinuities
+          Structure Factor Correction       Structure Factor Correction       in a partially polarized system, as discussed in Sec. III A.
+   -1.2   DMC+∆DFTFS                        DMC+∆DFTFS
+      0              0.04           0.08           0.120              0.04           0.08           0.12The continuity density γx in Eq. (13) was chosen for sim-
+                  1/Nformula                       1/Nformula                 plicity. It could be made polarization-dependent, but the
+                                                                              expressions would be more complex and not as easy to
+FIG. 7:  (Color online) The relative FS errors (per number of                 implement into DFT codes.  As discussed in Sec.  III C,
+formula units Z in the supercell) for a) MnO in the B1 phase,                 FS  corrections are  not  sensitive  to  the  precise  value  of
+and b) FeO in the iB8 phase at volumes of 21.7 ˚A3/MnO and                    γx, especially for extended systems.
+20.4  ˚A3/FeO,  respectively.   Results  from  the  DMC  calcula-                Similar considerations pertain to the treatment of cor-
+tions are indicated by green circles; corrected values using the              relation.  Since εc(rs, L, ζ) is continuous, it was easy to
+structure factor  method (taken from Ref.  34,35) are shown                   use  diﬀerent  values  for  γc(0)  and  γc(1)  in  Eq.  (16),  as
+by the blue squares.  DMC results corrected by ∆DFTFS are                     described in Sec. III C, when the PZ interpolation form
+indicated by red triangles.                                                   is  used.   If  the  PW  interpolation  of  Eq.  (18)  were  to
+                                                                              be  used,  cancellation  of  the  1/L2  term  would  require
+Chiesa12,34,35, also shown in the ﬁgure, somewhat under-                      more  complicated  expressions.   Interpolation  formulas,
+corrects.  For MnO the residual error is somewhat larger                      such  as  that  of  PZ,  allow  us  to  map  spin  unpolarized
+than for ∆DFTFS, while it is smaller for FeO. A possi-                        and fully-polarized results onto the correlation energy at
+ble diﬃculty for ∆DFTFS is the irregular supercells used                      an arbitrary polarization.  For the fully polarized HEG,
+for these materials.  The ∆DFTFS  correction method is                        the available ﬁnite-size data from QMC were not as de-
+based on cubic supercells, parametrized by a single length                    tailed as for the unpolarized case.  Our ﬁts of the fully-
+scale  L.   This  is  a  good  approximation  for  other  high                polarized εc(rs, L, p = 1) correlation functional are based
+symmetry systems such as fcc supercells.13 If the super-                      on AFQMC calculations of ﬁnite systems, mostly for rs
+cell  shape  is  far  from  cubic  and  has  strong  anisotropy,              greater  than  about  1.5  -  2.   While  our  correlation  en-
+however, the FS total energy will increase, resulting in a                    ergy ﬁts are acceptable (see Figs. 2 and 3), more QMC
+smaller FS correction compared to that of a cubic system.                     calculations for small rs might lead to improvements.
+This is discussed further in the next Section.                                   Extensions  of  our  FS  error  correction  scheme  are
+  These applications demonstrate that the new FS error                        possible,  for  example  based  on  orbital-dependent  den-
+correction scheme can consistently remove most of the FS                      sity  functionals,43  such  as  hybrid  DFT  functional  cal-
+error and accelerate the size convergence of MB results                       culations.    Hybrid  functionals42,44  augment  the  DFT
+to inﬁnite size limit.                                                        exchange-correlation energy with an exact exchange term
+                                                                              calculated from HF theory.  Hybrid functionals have be-
+                                                                              come one of the most promising approaches for overcom-
+                                                                              ing some of the shortcomings of local or semilocal DFT
+                       V.    DISCUSSION                                       approximations.43 Some complications would need to be
+                                                                              addressed.  Popular hybrid functionals  such as PBE044
+  In this section we discuss several aspects of the new FS                    use  a  fraction ≃  20 %  of  exact  exchange  and  DFT  ex-
+correction method,  the  parametrized  LSDA  functional,                      change  for  the  remainder.   In  applications  to  semicon-
+and possible further improvements.                                            ducting and insulating materials, the HF exchange con-
+  In Sec.  III, the FS LSDA XC functional was separated                       verges as 1/L3 with PBC, since the single-particle spec-
+into exchange εx(rs, L, ζ) [Eqs. (11)-(13)] and correlation                   trum has a gap. [The leading behavior is 1/L3 after a 1/L
+εc(rs, L, ζ) [Eqs. (16) and (17)] contributions.  This facil-                 Madelung-like dependence is removed,45,46 as is done in
+itates the modiﬁcation of existing DFT computer codes                         QMC calculations.33] Since DFT FS exchange scales as
+to generate the FS corrections.  While useful, this sepa-                     1/L2 for the HEG, the fraction of the 1/L2 term in the FS
+ration somewhat complicates the FS treatments, which                          correlation functional would have to be adjusted in order
+are based on XC functionals derived from the HEG.                             to obtain a net 1/L3 behavior.  The resulting εc(rs, L, ζ)
+  For example, while the total FS HEG XC energy scales                        would lead to a non-continuous behavior with increasing
+as  1/L3,  εx(rs, L, ζ)  scales  as  1/L2,  since  the  Hartree-              rs, which might require further modiﬁcations of the ﬁts.
+Fock  spectrum  is  gapless  in  this  case.   The  separation                   Finally, our FS XC functional is based on HEG calcu-
+thus induces a canceling 1/L2 term in εc(rs, L, ζ). Partly                    lations using cubic supercells of edge L.  For non-cubic
+for this reason, we adopted the PZ spin interpolation for-                    applications,  L is  determined by  the  volume of the  su-
+mula given by Eq. (11) for εx(rs, L, ζ), rather than the                      percell.   In  the  HEG,  spatially  isotropic  supercells  are
+exact relation in Eq. (10), since it makes the treatment                      favored. For example, a small cubic to tetragonal distor-
+                                                                                                                                                   10
+
+tion will cause the total energy to become more positive,                    of systems with arbitrary spin polarization.  The correc-
+scaling as ≃ (1 − C ∗ η2), where C > 0 is a constant and                     tions to total energy, dissociation energy, and ionization
+η describes the aspect ratio c/a = 1 + η of the tetrago-                     energy calculations of several typical systems show a sig-
+nal supercell.  Therefore our FS XC functional tends to                      niﬁcant improvement on the convergence. The formalism
+provide an upper limit to the magnitude of the FS correc-                    of the method and the parametrization of the FS func-
+tion for non-cubic supercells. This may have contributed                     tional are presented in detail.  The strengths and weak-
+to the  over-correction seen in Fig. 7,  where anisotropic                   nesses of the approach are discussed.  There are several
+MnO and FeO supercells were used.                                            directions in which the method can be further developed.
+                                                                             The method can be easily incorporated in any standard
+                                                                             DFT computer program for periodic systems, and can be
+                       VI.    SUMMARY                                        used to correct any MB results.  It is expected that the
+                                                                             method will ﬁnd applications in the study of a variety of
+  Many-body  calculational  methods  such  as  quantum                       realistic systems with magnetic ordering.
+Monte Carlo can potentially provide accurate results for
+extended  systems  where  electron interaction eﬀects  are
+important.  These calculations are computationally more                                              Acknowledgments
+costly  than  independent-electron  calculations,  and  are
+always  accompanied  by  more  signiﬁcant  FS  errors.   In                     This work is supported by DOE (Grant no. DE-FG02-
+this work, we have provided a framework within DFT to                        09ER16046), NSF (Grant no. DMR-1006217), and ONR
+understand  and  estimate  the  FS  errors  in  MB  calcula-                 (Grant  no.  N00014-08-1-1235).   Calculations  were  per-
+tions of spin-polarized systems.  A FS LSDA functional                       formed  at  the  Center  for  Piezoelectric  by  Design.   We
+is parametrized which leads to a simple, post-processing                     thank S. Sorella for helpful discussions, W. Purwanto for
+correction method.  The method is designed to approxi-                       help with computing issues, and J. Kolorenˇc and L. Mitas
+mately include 2B FS corrections in FS DFT calculations                      for sending us the computational details of Refs. 34,35.
+
+
+
+
+
+
+
+ 1  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566                     Phys. Rev. B 82, 184108 (2010).
+   (1980).                                                                   18  S. J. Binnie, S. J. Nolan, N. D. Drummond, D. Alf`e, N. L.
+ 2  P.  J.  Reynolds,  D. M.  Ceperley,  B.  J.  Alder,  and  W. A.              Allan,  F. R. Manby, and M. J. Gillan,  Phys. Rev. B 82,
+   Lester, J. Chem. Phys. 77, 5593 (1982).                                       165431 (2010).
+ 3  W. M. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal,                  19  R. G. Hennig, A. Wadehra, K. P. Driver, W. D. Parker, C.
+   Rev. Mod. Phys. 73, 33 (2001).                                                J. Umrigar, and J. W. Wilkins, Phys. Rev. B 82, 014101
+ 4  S.  Zhang and  H. Krakauer,  Phys. Rev. Lett. 90,  136401                    (2010).
+   (2003).                                                                   20  S. Sorella,  M. Casula,  L. Spanu, and A. D. Corso,  Phys.
+ 5  A. J. Williamson, R. Q. Hood, and J. C. Grossman, Phys.                      Rev. B 83, 075119 (2011).
+   Rev. Lett. 87, 246406 (2001).                                             21  C. Lin, F. H. Zong, and D. M. Ceperley, Phys. Rev. E 64,
+ 6  P. Hohenberg, and W. Kohn, Phys. Rev. 136, B864 (1964).                      016702 (2001).
+ 7  W. Kohn, and L. J. Sham, Phys. Rev. 140, A1133 (1965).                   22  A. Baldereschi, Phys. Rev. B 7, 5212 (1973).
+ 8  P. R. C. Kent, Randolph Q. Hood, A. J. Williamson, R. J.                 23  D. M. Ceperley, Phys. Rev. B 18, 3126 (1978).
+   Needs, W. M. C. Foulkes, and G. Rajagopal, Phys. Rev. B                   24  J. P. Perdew and A. Zunger, Phys. Rev. B, 23, 5048 (1981).
+   59, 1917 (1999).                                                          25  U. von Barth and L. Hedin, J. Phys. C 5, 1629 (1972).
+ 9  L. M. Fraser, W. M. C. Foulkes, G. Rajagopal, R. J. Needs,               26  J. P. Perdew and Y. Wang, Phys. Rev. B, 45, 13244 (1992).
+   S. D. Kenny, and A. J. Williamson, Phys. Rev. B 53, 1814                  27  M. Gell-Mann and K. A. Brueckner, Phys. Rev. 106, 304
+   (1996).                                                                       (1957).
+10  A. J. Williamson, G. Rajagopal, R. J. Needs, L. M. Fraser,               28  D. M.  Ceperley  and  B.  J.  Alder,  Phys. Rev. B 36,  2092
+   W. M. C. Foulkes, Y. Wang and M.-Y. Chou, Phys. Rev.                          (1987).
+   B 55, 4851(R) (1997).                                                     29  B.  Tanatar  and  D.  M  .Ceperley,  Phys.  Rev.  B 39,  5005
+11  N. D. Drummond, R. J. Needs, A. Sorouri, and W. M. C.                        (1989).
+   Foulkes, Phys. Rev. B 78, 125106 (2008).                                  30  Y. Kwon, D. M. Ceperley and R. M. Martin, Phys. Rev.
+12  S.  Chiesa,  D.  M.  Ceperley,  R.  M.  Martin,  and  M.  Holz-              B 58, 6800 (1998).
+   mann, Phys. Rev. Lett. 97, 076404 (2006).                                 31  H.  Kwee,  Ph.D.  thesis,  College  of  William  and  Mary,
+13  H.  Kwee,  S.  Zhang,  and  H.  Krakauer,  Phys.  Rev.  Lett.,               (2008).
+   100, 126404 (2008).                                                       32  G. Ortiz and P. Ballone, Phys. Rev. B 50, 1391 (1994).
+14  P. Giannozzi et al., J. Phys.:Condens. Matter 21, 395502                 33  M. Suewattana, W. Purwanto, S. Zhang, H. Krakauer, and
+   (2009); URL “http://www.quantum-espresso.org”.                                E. J. Walter, Phys. Rev. B 75, 245123 (2007).
+15  W. Purwanto, H. Krakauer, and S. Zhang, Phys. Rev. B                     34  J. Kolorenˇc, S. Hu, and L. Mitas, Phys. Rev. B 82, 115108
+   80, 214116 (2009).                                                            (2010).
+16  E. Sola and D. Alf`e, Phys. Rev. Lett. 103, 078501 (2009).               35  J. Kolorenˇc, and L. Mitas,  Phys. Rev. Lett. 101, 185502
+17  R. Maezono, N. D. Drummond, A. Ma, and R. J. Needs,                          (2008).
+                                                                                                                                                           11
+
+
+36  L.  Kleinman  and  D.  M.  Bylander,  Phys.  Rev.  Lett. 48,                 42  A.D. Becke, J. Chem. Phys. 98, 1372 (1993)
+   1425 (1982).                                                                  43  S. K¨ummel and L. Kronik, Rev. Mod. Phys, 80, 3 (2008).
+37  Generated with OPIUM: http://opium.sourceforge.net.                          44  J. P. Perdew, M. Ernzerhof, and K. Burke, J. Chem. Phys.
+38  G. Makov and M. C. Payne, Phys. Rev. B 51, 4014 (1995).                          105, 9982 (1996)
+39  P. P. Ewald, Ann. Phys. (Leipzig) 64, 253 (1921).                            45  F. Gygi and A. Baldereschi, Phys. Rev. B 34, 4405 (1986).
+40  J.  Ziman,  Principles  of  the  Theory  of  Solids (Cambridge               46  H.-V. Nguyen and S. de Gironcoli, Phys. Rev. B 79, 205114
+   University Press, Cambridge, 1964).                                               (2009).
+41  J.  Sugar  and  C.  Corliss,  J.  Phys.  Chem.  Ref.  Data 14,
+   Suppl. 2 (1985).

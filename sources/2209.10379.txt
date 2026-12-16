@@ -1,0 +1,1362 @@
+Systematic DFT+U and Quantum Monte Carlo
+benchmark of magnetic two-dimensional (2D)
+CrX3 (X = I, Br, Cl, F)
+Daniel Wines,∗,† Kamal Choudhary,†,‡ and Francesca Tavazza†
+†Materials Science and Engineering Division, National Institute of Standards and
+Technology (NIST), Gaithersburg, MD 20899, USA
+‡Theiss Research, La Jolla, CA, 92037, USA
+E-mail: daniel.wines@nist.gov
+Abstract
+The search for two-dimensional (2D) magnetic materials has attracted a great deal
+of attention because of the experimental synthesis of 2D CrI3, which has a measured
+Curie temperature of 45 K. Often times, these monolayers have a higher degree of elec-
+tron correlation and require more sophisticated methods beyond density functional the-
+ory (DFT). Diﬀusion Monte Carlo (DMC) is a correlated electronic structure method
+that has been demonstrated successful for calculating the electronic and magnetic prop-
+erties of a wide variety of 2D and bulk systems, since it has a weaker dependence on the
+Hubbard parameter (U) and density functional. In this study we designed a workﬂow
+that combines DFT+U and DMC in order to treat 2D correlated magnetic systems.
+We chose monolayer CrX3 (X = I, Br, Cl, F), with a stronger focus on CrI3 and CrBr3,
+as a case study due to the fact that they have been experimentally realized and have a
+ﬁnite critical temperature. With this DFT+U and DMC workﬂow and the analytical
+method of Torelli and Olsen, we estimated a maximum value of 43.56 K for the Tc of
+1
+arXiv:2209.10379v2  [cond-mat.str-el]  13 Jan 2023
+CrI3 and 20.78 K for the Tc of CrBr3, in addition to analyzing the spin densities and
+magnetic properties with DMC and DFT+U. We expect that running this workﬂow
+for a well-known material class will aid in the future discovery and characterization of
+lesser known and more complex correlated 2D magnetic materials.
+Introduction
+Recently, the search for two-dimensional (2D) magnetic materials, especially ferromagnets,
+has become an important task for the materials science community. The revolutionary ex-
+perimental synthesis of 2D CrI3, which has a measured Curie temperature of 45 K, 1 has
+sparked interest in discovering and utilizing similar ferromagnetic materials for next genera-
+tion devices. Beyond monolayer CrI3, room temperature magnetism has been experimentally
+measured for 2D VSe2 on a van der Waals substrate 2 and it has been shown that ferromag-
+netic order exists in 2D Cr2Ge2Te6 3 and Fe3GeTe2.4 In addition, theoretical calculations have
+predicted ferromagnetic ordering in monolayers such as CrBr3,5 CrCl3,5,6 CrF3,7 MnO2,8,9
+FeCl2,10 K2CuF4,11 the family of MPX3 (M is 3d transition metal atom, X is group VI
+atom),12 α-RuCl3,13 RuBr3 and RuI3 14 and several other reported materials. 5
+Often times, however, these monolayers have a higher degree of electron correlation
+and require more sophisticated methods beyond density functional theory (DFT). Diﬀu-
+sion Monte Carlo (DMC) 15 is a many-body correlated electronic structure method that has
+successful for the calculation of electronic and magnetic properties of a variety of bulk and
+low-dimensional systems. 16–40 This method has a much weaker dependence on the starting
+density functional and Hubbard parameter, can achieve results with an accuracy beyond
+DFT,15 and scales similary to DFT with respect to the number of electrons in the simula-
+tion.15 For example, DMC has successfully predicted the magnetic structure for FeSe when
+DFT methods contradicted. 28 In addition, the correct spin superexchange in the correlated
+cuprate Ca2CuO3 has been determined 27 using DMC methods. 27 With regards to 2D ma-
+terials and DMC, the band gap of GaSe 31 has been calculated to be in excellent agreement
+2
+with experiment, the correct atomic structure and potential energy surface of CrI3 39 and
+GeSe30 has been predicted, and the critical temperature of MnO2 9 has been estimated.
+The last step in the investigation of 2D correlated magnetic systems is the estimation of
+Tc. Speciﬁcally, the Mermin-Wagner theorem 41 implies that magnetic order in a monolayer
+cannot exist unless magnetic anisotropy (MA) is present and perpendicular to the plane,
+which allows a ﬁnite critical temperature (Tc). In order to obtain an appropriate value
+for Tc, the magnetic anisotropy energies (MAE) should be determined by performing non-
+collinear (spin-orbit) calculations. Once the MAE and magnetic exchange parameters of a
+2D system are obtained from ﬁrst principles, they can be input into analytical models such
+as the one derived by Torelli and Olsen 42 to estimate Tc.
+Data-driven high throughput studies of 2D materials are needed to identify candidates
+that meet the criteria to be a 2D ferromagnet with a ﬁnite Tc. Development of an eﬃcient
+framework dealing with all the computational steps highlighted above is necessary to make
+such a high throughput search possible.
+In this work we developed one such workﬂow and used it to perform a systematic DFT+U
+and Quantum Monte Carlo benchmark of magnetic two-dimensional (2D). The framework
+and all data it produced have been made available to the public through the JARVIS (Joint
+Automated Repository for Various Integrated Simulations, https://jarvis.nist.gov/)
+project. JARVIS, which is part of Materials Genome Initiative (MGI), is a computational
+materials science framework developed at National Institute of Standards and Technology
+(NIST).43 One of the main components, JARVIS-DFT, is a comprehensive database of
+DFT-computed material properties for over 3,000 2D and 2D-like materials and over 60,000
+bulk materials, with results from multiple functionals such as PBE and vdW-DF-OptB88.
+JARVIS-DFT contains DFT calculated structural, energetics, 44 elastic,45 optoelectronic, 45
+thermoelectric, 46 piezoelectric, dielectric, infrared, 47 solar-eﬃciency, 48 topological, 49 anoma-
+lous quantum conﬁnement, 50 and superconducting 51 properties. As a response to the limi-
+tations of DFT, a limited number of beyond-DFT data, such as hybrid functionals (HSE06,
+3
+PBE0) or many-body (GW, DMFT) results have been added to JARVIS, to increase accuracy
+and reliability of data. The discrepancies observed in DFT results, between diﬀerent den-
+sity functionals and experimental data, are more prevalent for materials that have a higher
+degree of electron correlation, and are common for the 2D magnetic structures of interest.
+Speciﬁcally, this failure of DFT to describe correlated systems can be due in part to the
+tendency of standard exchange-correlation functionals to over-delocalize valence electrons. 52
+That is why DFT fails for systems whose ground state is characterized by a more pronounced
+localization of electrons, such as transition metal-based materials. This delocalization oc-
+curs due to the inability of the exchange-correlation functional to completely cancel out the
+electronic self-interaction, and a “fragment” of the same electron remains that can induce
+added self-interaction, inducing an excessive delocalization of the wavefunction. 52 To combat
+this self-interaction error, more sophisticated density functionals such as meta-GGAs, 53,54
+hybrid functionals, 55 or DFT functionals with the added Hubbard (U) correction 56 can be
+utilized. Despite the fact that these more sophisticated DFT methods exist, often times
+the calculated properties of 2D magnets are heavily inﬂuenced by which density functional
+and U parameter are used. Due to this, a method that has a weaker dependence on the
+U parameter and functional and can capture the electron correlation that drive magnetic
+ordering is required. With such a many-body method, the realization of 2D magnetic device
+fabrication can be signiﬁcantly expedited.
+The goal of this study is to utilize a higher order many-body method such as DMC, in
+order to treat 2D correlated magnetic systems. We chose monolayer CrX3 (X = I, Br, Cl,
+F) as a case study because they are an ideal class of materials to benchmark, due to the fact
+that they have been experimentally realized, 1,57,58 have a ﬁnite critical temperature, 1,5 and
+have extensively been studied with DFT. 5 We hope that making such a DMC framework
+public through the JARVIS project, for a well-known class of materials will aid in the future
+discovery and characterization of lesser known and more complex correlated 2D materials.
+The outline of this paper is as follows: The Computational Methods section will outline
+4
+a)
+b)
+θ1
+θ2
+Cr
+I, Br, 
+Cl, F
+Figure 1: Top a) and side b) view of the atomic structure of monolayer CrX3 (X = I, Br,
+Cl, F). More detailed structural parameters are given in Table S2.
+the computational approaches for DFT, Quantum Monte Carlo (QMC), post-processing of
+QMC data, and will detail the newly developed DFT-QMC JARVIS workﬂow to obtain
+accurate magnetic properties of 2D systems. The Results and Discussion section will present
+DFT benchmarking using various DFT methods, and QMC results, and the Conclusion
+section will provide concluding remarks.
+Computational Methods
+DFT and QMC Methods
+We performed DFT calculations with the added Hubbard correction (U) 56 to treat the on-site
+Coulomb interaction of the 3d orbitals of Cr atoms. To determine how the choice of functional
+impacts the results, benchmarking DFT simulations were performed using the Vienna Ab
+initio Simulation (VASP) code and projector augmented wave (PAW) pseudopotentials 59,60
+(please note that the use of commercial software (VASP) does not imply recommendation by
+the National Institute of Standards and Technology). It is advantageous to benchmark these
+materials with VASP and PAW pseudopotentials due to the fact that they require a much
+smaller cutoﬀ energy and are therefore more cost eﬀective for a large number of simulations.
+5
+For these reference calculations, the Perdew-Burke-Ernzerhof (PBE), 61 local density approx-
+imation (LDA) 62 the strongly constrained and appropriately normed (SCAN) 53 meta-GGA,
+and recently developed r2SCAN 54 functionals were used. r2SCAN was developed to improve
+the numerical performance of SCAN, at the expense of breaking constraints known from the
+exact exchange–correlation functional. 54 In addition, to increase accuracy, we also performed
+calculations with the screened hybrid HSE06 functional, which is created by mixing 75 % of
+the PBE exchange with 25 % of the Fock exchange and 100 % of the correlation energy from
+PBE.55 For our VASP calculations using PBE, LDA, SCAN, and r2SCAN (+U), we used
+the Crpv PAW potential (12 electrons) while for HSE06, we used the standard Cr PAW po-
+tential (6 electrons) due to computational restraints. We justiﬁed this choice for the HSE06
+calculations by performing PBE+U (U = 2 eV) calculations with the Crpv PAW potential
+and the Cr standard PAW potential separately, and found the results for magnetic exchange
+to be within 2-4 % of each other. There was at least 20 ˚A of vacuum given between periodic
+layers of CrX3 in the c-direction. We used a kinetic energy cutoﬀ of 500 eV for CrI3, CrBr3
+and CrCl3 and a cutoﬀ of 700 eV for CrF3. A 5x5x1 k-point grid was used for the 8 atom
+unit cell of all CrX3 monolayers. To calculate MAE, spin-orbit DFT (DFT+U) calculations
+were carried out for the FM and AFM states of each 2D CrX3. This is done by performing
+two spin-orbit calculations, one where the spins are oriented in the oﬀ-plane direction (in
+our case, z) and one where the easy axis is rotated 90◦ (in our case, x). A workﬂow where
+these four static spin-orbit calculations (for the FM and AFM phases) are performed (using
+the previously optimized vdW-DF-OptB88 63 geometry) was carried out within JARVIS.
+For all QMC calculations, we used DFT and the PBE functional to create the trial
+wavefunction for subsequent ﬁxed-node DMC calculations. The Quantum Espresso (QE) 64
+code was used for the DFT calculations within our QMC workﬂow. The trial wavefunc-
+tion was generated separately for the FM and AFM conﬁgurations of each CrX3 monolayer,
+using various values of U. The reason for this was to variationally determine the optimal
+nodal surface (ﬁnd the value of U that produces the lowest total energy). All QMC calcu-
+6
+lations require norm-conserving (NC) pseudopotentials. For Cr, we used hard NC RRKJ
+(OPT), scalar relativistic pseudopotentials. 65 For Br, Cl and F, scalar relativistic eﬀective
+core potentials (ECP) were used. 66,67 For I, a newly developed averaged relativistic eﬀec-
+tive potential (AREP) was used. 68 For DMC calculations that explicitly include spin-orbit
+eﬀects, a spin-orbit relativistic eﬀective potential (SOREP) for I 68 could be used, but since
+the spin-orbit interaction of CrI3 are on the order of the DMC error bar, we decided to use
+the AREP potential for I. These NC potentials are meant to produce all electron results
+(in accordance with coupled cluster theory), while the PAW pseudopotentials are meant to
+reproduce all electron density functional results. Ideally, the energy diﬀerences obtained
+with either method should yield similar results, which we verify by observing a 2 - 6 %
+diﬀerence between PAW results and NC results for magnetic exchange (for PBE+U, U =
+2 eV). For these pseudopotentials, we used a kinetic energy cutoﬀ of 300 Ry (≈ 4,080 eV)
+for all calculations, with the exception of F which required 600 Ry (≈ 8,160 eV, see Fig.
+S1). We tested the reciprocal grid size at the DFT level and determined that a k-grid of
+3x3x1 was suﬃcient for each CrX3 monolayer (see Fig. S2). Although three diﬀerent types
+of pseudopotentials were used in our calculations (PAW for DFT benchmarking, PAWpv for
+HSE06 benchmarking, and NC for DMC), the results at the DFT level are all within 2 - 8 %
+of each other, which indicates that pseudopotential choice does not signiﬁcantly hinder the
+accuracy of such small energy scale calculations.
+The QMCPACK69,70 code was used to carry out Variational Monte Carlo (VMC) and
+DMC15,71 calculations, after the DFT generation of the trial wavefunction. VMC calcula-
+tions are the intermediate steps between the DFT and DMC calculations, where the single
+determinant wavefunction from DFT is converted into a many-body wavefunction by use of
+the Jastrow parameters, 72,73 which aid in modeling the electron correlation and ultimately
+reduce the uncertainty in the DMC simulations. 74,75 Up to two-body Jastrow 76 correlation
+functions were included in the trial wavefunction. The linear method 77 was used to minimize
+the variance and energy respectively of the VMC energies. The cost function of the variance
+7
+optimization is 100 % variance minimization while the cost function of the energy optimiza-
+tion is split as 95 % energy minimization and 5 % variance minimization, which has been
+demonstrated to reduce the uncertainty for DMC results. 74 The DFT-VMC-DMC workﬂows
+were automated using the Nexus 78 software suite. After testing, a large supercell size of
+48 atoms was deemed to be suﬃcient in eliminating ﬁnite-size eﬀects for the FM and AFM
+conﬁgurations of 2D CrI3 (see Fig. S3), which justiﬁed our choice to use a 48 atom supercell
+to calculate the magnetic exchange energy with QMC for the other materials of interest.
+For the DMC simulations, the T-moves 79 algorithm was used to evaluate the nonlocal part
+of the pseudopotentials and after testing, a timestep of 0.01 Ha−1 was determined to be
+suﬃcient (see Table S1). The error in our DMC calculations is the standard error about
+the mean value. This ± value about the mean is indicated by the error bars in the ﬁgures
+and the parenthesis in the tabulated results. As previously stated, in our DMC simulations,
+controllable errors such as timestep, ﬁnite-size, and choice of nodal surface are appropriately
+addressed. The remaining sources of uncertainty can arise from the ﬁxed-node bias and the
+error associated with evaluating the nonlocal part of the pseudopotential. Luckily, the ﬁxed-
+node error has been demonstrated to be on the order of 1 - 2 % in other crystal systems 26
+and the T-moves 79 algorithm has been proved to be successful in evaluating the nonlocal
+part of the pseudopotential, since it is treated in a variational way. 26,79
+The total charge and spin densities were extracted from our DMC results. The spin
+density (ρs) is the diﬀerence between the spin-up contribution to the total charge density
+and the spin-down contribution to the total charge density (ρs = ρup −ρdown). We used
+an extrapolation scheme on the DMC densities in order to eliminate the bias that occurs
+from using a mixed estimator. Because the density estimator does not commute with the
+ﬁxed-node Hamiltonian, the DMC density we calculated is a mixed estimator between the
+pure ﬁxed-node DMC and VMC densities. The extrapolation formula takes the form: 15
+ρ1 = 2ρDMC −ρVMC + O[(Φ − ΨT)2] (1)
+8
+where ρDMC and ρVMC are the DMC and VMC charge densities respectively. Φ is the trial
+wavefunction arising from the DMC Hamiltonian and ΨT is the trial wavefunction arising
+from VMC.
+We integrated the DFT (DFT+U) and DMC spin densities up to a cutoﬀ radius rcut
+(which is deﬁned as half of the Cr-X bond distance in CrX3 monolayers) to obtain an esti-
+mate for the site-averaged atomic magnetic moment per atom. To calculate these magnetic
+moments per atom (MA), we summed over the spherically interpolated spin densities:
+MA = 4π
+∫ rcut
+0
+r2ρs(r)dr ≈ 4π
+rcut/∆r∑
+i=0
+r2 i ρs(ri)∆r (2)
+where ∆r is the radial grid size and ri is the distance from the center of the atom to a given
+point on the grid.
+To estimate the critical temperature of CrX3 monolayers, we used the method outlined
+by Torelli and Olsen, 42 which derived a simple expression for Tc of 2D ferromagnets by
+ﬁtting classical Monte Carlo results for diﬀerent lattice types. The expression they derived
+is a solely a function of the ﬁrst principles obtained MAE and magnetic exchange constants.
+By calculating the magnetic exchange constants with DMC and the MAE from DFT+U, we
+were able to obtain an estimate of Tc for the monolayers.
+JARVIS Workﬂow
+The full form of the 2D model spin Hamiltonian 42,80 takes the form:
+H = −
+(∑
+i
+D(Sz i )2 + J 2 ∑ i,i′ ⃗Si · ⃗Si′ + λ 2 ∑ i,i′ Sz i Sz i′
+)
+(3)
+where the sum over i runs over the lattice of Cr atoms and i′ runs over the nearest Cr site
+of atom i due to a strong magnetic moment localized on Cr atoms. Due to the fact that
+long-range interactions have previously been shown to die out in 2D CrI3,80 we focused solely
+on the nearest neighbor interactions (our calculations consisted of a unit cell of two Cr atoms
+9
+JARVIS-ID
+FM 
+SAXIS = 1 0 0
+FM 
+SAXIS = 0 0 1
+AFM 
+SAXIS = 1 0 0
+AFM 
+SAXIS = 1 0 0
+D, λ
+Tc
+JARVIS-ID
+Screen U with DMC
+DFT+U
+QMC
+FM
+AFM
+J
+Figure 2: The full high throughput workﬂow proposed in this work to obtain the accurate
+magnetic properties of a 2D system using a combination of DFT+U and QMC.
+10
+and six X atoms). From this unit cell (which is depicted in Fig. 1), we adopt two magnetic
+orientations: ferromagnetic (FM), consisting of two spin up Cr atoms, and antiferromagnetic
+(AFM), consisting of one spin up Cr atom and one spin down Cr atom. This nearest neighbor
+AFM magnetic conﬁguration is commonly referred to as the Neel conﬁguration. 80
+The ﬁrst term in the spin Hamiltonian refers to the easy axis single ion anisotropy
+(z chosen as the oﬀ-plane direction). The second term describes the Heisenberg isotropic
+exchange and the last term describes the anisotropic exchange. The sign convention is as
+follows: J > 0 favors FM interactions, D > 0 favors oﬀ-plane easy axis and λ = 0 implies
+full isotropic exchange. We treat Eq. 3 classically, describing the spins ⃗S collinearly as
+either S = Sx or S = Sz. By doing this, it possible to write the energy of the 4 possible
+magnetic ground states: i) ferromagnetic oﬀ-plane (FM,z), ii) antiferromagnetic oﬀ-plane
+(AFM,z), iii) ferromagnetic in-plane (FM,x), and iv) antiferromagnetic in-plane (AFM,x).
+The corresponding energy equations take the form:
+EFM,z = −2S2D− 3S2(J + λ) (4)
+EAFM,z = −2S2D + 3S2(J + λ) (5)
+EFM,x = −3S2J (6)
+EAFM,x = +3S2J (7)
+where S = 3/2. This model has been extensively used to model 2D magnetism. 5,80 However,
+the model assumes diagonal exchange interaction and does not include Dzyaloshinskii-Moriya
+interactions, Kitaev interactions, or higher order spin interactions. Recently, there have been
+attempts to modify this model with various types of spin interactions, but presently the role
+11
+of the diﬀerent terms are not completely understood. Most importantly, there are strong
+disagreements between calculations 81,82 and experiments 83 in regards to the magnitude of
+Kitaev interactions.
+To obtain initial reference values for J, λ and D, we performed self-consistent non-
+collinear DFT calculations in VASP (PAW). In these spin-orbit calculations, we rotated the
+easy axis by 90◦ and calculated the energy diﬀerence between the rotated and non-rotated
+conﬁgurations separately for FM and AFM. Since the magnetic anisotropy calculations are
+more diﬃcult to converge than the total energy, we adjusted certain parameters to allow
+for careful convergence. Speciﬁcally, the cutoﬀ energy was increased by 100 - 200 eV, the
+electronic convergence threshold was decreased to 1.0 ×10−7 eV, symmetry was turned oﬀ,
+and the well-converged k-point grid obtained from JARVIS was used. 84 Upon comparison
+to the magnetic anisotropy energy results from other recent studies 5,10,42 that used even
+higher convergence criteria (cutoﬀ energy, k-points, supercell size), our results are in excel-
+lent agreement, which further demonstrates that our results are carefully converged. These
+four DFT calculations were automated using the JARVIS workﬂow, where four distinct total
+energy values were calculated for each material. This workﬂow was benchmarked for 2D CrI3
+(JVASP-76195), CrBr3 (JVASP-6088), CrCl3 (JVASP-76498) and CrF3 (JVASP-153105) for
+using multiple ﬂavors of DFT (discussed in detail in DFT Benchmarking section).
+Although performing these four noncollinear DFT+U calculations is a robust method for
+determining the magnetic exchange and anisotropy parameters of a 2D system, these results
+can be systematically improved with QMC simulations. QMC can improve the magnetic
+property predictions in two ways. Firstly, one can variationally determine the optimal U
+value using DMC (discussed in further detail in the following section) and secondly, a sta-
+tistical bound can be calculated for the J parameter by performing DMC simulations for
+the FM and AFM phases separately. It is important to note that these QMC energies are
+collinear (spin-polarized), in contrast to the previous noncollinear (spin-orbit) DFT calcula-
+tions. Currently, spin-orbit implementation is limited in DMC. For this reason, we neglect
+12
+the λ contribution when calculating J with QMC using Eq. 4 and 5, since such a contribution
+can only be obtained from spin-orbit calculations. This does not have a signiﬁcant impact
+the ﬁnal result for J, since J >>λ. As a result, we design a high-throughput workﬂow that
+allows us to variationally determine the optimal value of U using DMC, calculate a statistical
+bound on J by performing collinear DMC calculations for the FM and AFM phases, and
+use that optimal determined U to perform DFT+U simulations and extract the anisotropy
+parameters (D, λ), with the end goal of using these parameters to accurately estimate the
+2D critical temperature. A full schematic of this workﬂow is depicted in Fig. 2.
+It is possible to estimate the critical temperature using the analytical method outlined in
+Torelli and Olsen 42 with our obtained values of J, D and λ. In Torelli’s work, classical Monte
+Carlo and Random Phase Approximation (RPA) simulations were used to derive a simple
+expression for Tc that depends soley on lattice type and the ab-initio exchange coupling
+constants. The analytical function for Tc takes the form:
+Tc = T Ising c f(x) (8)
+with
+f(x) = tanh1/4
+[ 6
+Nnn
+log(1 + γx)
+]
+(9)
+where Nnn is the number of nearest neighbors and γ = 0.033 (dimensionless constant). TIsing c
+is the critical temperature for the standard Ising model, which can be written as TIsing c =
+S2J ˜Tc/kB, where ˜Tc is the ﬁtted dimensionless critical temperature (1.52 for honeycomb
+lattice). In cases where single ion anisotropy and anisotropic exchange are present, x =
+∆/J(2S− 1), where ∆ is the spin gap:
+∆ = D(2S− 1) + λSNnn. (10)
+Post-processing of the energies to determine J, D and λ, and ﬁnally Tc were also carried out
+13
+within the JARVIS workﬂow.
+Results and Discussion
+DFT Benchmarking
+Prior to incorporating QMC calculations in the workﬂow (as depicted in Fig. 2), we per-
+formed reference DFT calculations using VASP (PAW) to benchmark the magnetic properties
+of monolayer CrX3 (X = I, Br, Cl, F). Performing these reference calculations in VASP is ad-
+vantageous because it allows us to perform spin-orbit calculations and the DFT calculations
+come at a much lower cost than those performed with the NC pseudopotentials in QE (due
+to higher cutoﬀ energy). Due to these advantages, we performed these calculations with a
+variety of local and semi-local density functionals such as PBE, LDA, SCAN, r2SCAN (with
+and without a U correction of 2 eV) and HSE06, including spin-orbit eﬀects, to identify if
+such a choice made a real diﬀerence. Table 1 depicts the values of J, D, λ and Tc calculated
+with each functional, using static geometry (depicted in Fig. 1) and structures taken from
+the JARVIS-DFT database, where the geometry was optimized with vdW-DF-OptB88. A
+scatter plot of the data presented in Table 1 is depicted in Fig. S4. The reason we did not
+perform this workﬂow with vdW-DF-OptB88 is because spin-orbit coupling is not compatible
+with vdW functionals such as vdW-DF-OptB88. 63 Similar to previous DFT results, CrI3 has
+the highest degree of MA when compared to the other 2D CrX3 materials. This is due to the
+larger contribution of spin-orbit coupling that can be attributed to the I atoms in the cell.
+Depending on functional, a wide variety of J is predicted for CrI3, ranging from 1.98 meV
+to 4.22 meV. This drastic diﬀerence in magnetic exchange demonstrates the shortcomings
+of local/semi-local density functionals being used to deal with correlated electronic systems.
+This wide, functional dependent spread in J is also observed for 2D CrBr3, CrCl3 and CrF3
+(see Table 1). Since the magnetic exchange is the driving force behind the magnitude of the
+Curie temperature, the estimation of J is crucial for an accurate Tc. For example, the LDA
+14
+J value of 1.98 yields a Tc of 27.09 K and the HSE06 J value yields a Tc of 48.63 K for
+CrI3. With respect to the experimental value of Tc = 45 K for CrI3,1 PBE+U, SCAN+U
+and HSE06 are closest.
+In terms of the MA of CrI3 (D and λ), there is a relatively consistent trend between
+density functionals, with the exception of SCAN and SCAN+U. For SCAN and SCAN+U,
+the in-plane easy axis is favored (D < 0) and for pure SCAN, a smaller value of λ com-
+bined with this negative D results in a negative spin gap (see Eq. 10) and a nonphysical
+critical temperature in the Torelli and Olsen model. This negative spin gap behavior as a
+result of SCAN is not unique to CrI3. As seen in Table 1, this occurs for CrBr3 (calculated
+with SCAN+U) and CrF3 (calculated with SCAN). This behavior can be due in part to
+the numerical instabilities of the SCAN functional when being used to calculate properties
+of complex and correlated systems. This is even more evident when comparing SCAN and
+SCAN+U ﬁndings to r2SCAN and r2SCAN+U (r2SCAN is meant to correct the numerical
+instabilities in SCAN 54) results, where we only obtain positive spin gaps and ﬁnite Tc (see
+Table 1). In recent literature, concerns about the performance of the SCAN functional for
+magnetic materials have been brought up, including the over-magnetization of transition
+metal solids, deeming SCAN inappropriate for open shell metallic ferromagnetic metals. 85,86
+However, SCAN has been reported to yield accurate properties across all bulk MnO2 poly-
+morphs.87 Regardless of these successes and concerns, we believe it is important to report
+these SCAN results as a benchmark to compare DMC and other density functionals to.
+In addition to performing this DFT/DFT+U workﬂow for a ﬁxed geometry, we investi-
+gated the geometry dependence on the magnetic exchange and anisotropy. We did so by ﬁrst
+relaxing the FM orientation of each structure with each respective functional (PBE, LDA,
+SCAN, r2SCAN, and +U for each) using spin-polarized DFT (as opposed to spin-orbit DFT,
+which comes at a much higher computational cost for geometric relaxation calculations). The
+relaxation using HSE06 was omitted due to the high computational expense of such calcula-
+tions. Once the relaxed FM geometry was obtained, we ﬁxed this geometry and performed
+15
+Table 1: Benchmarking noncollinear DFT and DFT+U (U = 2 eV) data calculated with
+various functionals (PBE, LDA, SCAN, r2SCAN, HSE06) and the VASP code with PAW
+pseudopotentials for CrX3 monolayers. Values for J, D, λ and Tc are given for each functional
+and material. It is important to note that the geometry in these calculations is ﬁxed to the
+geometry obtained from the JARVIS-2D DFT database (relaxed with vdW-DF-OptB88).
+CrI3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 2.83 0.192 0.173 38.33
+PBE+U 3.70 0.075 0.161 43.60
+LDA 1.98 0.139 0.126 27.09
+LDA+U 2.80 0.054 0.147 34.21
+SCAN 3.24 -0.129 0.019 -
+SCAN+U 4.06 -0.069 0.216 46.23
+r2SCAN 2.57 0.145 0.049 29.00
+r2SCAN+U 3.08 0.146 0.044 32.91
+HSE06 4.22 0.068 0.173 48.63
+CrBr3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 2.14 0.035 0.032 20.36
+PBE+U 2.85 0.020 0.032 24.28
+LDA 1.44 0.041 0.031 15.23
+LDA+U 2.45 0.025 0.031 21.82
+SCAN 1.63 0.083 -0.016 13.40
+SCAN+U 1.83 0.016 -0.052 -
+r2SCAN 1.85 0.037 0.013 16.21
+r2SCAN+U 1.98 0.024 0.016 16.68
+HSE06 2.16 0.011 0.014 16.17
+CrCl3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 1.20 0.002 0.007 8.44
+PBE+U 2.04 -0.003 0.009 12.44
+LDA 0.49 0.011 0.002 4.14
+LDA+U 1.87 0.009 0.002 10.69
+SCAN 0.94 0.032 -0.003 7.64
+SCAN+U 1.33 0.005 0.004 8.57
+r2SCAN 1.42 0.007 0.004 9.33
+r2SCAN+U 1.80 0.007 0.004 11.26
+HSE06 1.89 0.006 0.000 8.91
+CrF3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 1.53 0.055 0.000 13.45
+PBE+U 1.33 0.053 -0.001 11.91
+LDA 1.87 0.068 0.003 16.83
+LDA+U 1.63 0.065 0.002 14.91
+SCAN 1.41 -0.028 -0.044 -
+SCAN+U 1.29 0.048 -0.013 8.97
+r2SCAN 1.66 0.023 0.000 11.38
+r2SCAN+U 1.44 0.050 -0.002 12.22
+HSE06 1.02 0.053 -0.001 9.79
+16
+Table 2: Benchmarking noncollinear DFT and DFT+U (U = 2 eV) data calculated with
+various functionals (PBE, LDA, SCAN, r2SCAN, HSE06) and the VASP code with PAW
+pseudopotentials for CrX3 monolayers. Values for J, D, λ and Tc are given for each func-
+tional and material. For these calculations, the geometry was relaxed using each respective
+functional, using collinear spin-polarized DFT for the FM orientation of each material. Af-
+ter this preliminary relaxation, the geometry was ﬁxed and used in the DFT workﬂow to
+calculate Tc.
+CrI3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 2.80 0.211 0.176 38.42
+PBE+U 3.84 0.077 0.182 46.06
+LDA 1.13 0.149 0.117 17.61
+LDA+U 2.54 0.083 0.148 32.52
+SCAN 2.73 0.041 0.071 28.61
+SCAN+U 4.00 -0.089 0.167 41.69
+r2SCAN 2.58 0.142 0.057 29.48
+r2SCAN+U 3.17 0.345 -0.077 30.72
+CrBr3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 2.48 0.041 0.036 23.53
+PBE+U 3.12 0.016 0.044 27.52
+LDA 0.13 0.040 0.028 2.51
+LDA+U 2.01 0.022 0.028 18.37
+SCAN 1.73 0.050 0.018 16.64
+SCAN+U 1.89 0.061 0.011 17.56
+r2SCAN 1.95 0.037 0.020 17.76
+r2SCAN+U 2.01 0.023 0.020 17.29
+CrCl3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 1.78 -0.022 0.026 13.49
+PBE+U 2.41 -0.029 0.028 16.77
+LDA -1.46 0.009 0.002 -
+LDA+U 1.26 0.006 0.001 7.48
+SCAN 1.04 0.041 0.012 10.64
+SCAN+U 1.26 0.032 -0.023 -
+r2SCAN 1.57 -0.012 0.024 12.67
+r2SCAN+U 1.92 -0.018 0.026 14.63
+CrF3
+Functional J (meV) D (meV) λ (meV) Tc (K)
+PBE 1.74 0.058 0.001 15.12
+PBE+U 1.44 0.057 -0.001 12.86
+LDA 1.12 0.067 0.003 11.41
+LDA+U 1.55 0.061 -0.001 13.86
+SCAN 1.49 0.025 -0.007 8.52
+SCAN+U 1.22 0.044 -0.006 9.76
+r2SCAN 1.68 0.037 0.008 14.38
+r2SCAN+U 1.42 0.049 0.020 14.45
+17
+the same noncollinear DFT (as Table 1) workﬂow to obtain the magnetic constants. The
+results of these calculations are presented in Table 2 and the relaxed structural parameters
+are given in Table S2. A scatter plot of the data presented in Table 2 is depicted in Fig. S5.
+For the most part, geometry has little eﬀect on the magnetic properties of each monolayer,
+which implies that the functional dependence is stronger. When comparing Table 1 and Table
+2 for 2D CrI3, we observe that the J parameters and Tc values are consistent between whether
+the geometry is relaxed or the geometry is ﬁxed to the vdW-DF-OptB88 (JARVIS) structure.
+The only exception of this is the LDA relaxed geometry, where the lattice parameters are
+severely underestimated (see Table S2) for CrI3 and subsequently the values for J and Tc are
+much lower than expected (1.13 meV and 17.16 K). This LDA trend also occurs for monolayer
+CrBr3, CrCl3 and CrF3. For CrCl3, the lattice compression from the LDA relaxation causes
+a magnetic phase transition from FM favorable to AFM favorable (see negative J value
+in Table 2). This compression-induced phase transition has been reported theoretically for
+2D CrCl3 in Dupont et al. 6 Changes in the MA energy with respect to geometry are most
+prevalent for 2D CrCl3, where we see a shift from out-of- plane easy axis (D > 0) to in-
+plane easy axis (D < 0) favorability for PBE and r2SCAN. This sign change in D occurs
+while relaxing with the respective functionals for CrCl3, but there is only a small shift in
+Tc (between Table 1 and Table 2) due to the fact that J is the driving force behind the
+critical temperature. For these reasons, we proceeded to use the vdW-DF-OptB88 relaxed
+geometry for subsequent QMC calculations in the next section. Further justiﬁcation of using
+the vdW-DF-OptB88 geometry for QMC calculations stems from the fact that the geometry
+of 2D CrI3 calculated with vdW-DF-OptB88 is in identical statistical agreement with the
+geometry calculated from a previous DMC study from Staros et al. 39 (see Table S2). In
+addition, the lattice constant obtained with vdW-DF-OptB88 for 2D CrCl3 is in the closest
+agreement with the bulk lattice constant of layered CrCl3 88 (see also Table S2).
+Although the structural parameters impact the magnetic properties of CrCl3 more sig-
+niﬁcantly than CrI3, CrBr3 and CrF3 (see diﬀerence between Table 1 and Table 2), overall
+18
+the functional dependence is stronger than the structural dependence. For comparison pur-
+poses, we present literature results 5,7,42,80,82,89–92 for all four monolayers calculated with a
+variety of computational methods in Table S3. Similar to our own results, we see a large
+variability in J and Tc with respect to the computational method used, but we observe the
+same overall trends between each material. This is especially prevalent in works such as the
+one by Pizzochero et al., 92 which benchmarks the properties of CrI3 for a variety of DFT
+methods and multi-reference conﬁguration interaction (MRCI) theory.
+This high-throughput benchmarking with VASP is an important preliminary step in
+identifying the key areas where higher order correlated methods such as QMC can be used
+to improve electronic and magnetic property prediction. The next section will detail the
+process of incorporating QMC calculations into the workﬂow (as depicted in Fig. 2) and
+provide a deeper analysis of our QMC results.
+QMC Results
+QMC calculations in this study (which consist of a VMC calculation to optimize the Jastrow
+parameters of the wavefunction, followed by a DMC calculation) require a well converged
+trial wavefunction that is created via a DFT calculation. As opposed to the VASP DFT
+(PAW) calculations in the previous section, the DFT calculations detailed in this section
+(for additional benchmarking and creating the trial wavefunction) are performed using NC
+pseudopotentials (for additional information see Computational Methods). DMC has the
+property of zero-variance, which means that as the trial wave function approaches the exact
+ground state (exact nodal surface), the statistical ﬂuctuations in the energy reduce to zero. 15
+There have been reported instances where various sophisticated and expensive methods have
+been used to optimize the nodal surface of the trial wave function. 93–96 Similar to other
+DMC studies of magnetic materials, 9,19,27,29,39,97 we employed a PBE+U approach where the
+Hubbard U value was used as a variational parameter to optimize the nodal surface using
+DMC. Since we can determine the optimal U parameter variationally using DMC, it makes
+19
+a)
+b)
+CrI3
+CrBr3
+Figure 3: DMC calculated total energies and subsequent standard error about the mean
+(indicated by error bars) of a 16-atom supercell (normalized per formula unit (f.u.)) of the
+ferromagnetic orientation of 2D a) CrI3 and b) CrBr3 calculated as a function of the U
+parameter used to variationally determine the optimal trial wave function. For convenience
+of presentation, the DMC energies are shifted by the lowest DMC energy obtained at the
+appropriate U value (U = 2 eV for CrI3 and CrBr3).
+20
+our ﬁnal results more reliable than solely using DFT+U, where the U parameter is arbitrarily
+chosen or ﬁtted to experimental data. In addition, the DMC determined U value can be
+used for subsequent DFT+U calculations, giving a more reliable and less costly method to
+compute correlated material properties.
+Fig. 3 depicts the total energies of a 16-atom supercell (normalized per formula unit
+(f.u.)) of the FM orientation of 2D a) CrI3 and b) CrBr3 while Fig. S6 depicts a) CrCl3,
+and b) CrF3 calculated as a function of the U parameter, with the goal of variationally
+determining the optimal trial wave function. For convenience of presentation, the DMC
+energies are shifted by the lowest DMC energy obtained at the appropriate U value (U = 2
+eV for CrI3 and CrBr3, U = 1 eV for CrCl3 and U = 4 eV for CrF3). Unsurprisingly, the U
+value that yields the lowest energy for 2D CrI3 is 2 eV, which is similar to the result obtained
+by Staros et al. 39 U = 2 eV also yields the lowest energy for CrBr3, but the diﬀerence in
+energy between U = 2 eV and other values of U is much larger than that of CrI3, indicating
+that the U dependence on the trial wavefunction is stronger for 2D CrBr3. As seen in Fig. S6
+a) and b), U = 1 eV produces an optimal wavefunction for CrCl3 and U = 4 eV produces an
+optimal wavefunction for CrF3. Although these U values diﬀer from the U = 2 eV value for
+CrI3 and CrBr3, the energies at the minimum points are statistically identical to the energy
+produced at U = 2 eV for CrCl3 and CrF3.
+Due to the fact that 2D CrI3 and CrBr3 have the highest predicted Tc out of the four
+CrX3 monolayers (at the DFT level, see Table 1 and Table 2), and the fact that the largest
+discrepancy in predicted J and Tc occurs for CrI3 and CrBr3, we decided to focus primarily
+on these two materials for the remainder of this study. Therefore, we ran monolayer CrI3
+and CrBr3 through the full workﬂow depicted in Fig. 2, with the goal of determining a
+statistical bound on J and Tc. In order to compute J, we had to perform calculations for
+both monolayers in the FM and AFM (Neel) conﬁgurations. We performed these calculations
+using NC pseudpotentials (as previously mentioned) and based on our results presented in
+Fig. 3 a) and b), we created the trial wavefunction with PBE+U (U = 2 eV). For the sake of
+21
+a)
+b)
+CrI3
+CrBr3
+Figure 4: The values of J for 2D a) CrI3 and b) CrBr3 as a function of U calculated
+with PBE+U (red) and DMC (blue, using PBE+2 to create the trial wavefuction). Both
+methods used NC pseudopotentials in the calculation and a 48 atom supercell was used for
+each material. The standard error about the mean is indicated by error bars for DMC in
+blue.
+22
+completeness, we also determined that U = 2 eV yields the optimal wavefunction for the AFM
+phase of CrI3 and CrBr3 (see Fig. S7), and this was used for all subsequent DMC calculations
+of the AFM phase. In addition, we performed these QMC simulations at a supercell size of
+48 atoms (see Fig. S3 for convergence details). Fig. 4 depicts the calculated J parameter
+of 2D a) CrI3 and b) CrBr3 using PBE+U (red triangle) and DMC (blue square). It is
+important to note that the DMC simulations required to achieve an estimate for J (both
+FM and AFM calculations) require signiﬁcant computational resources. Speciﬁcally, the
+DMC estimate of J required ∼ 1.0×106 seconds/node to properly reduce the uncertainty
+(further details in supporting information). With more substantial computational resources
+beyond our capabilities, the uncertainty could be further reduced. As expected with PBE+U,
+as the U value increases from U = 0 eV to 4 eV, the J parameter also increases linearly.
+In comparison to the PBE+U values, the average DMC calculated J for CrI3 falls slightly
+under that of PBE+2 value, with the error bar overlapping with the DFT values at U = [0,
+1, 2] eV. For 2D CrBr3, the average value of J falls about 1 meV under the PBE+2 value,
+with the error bar overlaping with the DFT values at U = 0 and 1 eV. We report a DMC
+J value of 2.49(1.16) meV for 2D CrI3 and a value of 1.30(1.00) meV for 2D CrBr3. This
+average DMC value of 2.49(1.16) meV for CrI3 is in excellent agreement with the MRCI
+calculated value of 2.88 meV reported in Pizzochero et al. 92 (see Table S3).
+In order to understand the implications of the DMC results presented in Fig. 4, we went
+a step further and calculated the Ising temperature (as described in the JARVIS Workﬂow
+section) and Curie temperature (Tc, calculated with the Torelli and Olsen model). These
+results are presented in Table 3. It is important to reiterate that the PBE+U and DMC
+J (and subsequent TIsing c ) values are determined from spin-polarized calculations and NC
+pseudopotentials, while the MA that is used in the Torelli and Olsen model to determine
+Tc is carried out using VASP with PAW pseudopotentials (from the DFT Benchmarking
+section). This combination of methods (outlined in Fig. 2) allows us to put a statistical
+bound on Tc for a given magnetic material. As seen in Table 3, we present Tc calculated
+23
+Table 3: This table depicts the calculated J with PBE+U and DMC (both using NC
+pseudopotentials) and the Ising temperature (TIsing c ) and Curie temperatures (Tc) calculated
+with the Torelli and Olsen model. Columns 4 - 8 use various functionals for the MA from
+the VASP (PAW) calculations from the DFT Benchmarking section (at U = 2 eV) indicated
+by the superscript on Tc. The associated uncertainty of the DMC quantities are given in
+parenthesis.
+CrI3
+Method J (meV) TIsing c (K) TPBE+2 c (K) TLDA+2 c (K) TSCAN+2 c (K) Tr2SCAN+2 c (K) THSE06 c (K)
+PBE+0 2.60 103.26 33.46 32.40 33.10 29.00 33.81
+PBE+1 3.08 122.23 37.98 36.78 37.57 32.91 38.38
+PBE+2 3.61 143.23 42.79 41.42 42.32 37.07 43.23
+PBE+3 4.22 167.39 48.10 46.57 47.58 41.67 48.60
+PBE+4 4.88 193.84 53.70 51.99 53.12 46.52 54.26
+DMC 2.49(1.16) 98.65(46.02) 32.34(10.78) 31.31(10.43) 31.98(10.66) 28.02(9.33) 32.67(10.89)
+CrBr3
+Method J (meV) TIsing c (K) TPBE+2 c (K) TLDA+2 c (K) TSCAN+2 c (K) Tr2SCAN+2 c (K) THSE06 c (K)
+PBE+0 1.87 74.31 17.70 17.84 - 15.98 14.52
+PBE+1 2.31 91.76 20.74 20.90 - 18.72 17.01
+PBE+2 2.69 106.74 23.23 23.41 - 20.97 19.05
+PBE+3 3.07 121.72 25.63 25.84 - 23.14 21.03
+PBE+4 3.48 137.97 28.16 28.38 - 25.42 23.10
+DMC 1.30(1.00) 51.45(39.52) 13.43(7.17) 13.54(7.23) - 12.13(6.47) 11.02(5.88)
+with various values of J (rows: PBE+U with varying U and DMC at U = 2 eV) and various
+values for the MA parameters (columns: using various functionals at the optimal U of 2 eV,
+indicated by the superscript on Tc). It is clear from Table 3 that J is more of a driving
+force behind the variability of Tc than the MA. The largest diﬀerence in anisotropy (and
+therefore Tc) occurs for r2SCAN+2 for CrI3 and r2SCAN+2 and HSE06 for CrBr3, with
+respect to other functionals used to calculate anisotropy. Similarly to the data reported in
+Table 1, we observe a nonphysical Tc for CrBr3 with MA calculated with SCAN+2 (due
+to a negative spin gap). For 2D CrI3, we obtain a statistical bound of Tc = 43.56 K using
+the J obtained from DMC and the anisotropy parameters obtained from HSE06, which is in
+excellent agreement with the measured value of 45 K. 1 For 2D CrBr3, we obtain a maximum
+value of Tc = 20.78 K using the J obtained from DMC and the anisotropy parameters
+obtained from LDA+2. For the sake of completeness, we calculated the Tc with a ﬁxed J
+obtained from DMC and the anisotropy (D and λ) from a wider range DFT functionals,
+resulting in a sweep of possible values for Tc (a more detailed extension of Table 3). This
+24
+thorough sensitivity analysis of the DMC-DFT calculated critical temperature is given in
+Table S4, where we observe that the diﬀerent values of anisotropy have a ∼ 20 % impact
+on the variability of the critical temperature for CrI3 and CrBr3. Interestingly, anisotropy
+obtained from PBE (no U correction) results in a slightly higher critical temperature for
+both monolayers (and bare LDA for CrBr3), but we ﬁnd our maximum value estimates of Tc
+= 43.56 K and Tc = 20.78 K (for CrI3 and CrBr3 respectively) to be more reliable since the
+anisotropy was obtained from hybrid and Hubbard corrected functionals. Although these
+critical temperatures are far below room temperature, it has been demonstrated that Tc can
+be increased by applying strain 8 or by changing the monolayer substrate. 2
+4̟r2[ρup  - ρ down  ]  (N e/Å)
+r (Å) r (Å)
+4̟r2[ρup  - ρ down  ]  (N e/Å)
+4̟r2[ρup  - ρ down  ]  (N e/Å)
+r (Å) r (Å)
+4̟r2[ρup  - ρ down  ]  (N e/Å)
+a) b)
+c) d)
+Figure 5: The radially averaged spin density (ρup - ρdown) as a function of distance, calculated
+with DMC and PBE+U (U = [0, 1, 2, 3, 4] eV) of a) Cr and b) I for 2D CrI3 and c) Cr and
+d) Br for 2D CrBr3. The inset of a) and c) depicts the spin isosurface density of CrI3 and
+CrBr3 respectively, where the isosurface value was set to 5 x 10−5 e/˚A3. The standard error
+about the mean for DMC is indicated by error bars in green.
+25
+Table 4: Site-averaged atomic magnetic moments ( in µB) of Cr and I for 2D CrI3 and
+Cr and Br for 2D CrBr3, estimated by integrating the spin density for DMC and PBE+U
+results. DMC uncertainties are given in the parenthesis.
+CrI3
+Method MCr (µB) MI (µB)
+PBE+0 3.06 -0.08
+PBE+1 3.15 -0.1
+PBE+2 3.25 -0.13
+PBE+3 3.34 -0.16
+PBE+4 3.43 -0.18
+DMC 3.21(5) -0.13(5)
+CrBr3
+Method MCr (µB) MBr (µB)
+PBE+0 3.01 -0.03
+PBE+1 3.07 -0.05
+PBE+2 3.14 -0.07
+PBE+3 3.2 -0.09
+PBE+4 3.26 -0.11
+DMC 2.96(5) -0.07(5)
+As an additional benchmark, we extracted the total charge density from our DMC simu-
+lations of 2D CrI3 and CrBr3 (using a trial wavefunction at U = 2 eV and 48 atom supercell).
+From the total charge densities, we were able to determine the spin densities (ρup - ρdown),
+which are depicted in the insets of Fig. a) and c) for CrI3 and CrBr3 respectively. From this
+many-electron DMC approach, we observe that for both materials, the Cr atoms are highly
+spin-polarized while the I and Br atoms are slightly polarized antiparallel with respect to
+the Cr atoms. We went a step further by plotting the radial averaged densities as a function
+of distance for Cr and I separately for CrI3 and Cr and Br separately for CrBr3. This gives
+us the spatial variations in total charge density (Fig. S8) and spin density (Fig. 5). We
+benchmarked these radially averaged densities with PBE+U (U = [0, 1, 2, 3, 4] eV) using
+NC pseudopotentials in QE.
+Fig. S8 a) and c) depicts the radially averaged total charge density of the Cr atoms as
+a function of distance for CrI3 and CrBr3 respectively. We observe that while the PBE+U
+results are almost identical for the Cr atoms for both materials, the total charge density
+26
+of Cr is overestimated (mostly around the peak) with respect to the DMC total density.
+Although this PBE+U overestimation occurs for both CrI3 and CrBr3, it is much more
+apparent for CrBr3 (see Fig. S8 c)). For I and Br (Fig. S8 b) and d)), the diﬀerence between
+the PBE+U and DMC total charge density is negligible. The larger discrepancy between
+DMC and PBE+U for the Cr atom (for both CrI3 and CrBr3) near the radial density peak
+(peak of d orbital) is due in part to the fact that DFT functionals tend to unsuccessfully
+capture 3d orbitals. Although this sizeable diﬀerence between PBE+U and DMC occurs for
+the total charge densities, it has been reported that various DFT methods can give a more
+accurate description of the spin density than the total charge density. 38 Fig. 5 depicts the
+radially averaged spin densities for each atom of 2D CrI3 and CrBr3. For CrI3 (Fig. 5 a) and
+b)), we observe excellent agreement between the DMC and PBE+2 spin densities for Cr and
+I, indicating that the PBE+2 method does not only reproduce a correct Tc with respect to
+DMC, but also correct spin density. In contrast, the results for CrBr3 are slightly diﬀerent.
+Although it was determined that PBE+2 yields the most optimal wavefunction for DMC
+(Fig. 3 b)), the DMC spin density of Cr in CrBr3 is closest to the PBE+0 result (see Fig. 5
+c)). This is consistent with the trend of the DMC calculated J (and Tc) overlapping more
+closely with PBE+0 for CrBr3 (see Fig. 4 b) and Table 3). As for the Br atom in CrBr3,
+the DMC spin density is within the margin of error of that calculated with PBE+U for U =
+[0, 1, 2 and 3] eV. Most importantly for both materials (Fig. 5 b) and d)), the antiparallel
+polarization of I and Br with respect to Cr is present for DMC and all PBE+U results.
+We went one step further and estimated the site-averaged atomic magnetic moments per
+Cr and I for 2D CrI3 and Cr and Br for CrBr3 by integrating the spin densities depicted in
+Fig. 5. These tabulated magnetic moments are presented in Table 4. The results of Table
+4 are consistent with the spin density results presented in Fig. 5, where we see that the
+DMC calculated magnetic moment for CrI3 is closest to PBE+2 and the DMC calculated
+magnetic moment of CrBr3 is closest to PBE+0. Since PBE+0 produces results closest to
+DMC, we decided to recalculate the Tc using the anisotropy from PBE+U (U = 0 eV). We
+27
+ﬁnd that this increases the DMC maximum value to Tc = 21.39 K, which is about 1 K larger
+than previously reported (see Table S4). By analyzing and integrating the spin densities, we
+obtain a clear picture of how the magnetization of each ion depends on the computational
+method used. These results serve as a many-body theoretical benchmark for the magnetic
+properties of 2D CrI3 and CrBr3 and give information on how to assess the accuracy of DFT
+calculations with various Hubbard corrections.
+Conclusion
+In this work we designed and applied a workﬂow that combines DFT+U, QMC (VMC,
+DMC) and analytical models to estimate a statistical bound for the critical temperature
+of a 2D magnetic system. Such a workﬂow is intended to be integrated into the JARVIS
+framework. We chose monolayer CrX3 (X = I, Br, Cl, F) as a case study since they have
+been experimentally realized and have a ﬁnite critical temperature. After extensive DFT+U
+benchmarking with several functionals, we deemed that 2D CrI3 and CrBr3 were worthwhile
+to run through the more computationally expensive DFT+U and QMC workﬂow, due to
+their higher Tc and higher degree of disagreement between DFT functionals. After varia-
+tionally determining the optimal wavefunction for DMC (Hubbard U value used in the DFT
+wavefunction generation), we calculated maximum value of 43.56 K for the Tc of CrI3 and
+of 20.78 K for the Tc of CrBr3. We also extracted the spin-density from our DMC results for
+Cr and I atoms separately for CrI3 and Cr and Br atoms separately for CrBr3 and provide a
+detailed comparison with DFT+U. In terms of the workﬂow, this procedure can be used for
+the investigation of future 2D magnetic systems that have a higher degree of complexity and
+electron correlation, such as transition metal oxides. The ﬁndings of this speciﬁc case study
+show the successes of the DMC method when applied to a 2D magnetic system and provide
+a many-body theoretical benchmark for CrX3 monolayers that will guide experimentalists
+in characterizing 2D magnets.
+28
+Data Availability Statement
+The data from the present work is available at https://github.com/wines1/CrX3-QMC.
+Code Availability Statement
+Software packages mentioned in the article can be found at https://github.com/usnistgov/jarvis.
+Competing interests
+The authors declare no competing interests.
+Supporting Information
+Energy cutoﬀ convergence, k-point convergence, DMC timestep convergence, ﬁnite-size con-
+vergence, tabulated geometric properties, scatter plot of DFT computed magnetic exchange
+and anisotropy, tabulated comparison to literature of magnetic properties, supplemental ﬁg-
+ures for nodal surface optimization, table that illustrates sweep of Tc values calculated from
+DMC and DFT, total charge density.
+Acknowledgments
+The authors thank the National Institute of Standards and Technology for funding, com-
+putational, and data-management resources. K.C. thanks the computational support from
+XSEDE (Extreme Science and Engineering Discovery Environment) computational resources
+under allocation number TG-DMR 190095. Contributions from K.C. were supported by the
+ﬁnancial assistance award 70NANB19H117 from the U.S. Department of Commerce, Na-
+tional Institute of Standards and Technology. The authors thank Dr. Can Ataca and Dr.
+Kayahan Saritas for fruitful discussions.
+29
+References
+References
+(1) Huang, B.; Clark, G.; Navarro-Moratalla, E.; Klein, D. R.; Cheng, R.; Seyler, K. L.;
+Zhong, D.; Schmidgall, E.; McGuire, M. A.; Cobden, D. H.; Yao, W.; Xiao, D.; Jarillo-
+Herrero, P.; Xu, X. Layer-dependent ferromagnetism in a van der Waals crystal down
+to the monolayer limit. Nature 2017, 546, 270–273.
+(2) Bonilla, M.; Kolekar, S.; Ma, Y.; Diaz, H. C.; Kalappattil, V.; Das, R.; Eggers, T.;
+Gutierrez, H. R.; Phan, M.-H.; Batzill, M. Strong room-temperature ferromagnetism
+in VSe2 monolayers on van der Waals substrates. Nature Nanotech. 2018, 13, 289–293.
+(3) Gong, C.; Li, L.; Li, Z.; Ji, H.; Stern, A.; Xia, Y.; Cao, T.; Bao, W.; Wang, C.;
+Wang, Y.; Qiu, Z. Q.; Cava, R. J.; Louie, S. G.; Xia, J.; Zhang, X. Discovery of
+intrinsic ferromagnetism in two-dimensional van der Waals crystals. Nature 2017, 546,
+265–269.
+(4) Deng, Y.; Yu, Y.; Song, Y.; Zhang, J.; Wang, N. Z.; Sun, Z.; Yi, Y.; Wu, Y. Z.;
+Wu, S.; Zhu, J.; Wang, J.; Chen, X. H.; Zhang, Y. Gate-tunable room-temperature
+ferromagnetism in two-dimensional Fe3GeTe2. Nature 2018, 563, 94–99.
+(5) Torelli, D.; Moustafa, H.; Jacobsen, K. W.; Olsen, T. High-throughput computational
+screening for two-dimensional magnetic materials based on experimental databases of
+three-dimensional compounds. npj Comp. Materials 2020, 6, 158.
+(6) Dupont, M.; Kvashnin, Y. O.; Shiranzaei, M.; Fransson, J.; Laﬂorencie, N.; Kantian, A.
+Monolayer CrCl3 as an Ideal Test Bed for the Universality Classes of 2D Magnetism.
+Phys. Rev. Lett. 2021, 127, 037204.
+(7) Zhang, W.-B.; Qu, Q.; Zhu, P.; Lam, C.-H. Robust intrinsic ferromagnetism and half
+30
+semiconductivity in stable two-dimensional single-layer chromium trihalides. J. Mater.
+Chem. C 2015, 3, 12457–12468.
+(8) Kan, M.; Zhou, J.; Sun, Q.; Kawazoe, Y.; Jena, P. The Intrinsic Ferromagnetism in a
+MnO2 Monolayer. J. Phys. Chem. Lett. 2013, 4, 3382–3386.
+(9) Wines, D.; Saritas, K.; Ataca, C. Intrinsic Ferromagnetism of Two-Dimensional (2D)
+MnO2 Revisited: A Many-Body Quantum Monte Carlo and DFT+U Study. J. Phys.
+Chem. C 2022, 126, 5813–5821.
+(10) Saritas, K.; Ismail-Beigi, S. Piezoelectric ferromagnetism in two-dimensional materials
+via materials screening. Phys. Rev. B 2022, 106, 134421.
+(11) Sachs, B.; Wehling, T. O.; Novoselov, K. S.; Lichtenstein, A. I.; Katsnelson, M. I.
+Ferromagnetic two-dimensional crystals: Single layers of K2CuF4. Phys. Rev. B 2013,
+88, 201402.
+(12) Chittari, B. L.; Park, Y.; Lee, D.; Han, M.; MacDonald, A. H.; Hwang, E.; Jung, J.
+Electronic and magnetic properties of single-layer MPX3 metal phosphorous trichalco-
+genides. Phys. Rev. B 2016, 94, 184428.
+(13) Sarikurt, S.; Kadioglu, Y.; Ersan, F.; Vatansever, E.; Akturk, O. U.; Yuksel, Y.; Ak-
+inci, U.; Akturk, E. Electronic and magnetic properties of monolayer α-RuCl3: a ﬁrst-
+principles and Monte Carlo study. Phys. Chem. Chem. Phys. 2018, 20, 997–1004.
+(14) Ersan, F.; Vatansever, E.; Sarikurt, S.; Yuksel, Y.; Kadioglu, Y.; Ozaydin, H. D.;
+Akturk, O. U.; Akinci, U.; Akturk, E. Exploring the electronic and magnetic properties
+of new metal halides from bulk to two-dimensional monolayer: RuX3 (X = Br, I). J.
+Mag. Mag. Materials 2019, 476, 111–119.
+(15) Foulkes, W. M. C.; Mitas, L.; Needs, R. J.; Rajagopal, G. Quantum Monte Carlo
+simulations of solids. Rev. Mod. Phys. 2001, 73, 33–83.
+31
+(16) Hao, H.; Shee, J.; Upadhyay, S.; Ataca, C.; Jordan, K. D.; Rubenstein, B. M. Accurate
+Predictions of Electron Binding Energies of Dipole-Bound Anions via Quantum Monte
+Carlo Methods. J. Phys. Chem. Lett. 2018, 9, 6185–6190.
+(17) Szyniszewski, M.; Mostaani, E.; Drummond, N. D.; Fal’ko, V. I. Binding energies of tri-
+ons and biexcitons in two-dimensional semiconductors from Diﬀusion Quantum Monte
+Carlo calculations. Phys. Rev. B 2017, 95, 081301.
+(18) Mostaani, E.; Szyniszewski, M.; Price, C. H.; Maezono, R.; Danovich, M.; Hunt, R. J.;
+Drummond, N. D.; Fal’ko, V. I. Diﬀusion Quantum Monte Carlo study of excitonic
+complexes in two-dimensional transition-metal dichalcogenides. Phys. Rev. B 2017,
+96, 075431.
+(19) Saritas, K.; Krogel, J. T.; Okamoto, S.; Lee, H. N.; Reboredo, F. A. Structural, elec-
+tronic, and magnetic properties of bulk and epitaxial LaCoO3 through Diﬀusion Monte
+Carlo. Phys. Rev. Materials 2019, 3, 124414.
+(20) Luo, Y.; Benali, A.; Shulenburger, L.; Krogel, J. T.; Heinonen, O.; Kent, P. R. C.
+Phase stability of TiO2 polymorphs from Diﬀusion Quantum Monte Carlo. New J.
+Phys. 2016, 18, 113049.
+(21) Benali, A.; Shulenburger, L.; Krogel, J. T.; Zhong, X.; Kent, P. R. C.; Heinonen, O.
+Quantum Monte Carlo analysis of a charge ordered insulating antiferromagnet: the
+Ti4O7 Magn´eli phase. Phys. Chem. Chem. Phys. 2016, 18, 18323–18335.
+(22) Santana, J. A.; Krogel, J. T.; Kim, J.; Kent, P. R. C.; Reboredo, F. A. Structural
+stability and defect energetics of ZnO from Diﬀusion quantum Monte Carlo. J. Chem.
+Phys. 2015, 142, 164705.
+(23) Saritas, K.; Krogel, J. T.; Reboredo, F. A. Relative energies and electronic structures
+of CoO polymorphs through ab initio Diﬀusion Quantum Monte Carlo. Phys. Rev. B
+2018, 98, 155130.
+32
+(24) Wang, G.; Annaberdiyev, A.; Mitas, L. Binding and excitations in SixHy molecular
+systems using Quantum Monte Carlo. J. Chem. Phys. 2020, 153, 144303.
+(25) Bennett, M. C.; Hu, G.; Wang, G.; Heinonen, O.; Kent, P. R. C.; Krogel, J. T.;
+Ganesh, P. Origin of metal-insulator transitions in correlated perovskite metals. Phys.
+Rev. Research 2022, 4, L022005.
+(26) Annaberdiyev, A.; Wang, G.; Melton, C. A.; Bennett, M. C.; Mitas, L. Cohesion and
+excitations of diamond-structure silicon by quantum Monte Carlo: Benchmarks and
+control of systematic biases. Phys. Rev. B 2021, 103, 205206.
+(27) Foyevtsova, K.; Krogel, J. T.; Kim, J.; Kent, P. R. C.; Dagotto, E.; Reboredo, F. A.
+Ab initio Quantum Monte Carlo Calculations of Spin Superexchange in Cuprates: The
+Benchmarking Case of Ca2CuO3. Phys. Rev. X 2014, 4, 031003.
+(28) Busemeyer, B.; Dagrada, M.; Sorella, S.; Casula, M.; Wagner, L. K. Competing collinear
+magnetic structures in superconducting FeSe by ﬁrst-principles quantum Monte Carlo
+calculations. Phys. Rev. B 2016, 94, 035108.
+(29) Saritas, K.; Krogel, J. T.; Kent, P. R. C.; Reboredo, F. A. Diﬀusion Monte Carlo: A
+pathway towards an accurate theoretical description of manganese oxides. Phys. Rev.
+Materials 2018, 2, 085801.
+(30) Shin, H.; Krogel, J. T.; Gasperich, K.; Kent, P. R. C.; Benali, A.; Heinonen, O. Op-
+timized structure and electronic band gap of monolayer GeSe from Quantum Monte
+Carlo methods. Phys. Rev. Materials 2021, 5, 024002.
+(31) Wines, D.; Saritas, K.; Ataca, C. A ﬁrst-principles Quantum Monte Carlo study of
+two-dimensional (2D) GaSe. J. Chem. Phys. 2020, 153, 154704.
+(32) Wines, D.; Saritas, K.; Ataca, C. A pathway toward high-throughput quantum Monte
+33
+Carlo simulations for alloys: A case study of two-dimensional (2D) GaSxSe1−x. J. Chem.
+Phys. 2021, 155, 194112.
+(33) Shulenburger, L.; Baczewski, A. D.; Zhu, Z.; Guan, J.; Tom´anek, D. The Nature of
+the Interlayer Interaction in Bulk and Few-Layer Phosphorus. Nano Lett. 2015, 15,
+8170–8175.
+(34) Frank, T.; Derian, R.; Tok´ar, K.; Mitas, L.; Fabian, J.; ˇStich, I. Many-Body Quan-
+tum Monte Carlo Study of 2D Materials: Cohesion and Band Gap in Single-Layer
+Phosphorene. Phys. Rev. X 2019, 9, 011018.
+(35) Mostaani, E.; Drummond, N. D.; Fal’ko, V. I. Quantum Monte Carlo Calculation of
+the Binding Energy of Bilayer Graphene. Phys. Rev. Lett. 2015, 115, 115501.
+(36) Kadioglu, Y.; Santana, J. A.; Ozaydin, H. D.; Ersan, F.; Akturk, O. U.; Akturk, E.;
+Reboredo, F. A. Diﬀusion Quantum Monte Carlo and density functional calculations
+of the structural stability of bilayer arsenene. J. Chem. Phys. 2018, 148, 214706.
+(37) Saritas, K.; Ming, W.; Du, M.-H.; Reboredo, F. A. Excitation Energies of Localized
+Correlated Defects via Quantum Monte Carlo: A Case Study of Mn4+-Doped Phos-
+phors. J. Phys. Chem. Lett. 2019, 10, 67–74.
+(38) Kyl¨anp¨a¨a, I.; Balachandran, J.; Ganesh, P.; Heinonen, O.; Kent, P. R. C.; Krogel, J. T.
+Accuracy of ab initio electron correlation and electron densities in vanadium dioxide.
+Phys. Rev. Materials 2017, 1, 065408.
+(39) Staros, D.; Hu, G.; Tiihonen, J.; Nanguneri, R.; Krogel, J.; Bennett, M. C.;
+Heinonen, O.; Ganesh, P.; Rubenstein, B. A combined ﬁrst principles study of the
+structural, magnetic, and phonon properties of monolayer CrI3. J. Chem. Phys. 2021,
+156, 014707.
+34
+(40) Annaberdiyev, A.; Melton, C. A.; Wang, G.; Mitas, L. Electronic structure of α−RuCl3
+by ﬁxed-node and ﬁxed-phase diﬀusion Monte Carlo methods. Phys. Rev. B 2022, 106,
+075127.
+(41) Mermin, N. D.; Wagner, H. Absence of Ferromagnetism or Antiferromagnetism in One-
+or Two-Dimensional Isotropic Heisenberg Models. Phys. Rev. Lett. 1966, 17, 1133–
+1136.
+(42) Torelli, D.; Olsen, T. Calculating critical temperatures for ferromagnetic order in two-
+dimensional materials. 2D Materials 2018, 6, 015028.
+(43) Choudhary, K. et al. The joint automated repository for various integrated simulations
+(JARVIS) for data-driven materials design. npj Comp. Materials 2020, 6, 173.
+(44) Choudhary, K.; Cheon, G.; Reed, E.; Tavazza, F. Elastic properties of bulk and low-
+dimensional materials using van der Waals density functional. Phys. Rev. B 2018, 98,
+014107.
+(45) Choudhary, K.; Zhang, Q.; Reid, A. C. E.; Chowdhury, S.; Van Nguyen, N.; Trautt, Z.;
+Newrock, M. W.; Congo, F. Y.; Tavazza, F. Computational screening of high-
+performance optoelectronic materials using OptB88vdW and TB-mBJ formalisms. Sci-
+entiﬁc Data 2018, 5, 180082.
+(46) Choudhary, K.; Garrity, K. F.; Tavazza, F. Data-driven discovery of 3D and 2D ther-
+moelectric materials. J. Phys.: Cond. Matter 2020, 32, 475501.
+(47) Choudhary, K.; Garrity, K. F.; Sharma, V.; Biacchi, A. J.; Hight Walker, A. R.;
+Tavazza, F. High-throughput density functional perturbation theory and machine learn-
+ing predictions of infrared, piezoelectric, and dielectric responses. npj Comp. Materials
+2020, 6, 64.
+35
+(48) Choudhary, K.; Bercx, M.; Jiang, J.; Pachter, R.; Lamoen, D.; Tavazza, F. Acceler-
+ated Discovery of Eﬃcient Solar Cell Materials Using Quantum and Machine-Learning
+Methods. Chem. Mater. 2019, 31, 5900–5908.
+(49) Choudhary, K.; Garrity, K. F.; Jiang, J.; Pachter, R.; Tavazza, F. Computational
+search for magnetic and non-magnetic 2D topological materials using uniﬁed spin–orbit
+spillage screening. npj Comp. Materials 2020, 6, 49.
+(50) Choudhary, K.; Tavazza, F. Predicting anomalous quantum conﬁnement eﬀect in van
+der Waals materials. Phys. Rev. Materials 2021, 5, 054602.
+(51) Choudhary, K.; Garrity, K. Designing high-TC superconductors with BCS-inspired
+screening, density functional theory, and deep-learning. npj Comp. Materials 2022,
+8, 244.
+(52) Himmetoglu, B.; Floris, A.; de Gironcoli, S.; Cococcioni, M. Hubbard-corrected DFT
+energy functionals: The LDA+U description of correlated systems. Int. J. Quantum
+Chem. 2014, 114, 14–49.
+(53) Sun, J.; Ruzsinszky, A.; Perdew, J. P. Strongly Constrained and Appropriately Normed
+Semilocal Density Functional. Phys. Rev. Lett. 2015, 115, 036402.
+(54) Furness, J. W.; Kaplan, A. D.; Ning, J.; Perdew, J. P.; Sun, J. Accurate and Numerically
+Eﬃcient r2SCAN Meta-Generalized Gradient Approximation. J. Phys. Chem. Lett.
+2020, 11, 8208–8215.
+(55) Heyd, J.; Scuseria, G. E.; Ernzerhof, M. Hybrid functionals based on a screened
+Coulomb potential. J. Chem. Phys. 2003, 118, 8207–8215.
+(56) Dudarev, S. L.; Botton, G. A.; Savrasov, S. Y.; Humphreys, C. J.; Sutton, A. P.
+Electron-energy-loss spectra and the structural stability of nickel oxide: An LSDA+U
+study. Phys. Rev. B 1998, 57, 1505–1509.
+36
+(57) Zhang, Z.; Shang, J.; Jiang, C.; Rasmita, A.; Gao, W.; Yu, T. Direct Photoluminescence
+Probing of Ferromagnetism in Monolayer Two-Dimensional CrBr3. Nano Lett. 2019,
+19, 3138–3142.
+(58) Cai, X.; Song, T.; Wilson, N. P.; Clark, G.; He, M.; Zhang, X.; Taniguchi, T.; Watan-
+abe, K.; Yao, W.; Xiao, D.; McGuire, M. A.; Cobden, D. H.; Xu, X. Atomically Thin
+CrCl3: An In-Plane Layered Antiferromagnetic Insulator. Nano Lett. 2019, 19, 3993–
+3998.
+(59) Kresse, G.; Furthm¨uller, J. Eﬃcient iterative schemes for ab initio total-energy calcu-
+lations using a plane-wave basis set. Phys. Rev. B 1996, 54, 11169–11186.
+(60) Kresse, G.; Joubert, D. From ultrasoft pseudopotentials to the projector augmented-
+wave method. Phys. Rev. B 1999, 59, 1758–1775.
+(61) Perdew, J. P.; Burke, K.; Ernzerhof, M. Generalized Gradient Approximation Made
+Simple. Phys. Rev. Lett. 1996, 77, 3865–3868.
+(62) Hohenberg, P.; Kohn, W. Inhomogeneous Electron Gas. Phys. Rev. 1964, 136, B864–
+B871.
+(63) Klimeˇs, J.; Bowler, D. R.; Michaelides, A. Chemical accuracy for the van der Waals
+density functional. J. Phys.: Cond. Matter 2009, 22, 022201.
+(64) Giannozzi, P. et al. QUANTUM ESPRESSO: a modular and open-source software
+project for quantum simulations of materials. J. Phys.: Cond. Matter 2009, 21, 395502.
+(65) Krogel, J. T.; Santana, J. A.; Reboredo, F. A. Pseudopotentials for quantum Monte
+Carlo studies of transition metal oxides. Phys. Rev. B 2016, 93, 075143.
+(66) Bennett, M. C.; Wang, G.; Annaberdiyev, A.; Melton, C. A.; Shulenburger, L.; Mitas, L.
+A new generation of eﬀective core potentials from correlated calculations: 2nd row
+elements. J. Chem. Phys. 2018, 149, 104108.
+37
+(67) Wang, G.; Annaberdiyev, A.; Melton, C. A.; Bennett, M. C.; Shulenburger, L.; Mitas, L.
+A new generation of eﬀective core potentials from correlated calculations: 4s and 4p
+main group elements and ﬁrst row additions. J. Chem. Phys. 2019, 151, 144110.
+(68) Wang, G.; Kincaid, B.; Zhou, H.; Annaberdiyev, A.; Bennett, M. C.; Krogel, J. T.;
+Mitas, L. A new generation of eﬀective core potentials from correlated and spin–orbit
+calculations: Selected heavy elements. J. Chem. Phys. 2022, 157, 054101.
+(69) Kim, J. et al. QMCPACK: an open source ab initio quantum Monte Carlo package for
+the electronic structure of atoms, molecules and solids. J. Phys.: Cond. Matter 2018,
+30, 195901.
+(70) Kent, P. R. C. et al. QMCPACK: Advances in the development, eﬃciency, and applica-
+tion of auxiliary ﬁeld and real-space Variational and Diﬀusion Quantum Monte Carlo.
+J. Chem. Phys. 2020, 152, 174105.
+(71) Needs, R. J.; Towler, M. D.; Drummond, N. D.; R´ıos, P. L. Continuum Variational
+and Diﬀusion Quantum Monte Carlo calculations. J. Phys.: Cond. Matter 2009, 22,
+023201.
+(72) Slater, J. C. The Theory of Complex Spectra. Phys. Rev. 1929, 34, 1293–1322.
+(73) Jastrow, R. Many-Body Problem with Strong Forces. Phys. Rev. 1955, 98, 1479–1484.
+(74) Umrigar, C. J.; Filippi, C. Energy and Variance Optimization of Many-Body Wave
+Functions. Phys. Rev. Lett. 2005, 94, 150201.
+(75) Mitas, L.; Shirley, E. L.; Ceperley, D. M. Nonlocal pseudopotentials and Diﬀusion
+Monte Carlo. J. Chem. Phys. 1991, 95, 3467–3475.
+(76) Drummond, N. D.; Towler, M. D.; Needs, R. J. Jastrow correlation factor for atoms,
+molecules, and solids. Phys. Rev. B 2004, 70, 235119.
+38
+(77) Umrigar, C. J.; Toulouse, J.; Filippi, C.; Sorella, S.; Hennig, R. G. Alleviation of the
+Fermion-Sign Problem by Optimization of Many-Body Wave Functions. Phys. Rev.
+Lett. 2007, 98, 110201.
+(78) Krogel, J. T. Nexus: A modular workﬂow management system for quantum simulation
+codes. Comp. Phys. Comm. 2016, 198, 154 – 168.
+(79) Casula, M.; Moroni, S.; Sorella, S.; Filippi, C. Size-consistent variational approaches
+to nonlocal pseudopotentials: Standard and lattice regularized diﬀusion Monte Carlo
+methods revisited. J. Chem. Phys. 2010, 132, 154113.
+(80) Lado, J. L.; Fern´andez-Rossier, J. On the origin of magnetic anisotropy in two dimen-
+sional CrI3. 2D Materials 2017, 4, 035002.
+(81) Xu, C.; Feng, J.; Prokhorenko, S.; Nahas, Y.; Xiang, H.; Bellaiche, L. Topological spin
+texture in Janus monolayers of the chromium trihalides Cr(I, X)3. Phys. Rev. B 2020,
+101, 060404.
+(82) Xu, C.; Feng, J.; Xiang, H.; Bellaiche, L. Interplay between Kitaev interaction and single
+ion anisotropy in ferromagnetic CrI3 and CrGeTe3 monolayers. npj Comp. Materials
+2018, 4, 57.
+(83) Lee, I.; Utermohlen, F. G.; Weber, D.; Hwang, K.; Zhang, C.; van Tol, J.; Gold-
+berger, J. E.; Trivedi, N.; Hammel, P. C. Fundamental Spin Interactions Underlying
+the Magnetic Anisotropy in the Kitaev Ferromagnet CrI3. Phys. Rev. Lett. 2020, 124,
+017201.
+(84) Choudhary, K.; Tavazza, F. Convergence and machine learning predictions of
+Monkhorst-Pack k-points and plane-wave cut-oﬀ in high-throughput DFT calculations.
+Comp. Materials Sci. 2019, 161, 300–308.
+39
+(85) Mej´ıa-Rodr´ıguez, D.; Trickey, S. B. Analysis of over-magnetization of elemental transi-
+tion metal solids from the SCAN density functional. Phys. Rev. B 2019, 100, 041113.
+(86) Fu, Y.; Singh, D. J. Density functional methods for the magnetism of transition metals:
+SCAN in relation to other functionals. Phys. Rev. B 2019, 100, 045126.
+(87) Kitchaev, D. A.; Peng, H.; Liu, Y.; Sun, J.; Perdew, J. P.; Ceder, G. Energetics of
+MnO2 polymorphs in density functional theory. Phys. Rev. B 2016, 93, 045132.
+(88) Morosin, B.; Narath, A. X-Ray Diﬀraction and Nuclear Quadrupole Resonance Studies
+of Chromium Trichloride. J. Chem. Phys. 1964, 40, 1958–1967.
+(89) Olsen, T. Uniﬁed Treatment of Magnons and Excitons in Monolayer CrI3 from Many-
+Body Perturbation Theory. Phys. Rev. Lett. 2021, 127, 166402.
+(90) Gudelli, V. K.; Guo, G.-Y. Magnetism and magneto-optical eﬀects in bulk and few-layer
+CrI3: a theoretical GGA+U study. New J. Phys. 2019, 21, 053012.
+(91) Webster, L.; Yan, J.-A. Strain-tunable magnetic anisotropy in monolayer CrCl3, CrBr3,
+and CrI3. Phys. Rev. B 2018, 98, 144411.
+(92) Pizzochero, M.; Yadav, R.; Yazyev, O. V. Magnetic exchange interactions in monolayer
+CrI3 from many-body wavefunction calculations. 2D Materials 2020, 7, 035005.
+(93) Kwon, Y.; Ceperley, D. M.; Martin, R. M. Eﬀects of three-body and backﬂow correla-
+tions in the two-dimensional electron gas. Phys. Rev. B 1993, 48, 12037–12046.
+(94) Kwon, Y.; Ceperley, D. M.; Martin, R. M. Eﬀects of backﬂow correlation in the three-
+dimensional electron gas: Quantum Monte Carlo study. Phys. Rev. B 1998, 58, 6800–
+6806.
+(95) L´opez R´ıos, P.; Ma, A.; Drummond, N. D.; Towler, M. D.; Needs, R. J. Inhomogeneous
+backﬂow transformations in quantum Monte Carlo calculations. Phys. Rev. E 2006,
+74, 066701.
+40
+(96) Bajdich, M.; Tiago, M. L.; Hood, R. Q.; Kent, P. R. C.; Reboredo, F. A. Systematic
+Reduction of Sign Errors in Many-Body Calculations of Atoms and Molecules. Phys.
+Rev. Lett. 2010, 104, 193001.
+(97) Ichibha, T.; Dzubak, A. L.; Krogel, J. T.; Cooper, V. R.; Reboredo, F. A. CrI3 revisited
+with a many-body ab initio theoretical approach. Phys. Rev. Materials 2021, 5, 064006.
+41
+Supporting Information: Systematic DFT+U and
+Quantum Monte Carlo Benchmark of Magnetic
+Two-dimensional (2D) CrX3 (X = I, Br, Cl, F)
+Daniel Wines,∗,† Kamal Choudhary,†,‡ and Francesca Tavazza†
+†Materials Science and Engineering Division, National Institute of Standards and
+Technology (NIST), Gaithersburg, MD 20899
+‡Theiss Research, La Jolla, CA, 92037, USA
+E-mail: daniel.wines@nist.gov
+The diﬀusion Monte Carlo (DMC) simulations performed to obtain an accurate estimate
+of magnetic exchange (J) were conducted on 8 nodes of our local cluster. Each node is
+connected via OmniPath networking and contains 2 Intel 20-Core Xeon Gold 6138 CPUs
+clocked at 2GHz and 384 GB of 2666 MHz DDR4 memory. QMCPack version 3.9.0 is
+compiled using OpenMPI version 3.0.1 and Intel Fortran, C and C++ (version 19.0.4.243)
+compiler.
+S1
+arXiv:2209.10379v2  [cond-mat.str-el]  13 Jan 2023
+a) b)
+c) d)
+CrI3
+CrCl3
+CrBr3
+CrF3
+Figure S1: The total energy per formula unit of the unit cell (8 atoms) of 2D a) CrI3, b)
+CrBr3, c) CrCl3, and d) CrF3 as a function of plane wave cutoﬀ energy for the norm-
+conserving pseudopotentials calculated with density functional theory (DFT) using the
+Perdew-Burke-Ernzerhof (PBE) functional at a single K-point. The results show a con-
+verged cutoﬀ energy of 300 Ry for CrI3, CrBr3 and CrCl3 and 600 Ry for CrF3.
+S2
+a) b)
+c) d)
+CrI3
+CrCl3
+CrBr3
+CrF3
+Figure S2: The total energy per formula unit of the unit cell (8 atoms) of 2D a) CrI3,
+b) CrBr3, c) CrCl3, and d) CrF3 as a function of K-point grid for the norm-conserving
+pseudopotentials calculated with DFT (PBE) at the converged cutoﬀ energy (see Fig. S1).
+The results show a converged k-point grid of 3x3x1 (9) for all monolayers. The number of
+k-points was scaled appropriately to obtain the converged grid depending on the supercell
+size and shape for all DFT and diﬀusion Monte Carlo (DMC) calculations.
+S3
+Table S1: Tabulated results for the DMC timestep convergence of the unit cell (8 atoms) of
+2D CrI3, CrBr3, CrCl3, and CrF3. The acceptance ratio of 0.99 indicates that 0.01 Ha−1 is
+an appropriate timestep to use for all subsequent DMC simulations.
+CrI3
+Timestep (Ha−1) DMC Total Energy (Ha) Error (Ha) Acceptance Ratio
+0.05 -242.597 0.001 0.96
+0.02 -242.543 0.001 0.99
+0.01 -242.527 0.001 0.99
+0.005 -242.529 0.002 1.00
+0.001 -242.531 0.002 1.00
+CrBr3
+Timestep (Ha−1) DMC Total Energy (Ha) Error (Ha) Acceptance Ratio
+0.05 -255.368 0.311 0.95
+0.02 -254.194 0.002 0.98
+0.01 -254.181 0.001 0.99
+0.005 -254.183 0.002 1.00
+0.001 -254.185 0.002 1.00
+CrCl3
+Timestep (Ha−1) DMC Total Energy (Ha) Error (Ha) Acceptance Ratio
+0.05 -263.943 0.001 0.95
+0.02 -263.878 0.002 0.98
+0.01 -263.869 0.001 0.99
+0.005 -263.866 0.001 1.00
+0.001 -263.867 0.003 1.00
+CrF3
+Timestep (Ha−1) DMC Total Energy (Ha) Error (Ha) Acceptance Ratio
+0.05 -319.919 0.001 0.92
+0.02 -319.842 0.001 0.97
+0.01 -319.834 0.001 0.99
+0.005 -319.836 0.002 0.99
+0.001 -319.820 0.003 1.00
+S4
+CrI3
+Figure S3: The ferromagnetic - antiferromagnetic energy per formula unit of the CrI3 as
+a function of supercell size (N = number of atoms) to demonstrate ﬁnite size convergence.
+These results indicate that a 48 atom cell is suﬃcient to determine J, and therefore a 48
+atom cell was used to calculate J for CrI3 and CrBr3. The error bars represent the standard
+error about the mean value.
+S5
+Table S2: Tabulated results for the structural parameters of CrI3, CrBr3, CrCl3, and CrF3
+relaxed with each DFT functional using the Vienna Ab initio Simulation code (presented in
+Table 2 in the main text). θ1 and θ2 are deﬁned in Fig. 1 in the main text.
+CrI3
+Functional a (˚A) dCr−X (˚A) dCr−Cr (˚A) θ1 θ2
+vdW-DF-OptB88 6.90 2.73 3.98 90.35 175.16
+PBE 7.00 2.74 4.04 90.63 173.24
+PBE+U 7.05 2.76 4.07 90.51 173.43
+LDA 6.69 2.66 3.86 90.30 175.55
+LDA+U 6.73 2.68 3.89 90.15 175.77
+SCAN 6.96 2.73 4.02 90.61 174.07
+SCAN+U 6.99 2.75 4.03 90.49 174.40
+r2SCAN 6.98 2.74 4.03 90.57 174.08
+r2SCAN+U 7.02 2.76 4.05 90.48 174.33
+DMC 1 6.87(3) 2.722(8) 90.4(2) 175.4(3)
+CrBr3
+Functional a (˚A) dCr−X (˚A) dCr−Cr (˚A) θ1 θ2
+vdW-DF-OptB88 6.34 2.51 3.66 90.41 175.15
+PBE 6.44 2.52 3.72 90.68 173.51
+PBE+U 6.48 2.54 3.74 90.58 173.63
+LDA 6.17 2.45 3.56 90.35 175.57
+LDA+U 6.21 2.47 3.58 90.22 175.71
+SCAN 6.39 2.50 3.69 90.39 174.07
+SCAN+U 6.42 2.52 3.71 90.57 174.24
+r2SCAN 6.39 2.51 3.69 90.61 174.34
+r2SCAN+U 6.42 2.53 3.71 90.53 174.48
+CrCl3
+Functional a (˚A) dCr−X (˚A) dCr−Cr (˚A) θ1 θ2
+vdW-DF-OptB88 5.98 2.35 3.45 90.87 174.75
+PBE 6.06 2.36 3.50 91.10 173.24
+PBE+U 6.10 2.38 3.52 91.03 173.34
+LDA 5.82 2.30 3.36 90.78 175.10
+LDA+U 5.86 2.31 3.38 90.69 175.27
+SCAN 5.99 2.35 3.46 90.89 174.03
+SCAN+U 6.02 2.36 3.47 90.76 174.18
+r2SCAN 6.00 2.35 3.47 90.93 174.11
+r2SCAN+U 6.04 2.37 3.49 90.93 174.20
+Exp 5.942(3) 2
+CrF3
+Functional a (˚A) dCr−X (˚A) dCr−Cr (˚A) θ1 θ2
+vdW-DF-OptB88 5.14 1.94 2.97 94.61 172.13
+PBE 5.19 1.94 3.00 94.88 171.27
+PBE+U 5.23 1.95 3.02 94.90 171.10
+LDA 5.04 1.90 2.91 94.83 172.44
+LDA+U 5.07 1.91 2.93 94.84 172.32
+SCAN 5.13 1.92 2.96 94.81 171.55
+SCAN+U 5.17 1.93 2.99 94.99 171.22
+r2SCAN 5.13 1.92 2.96 94.79 171.69
+r2SCAN+U 5.17 1.94 2.99 94.83 171.40
+S6
+ Tc (K) Tc (K)
+J (meV)
+J (meV)
+J (meV)
+J (meV)
+J (meV)
+J (meV)
+ D (meV) D (meV)
+ λ (meV) λ (meV)
+ Tc (K)
+J (meV) J (meV) J (meV)
+ D (meV)
+ λ (meV)
+ Tc (K)
+J (meV) J (meV) J (meV)
+ D (meV)
+ λ (meV)
+ a) CrI 3 b) CrBr 3 c) CrCl 3 d) CrF 3
+Figure S4: A scatter plot of the DFT benchmarking data presented in Table 1 (ﬁxed vdW-
+DF-OptB88 geometry) for a) CrI3, b) CrBr3, c) CrCl3 and c) CrF3.
+S7
+ Tc (K)
+J (meV) J (meV) J (meV)
+ D (meV)
+ λ (meV)
+ Tc (K)
+J (meV) J (meV) J (meV)
+ D (meV)
+ λ (meV)
+ Tc (K)
+J (meV) J (meV) J (meV)
+ D (meV)
+ λ (meV)
+ Tc (K)
+J (meV) J (meV) J (meV)
+ D (meV)
+ λ (meV)
+ a) CrI 3 b) CrBr 3 c) CrCl 3 d) CrF 3
+Figure S5: A scatter plot of the DFT benchmarking data presented in Table 2 (relaxed
+geometry) for a) CrI3, b) CrBr3, c) CrCl3 and c) CrF3.
+S8
+Table S3: Tabulated results for J and Tc from literature in comparison to the DMC values
+from our own work. The Tc values are determined by the Torelli and Olsen model unless
+noted by *, which indicates these were calculated with spin wave theory.
+CrI3
+Method J Tc
+3 PBE+2 2.20 33*
+4 PBE 32
+4 PBE+1 37
+4 PBE+2 3.25 42
+4 PBE+3 47
+5BSE(LDA) 2.40
+6PBE+2 3.07 66*
+7LDA+0.5 2.29
+8PBE 1.94 28
+9PBE 2.70
+10HSE06 3.32
+10PBE 2.71
+11MRCI 2.88
+DMC 2.49(1.16)
+CrBr3
+Method J Tc
+8 PBE 1.84 19
+9PBE 2.40
+10HSE06 2.42
+10PBE 2.45
+DMC 1.30(1.00)
+CrCl3
+Method J Tc
+8PBE 1.29 9.2
+9PBE 1.70
+10HSE06 1.87
+10PBE 1.79
+CrF3
+Method J Tc
+10HSE06 0.87
+10PBE 1.79
+S9
+Figure S6: DMC calculated total energies of a 16-atom supercell (normalized per formula
+unit (f.u.)) of the ferromagnetic orientation of 2D a) CrCl3 and b) CrF3 calculated as a
+function of the U parameter used to variationally determine the optimal trial wave function.
+For convenience of presentation, the DMC energies are shifted by the lowest DMC energy
+obtained at the appropriate U value (U = 1 eV for CrCl3 and U = 4 eV for CrF3). The error
+bars represent the standard error about the mean value.
+a)
+b)
+CrCl3
+CrF3
+S10
+a) b)
+CrI3(AFM) CrBr3(AFM)
+Figure S7: DMC calculated total energies and subsequent standard error about the mean
+(indicated by error bars) of a 16-atom supercell (normalized per formula unit (f.u.)) of the
+antiferromagnetic orientation of 2D a) CrI3 and b) CrBr3 calculated as a function of the U
+parameter used to variationally determine the optimal trial wave function. For convenience
+of presentation, the DMC energies are shifted by the lowest DMC energy obtained at the
+appropriate U value (U = 2 eV for CrI3 and CrBr3).
+Table S4: Tabulated results that illustrate the range of Tc calculated from a ﬁxed value of
+J estimated from DMC and various values for magnetic anisotropy calculated with diﬀerent
+DFT functionals.
+CrI3 Anisotropy
+J = 2.49 meV PBE PBE+U LDA LDA+U SCAN SCAN+U r2SCAN r2SCAN+U HSE06
+D (meV) 0.19 0.08 0.14 0.05 -0.13 -0.07 0.14 0.15 0.07
+λ (meV) 0.17 0.16 0.13 0.15 0.02 0.22 0.05 0.04 0.17
+∆ (meV) 1.16 0.87 0.85 0.77 -0.17 0.84 0.51 0.49 0.91
+Tc (K) 34.71(11.57) 32.34(10.78) 32.07(10.69) 31.31(10.43) - 31.98(10.66) 28.29(9.42) 28.02(9.33) 32.67(10.89)
+CrBr3 Anisotropy
+J = 1.30 meV PBE PBE+U LDA LDA+U SCAN SCAN+U r2SCAN r2SCAN+U HSE06
+D (meV) 0.04 0.02 0.04 0.03 0.08 0.02 0.04 0.02 0.01
+λ (meV) 0.03 0.03 0.03 0.03 -0.02 -0.05 0.01 0.02 0.01
+∆ (meV) 0.21 0.18 0.22 0.19 0.09 -0.20 0.13 0.12 0.08
+Tc (K) 13.95(7.44) 13.43(7.17) 14.07(7.51) 13.54(7.23) 11.30(6.03) - 12.41(6.62) 12.13(6.47) 11.02(5.88)
+S11
+Figure S8: Total radially averaged charge density calculated with DMC and PBE+U (U =
+[0, 1, 2, 3, 4] eV) of a) Cr and b) I for 2D CrI3 and c) Cr and d) Br for 2D CrBr3. The error
+bars represent the standard error about the mean value.
+r (Å) r (Å)
+r (Å) r (Å)
+4̟r2ρtotal  (N e/Å)4̟r2ρtotal  (N e/Å)
+4̟r2ρtotal  (N e/Å)4̟r2ρtotal  (N e/Å)
+a) b)
+c) d)
+S12
+References
+(1) Staros, D.; Hu, G.; Tiihonen, J.; Nanguneri, R.; Krogel, J.; Bennett, M. C.;
+Heinonen, O.; Ganesh, P.; Rubenstein, B. A combined ﬁrst principles study of the
+structural, magnetic, and phonon properties of monolayer CrI3. J. Chem. Phys. 2021,
+156, 014707.
+(2) Morosin, B.; Narath, A. X-Ray Diﬀraction and Nuclear Quadrupole Resonance Studies
+of Chromium Trichloride. J. Chem. Phys. 1964, 40, 1958–1967.
+(3) Lado, J. L.; Fern´andez-Rossier, J. On the origin of magnetic anisotropy in two dimen-
+sional CrI3. 2D Materials 2017, 4, 035002.
+(4) Torelli, D.; Olsen, T. Calculating critical temperatures for ferromagnetic order in two-
+dimensional materials. 2D Materials 2018, 6, 015028.
+(5) Olsen, T. Uniﬁed Treatment of Magnons and Excitons in Monolayer CrI3 from Many-
+Body Perturbation Theory. Phys. Rev. Lett. 2021, 127, 166402.
+(6) Gudelli, V. K.; Guo, G.-Y. Magnetism and magneto-optical eﬀects in bulk and few-layer
+CrI3: a theoretical GGA+U study. New J. Phys. 2019, 21, 053012.
+(7) Xu, C.; Feng, J.; Xiang, H.; Bellaiche, L. Interplay between Kitaev interaction and single
+ion anisotropy in ferromagnetic CrI3 and CrGeTe3 monolayers. npj Comp. Materials
+2018, 4, 57.
+(8) Torelli, D.; Moustafa, H.; Jacobsen, K. W.; Olsen, T. High-throughput computational
+screening for two-dimensional magnetic materials based on experimental databases of
+three-dimensional compounds. npj Comp. Materials 2020, 6, 158.
+(9) Webster, L.; Yan, J.-A. Strain-tunable magnetic anisotropy in monolayer CrCl3, CrBr3,
+and CrI3. Phys. Rev. B 2018, 98, 144411.
+S13
+(10) Zhang, W.-B.; Qu, Q.; Zhu, P.; Lam, C.-H. Robust intrinsic ferromagnetism and half
+semiconductivity in stable two-dimensional single-layer chromium trihalides. J. Mater.
+Chem. C 2015, 3, 12457–12468.
+(11) Pizzochero, M.; Yadav, R.; Yazyev, O. V. Magnetic exchange interactions in monolayer
+CrI3 from many-body wavefunction calculations. 2D Materials 2020, 7, 035005.
+S14

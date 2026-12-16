@@ -1,0 +1,1988 @@
+         Quasiparticle self-energy and many-body eﬀective mass
+              enhancement in a two-dimensional electron liquid
+
+   R. Asgari,1, 2 B. Davoudi∗,1, 2 M. Polini†,1 G.F. Giuliani,3 M.P. Tosi,1 and G. Vignale4
+
+                                 1NEST-INFM  and  Classe  di  Scienze,
+
+                           Scuola  Normale  Superiore,  I-56126  Pisa,  Italy
+
+ 2Institute for Studies in Theoretical Physics and Mathematics, Tehran 19395-5531, Iran
+
+                               3Physics  Department,  Purdue  University,
+
+                                 West  Lafayette,  Indiana  47907,  USA
+
+                               4Department  of  Physics  and  Astronomy,
+
+               University  of  Missouri-Columbia,  Columbia,  Missouri  65211,  USA
+                                                    Abstract
+
+  Motivated by a number of recent experimental studies we have revisited the problem of the mi-
+croscopic calculation of the quasiparticle self-energy and many-body eﬀective mass enhancement in
+
+a two-dimensional electron liquid. Our systematic study is based on the many-body local ﬁelds the-
+
+ory and takes advantage of the results of the most recent Diﬀusion Monte Carlo calculations of the
+static charge and spin response of the electron liquid.  We report extensive calculations of both the
+
+real and imaginary parts of the quasiparticle self-energy.  We also present results for the many-body
+
+eﬀective mass enhancement and the renormalization constant over an extensive range of electron
+density.   In  this  respect  we  critically  examine  the  relative  merits  of  the  on-shell  approximation
+
+versus the self-consistent solution of the Dyson equation.  We show that in the strongly-correlated
+
+regime a solution of the Dyson equation proves necessary in order to obtain a well behaved eﬀec-
+tive mass.  The inclusion of both charge- and spin-density ﬂuctuations beyond the Random Phase
+
+Approximation is indeed crucial to get reasonable agreement with recent measurements.
+
+
+PACS numbers:  71.10.Ca
+
+
+
+
+
+
+
+
+
+
+
+
+∗ Present address:  D´epartement de Physique and Centre de Recherche en Physique du Solide, Universit´e
+  de Sherbrooke, Sherbrooke, Qu´ebec, Canada J1K 2R1
+† e-mail:  m.polini@sns.it
+
+                                                        1
+I.   INTRODUCTION
+
+   An interacting electron  gas on a uniform neutralizing background  (EG) is used as the
+reference system  in most realistic calculations of electronic structure in condensed-matter
+physics [1].  At zero temperature there are only two relevant parameters for a disorder-free
+EG  in  the  absence  of  quantizing  magnetic  ﬁelds  and  spin-orbital  coupling:  (i)  the  usual
+Wigner-Seitz density parameter rs = (πn2Da2B)−1/2, aB = ℏ2¯κ/(me2) being the Bohr radius
+in the medium of interest with ¯κ and m appropriate dielectric constant and bare band mass
+respectively; and (ii) the degree of spin polarization ζ = |n↑−n↓|/n2D. Here nσ is the average
+density of particles with spin σ =↑,↓ and n2D = n↑ + n↓ is the total average density.
+   Understanding the many-body aspects of this model has attracted continued interest for
+many decades  [2,  3].   The  EG, unlike  systems  of classical  particles,  behaves  like  an ideal
+paramagnetic gas at high density (rs ≪ 1) and like a solid at low density [4] (rs ≫ 1).  In
+the intermediate density regime, which is relevant in three dimensions (3D) to conduction
+electrons  in  simple  metals  and  in  two  dimensions  (2D) to  electrons  in  an  inversion  layer
+of a Si metal-oxide-semiconductor ﬁeld-eﬀect transistor (MOSFET) or in an AlGaAs/GaAs
+quantum well, perturbative techniques are not eﬀective owing to the lack of a small expansion
+parameter.   One has to take  recourse  to approximate  semi-analytical  methods,  a number
+of  which  have  been  reviewed  in  Ref.  2,  or  to  Quantum  Monte  Carlo  (QMC)  simulation
+methods [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].
+   Among the methods designed to deal with the intermediate density regime, of particular
+interest for its physical appeal and elegance is Landau’s phenomenological theory [16] dealing
+with low-lying excitations in a Fermi-liquid.  Landau called such single-particle excitations
+quasiparticles  (QP’s)  and  postulated  a  one-to-one  correspondence  between  them  and  the
+excited states of a non-interacting Fermi gas.  He wrote the excitation energy of the Fermi-
+liquid in terms of the energies of the QP’s and of their eﬀective interactions.  The QP-QP
+interaction function can in turn be used to obtain various physical properties of the system
+and can be parametrized in terms of experimentally measurable data.
+   Quinn and Ferrell [17] provided a framework for the microscopic evaluation of the QP-
+QP interactions in the EG by means of the Random Phase Approximation (RPA). Next,
+Rice [18] incorporated the vertex  corrections in the  RPA form of the electron  self-energy
+by including the Hubbard [19] many-body local-ﬁeld.  Some problems in Rice’s theory were
+
+
+                                                      2
+subsequently resolved by Ting, Lee, and Quinn [20] in their theory of the quasi-2D EG. All
+these approaches considered only the charge-density ﬂuctuations while neglecting the eﬀect
+of the spin-density ﬂuctuations.
+   A more detailed analysis that accounts for the vertex corrections associated with both
+types  of  ﬂuctuations  was  carried  out  for  an  unpolarized  EG  in  Refs.  21,  22,  23,  where
+Kukkonen-Overhauser-like [24] eﬀective interactions were obtained by diﬀerent approaches.
+In  particular,  Yarlagadda  and  Giuliani  [23]  adopted  a  physically  transparent  approach
+termed renormalized Hamiltonian approach (RHA), which will be extensively discussed in
+this  paper.   A  few  electrons  from  the  EG  are  selected  and  called  “test  electrons”,  while
+the remaining EG is treated as a dielectric screening medium.  As the test electrons move
+through this medium,  they produce  ﬂuctuations in the  density  of spin-up  and spin-down
+electrons,  which provide virtual clothing and also screen their interactions.  Thus,  the di-
+electric mimics the true physical processes in an average way.  Of course, the test electrons
+and the electrons of the medium are physically indistinguishable,  and this must be taken
+into account when exchange eﬀects are considered.  At this point, after averaging over the
+coordinates of the screening medium, an eﬀective renormalized Hamiltonian containing only
+the  degrees  of  freedom  of  the  clothed  test  electrons  (or  QP’s)  can  be  derived,  under  the
+assumption that the coupling with the medium occurs only via its charge- and spin-density
+ﬂuctuations.  The basic idea underlying the RHA was earlier developed in a beautiful paper
+by Hamann and Overhauser [25] within the RPA. Calculations based on these theories have
+been carried out for both 3D [22, 26] and 2D [27] systems.
+   In a parallel theoretical development Ng and Singwi [28], starting from a Ward identity
+and performing a local approximation on the irreducible particle-hole interaction, obtained
+an expression  for the  self-energy in  terms of the  many-body local ﬁeld  factors associated
+with charge- and spin-density ﬂuctuations.  Equivalent results were later obtained by Yarla-
+gadda and Giuliani [29, 30] by means of the RHA. These authors also took into account an
+inﬁnitesimal degree of spin polarization which allowed them to carry out calculations of the
+Landau Fermi-liquid parameters.
+   The  previous  theoretical  work  suﬀers  from  two  major  shortcomings.   (i)  All  available
+earlier calculations have adopted a static and oversimpliﬁed Hubbard-like model for the local-
+ﬁeld factors, which do not have the appropriate behavior at both intemediate and large wave
+number q.  We have corrected for these discrepancies (while still neglecting the frequency
+
+                                                       3
+dependence of the local ﬁelds) using recent parametrizations [31] for the static local ﬁelds
+of a 2D EG. (ii) The RHA brieﬂy introduced above is an “on-shell” theory (see Sect. II B)
+and, as we will show in this work, predicts a divergence of the eﬀective mass with decreasing
+electron density.  In the spirit of the work of Santoro-Giuliani [27] and of Ng-Singwi [28] we
+have kept in this work the full frequency dependence  of the self-energy and carried out a
+self-consistent solution of the Dyson equation to ﬁnd the proper QP excitation energy and
+QP properties.  Comparing with Ref. 27, we have released the plasmon+paramagnon-pole
+approximation to the charge-charge and spin-spin response functions.
+   From the experimental point of view, as already remarked, electrons in a semiconductor
+inversion  layer  or in  a quantum  well  can  be  modelled  by  a quasi-2D  EG [32].   Quantum
+Shubnikov-de Haas (SdH) oscillations of the magnetoresistance [33] provide a powerful tool
+for measuring Fermi-liquid parameters of a quasi-2D EG. Measurements performed over the
+past years [34, 35, 36, 37] have shown sizeable renormalizations of the QP eﬀective mass and
+eﬀective Land´e g-factor. These experiments have been performed in a relatively high-density
+regime, i.e.  for rs ≲ 2 say.  The density dependence of the eﬀective mass m∗ was obtained
+by Smith and Stiles [34] from a study of SdH oscillations in Si inversion layers.  To obtain
+the same information Abstreiter et al. [35] used instead cyclotron resonance measurements.
+Fang and Stiles [36] and Neugebauer  et  al. [37] performed a series of SdH experiments on
+Si inversion layers and obtained the dependence of the modiﬁed Land´e factor g∗ on carrier
+density.  The product of g∗ and m∗, which is proportional to the spin susceptibility χS, can
+be determined from the SdH oscillations in a tilted magnetic ﬁeld as suggested in Ref. 36.
+   The issue of the apparent metal-insulator transition [38] (MIT) in low-density 2D electron
+systems has prompted intense experimental studies on quasiparticle properties [39, 40, 41,
+42,  43,  44,  45,  46,  47]  in  the  intermediate-to-strong  coupling  regime,  rs /greaterorsimilar  2  say.   Many
+authors [39] have shown that the resistance of a Si-MOSFET is increased dramatically by
+increasing  the value of an in-plane magnetic  ﬁeld,  and saturates at a characteristic  value
+of  several  Tesla.   Performing  low-ﬁeld  SdH  measurements  on  Si-MOSFET’s,  Okamoto  et
+al. [40] have shown that the saturation value is the magnetic ﬁeld that is necessary to fully
+polarize  the  electron  spins.   An  interpretation  [41,  42]  of  the  in-plane  magnetoresistance
+in Si inversion  layers suggested  a ferromagnetic instability at or very close  to the critical
+density for the 2D MIT driven by a divergence in the eﬀective mass.  Direct measurements
+of  m∗  in  high-mobility  Si-MOSFET’s  over  a  wide  range  of  carrier  density,  using  a  novel
+
+                                                       4
+technique based on the beating pattern of SdH oscillations in crossed magnetic ﬁelds, have
+been reported by Pudalov et al. [43].  These authors measured m∗ and χS in the vicinity of
+the 2D MIT, but found no evidence for a divergent behavior.  Only a moderate enhancement
+of m∗ by a factor of ≈ 2−2.5 over the band mass was observed near the critical density for the
+2D MIT. Two groups have also reported anomalous density dependences of the Land´e factor
+in n-doped [44] (2 ≲ rs ≲ 7) and p-doped [45] (rs /greaterorsimilar 17) GaAs/AlGaAs heterojunctions that
+are in disagreement with results in Si-MOSFET’s.  The dependence of the spin susceptibility
+on the degree of spin polarization of the sample can account for this anomalous behavior as
+pointed out by Zhu et al. [46], who studied a 2D EG of exceedingly high quality.
+   To complete the cornucopia of recent experimental ﬁndings on QP properties, it is worth
+mentioning  that  Vakili  et  al.  [47]  have  reported  measurements  of  m∗  and  χS  in  a  dilute
+2D  EG conﬁned  to a narrow  AlAs quantum  well  (only 45 ˚A wide).   The  electron  system
+investigated  in  Ref.  47  is  quite  interesting  because  the  electrons  occupy  an  out-of-plane
+conduction-band valley, rendering the system similar to 2D electrons in Si-MOSFET’s but
+with  only  one  valley  occupied.   Quite  surprisingly,  the  results  of  Vakili  et  al.  [47]  for  χS
+are  in  good  agreement  with  the  QMC  results  of  Attaccalite  et  al.  [15]  even  though  this
+simulation has been carried out for a strictly disorder-free EG. This might indicate that χS
+is not strongly dependent on disorder.  On the other hand, there is a signiﬁcant spread in
+the experimental  results  of Ref. 47 for m∗,  which  turns out to be both sample  and cool-
+down dependent.  Diﬃculties associated with the SdH data analysis have been pointed out
+in Ref. 47 as one of the possible causes for this spread.
+   At this point it is probably worth commenting that indeed there could be in principle
+subtle issues associated with the analysis of the SdH traces in 2D systems.  In fact the ampli-
+tude of the SdH oscillations is usually ﬁtted to the 3D Lifshitz-Kosevich (LK) formula [48]
+upon  a  trivial  change  in  the  single-particle  spectrum.   The  ﬁt  is  based  on  an  impurity
+scattering  Dingle  temperature  TD  and  an  “eﬀective”  mass.   In  recent  years  a  number  of
+caveats concerning the applicability of such a procedure to 2D strongly-interacting systems
+have appeared [49].  In particular, Martin et al. [50] have shown that the interplay between
+electron-electron  interactions  and electron-impurity  scattering  leads  in 2D  to an eﬀective
+temperature-dependent Dingle temperature with a leading low-temperature behavior of the
+type  TD(T) ∝  T ln T.   The  need  for the  introduction  of a temperature-dependent  Dingle
+parameter in strongly-coupled Si-MOSFET’s has been emphasized in the above-mentioned
+
+                                                       5
+Ref.  [43]  where  a  linear  TD(T)  was  used  to  ﬁt  the  longitudinal  magnetoresistance  data.
+Quantitative diﬀerences on the resultant eﬀective mass are found using such type of proce-
+dure:  roughly speaking, the tendency is to get substantially lower values for m∗ than those
+obtained using the same Dingle parameter for all temperatures.
+   For a quantitative comparison between suitable theories that take into account quasi-2D
+eﬀects (such as ﬁnite width of the electron wavefunctions in the conﬁnement direction and
+valley  degeneracies)  and  the  experimental  results  [34,  36] for Si-MOSFET’s  in  the  weak-
+coupling regime rs ≲ 2 we refer the reader to the work of Yarlagadda and Giuliani [30] and
+references therein.  In this work we will try and carry out a comparison between the theory
+and the experimental data of Zhu et al. [51] for strongly-interacting electrons (2 ≲ rs ≲ 6),
+occupying a single valley in an exceptionally clean GaAs/AlGaAs quantum well.
+   The contents of the paper are described brieﬂy as follows.  In Sect. II we present in great
+detail the theoretical background.  We proceed in Sect. III to discuss the inputs we have used
+for our numerical calculations, while in Sect. IV we present our main results for the real and
+imaginary part of the quasiparticle self-energy, the many-body enhancement of the eﬀective
+mass,  and the renormalization constant.  Finally,  in Sect. V we compare our theory with
+the experimental results of Zhu et  al. [51] and report some conclusions.  In order to make
+the paper fully self-contained we have included two Appendices which contain a number of
+helpful details on how we have in practice calculated the QP self-energy.
+
+
+
+II.   THEORY OF THE QUASIPARTICLE SELF-ENERGY
+
+   The aim of this Section is to give a sound theoretical justiﬁcation to the expression for the
+retarded QP self-energy Σret(k, ω) of a 2D paramagnetic EG that will be used throughout
+this paper and that we have summarized in Eqs. (3) and (7) below.
+   To ﬁx the notation we start by introducing the Hamiltonian for a 2D EG conﬁned to an
+area S,
+                                               ∑        ∑    ∑
+              HEG =∑        εkˆc†k,σˆck,σ +  12S    vq             ˆc†k1+q,σ1ˆc†k2−q,σ2ˆck2,σ2ˆck1,σ1 .             (1)
+                        k,σ                     q⁄=0   k1,σ1 k2,σ2
+
+Here ˆc †k, σ and ˆck, σ are fermionic creation and annihilation operators which satisfy canonical
+anticommutation relations, εk = ℏ2k2/(2m) is the single-particle energy, and vq = 2πe2/q
+is  the  2D  Fourier  transform  of  the  bare  Coulomb  interaction  e2/r.   For  later  purposes
+
+                                                      6
+we  introduce  the  Fermi  wave  number  kF  =  (2πn2D)1/2  =  √2/(rsaB),  the  Fermi  energy
+εF = ℏ2k2F/(2m) and the quantity ξk = εk − εF.
+   The retarded QP self-energy Σret(k, ω) is written as the sum of two terms,
+
+                                    Σret(k, ω) = ΣSX(k, ω) + ΣCH(k, ω)                                       (2)
+
+where  the  ﬁrst  term  is  called  “screened-exchange”  (SX)  and  the  second  term  is  called
+“Coulomb-hole” (CH). The frequency ω is measured from εF/ℏ.
+   The SX contribution is given by
+                                           ∫    d2q             vq
+                       ΣSX(k, ω) = −          (2π)2   ε(q, ω − ξk+q/ℏ) Θ(−ξk+q/ℏ) .                        (3)
+
+Here Θ(x) is the step function and ε(q, ω) is a screening function originating from eﬀective
+Kukkonen-Overhauser interactions [24],
+
+                   1
+               ε(q, ω) = 1 + vq [1 − G+(q, ω)]2 χC(q, ω) + 3 vq G2−(q, ω) χS(q, ω) .              (4)
+
+In  Eq.  (4)  the  charge-charge  and  spin-spin  response  functions  χC(q, ω)  and  χS(q, ω)  are
+determined by the spin-symmetric and spin-antisymmetric local-ﬁeld factors G+(q, ω) and
+G−(q, ω),
+
+                                χC(q, ω) =                 χ0(q, ω)1 − vq[1 − G+(q, ω)]χ0(q, ω)                                   (5)
+
+and
+
+                                   χS(q, ω) =             χ0(q, ω)1 + vqG−(q, ω) χ0(q, ω) ,                                      (6)
+
+χ0(q, ω) being the Stern response function of a noninteracting 2D EG [52].  In the param-
+agnetic electron liquid G±(q, ω) = [G↑↑(q, ω) ± G↑↓(q, ω)]/2, where Gσσ′(q, ω) are the spin-
+resolved local ﬁelds.  Note that ΣSX(k, ω) is just an ordinary exchange-like self-energy built
+from the Kukkonen-Overhauser eﬀective interactions instead of bare Coulomb interactions,
+which would lead to the frequency-independent Hartree-Fock self-energy ﬁrst calculated for
+the 2D EG by Stern [53].
+   The CH contribution to the retarded self-energy is given by
+                                        ∫    d2q       ∫  +∞   dΩ       ℑm[ε−1(q, Ω)]
+                    ΣCH(k, ω) = −           (2π)2 vq            π   ω − ξk+q/ℏ − Ω + iδ ,                     (7)
+                                                        0
+
+
+                                                        7
+where δ is a positive inﬁnitesimal.  The real and imaginary part of the retarded self-energy
+are readily obtained from Eqs.  (3) and (7) with the result
+                                        ∫    d2q
+                ℜeΣret(k, ω) = −            (2π)2 vqℜe[ε−1(q, ω − ξk+q/ℏ)] Θ(−ξk+q/ℏ)                (8)
+                                        ∫    d2q         ∫  +∞   dΩ    ℑm[ε−1(q, Ω)]
+                                    −       (2π)2 vqP             π  ω − ξk+q/ℏ − Ω ,
+                                                          0
+and
+                       ∫    d2q
+  ℑmΣret(k, ω) =           (2π)2 vqℑm[ε−1(q, ω − ξk+q/ℏ)] [Θ(ω − ξk+q/ℏ) − Θ(−ξk+q/ℏ)] .   (9)
+
+   Once the QP self-energy is known, the QP excitation energy δEQP(k), which is the QP
+energy measured from the chemical potential µ of the interacting EG, can be calculated by
+solving self-consistently the Dyson equation
+
+                              δEQP(k)  =  ξk + ℜeΣRret(k, ω)⏐⏐ω= δEQP(k)/ℏ ,                               (10)
+
+where ℜeΣRret(k, ω) = ℜeΣret(k, ω)−Σret(kF, 0). For later purposes we introduce at this point
+the so-called on-shell approximation (OSA). This amounts to approximating the QP excita-
+tion energy by calculating ℜeΣRret(k, ω) in Eq. (10) at the frequency ω = ξk/ℏ corresponding
+to the single-particle energy, that is
+
+                                  δEQP(k) ≃ ξk + ℜeΣRret(k, ω)⏐⏐ω=ξk/ℏ .                                    (11)
+
+   In Sects. II A and II B we will give a formal justiﬁcation of Eqs. (3) and (7) using two
+completely diﬀerent methods:  diagrammatic perturbation theory (Sect. II A) and renormal-
+ized Hamiltonian approach (Sect. II B).  In the following we shall soon drop, however, the
+frequency dependence of the local-ﬁeld factors.  Recent studies [54] have evaluated it in the
+long-wavelength limit q → 0, but the knowledge of the full dependence on wave number is
+necessary for the type of calculations that we are interested in.
+
+
+
+   A.   Diagrammatic perturbation theory
+
+   In  this  Section  we  use  a  diagrammatic  approach  that  was  ﬁrst  developed  by  Ng  and
+Singwi [28], building on earlier ideas by Vignale and Singwi [21].  The starting point is the
+identity [55]
+                                              ∫   d2k′dω′
+                       δΣσ(k, ω) = i∑              (2π)3  Ikωσ,k′ω′σ′(0)δGσ′(k′, ω′) ,                       (12)
+                                          σ′
+
+                                                       8
+                                                              δGσ'(p')
+                                                                  p'σ'
+
+
+
+                                                              Ιpσ, p'σ'(0)
+                                   δΣσ(p)  =           pσ                       pσ
+
+
+
+FIG. 1:  Diagrammatic representation of the identity (12).  Here and in the following we use the
+four-momentum variable p as a shorthand for (k, ω).
+
+
+where δΣσ(k, ω) and δGσ(k, ω) are inﬁnitesimal changes in the self-energy and the Green’s
+function, and Ikωσ,k′ω′σ′(0) is the irreducible electron-hole interaction at zero momentum and
+energy transfer.  This identity is graphically represented in Fig. 1.  The deﬁning feature of
+the irreducible electron-hole scattering block I is that it includes only diagrams that cannot
+be  divided  into  two  parts by  cutting  a single  electron-hole  pair  propagator carrying  zero
+energy and momentum.
+   The diﬀerential relation (12) cannot be integrated as it stands because I is a complicated
+functional of G.  The idea of Ng and Singwi was to use an approximate form of Ikωσ,k′ω′σ′(0)
+that does not depend on G.  The “local approximation” introduced by Vignale and Singwi
+in their study of the eﬀective electron-electron interaction [21] is useful for this purpose since
+it yields by physical arguments an expression of the form
+
+                                   Ikωσ,k′ω′σ′(0) ≃ V eﬀσσ′(k − k′, ω − ω′) ,                                    (13)
+
+where  V eﬀσσ′  is  just  a  function  of  the  momentum  and  energy  transfers  in  the electron-hole
+channel.  Thus the main characteristic of the Ng-Singwi approach is that the key  approxi-
+mation  in  Eq.  (13)  is  made  on  the  irreducible  electron-hole interaction  rather  than  on  the
+self-energy itself.  With this approximation we can integrate Eq. (12) and obtain, up to an
+integration constant, the result
+                                           ∫   d2k′dω′
+                     Σσ(k, ω) = i∑              (2π)3  V eﬀσσ′(k − k′, ω − ω′)Gσ′(k′, ω′) .                   (14)
+                                       σ′
+With the replacements k−k′ = q and ω−ω′ = Ω, this expression has the form of the GW ap-
+proximation [56] except for two crucial diﬀerences:  (i) the eﬀective interaction V eﬀσσ′(q, Ω) in-
+cludes vertex corrections and is therefore more general than the screened interaction W (q, Ω)
+
+                                                         9
+                                                          ...
+
+                                                I                            I...
+                             p+q1,σ                                                               p+qn-1,σ
+
+                                               p’+q1σ’       p’+qn-1σ’
+                                       I                                      I
+                            p,σ                         Gσ’(p’)                        p,σ
+
+
+FIG.  2:   Structure  of  the  diagrams  included  in  the  approximate  evaluation  of  Ipσ,p′σ′(0).   The
+
+number of irreducible interaction blocks is n ≥ 2, and there is an integral over the internal four-
+momenta q1, ..., qn−1.  Notice that these diagrams are reducible in the particle-hole channel that
+
+carries  four-momentum  p − p′,  but  irreducible  in  the  particle-hole  channel  deﬁned  by  the  two
+
+external legs,  which carries  zero four-momentum.  The irreducible interaction  blocks  are further
+analyzed in Fig. 3.
+
+
+between test charges that appears in the GW approximation; and (ii) the expression (14)
+involves an undetermined integration constant which must be ﬁxed by independent means,
+for example by requiring that Σ(kF , 0) reproduces the correct value of the chemical potential
+as determined from QMC data. An analytic continuation procedure allows one to recast the
+time-ordered self-energy in Eq. (14) into a retarded self-energy given by the sum of SX and
+CH contributions as in Eq. (2).
+   In their derivation of the “local approximation” in Eq. (13) Ng and Singwi sorted the
+diagrams that contribute to the irreducible electron-hole interaction into three classes:  (1)
+diagrams that are reducible in the “crossed” particle-hole channel, carrying momentum q and
+energy Ω; (2) diagrams that are reducible in the particle-particle channel; and (3) diagrams
+that are irreducible in the particle-particle channel and in both particle-hole channels.  The
+diagrams of class (1) are shown in Fig. 2.  Notice that these diagrams are expressed in terms
+of three building blocks as shown in Fig. 3, which are irreducible in the “crossed” particle-
+hole channel.  In block (a) the particle and the hole have parallel spin orientations which
+are conserved as they scatter against each other.  In block (b) the particle and the hole have
+parallel spin orientations, which are reversed as a result of the scattering process.  Finally,
+in block (c) the particle and the hole have opposite spin orientations.
+   In order to make further progress we now approximate these irreducible blocks by func-
+
+
+                                                        10
+                       (a)                                              (b)                                               (c)
+
+               p               p+q1                   p                 p+q1                  p                 p+q1
+                      Ι                                           ,                                   Ι  ,
+
+
+               p'              p'+q1                  p'                p'+q1                 p'                        p'+q1
+
+
+FIG. 3: The three irreducible blocks out of which the “railroad diagrams” of Fig. 2 are constructed.
+
+
+
+        p,σ                  p+q,σ                    p,σ                  p+q, σ             p,σ                  p'+q,-σ
+
+
+                                          =                                                   -
+
+
+       p',-σ                 p'+q,-σ                  p',σ                 p'+ q, σ           p',σ                 p'+q,-σ
+
+
+FIG. 4:  Graphical illustration of the relationship between diﬀerent components of the irreducible
+
+electron-hole scattering amplitude in a spin-unpolarized state.
+
+
+tions of the electron-hole momentum q = k − k′.  The form of these functions is determined
+by requiring that the same approximation, when applied to the evaluation of the diagrams
+for the density-density  and spin-spin response  functions,  yields Eqs. (5) and (6).  For the
+two diagrams 3(a) and 3(b) this is accomplished by setting
+
+                                              Iσσ,ττ ≃ vq[1 − Gστ(q)] ,                                             (15)
+
+where  σ  and  τ  are  the  spin  orientations  of  the  particle  and  of  the  hole  before  and  after
+scattering (the labelling is explained in Fig. 3).  For diagram 3(c) a simple reasoning based
+on isotropy in spin space for the paramagnetic state leads to
+
+                                    Iσ¯σ,¯σσ = Iσσ,σσ − Iσσ,¯σ¯σ ≃ −2vqG−(q) ,                                  (16)
+
+as one can see from Fig.  4.
+    The integrals over the internal four-momenta in Fig. 2 can be carried out analytically if
+the intermediate Green’s functions are replaced by noninteracting Green’s functions, giving
+a result proportional to [χ0(p − p′)]n  where χ0  is the Stern function.  The whole series of
+diagrams can then be summed algebraically yielding
+
+                 V eﬀ,(1)σσ′    (q, Ω)  =  [vqG+(q)]2χC(q, Ω)δσ,σ′ + [vqG−(q)]2χS(q, Ω)δσ,σ′
+
+                                    +  2[vqG−(q)]2χS(q, Ω)δσ,−σ′  .                                                (17)
+
+                                                             11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                         ,                                                    Ι
+The subscripts + and − denote as usual the charge and the longitudinal spin channels.  The
+density-density and spin-spin response functions are expressed in terms of the Stern function
+and of the many-body local ﬁeld factors according to Eqs. (5) and (6).
+   The evaluation of the remaining terms, i.e.  the particle-particle ladder diagrams and the
+fully irreducible diagrams, is considerably more complex.  The only simple diagram is the
+bare exchange interaction with momentum transfer q, which yields the Hartree-Fock self-
+energy.  All other terms are dropped in the possibly naive hope that they are smaller than
+the terms retained in Eq. (17).  Keeping only the bare exchange interaction and combining
+it with Eq. (17) we arrive at an eﬀective interaction of the form
+             
+                 V eﬀ↑↑ (q, Ω) = vq + {vq[1 − G+(q)]}2χC(q, Ω) + [vqG−(q)]2χS(q, Ω)
+                V eﬀ↑↓ (q, Ω) = 2[vqG−(q)]2χS(q, Ω) .                                                            (18)
+
+Inserting this in Eq. (14) and repeating standard analytical transformations [56] one easily
+recovers the expressions (3) and (7) for the screened-exchange and Coulomb-hole contribu-
+tions to the self-energy.
+   Let us emphasize again that the result that we have obtained by a diagrammatic method
+rests on Eq. (14) for the self-energy (apart from an additive constant) and on the use of the
+eﬀective interactions shown in Eq. (18).  It should be evident from the above derivation that
+no diagram for Ikωσ,k′ω′σ′(0) has been double-counted.  Rather, many diagrams have been
+dropped, but the result for the self-energy remains to be adjusted a posteriori by ﬁxing the
+addivite constant through the correct value of the chemical potential.
+   Let us see,  on the other hand,  what would have happened if we had applied the local
+approximation directly to the self-energy starting from the alternative exact expression,
+                                       ∫   d2k′dω′          vk−k′
+                 Σσ(k, ω) = i∑              (2π)3   ǫ(k − k′, ω − ω′) ˜Λkω,k′ω′Gσ′(k′, ω′) ,                (19)
+                                   σ′
+
+where  ˜Λ is the proper vertex function and ǫ is the regular dielectric function (see Fig.  5).
+Within the local approximation one ﬁnds [18, 26, 57]
+
+                          ˜Λkω,k′ω′ =                              11 + vk−k′G+(k − k′)χ0(k − k′, ω − ω′)  ,                          (20)
+
+so that this route to the self-energy  includes  only the  contribution  of charge ﬂuctuations
+but  misses  completely  that  of  spin  ﬂuctuations.   The  root  of  the  diﬃculty  obviously  lies
+in  the  fact  that  the  local  approximation  for  the  vertex  function  is  not  good  enough  to
+
+                                                       12
+                                                        W(q)
+
+
+
+                                              Λ∼
+                                  p,σ                   Gσ(p+q)               p,σ
+
+
+
+FIG. 5:  Diagrammatic  representation  of  Eq. (19).   Here  W (q, Ω) =  vq/ǫ(q, Ω)  is the usual test
+charge-test charge screened interaction.
+
+
+capture the contribution of spin-density ﬂuctuations.  On the other hand, the dependence of
+I  on spin ﬂuctuations is manifest in the terms proportional to G2− in Eq. (17).  This is the
+main physical reason why it is better to apply the local approximation to the diﬀerential
+relation (12) than to the integral relation (19).  In fact, all quasiparticle properties of our
+present interest depend on relative variations of the self-energy, i.e.  on δΣ rather than on
+the absolute value of Σ.
+
+
+
+   B.   Renormalized Hamiltonian approach
+
+   In this Section we discuss the derivation of Eqs. (3) and (7) from the point of view of
+an eﬀective renormalized Hamiltonian for the low-energy degrees of freedom of the electron
+liquid [23, 29, 30].
+   We start by dividing the Hilbert space of the EG Hamiltonian HEG reported in Eq. (1)
+into  a  “slow”  sector  (SΛ)  and  a  “fast”  sector  (FΛ),  assuming  the  existence  of  the  Fermi
+surface at k = kF . SΛ contains only plane-wave states with wavevector k close to the Fermi
+surface, i.e.  such that |k − kF| < Λ where Λ is an arbitrarily small cutoﬀ. FΛ contains all
+the other states.  We correspondingly introduce “slow” and “fast” creation and annihilation
+operators which operate in these two sectors,
+                                                   
+                                          ˆck,σ =     ˆsk,σ,  k ∈ SΛ ,
+                                                      ˆfk,σ,  k ∈ FΛ .                                               (21)
+
+Our aim is to derive an eﬀective Hamiltonian for the slow sector which contains only the
+ˆsk,σ operators by integrating out in a reasoned manner the  ˆfk,σ degrees of freedom.
+
+
+
+                                                       13
+   HEG is ﬁrst rewritten using the ˆsk,σ and  ˆfk,σ operators,
+
+                                            HEG = Hs + Hf + Hsf .                                              (22)
+
+The ﬁrst term is
+               Hs =∑        εkˆs†                ∑    vq ∑     ∑     ˆs†
+                                k,σˆsk,σ +  12S                       k1+q,σ1ˆs†k2−q,σ2ˆsk2,σ2ˆsk1,σ1 ,             (23)
+                       k,σ                       q⁄=0    k1,σ1 k2,σ2
+where all wavevectors belong to SΛ.  Note that the second term in Hs, which represents the
+direct interaction between slow particles, tends to zero faster than the kinetic energy term
+in the limit Λ → 0.  Thus this term will be treated by ﬁrst-order perturbation theory below.
+   The second term in Eq. (22) is the Hamiltonian for the fast sector,
+                                                 ∑        ∑     ∑     ˆf†
+                Hf =∑       εk ˆf†k,σ ˆfk,σ +  12S    vq               k1+q,σ1 ˆf†k2−q,σ2 ˆfk2,σ2 ˆfk1,σ1             (24)
+                        k,σ                       q⁄=0    k1,σ1 k2,σ2
+where all wavevectors belong to FΛ. Hf tends to the full EG Hamiltonian in the limit Λ → 0
+and this property will be useful in what follows.
+   The third term Hsf describes the interaction between the slow and the fast particles:  this
+term is the sum of fourteen diﬀerent terms, but here we assume that the relevant operators
+are those which separately conserve the number of particles in the two sectors,  i.e.  terms
+of the type ˆs†k1+q,σ1ˆs†k2−q,σ2ˆsk2,σ2 ˆfk1,σ1  (trilinear in the ﬁeld operators of either slow or fast
+particles)  or  ˆs†k1+q,σ1ˆs†k2−q,σ2 ˆfk2,σ2 ˆfk1,σ1  will  be  dropped.   Four  terms  are  left  within  this
+assumption,
+                         Hsf  ≃   1     ∑    vq  ∑     ∑    ˆs†
+                                    2S                        k1+q,σ1 ˆf†k2−q,σ2 ˆfk2,σ2ˆsk1,σ1
+                                        q⁄=0    k1,σ1 k2,σ2
+                                        ∑        ∑     ∑     ˆf†
+                               +   12S       vq               k1+q,σ1ˆs†k2−q,σ2ˆsk2,σ2 ˆfk1,σ1
+                                        q⁄=0    k1,σ1 k2,σ2
+                               +   1    ∑    vq  ∑     ∑    ˆs†
+                                    2S                        k1+q,σ1 ˆf†k2−q,σ2ˆsk2,σ1 ˆfk1,σ2
+                                        q⁄=0    k1,σ1 k2,σ2
+                               +   1    ∑    vq  ∑     ∑     ˆf†
+                                    2S                        k1+q,σ1ˆs†k2−q,σ2 ˆfk2,σ1ˆsk1,σ2                        (25)
+                                        q⁄=0    k1,σ1 k2,σ2
+where k1 and k1 + q belong to SΛ, and k2 and k2 − q belong to FΛ.  By simple algebraic
+manipulations Hsf can be written as
+                      Hsf  =  1    ∑    ∑     ∑    vqˆs†
+                                S                       k1+q,σ1 ˆf†k2−q,σ2 ˆfk2,σ2ˆsk1,σ1
+                                   q⁄=0 k1,σ1 k2,σ2
+                                   ∑    ∑     ∑
+                            −  1S                  vk2−k1−qˆs†k1+q,σ1 ˆf†k2−q,σ2 ˆfk2,σ1ˆsk1,σ2 .                    (26)
+                                   q⁄=0 k1,σ1 k2,σ2
+
+                                                         14
+The  ﬁrst  (direct)  term  in Hsf  describes  the  Coulomb  interaction  between  slow  and  fast
+particles  and  can  then  be  expressed  in  terms  of  density  ﬂuctuations  in  the  two  sets  of
+particles.  The second (exchange) term describes an exchange process in which a slow particle
+replaces a fast particle and vice versa.  Note that the two particles can have opposite spins,
+i.e. σ1 = −σ2, and when this is the case a net spin angular momentum is exchanged between
+slow and fast particles.  This in practice means that any attempt to write Hsf  in terms of
+collective variables must also involve an interaction between slow and fast particles mediated
+by spin ﬂuctuations.
+   All these arguments bring us to a second crucial approximation: we treat Hsf in an average
+sense by writing these microscopic processes in terms of interactions between density and
+spin-density ﬂuctuations in the two sets of slow and fast particles,
+                                     ∑
+                        Hsf  ≃  1S       vC(q)∑       ˆn−qˆs†k−q,σ1ˆsk,σ1
+                                     q⁄=0        k,σ1
+                                     ∑                  ˆS−q · (                         )
+                              +  1S      vS(q) ∑                 ˆs†k−q,σ1 [σ]σ1σ2 ˆsk,σ2  ,                       (27)
+                                     q⁄=0        k,σ1,σ2
+
+where ˆnq =∑k,σ  ˆf†k−q,σ ˆfk,σ and ˆSq =∑k,σ,σ′  ˆf†k−q,σ [σ]σσ′  ˆfk,σ′ are, respectively, the density
+and  spin-density  operators  for  the  fast  sector.   The  eﬀective  interaction  potentials  vC(q)
+and vS(q) must include both the exchange and the correlations eﬀects.  This requirement
+can be fullﬁlled  in an approximate way by means of local ﬁeld factors G+(q) and G−(q)
+by taking vC(q) = vq[1 − G+(q)] and vS(q) = −vqG−(q).  Note that we  are again using
+frequency-independent local ﬁeld factors for the reasons already indicated above.
+   We  now  carry  out  a  unitary  transformation  that  eliminates  the  interaction  Hsf  be-
+tween  slow  and  fast  particles  to  second  order  in  its  strength  [25].    We  search  for  a
+Hermitian  operator  ˆΘΛ  which  maps  the  original  Hamiltonian  into  a  new  Hamiltonian
+H′  =  exp (iˆΘΛ)HEG exp (−iˆΘΛ)  having  the  same  eigenvalues  but  transformed  eigenfunc-
+tions.  The generator  ˆΘΛ is at least of ﬁrst order in the strength of the interaction between
+the two sectors.  The transformed Hamiltonian can then be expanded according to
+
+       H′  = HEG + i[ ˆΘΛ,HEG] − 12[ ˆΘΛ, [ ˆΘΛ,HEG]] + ...
+
+            = Hs + Hf + Hsf + i[ ˆΘΛ,Hs + Hf] + i[ ˆΘΛ,Hsf] − 12[ ˆΘΛ, [ ˆΘΛ,Hs + Hf]] + ... ,   (28)
+
+where we have dropped the commutator [ˆΘΛ, [ ˆΘΛ,Hsf]] because it is of at least third order.
+The  interaction  term Hsf  is eliminated  by choosing  ˆΘΛ  as the  solution of the operatorial
+
+                                                       15
+equation
+
+                                           i[ ˆΘΛ,Hs + Hf] = −Hsf .                                              (29)
+
+Finally,  by  averaging  over  the  ground-state |0⟩  of  the  Hamiltonian Hf  at  energy  E0,  we
+obtain the eﬀective Hamiltonian for the low-energy degrees of freedom of the electron liquid,
+
+                             HQP ≡ ⟨0|H′|0⟩ = E0 + Hs + i2⟨0|[ ˆΘΛ,Hsf]|0⟩ .                            (30)
+
+Obviously E0 does not play any physical role and will be dropped from now on.
+   The operatorial equation (29) can be solved for  ˆΘΛ once the commutator of  ˆΘΛ with the
+interaction term in Hs is dropped, the justiﬁcation being that this commutator vanishes upon
+averaging on the ground-state of the fast sector.  A lengthy but straightforward calculation
+yields
+          HQP  = Hs +  1         ∑                  ∑
+                             2S       v2C(q)∑            MC(k1, k2, q)ˆs†k1+q,σ1ˆsk1,σ1ˆs†k2−q,σ2ˆsk2,σ2
+                                 q⁄=0         k1,σ1k2,σ2
+                 +   1    ∑    v2S(q)∑      ∑    MS(k1, k2, q)ˆs†
+                     2S                                             k1+q,σ1[σ]σ1σ2ˆsk1,σ1
+                     (∑q⁄=0           k1,σ1 k2,σ2   )
+
+                  ·          ˆs†k2−q,τ1[σ]τ1τ2ˆsk2,τ2   ,                                                                  (31)
+                        τ1,τ2
+
+where we have deﬁned
+                                ∑    [        |⟨n|ˆnq|0⟩|2                                           ]
+       MC(k1, k2, q) =  1S             εk2 − εk2−q + E0 − En −        |⟨n|ˆnq|0⟩|2εk1 − εk1+q + En − E0,          (32)
+                                 n
+and
+                                  ∑    [                                                                ]
+          MS(k1, k2, q) =  1                    |⟨n| ˆSz,q|0⟩|2                                           .      (33)
+                               S    n    εk2 − εk2−q + E0 − En −        |⟨n| ˆSz,q|0⟩|2εk1 − εk1+q + En − E0
+
+Here |n⟩ is an exact excited eigenstate of the fast-sector Hamiltonian with eigenvalue En.
+   A key point is that HQP  as written  in  Eq. (31) is not normal-ordered  with respect  to
+the vacuum, i.e.  contains a self-interaction term that needs to be subtracted.  The physical
+meaning of this term is clear:  a slow particle moving through the “medium” of fast-moving
+particles creates a local polarization which in turn acts back on it.  To subtract this self-
+interaction term we just proceed by normal ordering HQP with respect to the vacuum, with
+
+
+
+                                                        16
+the result        [                                                                                ]
+                              ∑   ∫  +∞   dω′  v2C(q)ℑmχC(q, ω′) + 3v2S(q)ℑmχS(q, ω′)
+   HQP  = ∑         εk − 1S                π                       ∆k,q − ω′                         ˆs†k,σˆsk,σ
+              k,σ              q    0
+          +   1   ∑[vq + v2C(q)χC(q, ∆k,q)]∑               ∑    ˆs†
+              2S                                                 k1+q,σ1ˆs†k2−q,σ2ˆsk2,σ2ˆsk1,σ1
+                  q⁄=0                               k1,σ1k2,σ2
+                  ∑                                ∑    ∑
+          +   12S      v2S(q)χS(q, ∆k,q)∑                    [σ]σ1σ2 · [σ]τ1τ2 ˆs†k1+q,σ1ˆs†k2−q,τ1ˆsk2,τ2ˆsk1,σ2 ,
+                  q⁄=0                      k1,σ1 k2,σ2 τ1,τ2
+                                                                                                               (34)
+
+where ∆k,q = (εk−εk−q)/ℏ.  The sums over the eigenstates of Hf in Eqs. (32) and (33) have
+been carried out using the identity
+                 1  ∑            |⟨n|ˆnq|0⟩|2                  ∫  +∞
+
+                 S   n   εk − εk−q − (En − E0) = − 1π            0      dω′    ℑmχC(q, ω′)(εk − εk−q)/ℏ − ω′               (35)
+
+and a similar identity for  ˆSz,q.  Here χC(q, ω) and χS(q, ω) are the response functions of the
+“medium”, which asymptotically tend to those of the full EG for Λ → 0.
+   The  QP  Hamiltonian HQP  as  written  in  Eq.  (34)  has  a  very  clear  physical  meaning.
+It is the Hamiltonian for a gas of weakly  interacting slow-moving  particles with a single-
+particle  dispersion  relation  shifted  by  a  self-interaction  term  (the  so-called  Coulomb-hole
+shift) generated by the normal ordering with respect to the vacuum.  The reason for being
+weakly  interacting is that the  quartic term  in HQP  tends to zero faster than the kinetic-
+energy  term  in  the  limit  Λ →  0.   We  can  thus  calculate  the  quasiparticle  energy  within
+ﬁrst-order perturbation theory, with the result
+
+                                     EQP(k) = εk + ESX(k) + ECH(k) .                                       (36)
+
+Here the ﬁrst term is the bare single-particle energy and the second term, which has been
+generated  from  the  normal  ordering  with  respect  to  the  Fermi  sea,  is  formally  an  ordi-
+nary exchange self-energy calculated with a dynamically screened eﬀective interaction (the
+Kukkonen-Overhauser QP-QP interaction):
+                    ∫    d2q   [vq + v2C(q)χC(q, ∆k,q) + 3v2S(q)χS(q, ∆k,q)] Θ(−ξk−q/ℏ) .      (37)
+     ESX(k) = −         (2π)2
+
+The last term in Eq. (36) is the Coulomb-shift generated by the normal ordering with respect
+to the vacuum,
+                           ∫    d2q    ∫  +∞  dω′   v2C(q)ℑmχC(q, ω′) + 3v2S(q)ℑmχS(q, ω′)
+            ECH(k) = −         (2π)2           π                       ∆k,q − ω′                        .        (38)
+                                        0
+
+                                                       17
+The sum of ESX(k) and ECH(k) coincides with Eq. (8) calculated at the single-particle fre-
+quency ω = ξk/ℏ.
+
+
+
+III.   LOCAL FIELD FACTORS
+
+   As  is  clear  from  Eqs.  (2)-(9),  the  local-ﬁeld  factors  are  fundamental  quantities  for  an
+evaluation of quasiparticle properties.  In this Section we introduce the static values of these
+functions, that we have chosen to calculate the real and imaginary parts of the QP self-energy
+reported in Eqs. (8) and (9).
+   Analytical expressions are available [31] for G+(q) and G−(q), which reproduce the most
+recent Diﬀusion Monte Carlo data [7, 12] and, as we are going to summarize below, embody
+the  exact  asymptotic  behaviors  at  both  small  and  large  wave  number  q.   Speciﬁcally,  in
+the long wavelength limit our choice satisﬁes the compressibility and spin-susceptibility sum
+rules,
+
+
+
+                                              q→0  G±(q) = A±  qlim
+                                                                     kF                                                 (39)
+
+with A+ = (1 − κ0/κ)/(rs√2) and A− = (1 − χP /χS)/(rs√2).  Here κ0 is the compressibil-
+ity of the noninteracting gas, κ and χS  are the compressibility and the spin susceptibility
+of  the  interacting  system,  and  χP  is  the  Pauli  spin  susceptibility.   By  making  use  of  the
+thermodynamic deﬁnitions of κ and χS we can write
+                          κ0           √2             [∂2εc(rs, 0)           ∂εc(rs, 0)]
+                           κ  = 1 −     π  rs + r4s8        ∂r2s     −  1rs      ∂rs        ,                         (40)
+
+and
+                                  χP            √2              ∂2εc(rs, ζ)⏐⏐⏐⏐ζ=0 ,                                   (41)
+
+                                   χS  = 1 −     π  rs + r2s2       ∂ζ2
+
+where εc(rs, ζ) is the correlation energy per particle as a function of rs and of the degree ζ
+of spin-polarization [10, 15].
+   At large q, on the other hand, the local ﬁelds of Ref. 31 satisfy the asymptotic behavior [58,
+59]
+
+                                             G±(q) → C  qkF  + B± .                                               (42)
+
+
+
+                                                        18
+Here C  is determined  by the diﬀerence in kinetic energy between the interacting and the
+ideal Fermi gas,
+
+                                        C = −  rs       ∂
+                                                2√2    ∂rs [rsεc(rs, 0)] ,                                           (43)
+
+while  B+  =  1 − g(0)  and  B−  =  g(0),  with  g(0)  being  the  value  of  the  pair  distribution
+function at the origin [60].
+
+
+
+IV.   NUMERICAL RESULTS
+
+
+   We  turn  to  a  presentation  of  our  main  numerical  results.   In  Sect.  IV A  we  present
+some illustrative results for the QP excitation energy and lifetime, and in Section IV B we
+give our results for the QP eﬀective mass and renormalization constant.  In all ﬁgures the
+labels “RPA”, “G+” and “G+&G−” refer to three possible choices for the local-ﬁeld factors:
+“RPA” refers to the case in which local-ﬁeld factors are not included, “G+” to the case in
+which  the antisymmetric  spin-spin  local ﬁeld is set to zero (i.e.  spin-density  ﬂuctuations
+are not allowed), and ﬁnally “G+&G−” refers to the full theory including both charge- and
+spin-density ﬂuctuations.
+
+
+
+   A.   Quasiparticle self-energy
+
+   We have computed the real and imaginary parts of the QP self-energy using Eqs. (8) and
+(9).  In Figs. 6 and 7 we show the real part of the SX and CH contributions as from Eqs. (3)
+and (7), evaluated at the single-particle frequency ω = ξk/ℏ and measured from their value
+at  k  =  kF .   Note  the  presence  of  a  strong  dip  in  the  CH  term  at  a  value  of  k  (kp,  say)
+which depends on rs and on the functional form of the charge-charge local ﬁeld factor.  This
+is the plasmon dip, which is also present in 3D and originates from the fact that at each
+rs  there is a suﬃciently high value of k  for decay of an electron-hole pair into a plasmon
+with conservation of momentum and energy.  Mathematically this dip arises for the reasons
+explained in Appendix A.
+   In Fig. 8 we show ℜeΣRret(k, ω) as from Eq. (8), evaluated at ω = ξk/ℏ. There is substantial
+cancellation between the SX and CH contributions for k < kF, so that in this range the QP
+self-energy is essentially very weakly momentum-dependent.  Such a function has a Fourier
+
+
+                                                      19
+transform which  is to a good extent local in real space,  and this result can be viewed  as
+a  microscopic  justiﬁcation  of  the  local-density  approximation  to  the  exchange-correlation
+potential of density-functional theory.
+   In  Fig.  9  we  show  the  absolute  value  of ℑmΣret(k, ω)  as  from  Eq.  (9),  evaluated  at
+ω = ξk/ℏ.  This function takes a ﬁnite jump at the wave number of the plasmon dip.  The
+discontinuity  is peculiar to 2D  [61]:  it is absent  in  3D  and arises  from the  fact that the
+oscillator strength of the plasmon pole is non-zero at kp (see Appendix A). The qualitative
+diﬀerence in the shape of the imaginary part of the self-energy below and above kp reﬂects
+the opening of a new decay channel for an electron-hole pair.
+
+
+
+   B.   Many-body eﬀective mass enhancement
+
+   Once  the  QP  excitation  energy  is  known,  the  eﬀective  mass  m∗  can  be  calculated  by
+means of the relationship
+                                          1              dδEQP(k)⏐⏐⏐⏐k=kF
+                                         m∗  =    1ℏ2kF      dk              .                                          (44)
+
+In Sect. II we remarked that the QP excitation energy may be calculated either by solving
+self-consistently the Dyson equation (10) or by using the OSA in Eq. (11).  In what follows
+the identity
+
+             dℜeΣRret(k, ω(k))                                                                    dω(k)
+                      dk            = ∂kℜeΣRret(k, ω)⏐⏐ω=ω(k) + ∂ωℜeΣRret(k, ω)⏐⏐ω=ω(k)              dk            (45)
+
+will be used, ω(k) being an arbitrary function of k.
+   Using  Eqs.  (44)  and  (45)  with  ω(k)  =  δEQP(k)/ℏ  we  ﬁnd  that  the  eﬀective  mass  m∗D
+calculated within the Dyson scheme is given by
+
+                              m∗D                                                       .                             (46)
+                              m  =                           Z−11 + (m/ℏ2kF) ∂kℜeΣRret(k, ω)⏐⏐k=kF ,ω=0
+
+The renormalization constant Z  that measures the discontinuity of the momentum distri-
+bution at k = kF  is given by
+
+                                   Z =                         11 − ℏ−1 ∂ωℜeΣRret(k, ω)|k=kF ,ω=0 .                                   (47)
+
+
+The normal Fermi-liquid assumption, 0 < Z ≤ 1, implies  ∂ωℜeΣRret(k, ω)⏐⏐k=kF ,ω=0 ≤ 0.
+
+
+                                                        20
+   On the other hand, using Eqs. (44) and (45) with ω(k) = ξk/ℏ we ﬁnd that the eﬀective
+mass m∗OSA within the OSA is given by
+
+      m∗OSA                                                                                             .       (48)
+        m    =                                                    11 + (m/ℏ2kF ) ∂kℜeΣRret(k, ω)⏐⏐k=kF ,ω=0 + ℏ−1 ∂ωℜeΣRret(k, ω)⏐⏐k=kF ,ω=0
+
+Of course, Eq. (48) is a good approximant to the Dyson eﬀective mass only in the weak-
+coupling limit as can be seen  by expanding Eq.  (46) near the point rs  = 0.  The normal
+Fermi-liquid assumption with the accompanying inequality otherwise implies that a zero of
+the denominator in Eq. (48) might occur depending on the inputs which are used to calculate
+the QP self-energy.  In fact it is clear from Eq. (46) that a singular behavior of the eﬀective
+mass can only occur if the renormalization constant goes to zero,  i.e.  the normal Fermi-
+liquid assumption breaks down.  In this case the singular behavior could be interpreted as a
+quantum phase transition of the 2D EG to a non-Fermi-liquid state.
+   In Fig. 10 we show our numerical results for m∗D and m∗OSA.  The eﬀective mass enhance-
+ment is substantially smaller in the Dyson-equation calculation than in the OSA, the reason
+being  that  a  large  cancellation  occurs  between  numerator  and  denominator  in  Eq.  (46).
+In both calculations the combined eﬀect of charge and spin ﬂuctuations is to enhance the
+eﬀective mass over the RPA result, whereas the opposite eﬀect is found if only charge ﬂuc-
+tuations are included  – a manifestly incorrect  result  that neglects  the spinorial  nature of
+the  electron.   For  completeness  we  have  also  included  in  Figure  10  the  variational  QMC
+results of Kwon  et  al. [8].  The reader should bear in mind that the eﬀective  mass is not
+a ground-state  property  and  thus its  evaluation  by the  QMC  technique  is quite  delicate,
+as it involves the construction of excited states.  There clearly is quantitative disagreement
+between our “best” theoretical results (the “G+&G−/D” predictions) and the QMC data.
+   In  Fig.  11  we  show  the  behavior  of  the  two  terms  in  the  denominator  of  Eq.  (48)  as
+functions of rs.  This ﬁgure clearly shows how a divergence can arise in m∗OSA:  for instance,
+within  the  RPA  the  denominator  in  Eq.  (48)  has  a  zero  at  rs  ≃  15.5  (see  the  inset  in
+Fig. 11).  Our numerical evidence, within all the three theories that we have studied, is that
+indeed (i) ∂ωℜeΣRret(kF, 0) is negative as it should for a normal Fermi liquid, and monoton-
+ically increasing  in  absolute  value  as a function  of rs;  and (ii) ∂kℜeΣRret(kF , 0) is positive
+and monotonically increasing too.  Within the theory outlined in this work, which uses as
+a key ingredient  the Kukkonen-Overhauser  eﬀective  screening  function in Eq. (4), the ef-
+fect of a charge-only local ﬁeld is to shift this divergence to higher values of rs, while the
+
+                                                       21
+opposite occurs upon including both charge and spin ﬂuctuations.  For instance, within the
+“G+&G−/OSA” theory the divergence occurs near rs = 5.  Within the local approximation
+of Eq. (20) the situation is diﬀerent [62] and the eﬀect of a charge-only local ﬁeld is to shift
+the divergence to lower values of rs.
+   In Fig. 12 we show our numerical results for the renormalization constant Z in comparison
+with the QMC data of Ref. 63.  The theory underestimates the value of Z  over the whole
+range  of  densities  explored.   Notice  that  short-range  charge-density  ﬂuctuations  tend  to
+stabilize  the  normal  Fermi  liquid,  while  the  simultaneous  inclusion  of  charge-  and  spin-
+density ﬂuctuations works in the opposite way.
+   For the sake of completeness we have collected in Table I a summary of our numerical
+results for m∗  and Z  at a few values of rs.  In the next Section we will discuss our results
+for  the  QP  eﬀective  mass  in  the  light  of  recent  experimental  results  and  draw  our  main
+conclusions.
+
+
+
+V.   COMPARISON WITH EXPERIMENTAL RESULTS AND CONCLUSIONS
+
+   A full analysis of the published data for the eﬀective mass of carriers in Si-MOSFET’s [42,
+43] would require a more complete theoretical study, mainly to account for the two-valley
+nature of the material.  We will focus here instead on the experimental  results of Ref. 51
+as kindly provided to us by Dr.  Zhu prior to publication.  At present the data refer to the
+range  2 ≲  rs ≲  6,  so  that  we  cannot  judge  the  performance  of  the  theory  in  the  weak-
+coupling  regime.   A  quantitative  comparison  between  theory  and  experiment  would  also
+require a reﬁned treatment of a series of eﬀects such as those due to disorder and to ﬁnite
+temperature.  We restrict our analysis to the eﬀect of ﬁnite sample thickness, by discussing
+how a softened Coulomb potential modiﬁes m∗ against the strictly 2D results discussed in
+Sect.  IV B  and  shown  in  Fig.  10.   The  expectation  is  that  the  QP  eﬀective  mass  will  be
+noticeably smaller when a softened Coulomb interaction is at work.
+   We have thus recalculated m∗ after renormalizing the bare Coulomb potential by means
+of  a  form  factor  to  take  into  account  the  ﬁnite  width  of  the  EG  in  the  GaAs/AlGaAs
+heterojunction-insulated gate ﬁeld-eﬀect transistor used in Refs. 46 and 51. The appropriate
+
+
+
+
+
+                                                      22
+renormalized potential is given by Vq = vqF(qd)/¯κ, where
+                              (           ) 8 + 9x + 3x2         (           )       1
+                    F(x) =      1 + κinsκsc     8(1 + x)3    +     1 − κinsκsc  2(1 + x)6 ,                    (49)
+
+with d = [ℏ2κsc/(48πmze2n∗)]1/3  representing an eﬀective width of the 2D  EG [32].  Here
+κins  =  10.9  and  κsc  =  12.9  are  the  dielectric  constants  of  the  insulator  and  of  the  space
+charge  layer,  ¯κ  is  their  average,  m  is  the  band  mass  in  the  conﬁnement  direction,  and
+n∗ = ndepl + 11n2D/32, the depletion layer charge density ndepl being zero in the experiments
+of Ref. 51.  The results that we obtain with the softened potential are shown in Fig. 13.  A
+caveat to keep in mind is that we have used the same local-ﬁeld factors as for a zero-thickness
+2D EG in the lack of a better choice.  Thus the results labelled by “G+” and “G+&G−” in
+Fig. 13 contain the eﬀect of ﬁnite thickness only through the renormalization of the Coulomb
+potential.  We believe that the explicit dependence of the local ﬁelds on the ﬁnite width of
+the 2D EG should not change the results of Fig. 13 in a substantial manner.
+   Comparing the results of Fig. 13 with those in Ref. 51 we can draw the following conclu-
+sions:  (i) the “G+” results, at both the OSA and the Dyson-equation level, do not have the
+proper functional shape to account for the experimental data; (ii) the RPA and “G+&G−”
+results are rather similar; and (iii) the “G+&G−” results, which treat charge and spin ﬂuc-
+tuations on the same footing, show the best performance against the experimental data.  In
+fact, without the use of any ﬁtting parameters, the “G+&G−” results within the OSA com-
+pare in a very reasonable manner with the data.  The Dyson-equation results, show instead
+a relatively small and slowly increasing mass enhancement over the whole range of densities,
+as discussed for the strictly 2D case in Sect. IV B.
+   In summary, we have revisited the problem of the microscopic calculation of the quasipar-
+ticle self-energy and many-body eﬀective mass enhancement in a 2D EG. We have performed
+a systematic study based on the many-body local-ﬁelds theory, taking advantage of the re-
+sults of the most  recent  Diﬀusion  Monte  Carlo calculations of the  static  charge and spin
+response of the EG expressed through static local-ﬁeld factors.  We have carried out exten-
+sive  calculations  of both the  real  and  the  imaginary part  of the  quasiparticle  self-energy.
+We have  also presented  results  for the  eﬀective  mass enhancement  and  for the  renormal-
+ization constant over a wide range of coupling strength.  In this respect we have critically
+examined the merits of the on-shell approximation versus the Dyson-equation calculation.
+Depending  on the local-ﬁeld factors,  the OSA predicts  a divergence  of the eﬀective  mass
+
+                                                      23
+at strong coupling and a solution of the Dyson equation is necessary in order to obtain a
+well behaved eﬀective mass.  The comparison with the experimental data of Ref. 51 shows
+that the simultaneous inclusion of charge- and spin-density ﬂuctuations beyond the Random
+Phase Approximation is crucial in accounting for exchange and short-range correlations, and
+can lead to substantial corrections at low carrier densities.  A possible role of dynamic cor-
+relations, entering through the frequency dependence of the local-ﬁeld factors, remains to
+be examined.
+
+
+
+   Acknowledgments
+
+   This work was partially supported by MIUR through the PRIN2001 and PRIN2003 pro-
+grams.  We are especially indebted to Dr.  Zhu for showing us her experimental results prior
+to publication.  M.P. thanks Prof.  Shayegan, Dr.  Tan, Dr.  Vakili, and Dr.  Zhu for their
+insightful  feedback  on  the  experimental  results  and  Dr.   S.  Moroni  for  useful  discussions
+about the application of the QMC technique to the calculation of Landau parameters.  G.V.
+acknowledges support from NSF Grant No.  DMR 0313681.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     24
+   Appendix A. Details on the explicit calculation of the real part of the CH contri-
+
+bution
+
+   Using Eq. (7) we ﬁnd that the real part of the CH term evaluated at ω = ξk/ℏ is given
+by
+                                             ∫    d2q        ∫  +∞   dΩ      ℑm[ε−1(q, Ω)]
+              ℜeΣCH(k, ω)|ω=ξk/ℏ = −            (2π)2 vqP             π   ξk/ℏ − ξk+q/ℏ − Ω .            (50)
+                                                               0
+The angular integration can be performed analytically, with the result
+                   ∫  2π            dθ
+                          ξk/ℏ − ξk+q/ℏ − Ω =           2π Θ(Ω − Ωmin(k))√[Ω + ℏq2/(2m)]2 − ℏ2k2q2/m2                   (51)
+                     0
+
+where Ωmin(k) = −ℏq2/(2m) + ℏkq/m.  In carrying out the frequency integration care must
+be taken to include the contribution from the plasmon pole Ωpl.  Using the expression for
+the imaginary part of the charge-charge susceptibility near Ωpl,
+                                                         [                 ⏐⏐⏐⏐Ω=Ωpl]−1
+     ℑmχC(q, Ω) = π v−1                                    ∂ℜeχ0(q, Ω)                 δ(Ω − Ωpl) ,        (52)
+                            C  (q) ℜeχ0(q, Ω)|Ω=Ωpl              ∂Ω
+
+we ﬁnd that the real part of the CH term is given by
+
+       ℜeΣCH(k, ω)|ω=ξk/ℏ =                                 [                        ]−1
+      ∫  qc qdq         vC(q) ℜeχ0(q, Ω)|Ω=Ωpl                ∂ℜeχ0(q, Ω)⏐⏐⏐⏐Ω=Ωpl
+   −         2π  √[Ωpl + ℏq2/(2m)]2 − ℏ2k2q2/m2                     ∂Ω                    Θ(Ωpl − Ωmin(k))
+        0
+      ∫  +∞   qdq     ∫  Ωup               dΩ   v2C(q)ℑmχC(q, Ω) + 3v2S(q) ℑmχS(q, Ω)
+   −          2π P                          π        √[Ω + ℏq2/(2m)]2 − ℏ2k2q2/m2       .            (53)
+        0              max[0,Ωmin(k),Ωlow]
+
+Here qc  marks the onset  of Landau damping  and Ωup(low)  =  ℏq2/(2m) ± ℏqkF/m are the
+upper and lower edges of the electron-hole continuum.
+   The range of the momentum integration deserves special attention.  In the ﬁrst term in
+Eq. (53), due to the step function the range of q-integration is determined by the intersections
+between Ωmin(k) and Ωpl (see Fig. 14).  In Sect. IV A we have introduced the rs-dependent
+wave number kp:  this is the wave number k at which Ωmin(k) is tangent to Ωpl.  There are
+two cases:  (i) for k < kp there are no intersections and thus the range of q-integration goes
+from 0 to qc; and (ii) for k ≥ kp there can be either one (q1) or two intersections (q1,2), so
+that the range of integration is [0, q1] or [0, q1]∪ [q2, qc], respectively.  It is the crossover from
+condition (i) to (ii) that leads to the plasmon dip in ℜeΣCH(k, ω)|ω=ξk/ℏ.
+
+                                                     25
+   In the second term in Eq. (53) the range of q-integration runs up to q = +∞ and this gives
+rise to the logarithmic divergence mentioned in Ref. 59.  As already discussed in Sect. II,
+what matters are self-energy diﬀerences, which are free of singularities.  Numerically we deal
+only with the ﬁnite quantity ℜeΣCH(k, ω)|ω=ξk/ℏ − ΣCH(kF, 0).
+
+
+
+   Appendix B. “Line+residue” decomposition
+
+   In this Appendix we discuss a mathematically equivalent decomposition of the QP self-
+energy,  ﬁrst introduced  by Quinn and Ferrell [17],  which  has been  often employed  in the
+literature [64].  This amounts to writing
+
+                             Σret(k, ω) = ΣX(k) + Σline(k, ω) + Σres(k, ω) .                             (54)
+
+Here the ﬁrst term is the Hartree-Fock self-energy [53]
+                            
+                 ΣX(k) =        −2e2kF E(¯k2)/π                                           (¯k ≤ 1)
+                               −2e2kF ¯k [E(1/¯k2) − (1 − 1/¯k2) K(1/¯k2)]/π  (¯k > 1)                (55)
+
+where ¯k = k/kF and K(x), E(x) are complete elliptical integrals of the ﬁrst and second kind,
+respectively.  The second term in Eq. (54), which is purely real, is given by
+                                  ∫    d2q      ∫  ∞  dΩ   [     1          ]             1
+              Σline(k, ω) = −         (2π)2vq          2π    ε(q, iΩ) − 1      ω + iΩ − ξk+q/ℏ .           (56)
+                                                  −∞
+Finally, the third term is the so-called “residue” contribution,
+                    ∫    d2q      [            1              ]
+    Σres(k, ω) =        (2π)2vq     ε(q, ω − ξk+q/ℏ) − 1         [Θ(ω − ξk+q/ℏ) − Θ(−ξk+q/ℏ)] .     (57)
+
+Within this decomposition it is the “line” contribution which needs to be regularized for a
+ultraviolet divergence.
+   As a check  of our numerical  results obtained by means of the SX-CH decompositions,
+we  have  recalculated  the  QP  self-energy,  eﬀective  mass,  and renormalization  constant  by
+this alternative route.  This turned out to require a substantially harder numerical eﬀort.
+For completeness we summarize in Figs. 15 and 16 our results for the “line” and “residue”
+terms.
+
+
+
+
+
+ [1]  D.M. Ceperley, Nature 397, 386 (1999).
+
+                                                       26
+ [2]  K. S. Singwi and  M.P.  Tosi,  in  Solid  State  Physics 36,  ed. H. Ehrenreich,  F.  Seitz  and  D.
+
+     Turnbull (Academic, New York, 1981), p. 177.
+
+ [3]  N.H. March, Electron Correlation in the Solid State (Imperial College Press, London, 1999).
+ [4]  E.P. Wigner, Phys. Rev. 46, 1002 (1934).
+
+ [5]  D.M. Ceperley and B.J. Alder, Phys. Rev. Lett. 45, 566 (1980); B.J. Alder, D.M. Ceperley,
+
+     and E.L. Pollock, Int. J. Quant. Chem. 16, 49 (1982).
+ [6]  B. Tanatar and D.M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+
+ [7]  S. Moroni, D.M. Ceperley, and G. Senatore, Phys. Rev. Lett. 69, 1837 (1992).
+
+ [8]  Y. Kwon, D.M. Ceperley, and R.M. Martin, Phys. Rev. B 50, 1684 (1994).
+ [9]  S. Moroni, D.M. Ceperley and G. Senatore, Phys. Rev. Lett. 75, 689 (1995).
+
+[10]  F. Rapisarda and G. Senatore, Austr. J. Phys. 49, 161 (1996).
+
+[11]  G. Ortiz, M. Harris, and P. Ballone, Phys. Rev. Lett. 82, 5317 (1999).
+[12]  G.  Senatore,  S. Moroni,  and D.M.  Ceperley,  in  Quantum  Monte  Carlo  Methods  in  Physics
+
+     and Chemistry, edited by M.P. Nightingale and C.J. Umrigar (Kluwer, Dordrecht, 1999).
+
+[13]  D. Varsano, S. Moroni, and G. Senatore, Europhys. Lett. 53, 348 (2001).
+
+[14]  F.H. Zong, C. Lin, and D.M. Ceperley, Phys. Rev. E 66, 036703 (2002).
+[15]  C. Attaccalite, S. Moroni, P. Gori-Giorgi, and G. Bachelet, Phys. Rev. Lett. 88, 256601 (2002).
+
+[16]  L.D. Landau, Sov. Phys. JEPT, 3, 920 (1957).
+[17]  J.J. Quinn and R.A. Ferrell, Phys. Rev. 112, 812 (1958).
+
+[18]  T.M. Rice, Ann. Phys. (NY) 31, 100 (1965).
+
+[19]  J. Hubbard, Proc. Roy. Soc. A 240, 739 (1957) and 243, 336 (1957).
+[20]  C.S. Ting, T.K. Lee, and J.J. Quinn, Phys. Rev. Lett. 34, 870 (1975); see also T.K. Lee, C.S.
+
+     Ting, and J.J. Quinn, Solid State Commun. 16, 1309 (1975).
+
+[21]  G. Vignale and K.S. Singwi, Phys. Rev. B 32, 2156 (1985).
+
+[22]  X. Zhu and A.W. Overhauser, Phys. Rev. B 33, 925 (1986).
+[23]  S. Yarlagadda and G.F. Giuliani, Solid State Commun. 69, 677 (1989).
+
+[24]  C.A. Kukkonen and A.W. Overhauser, Phys. Rev. B 20, 550 (1979).
+[25]  D.R. Hamann and A.W. Overhauser, Phys. Rev. 143, 183 (1966).
+
+[26]  S. Rahman and G. Vignale, Phys. Rev. B 30, 6951 (1984).
+
+[27]  G.E.  Santoro  and  G.F.  Giuliani,  Phys.  Rev.  B 39,  12818  (1989);  S.  Yarlagadda  and  G.F.
+     Giuliani, ibid. 40, 5432 (1989).
+
+                                                         27
+[28]  T.K. Ng and K.S. Singwi, Phys. Rev. B 34, 7738 and 7743 (1986).
+
+[29]  S. Yarlagadda and G.F. Giuliani, Phys. Rev. B 49, 7887 (1994) and 61, 12556 (2000).
+
+[30]  S. Yarlagadda and G. F. Giuliani, Phys. Rev. B 49, 14188 (1994).
+[31]  B. Davoudi,  M. Polini,  G.F. Giuliani,  and M.P. Tosi, Phys. Rev. B 64, 153101  and 233110
+
+     (2001).
+
+[32]  T. Ando, A.B. Fowler, and F. Stern, Rev. Mod. Phys. 54, 437 (1982).
+[33]  A.A. Abrikosov, Fundamentals  of  the  Theory  of  Metals (North Holland, Amsterdam, 1988);
+
+     E.M. Lifshitz and L.P. Pitaevskii, Physical Kinetics (Nauka, Moscow, 1979).
+
+[34]  J.L. Smith and P.J. Stiles, Phys. Rev. Lett. 29, 102 (1972).
+[35]  G. Abstreiter, J.P. Koothaus, J.F. Koch, and G. Dorda, Phys. Rev. B 14, 2480 (1976).
+
+[36]  F.F. Fang and P.J. Stiles, Phys. Rev. 174, 823 (1968).
+
+[37]  T. Neugebauer, K. von Klitzing, G. Landwehr, and G. Dorda, Solid State Commun. 17, 295
+     (1975).
+
+[38]  For a review on the 2D MIT see e.g. E. Abrahams, S.V. Kravchenko, and M.P. Sarachik, Rev.
+
+     Mod. Phys. 73, 251 (2001); B.L. Altshuler, D.L. Maslov, and V.M. Pudalov, Physica E 9, 209
+
+     (2001).
+[39]  V.T.  Dolgopolov,  G.V.  Kravchenko,  A.A.  Shashkin,  and S.V. Kravchenko,  JEPT Lett. 55,
+
+     733  (1992);  D.  Simonian,  S.V.  Kravchenko,  M.P.  Sarachik,  and  V.M.  Pudalov,  Phys.  Rev.
+     Lett. 79, 2304 (1997); V.M. Pudalov, G. Brunthaler, A. Prinz, and G. Bauer, JEPT Lett. 65,
+
+     932 (1997).
+
+[40]  T. Okamoto, K. Hosoya, S. Kawaji, and A. Yagi, Phys. Rev. Lett. 82, 3875 (1999).
+[41]  S.A. Vitkalov, H. Zheng, K.M. Mertes, M.P. Sarachik, and T.M. Klapwijk, Phys. Rev. Lett.
+
+     87, 086401 (2001).
+
+[42]  A.A. Shashkin, S.V. Kravchenko, V.T. Dolgopolov, and T.M. Klapwijk, Phys. Rev. Lett. 87,
+
+     086801 (2001) and Phys. Rev. B 66, 073303 (2002).
+[43]  V.M. Pudalov, M.E. Gershenson, H. Kojima, N. Butch, E.M. Dizhur, G. Brunthaler, A. Prinz,
+
+     and G. Bauer, Phys. Rev. Lett. 88, 196404 (2002); see also V.M. Pudalov, M.E. Gershenson,
+     and H. Kojima, cond-mat/0110160.
+
+[44]  E. Tutuc, S. Melinte, and M. Shayegan, Phys. Rev. Lett. 88, 036805 (2002).
+
+[45]  H. Noh, M.P. Lilly, D.C. Tsui, J.A. Simmons, E.H. Hwang, S. Das Sarma, L.N. Pfeiﬀer, and
+     K.W. West, Phys. Rev. B 68, 165308 (2003).
+
+                                                        28
+[46]  J.  Zhu,  H.L.  Stormer,  L.N.  Pfeiﬀer,  K.W.  Baldwin,  and  K.W.  West,  Phys.  Rev.  Lett. 90,
+
+     056805 (2003).
+
+[47]  K. Vakili, Y.P. Shkolnikov, E. Tutuc, E.P. De Poortere, and M. Shayegan, cond-mat/0403191.
+[48]  I.M. Lifshitz and A.M. Kosevich, Sov. Phys. JEPT 2, 636 (1956); J.M. Luttinger, Phys. Rev.
+
+     121, 1251 (1961); Yu.A. Bychkov and L.P. Gor’kov, Sov. Phys. JEPT 14, 1132 (1962).
+
+[49]  K.  Miyake  and  C.M.  Varma,  Solid  State  Commun. 85,  335  (1993);  S.  Curnoe  and  P.C.E.
+     Stamp, Phys. Rev. Lett. 80, 3312 (1998).
+
+[50]  G.W. Martin, D.L. Maslov, and M.Yu. Reizer, Phys. Rev. B 68, 241309 (2003).
+
+[51]  J. Zhu et al., private communication.
+[52]  F. Stern, Phys. Rev. Lett. 18, 546 (1967).
+
+[53]  F. Stern, Phys. Rev. Lett. 30, 278 (1973).
+
+[54]  H.M. B¨ohm, S. Conti, and M.P. Tosi, J. Phys.:  Condens. Matter 8, 781 (1996); S. Conti, R.
+     Nifos`i, and M.P. Tosi, ibid. 9, L475 (1997); R. Nifos`i, S. Conti, and M.P. Tosi, Phys. Rev. B
+
+     58, 12758 (1998); G. Vignale and W. Kohn, in Electronic Density Functional Theory, Recent
+
+     Progress and New Directions, edited by J. Dobson, G. Vignale, and M.P. Das (Plenum, New
+
+     York, 1998) p. 199; Z. Qian and G. Vignale, Phys. Rev. B 65, 235121 (2002) and 68, 195113
+     (2003).
+
+[55]  P. Nozi´eres, Theory of Interacting Fermi Systems (Benjamin, New York, 1964).
+[56]  L. Hedin, Phys. Rev. 139, A796 (1965).
+
+[57]  G.D. Mahan and B.E. Sernelius, Phys. Rev. Lett. 62, 2718 (1989).
+
+[58]  A. Holas, in Strongly Coupled Plasma Physics, eds. F.J. Rogers and H.E. DeWitt, (Plenum,
+     New York, 1986), p. 463; G.E. Santoro and G.F. Giuliani, Phys. Rev. B 37, 4813 (1988); G.
+
+     Vignale, Phys. Rev. B 38, 6445 (1988).
+
+[59]  The leading term in the large-q  behavior of the static local-ﬁeld factors in Eq. (42) induces
+
+     a logarithmic ultraviolet divergence in the real part of ΣCH, as can be demonstrated through
+     a power-counting argument. Such a divergence is not surprising, because the theory that we
+
+     are using applies only in a shell of momenta close to the Fermi momentum (see Sect. II B),
+     and  it  cancels  out  in  the  QP  excitation  energy  since  this  quantity  depends  only  on  self-
+
+     energy diﬀerences. Obviously, to determine the chemical potential one has to make recourse
+
+     to a diﬀerent approach:  for instance, µ can be obtained from parametrizations of the QMC
+     ground-state energy [10, 15] or calculated by reﬁned theories of the ground-state energy (see
+
+                                                         29
+     e.g. R. Asgari, B. Davoudi, and M.P. Tosi, Solid State Commun. (in press) for the 2D EG).
+
+[60]  Y.  Isawa  and  H.  Yasuhara,  Solid  State  Commun. 46,  807  (1983);  S.  Nagano,  K.S.  Singwi,
+
+     and S. Ohnishi, Phys. Rev. B 29, 1209 (1984) and 31, 3166 (1985); R. Asgari, M. Polini, B.
+     Davoudi, and M.P. Tosi, Solid State Commun. 125, 139 (2003).
+
+[61]  G.F. Giuliani and J.J. Quinn, Phys. Rev. B 26, 4421 (1982).
+
+[62]  R. Asgari, B. Davoudi, and B. Tanatar, Solid State Commun. 130, 13 (2004).
+[63]  S. Conti, Ph. D. Thesis, Scuola Normale Superiore (Pisa, 1997).
+
+[64]  G.D. Mahan, Many-particle Physics (Plenum, New York, 1990), Chapts. 3 and 5.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                         30
+TABLE I: QP eﬀective mass and renormalization constant of a paramagnetic 2D EG. The arrows
+
+refer to the divergence in the OSA as explained in the main text.
+
+rs                          Various calculations                          m∗D/m                          m∗OSA/m                          Z
+1                           RPA                                                 1.022                            1.033                                0.670
+                               G+                                                    0.972                            0.961                                0.710
+                               G+&G−                                           1.026                            1.040                                0.658
+2                           RPA                                                 1.082                            1.168                                0.526
+                               G+                                                    1.004                            1.007                                0.585
+                               G+&G−                                           1.144                            1.349                                0.486
+3                           RPA                                                 1.121                            1.322                                0.444
+                               G+                                                    1.030                            1.061                                0.510
+                               G+&G−                                           1.247                            2.026                                0.391
+5                           RPA                                                 1.167                            1.696                                0.349
+                               G+                                                    1.066                            1.172                                0.419
+                               G+&G−                                           1.410                        ր                                     0.289
+10                          RPA                                                 1.215                            3.650                                0.244
+                               G+                                                    1.100                            1.415                                0.311
+                               G+&G−                                           1.834                        ր                                     0.166
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                 31
+                              0.6
+
+                              0.5           RPAG+
+                              0.4       G+&G−
+                                                   rs=1
+                              0.3
+
+                              0.2
+
+                              0.1
+
+                                0
+
+                             -0.1
+
+                             -0.2  0      0.5      1     1.5      2      2.5      3     3.5      4
+
+                                                                k/kF
+
+
+                              0.06           RPAG+
+                                          G+&G−
+                              0.04                  rs=5
+
+
+                              0.02
+
+
+                                  0
+
+
+                             -0.02
+
+
+                             -0.04
+
+
+                             -0.06   0     0.5      1     1.5      2     2.5      3      3.5     4
+
+                                                                 k/kF
+
+
+FIG. 6:  The real part of the SX contribution to the retarded self-energy (in units of Ryd) evaluated
+at ω = ξk/ℏ, as a function of k/kF  for rs = 1 (top panel) and 5 (bottom panel).
+
+
+
+
+
+
+
+
+
+                                                           32
+                             2
+
+
+
+                             1
+
+
+
+                             0          rs=1
+
+
+
+                            -1
+
+
+
+                            -2
+                                                                               RPAG+
+                            -3                                              G+&G−
+                                0      0.5      1      1.5      2      2.5      3       3.5      4
+                                                              k/kF
+
+
+                              0.4
+
+                              0.2
+
+                                0
+                                           rs=5
+                             -0.2
+
+                             -0.4
+
+                             -0.6
+
+                             -0.8
+
+                               -1                                              RPAG+
+                             -1.2                                           G+&G−
+                                   0      0.5     1      1.5      2     2.5      3      3.5      4
+                                                                k/kF
+
+
+FIG. 7: The real part of the CH contribution to the retarded self-energy (in units of Ryd) evaluated
+at ω = ξk/ℏ, as a function of k/kF  for rs = 1 (top panel) and 5 (bottom panel).
+
+
+
+
+
+
+
+
+
+                                                          33
+                                0
+                                          rs=5
+                            -0.5
+
+                               -1
+
+                            -1.5
+
+                               -2
+                                          rs=1
+                            -2.5
+
+                               -3
+
+                            -3.5                                              RPAG+
+                               -4                                          G+&G−
+                                  0      0.5      1     1.5      2     2.5      3      3.5     4
+                                                               k/kF
+
+
+FIG. 8:  The real part of the retarded self-energy (in units of Ryd) evaluated  at ω  = ξk/ℏ,  as a
+
+function of k/kF  for rs  = 1 and 5.  µQMC  is the chemical potential from the QMC ground-state
+
+energy.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                         34
+                                       1.4                                          RPAG+
+                                                 rs=1                            G+&G−
+                                       1.2
+
+                                         1
+
+                                       0.8
+
+                                       0.6
+
+                                       0.4
+
+                                       0.2
+
+                                         0 0           1          2          3           4          5
+
+                                                                      k/kF
+                                       0.9                                          RPA
+                                       0.8       rs=5                            G+&G−G+
+
+                                       0.7
+
+                                       0.6
+
+                                       0.5
+
+                                       0.4
+
+                                       0.3
+
+                                       0.2
+
+                                       0.1
+
+                                         0 0           1          2          3           4          5
+
+                                                                      k/kF
+
+
+FIG.  9:  The absolute  value  of  the  imaginary  part  of  the  retarded  self-energy  (in  units  of  Ryd)
+
+evaluated at ω = ξk/ℏ, as a function of k/kF  for rs = 1 (top panel) and 5 (bottom panel).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                35
+                               4
+                                                                      RPA/DG+/D
+
+                             3.5                                    G+&G−/D
+                                                                   RPA/OSAG+/OSA
+
+                               3                                G+&G−/OSA
+                                    0     0.5      1                    QMC
+
+                             2.5
+
+
+                               2
+
+
+                             1.5
+
+
+                               1
+
+                                  0           2            4            6           8           10
+                                                                rs
+
+
+FIG.  10:  Eﬀective  mass enhancement  as  a  function of  rs  for  0 ≤  rs ≤  10.   The inset  shows an
+
+enlargement of the results for rs ≤ 1.  The lines show the results from Eq. (46), while the symbols
+
+(except for the dots) are from Eq. (48).  The QMC data (dots) are from Ref. 8.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          36
+                           3.5
+
+                             3   1+m −h-2 kF-1 ∂k ℜe ΣRret(k,ω)|k=kF,ω=0
+
+
+
+                           2.5
+
+
+                             2
+
+
+                           1.5
+
+
+                             1
+
+                           0.5                                                 10      14      18
+                                          −h-1∂ω ℜe ΣRret(k,ω)|k=kF,ω=0            RPA
+                                                                                      G+
+                                                                                 G+&G−
+                             0
+                                0            2             4             6            8            10
+                                                                 rs
+
+
+FIG. 11: Illustrating the divergence of the eﬀective mass within the OSA. The three curves starting
+
+from unity at rs = 0 refer to the quantity 1+(m/ℏ2kF )∂kℜeΣRret(kF , 0), and the other three curves
+
+to ℏ−1|∂ωℜeΣRret(kF , 0)|.  The intersection of two lines with the same line-style in the two sets of
+curves corresponds to a zero in the denominator of Eq. (48) and thus to a divergence in m∗OSA.
+
+The inset shows this divergence occurring within the RPA at rs ≃ 15.5.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            37
+                               1 1                                         RPARPA
+                                                                        G+&G−G+&G−G+G+
+
+                            0.8 0.8                                       QMCQMC
+
+
+
+                            0.6 0.6
+
+
+
+                            0.4 0.4
+
+
+
+                            0.2 0.2
+
+
+
+                               0 0 0 0       2 2         4 4        6 6         8 8        10 10
+
+                                                              rsrs
+
+
+FIG. 12:  Renormalization  constant Z  as a function of rs  for 0 ≤ rs ≤ 10.  The QMC data have
+
+been taken from Ref. 63.
+
+
+                            1.8
+                                          RPA/DG+/D
+                            1.6        G+&G−/D
+                                      RPA/OSAG+/OSA
+                            1.4    G+&G−/OSA
+
+
+
+                            1.2
+
+
+                              1
+
+
+                            0.8
+
+
+                            0.6
+                                 0          2           4           6           8           10
+                                                              rs
+
+
+FIG. 13:  Eﬀective mass enhancement for a quasi-2D EG conﬁned in a GaAs/AlGaAs triangular
+quantum well of the type used in Refs. 46 and 51.  The notation is as in Fig. 10.
+
+
+                                                       38
+FIG.  14:  Illustrating  the  integration  range  relevant  to  Eq.  (53),  with  Ω  in  units  of  εF /ℏ.   The
+
+shaded area represents the electron-hole continuum.  Ωmin(q) is shown for three values of k (dashed
+curves):  from top to bottom, k = 3.0kF , kp, and 0.8kF  with kp ≃ 2.32kF .  The plasmon dispersion
+
+relation Ωpl(q) (dotted curve) is also shown.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            39
+                          2
+
+                       1.5
+
+                          1
+
+                       0.5
+
+                          0              rs=5
+
+                      -0.5
+
+                         -1
+                      -1.5               rs=1
+
+                         -2                                                   RPAG+
+                      -2.5                                                G+&G−
+                             0         0.5          1         1.5          2         2.5          3
+                                                             k/kF
+
+
+FIG. 15:  The exchange plus regularized “line” contribution to the retarded self-energy (in units of
+Ryd) evaluated at ω = ξk/ℏ, as a function of k/kF  for rs = 1 and 5.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       40
+                                    2                                          RPA
+                                                                             G+&G−G+
+
+                                    1
+
+
+                                    0
+
+
+                                   -1
+
+
+                                   -2
+                                            rs=1
+
+                                   -3
+
+                                      0        0.5       1        1.5       2        2.5       3
+                                                                 k/kF
+
+                                     0.5                                       RPAG+
+                                                                             G+&G−
+
+
+                                       0
+
+
+
+
+                                    -0.5
+
+
+
+
+                                      -1    rs=5
+
+
+
+
+                                    -1.5 0          1          2         3          4          5
+
+                                                                  k/kF
+
+
+FIG. 16:  The real part of the “residue” contribution to the retarded self-energy (in units of Ryd)
+
+evaluated at ω = ξk/ℏ, as a function of k/kF  for rs = 1 (top panel) and 5 (bottom panel).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                             41

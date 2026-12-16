@@ -1,0 +1,282 @@
+    Orbital–dependent backﬂow wave functions for real–space quantum Monte Carlo
+
+                                                              Markus  Holzmann
+                                Univ.   Grenoble  Alpes,  CNRS,  LPMMC,  3800  Grenoble,  France  and
+                                 Institut  Laue  Langevin,  BP  156,  F-38042  Grenoble  Cedex  9,  France
+
+                                                                Saverio  Moroni
+                                      CNR-IOM  DEMOCRITOS,  Istituto  Oﬃcina  dei  Materiali,
+            and SISSA Scuola Internazionale Superiore  di Studi Avanzati,  Via Bonomea 265,  I-34136 Trieste,  Italy
+
+                  We present and motivate an eﬃcient way to include orbital dependent many–body correlations
+                in trial wave function of real–space Quantum Monte Carlo methods for use in electronic structure
+                calculations.   We  apply  our  new  orbital–dependent  backﬂow  wave  function  to  calculate  ground
+                state  energies  of  the  ﬁrst  row  atoms  using  variational  and  diﬀusion  Monte  Carlo  methods.   The
+                systematic overall gain of correlation energy with respect to single determinant Jastrow-Slater wave
+                functions is competitive with the best single determinant trial wave functions currently available.
+                The computational cost per Monte Carlo step is comparable to that of simple backﬂow calculations.
+
+
+                    I.   INTRODUCTION                                        Thus, the same BF transformation qi(X) aﬀects diﬀer-
+                                                                             ently  the  various  orbitals  describing  the  antisymmetric
+  The  fermion  sign  problem  in  general  prevents  elec-                  part of Ψ.  We call ”orbital backﬂow” (OBF) this way of
+tronic  quantum  Monte  Carlo  (QMC)  calculations  from                     using the transformed coordinates.
+determining  unbiased  ground–state  properties  within  a                     The OBF functional form is motivated in Sec.  II using
+controlled precision and only polynomial increasing com-                     the local energy method6,7 for a single–determinant wave
+putational  cost  in  the  number  of  particles.   Real–space               function, and applied to the ﬁrst row atoms in Sec.  III,
+QMC  methods1  avoid  the  sign  problem  through  the                       where  it  proves competitive  with  inhomogeneous back-
+ﬁxed–node approximation, solving the Schr¨odinger equa-                      ﬂow (IBF)8,9, AGP3,10 and PF4,11 wave functions.
+tion  with  Dirichlet  boundary  conditions  on  the  nodes
+of  a  trial  function  Ψ.   While  ﬁxed–node  results  are  of-
+ten accurate, the quest for reducing the systematic error                         II.   ORBITAL BACKFLOW TRIAL WAVE
+incurred  has  prompted  generalizations  of  the  standard                                             FUNCTION
+Jastrow–Slater  (JS)  wave  function.   Better  wave  func-
+tions are obtained replacing the Slater determinant by a                       We  brieﬂy  outline  how  normal  and  orbital  backﬂow
+multideterminant  expansion2,  antisymmetrized  geminal                      may emerge naturally from approximating a generalized
+product (AGP)3 or Pfaﬃan (PF)4.  As an alternative or                        Feynman-Kac path integral formula.  We are merely in-
+in addition, backﬂow (BF) transformations5 can be ap-                        terested in possible functional forms, suitable for numeri-
+plied  to  the  particles’ coordinates.  All  these  variations              cal evaluation, so that most of the approximations in this
+include  correlation  eﬀects  in  the  nodal  structure  of  Ψ,              section are driven more by the need of simplifcation than
+which in turn determines the accuracy of the ﬁxed–node                       by  mathematical  rigour.   Thus,  anticipating  the  even-
+approximation.                                                               tual optimization of the functional parameters of any re-
+  In this paper we introduce a way of including electron                     sulting  trial  wave  function,  we  use  variational  freedom
+correlations in the antisymmetric factor of Ψ improving                      already  in  intermediate  simpliﬁcation  steps,  to  modify
+the nodal structure of strongly inhomogeneous systems.                       some of the detailed expressions into plausible functional
+Whereas in previous BF wave functions the ith particle’s                     forms suggested by physical intuition.  The notation ~f(·)
+coordinate ri in the argument of the nth single–particle                     will be  used to indicate  changes of an explicit  function
+orbital is substituted by the BF–transformed coordinate                      f(·) due to parameter optimization.
+qi [e.g.  given by Eq. (6) below],                                             The ratio between the exact ground–state wave func-
+                                                                             tion Φ(R) and a trial wave function Ψ0(R) not orthgonal
+                      φn(ri) −→ φn[qi(X)],                       (1)         to Φ is7,12,13
+
+where  X  speciﬁes  the  conﬁguration of  the  system  (e.g.                                    Φ(R)
+                                                                                                                 0   EL(R(t))dt⟩,                  (3)
+electronic  and  nuclear  coordinates),  we  instead  replace                                  Ψ0(R) ∝ ⟨e− ∫∞
+each orbital by two or more orbitals coupled via BF cor-
+relations in the amplitudes,                                                 where  R   =   (r1, . . . , rN)  are  the  coordinates  of  the
+                                                                             N  particles,  and  the  brackets  denote  the  average  over
+     φn(ri) −→ φ(1)n  (ri) + [qi(X) − ri] · ∇φ(2)n  (ri).       (2)          all  random  walks  R(t)  starting  at  R  generated  by  the
+                                                                             importance–sampled Green’s function.  The local energy
+Here φ(a)n  , a = 1, 2, . . . , denote reoptimized orbitals of the           method6,7  uses an analytic approximation of Eq.  (3) to
+same spatial symmetry as φn, speciﬁc to the nth orbital.                     give  an  explicit  expression  for  an  improved  wave  func-
+                                                                                                                                                   2
+
+tion  Ψ  in  terms  of  Ψ0  and  its  local  energy  EL(R)  =                after optimization of the radial function η and the mod-
+⟨R|H|Ψ0⟩/⟨R|Ψ0⟩,                                                             iﬁed orbitals φ(a)n   involved.
+
+    Φ(R)
+                     0  EL(R(t))dt⟩ ≈ e−τ ~EL(R) ≡  Ψ(R)
+   Ψ0(R) ≈ e−⟨∫ τ                                      Ψ0(R).    (4)         III.   CASE STUDY OF THE FIRST ROW ATOMS
+
+The approximations underlying Eq.  (4) are the trunca-                          To benchmark the accuracy of the OBF wave function
+tion of the cumulant expansion at ﬁrst order over a ﬁnite                    we have calculated the energies of all–electron ﬁrst row
+projection time τ, and the assumption that the random                        atoms with variational Monte Carlo (VMC)  and ﬁxed–
+walk average of time integrals of EL[R(t)] merely repro-                     node diﬀusion Monte Carlo (DMC) for a trial wave func-
+duces the same functional form of the local energy, but                      tion represented by the product of a Jastrow factor and a
+with  a  smoother  R  dependence  in  the  relevant  phase-                  single–determinant per spin  component composed from
+space region.  The resulting expression ~EL(R) in the ex-                    backﬂow improved orbitals according to the transforma-
+ponent of the improved wave function is therefore given                      tion (2).
+by  a functional  expression similar  to  EL(R)  containing                     In particular, s orbitals now obtain the following form
+modiﬁed/optimized pseudopotentials and orbitals.
+  We take Ψ0 as a simple wave function with a Jastrow                                φsn(ri, qi) = χ(1)n  (ri) + (qi − ri) · riχ(2)n  (ri),      (7)
+factor e−U(R) and a Hartree product of single–particle or-
+bitals φn(ri) (the antisymmetrization being applied after-                   where qi  is given by Eq.  (6) using diﬀerent η functions
+wards, on the improved wave function Ψ).  The modiﬁed                        for like– and unlike– spin electrons expressed as locally
+local energy ~EL(R) then contains terms proportional to                      piecewise–quintic Hermite interpolants (LPQHI)14,  and
+∇i~U(R)·∇i ln ~φn(ri).  Specializing further to a two–body                   χ(α)
+Jastrow  factor  U(R)  = ∑                                                    j     are  radial  functions  expanded  in  a  basis  of  Slater
+                                   i<j u(rij),  Eq.   (4)  suggests          type orbitals15.  The p orbitals read
+that the one–particle orbitals in the Slater determinant
+of the improved wave function Ψ are given by                                         φpαn  (ri, qi) = rαi χ(1)n  (ri) + (qαi  − rαi )χ(2)n  (ri)      (8)
+                                                                                                 + rαi (qi − ri) · riχ(3)n  (ri)
+        ~φn(ri) exp  ∑      ~u′                             .      (5)
+                       j⁄=i rij (ri − rj) · ∇i ln ~φn(ri)                    where α is the cartesian component required in the nth
+                                                                             orbital.   Instead  of  using  [∂χ(2)n  (r)/∂r]/r  as  suggested
+  When ln φn is linear in ri, e.g. −ikn·ri for plane waves                   by  Eq.   (2),  we  introduced  a  third  independent  radial
+of wave vector kn  describing homogeneous systems,  we                       function χ(3)n  (r) for increased variational freedom.
+recover the familiar case of Eq.  (1) with the usual back-                      Implementation  of  OBF  is  rather  straightforward by
+ﬂow transformation                                                           considering  both  the  particles’  coordinates  ri  and  the
+                 qi = ri + ∑η(rij)(ri − rj),                 (6)             renormalized BF coordinates qi as independent variables
+                                                                             of  the  modiﬁed  orbitals  on  the  right–hand  side  of  (2).
+                              j⁄=i                                           Gradient  and  Laplacian of  the  trial  wave functions  are
+where η = ~u′/rij.                                                           then obtained by applying the chain rule in the same way
+  Whereas the  cumulant  expansion in  the  local  energy                    as for standard BF6.  Compared to a direct inclusion of
+method  guarantees  the  extensivity  of  the  logarithm  of                 orbital–dependent BF correlations through diﬀerent co-
+Ψ for extended systems, this approximation may poorly                        ordinate transformations for diﬀerent orbitals, the com-
+describe modiﬁcations of strongly inhomogeneous, local-                      putational cost of our OBF wave function thus maintains
+ized orbitals.  Local modiﬁcations of orbitals may better                    the overall N 3 scaling of standard BF, with a small addi-
+be captured by keeping only the linear term of the expo-                     tional cost of less than a factor 2.  The increased number
+nential of Eq.  (5).  By further choosing diﬀerent modiﬁed                   of independent  terms in  each orbital can be dealt  with
+orbitals φ(a)n   for each n, to improve the variational ﬂexi-                by modern optimization techniques16,17.
+bility of our trial wave function, the OBF form of Eq. (2)                      The   symmetric   Jastrow  factor   of   our   case   study
+                                                                             on  ﬁrst  row  atoms  contains  an  electron–electron  term
+is obtained. In our case, qi remains a simple backﬂow co-                    ∏
+ordinate with homogeneous two–body correlations of the                       for  like  and   unlike  spins,   an  electron–nucleus  termi<j exp[−u(rij)]   with   diﬀerent   pseudopotentials   u
+form given by Eq.  (6).                                                      ∏
+  Let us stress that the sequence of approximations made                     tionsi exp[−w(ri)],  and  electron–electron–nucleus  correla-
+to  simplify  Eq.   (3)  are  rather  crude  and  remain  on  a                      ∏
+heuristic level.  However, the procedure is not aimed to                                 exp{−[ξ0(ri)ξ0(rj) − ξ1(ri)ξ1(rj)ri · rj]}.     (9)
+directly obtain accurate expressions, but to suggest ﬂex-                            i⁄=j
+ible  functional  forms  for  the  trial  function  suitable  for
+approximating the exact ground state within polynomial                       All  radial  functions  u,  w,  ξ0,  and  ξ1  are  expressed  as
+computational  cost.   The  quality  of  the  resulting  func-               LPQHI. The  variational parameters (58  for Li  and  Be,
+tional form is determined a posteriori for speciﬁc systems                   67 for the other atoms) are optimized by minimization of
+                                                                                                                                                  3
+
+               Z       VMC                 DMC                                         1 1 1
+                3   -7.4777221(63)      -7.478002(25)
+                4  -14.661198(15)      -14.664801(90)
+                5  -24.642090(24)      -24.64840(24)
+                6  -37.83091(13)       -37.83796(20)
+                7  -54.576653(69)      -54.58366(18)
+                8  -75.05034(14)       -75.059814(96)
+                9  -99.71480(19)       -99.72617(14)
+              10  -128.91956(21)      -128.93129(28)                                 0.9 0.9 0.9
+
+TABLE  I.  Energies  in  Hartree  a.u.   of  the  ﬁrst  row  atoms
+obtained  with  VMC  and  ﬁxed–node  DMC  using  the  OBF
+wave function.
+
+
+the variational energy16.  The resulting VMC and DMC
+energies obtained are listed in Table I.
+  Energies of the ﬁrst row atoms have been calculated by                             0.8 0.8 0.8
+several authors using a variety of diﬀerent trial wave func-
+tions beyond the  simple JS form providing useful  com-
+parisons.  In Figs.  1 and 2 our OBF data from Table I,                                                                          IBF[8]
+indicated by full red circles, are compared with selected                                                                         JS[9]
+results from the literature, as indicated by the labels in                                                                       IBF[9]
+the  body  of  the  ﬁgures  with  the  reference  in  brackets                                                 JS[10]             JS[4]
+(unpublished calculations10 using AGP and PF, and an                                                        AGP[10]               PF[4]
+earlier AGP result from  Ref.   3;  the  IBF  energies from                                  JS                PF[10]         PFBF[4]
+Ref.  9 for VMC in Fig.  1 and from Ref.  8 for DMC in                               0.7 0.7 0.7OBF           AGP[3]          STU[11]
+Fig.  2;  a PF calculation4  and its version (PFBF) with                                  3 3 3  4 4 4   5 5 5  6 6 6   7 7 7  8 8 8   9 9 9 10 10 10
+IBF  included,  and  a  general  PF  form  dubbed  STU11
+which  encompasses  both  singlet  and  triplet  pairing,  as                                              atomic numberatomic numberatomic number
+well  as  unpaired  orbitals).   For  AGP  and  IBF,  subse-
+quent calculations with the same kind of wave function                      FIG.  1.     Fraction  of  correlation  energy  recovered  in  VMC
+found lower energies on account of more aggressive op-                      for  the  ﬁrst  row  atoms  of  orbital  backﬂow  wave  functions
+timization  and/or  use  of  extended  basis  sets.   We  also              (OBF) compared to previous results using diﬀerent kinds of
+show  by  empty  symbols  in  Fig.   1  the  VMC  JS  result                single–determinant  wave  function,  namely  antisymmetrized
+from the respective sources.  Orbital dependent Jastrow                     geminal  product  (AGP)3,10,  Pfaﬃan  (PF)4,  inhomogeneous
+correlations applied to the  oxygen atom18  have not led                    backﬂow  (IBF)8,9,  Pfaﬃan  including  inhomogeneous  back-
+to signiﬁcant improvement compared to the common JS                         ﬂow  (PFBF)4,  and  a  general  Pfaﬃan  form  dubbed  STU11.
+trial wave function within VMC and DMC.                                     Empty  symbols  denote  the  bare  Slater-Jastrow  result  from
+  The most pertinent and systematic comparison is pos-                      the respective sources.  Small horizontal shifts of some data
+                                                                            are added for clarity.  The Hartree–Fock and estimated exact
+sible  between  IBF  and  OBF. Both  are ways to  include                   energies are taken from Table I of Ref.  8.
+backﬂow eﬀects in inhomogeneous systems, where stan-
+dard  backﬂow  of  the  form  of  Eq.   (1)  with  the  simple
+coordinate  transformation  of  Eq.   (6)  does  not  signiﬁ-               than IBF9  within  VMC (see Fig. 1),  a small gain rela-
+cantly  lower the  energies.   Within  IBF,  nuclear coordi-                tive to IBF is obtained by OBF at the level of ﬁxed-node
+nates are included inside the standard BF transformation                    DMC, except for lithium and neon where they are very
+through atom–speciﬁc electron–nucleus7,19 and electron–                     close. We attribute the qualitatively diﬀerent behavior of
+electron–nucleus8  terms.    Instead,  OBF  only  uses  the                 VMC and DMC to a better parametrization of the sym-
+basic  BF  transformation  with  homogeneous  electron-                     metric Jastrow factor of the IBF in Ref.9 compared to the
+electron term,  but  introduces an  orbital–speciﬁc  depen-                 Jastrow factor of the present work, clearly visible in the
+dence through the modiﬁed orbitals of Eq.  (2).  We men-                    diﬀerence in the respective bare Slater-Jastrow (JS) data
+tion that a yet diﬀerent BF wave function, featuring it-                    (see Fig.  1).  We further note that the DMC results for
+erative coordinate renormalization20,  gives excellent re-                  single–determinant IBF are only provided by Ref.  8.  In
+sults for both homogeneous and inhomogeneous strongly                       Ref. 9, the IBF wave function was optimized much bet-
+correlated systems21.  However, it becomes less beneﬁcial                   ter, lowering the VMC energies particularly in the case of
+as correlations weaken, providing only marginal improve-                    beryllium and boron, but DMC values have not been pro-
+ments for the ﬁrst row atoms.                                               vided.  It is natural to expect that the better optimized
+  Whereas OBF obtains slightly less correlation energy                      IBF wave function will also lower the corresponding DMC
+                                                                                                                                                  4
+
+             1 1 1                                                          variancies of the energy, as succesfully used in strongly
+                                                                            correlated  homogeneous  quantum  ﬂuids20,21,  does  not
+        0.98 0.98 0.98                                                      provide  any  systematic  improvement  for  the  ﬁrst  row
+                                                                            atoms’  energies.   The  discrete  nature  of  the  density  of
+        0.96 0.96 0.96                                                      states for the electrons in the nuclear potential seems to
+                                                                            considerably shrink down the region of validity for such
+        0.94 0.94 0.94                                                      extrapolations.
+        0.92 0.92 0.92                             IBF[8]
+                                 AGP[10]            PF[4]
+          0.9 0.9 0.9              PF[10]       PFBF[4]
+        0.88 0.88 0.88OBF         AGP[3]        STU[11]
+                3 3 3  4 4 4  5 5 5  6 6 6  7 7 7  8 8 8  9 9 9 10 10 10                          IV.   DISCUSSION
+                               atomic numberatomic numberatomic number
+                                                                               Orbital–dependent backﬂow wave functions provide a
+FIG. 2.  Fraction of correlation energy recovered in ﬁxed–node              simple and eﬃcient way of introducing and tuning a phys-
+DMC for the ﬁrst row atoms of orbital backﬂow wave func-                    ically appealing orbital dependence in many–body corre-
+tions (OBF) compared  to previous results of diﬀerent kinds                 lations.   We  have  shown  that  the  resulting  gain  in  en-
+of single–determinant wave functions.  Notations are the same               ergy for ﬁrst row atoms is competitive with inhomogene-
+as those of Fig.  1.                                                        neous backﬂow wave functions9, the best currently avail-
+                                                                            able single–determinant trial wave function for electronic
+values, thus reducing the rather large diﬀerence between                    structure of atoms and molecules.  For more complex sys-
+IBF and OBF of those two atoms shown in Fig. 2. For the                     tems, the orbital dependence of OBF presents an appeal-
+other atoms, however, the variational quality of single–                    ing alternative to the atom–speciﬁc IBF transformation,
+determinant IBF wave functions given in Refs.  8 and 9                      and may be better suited to study orbital–selective phe-
+is very similar, and the DMC results of Ref. 8 shown in                     nomena in strongly correlated systems25.
+Fig.  2 should be representative of a well–optimized IBF.                      Variational  ﬂexibility  of  OBF  is  added  by  two  main
+Overall,  it  seems  fair  to  conclude  that  the  OBF  nodes              ingredients, a coordinate renormalization, Eq.  (6),  and
+tend to provide a slightly better description than those                    an  orbital  modiﬁcation,  Eq.   (2).   The  latter  could  be
+of IBF.                                                                     used without the former, for instance replacing the back-
+  Pairing wave functions  (AGP,  PF or STU)  overcome                       ﬂow  coordinate  by  the  ﬂuctuation  of  a  local  dipole  or
+some topological inadequacies22 that Hartree-Fock nodes                     by  the  wave  vector  of  a  density  ﬂuctuation  in  an  ex-
+share  with  single–determinant  wave  functions,  includ-                  tended  system in  the scalar product  with  the gradient.
+ing OBF and IBF. The excellent result –particularly in                      In such  a version, OBF would correspond to an  earlier
+DMC– obtained for beryllium with the AGP wave func-                         representation26  of backﬂow correlations used in lattice
+tion is due to its multi-determinant character3  with re-                   models27.
+spect to the nearly–degenerate p orbitals.  However, for                       Generically,  OBF  provides  a  modiﬁcation  of  orbitals
+the  heavier  atoms,  single–determinant  wave  functions                   enlarging  the  functional  ﬂexibility  of  trial  wave  func-
+with OBF or IBF provide essentially as good energies as                     tions  suited  for  standard real  space  QMC  methods.   It
+pairing wave functions.  The further, non–negligible gain                   can directly be combined with IBF including further de-
+obtained by inclusion of IBF in a PF wave function4 (see                    pendency on the electron–nucleus distances or electron–
+the  PFBF points  in Figs.   1 and 2) suggests that pair-                   electron–nucleus  in  the  backﬂow  coordinates,  and  ex-
+ing and backﬂow correlations improve complementary as-                      tended  to  iterated  backﬂow  wave  functions,   as  well
+pects of the wave function, at least to some extent.                        as  in  the  use  of  Pfaﬃan  and  multi–determinant  trial
+  So  far,  the  discussion  and  our  comparison  in  Figs.                wave  function.    Eﬃcient  optimization  among  all  pos-
+1   and   2   has   been   restricted   exclusively   to   single–          sible  combinations  may  request  improved  optimization
+determinant  trial  wave  functions.     For  small  atoms,                 strategies28.
+nearly  exact  energies  can  be  retrieved  in  QMC  multi-
+determinant   expansions   with   a   modest   number   of                     Despite  obvious limitations,  the  accuracy reached by
+terms9,23,24.    However,  the  same  accuracy  cannot  be                  real–space QMC methods should be suﬃcient to tackle
+maintained  for  heavier  atoms  or  molecules  with  an  af-               and provide new insights to the role of correlation in elec-
+fordable number of determinants, whereas backﬂow wave                       tronic structure.  Flexible trial wave functions capturing
+functions should improve the accuracy fairly independent                    diﬀerent aspects of correlation put up a frame to estimate
+of the number of electrons with only polynomial increas-                    and reduce the bias of the underlying trial wave function.
+ing computational cost.                                                     Still, reliabe estimates and/or control of the the system-
+  We brieﬂy mention that a simple linear extrapolation                      atic error of ﬁxed–node QMC involving large number of
+of  the  JS  and  OBF  energies  against  the  corresponding                electrons remains challenging.
+                                                                                                                                                          5
+
+                                                                                                    ACKNOWLEDGMENT
+
+                                                                                   We thank the Fondation NanoSciences (Grenoble) and
+                                                                                the CNRS, INP for support.
+
+
+
+
+
+
+
+ 1  J.  Kolorenˇc.  and  L.  Mitas,  Rep.  Prog.  Phys. 74,  026502             15  E.  Clementi  and  C.  Roetti,  At.  Data  Nucl.  Data  Tables
+   (2011).                                                                          14, 177 (1974).
+ 2  C.  Filippi  and  C.  J.  Umrigar,  J.  Chem.  Phys.  105,  213             16  S. Sorella, M. Casula, and D. Rocca, J. Chem. Phys. 127,
+   (1996).                                                                          014105 (2007).
+ 3  M. Casula, C. Attaccalite, and S. Sorella, J. Phys. Chem.                   17  C. J. Umrigar, J. Toulouse, C. Filippi, S. Sorella, and R.
+   121, 7110 (2004).                                                                G. Hennig, Phys. Rev. Lett. 98, 110201 (2007).
+ 4  M. Bajdich,  L. Mitas,  L. K. Wagner and K. E. Schmidt,                     18  T. Bouab¸ca, B. Bra¨ıda,  and M. Caﬀarel,  J. Chem. Phys.
+   Phys. Rev. B 77, 115112 (2008).                                                  133, 044111 (2010).
+ 5  K. E. Schmidt, M. A. Lee, M. H. Kalos, and G. V. Chester,                   19  P. L´opez R´ıos,  A. Ma,  N. D. Drummond, M. D. Towler,
+   Phys. Rev. Lett. 47, 807 (1981).                                                 and R. J. Needs, Phys. Rev. E 74, 066701 (2006).
+ 6  Y. Kwon, D. M. Ceperley and R. M. Martin, Phys. Rev.                        20  M.  Taddei,  M.  Ruggeri,  S.  Moroni,  and  M.  Holzmann,
+   B 48, 12037 (1993).                                                              Phys. Rev. B 91, 115106 (2015).
+ 7  M. Holzmann, D. M. Ceperley, C. Pierleoni and K. Esler,                     21  M. Ruggeri, S. Moroni, and M. Holzmann, Phys. Rev. Lett.
+   Phys. Rev. E 68, 046707 (2003).                                                  120, 205302 (2018).
+ 8  M. D. Brown, J. R. Trail, P. L´opez R´ıos, and R. J. Needs,                 22  K.  M.  Rasch  and  L.  Mitas,  Chem.  Phys.  Lett. 528,  59
+   J. Chem. Phys. 126, 224110 (2007).                                               (2012).
+ 9  P. Seth, P. L´opez R´ıos,  and R. J. Needs J. Chem. Phys.                   23  M. A. Morales, J. McMinis, B. K. Clark, J. Kim, and G.
+   134, 084105 (2011).                                                              E. Scuseria, J. Chem. Theory Comput. 8 (7), 2181 (2012).
+10  S. Sorella, private communication.                                          24  J. Toulouse and C. J. Umrigar, J. Chem. Phys. 128, 174101
+11  M. Bajdich, L. Mitas,  G. Drobn´y, L. K. Wagner, and K.                         (2008).
+   E. Schmidt, Phys. Rev. Lett. 96, 130201 (2006).                              25  See, e.g., V. I. Anisimov, I. A. Nekrasov, D. E. Kondakov,
+12  K. S. Liu, M. H. Kalos, and G. V. Chester, Phys. Rev. A                         T.  M.  Rice  and  M.  Sigrist,  Eur.  Phys.  J.  B  25,  191-201
+   10, 303 (1974).                                                                  (2002).
+13  M.  Caﬀarel  and  P.  Claverie,  J.  Chem.  Phys. 88,  1088                 26  L. F. Tocchio, F. Becca, A. Parola, and S. Sorella, Phys.
+   (1988).                                                                          Rev. B 78, 041101(R) (2008).
+14  V. Natoli and D. M. Ceperley, J. Comput. Phys. 117, 171                     27  Di Luo and B K. Clark, arXiv:1807.10770.
+   (1995).                                                                      28  D. Kochkov and B. K. Clark, arXiv:1811.12423.

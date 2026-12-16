@@ -1,0 +1,264 @@
+                                Many-body wavefunctions for normal liquid  3He
+
+                                   Markus  Holzmann,1  Bernard  Bernu,1  and  D.  M.  Ceperley2
+                         1LPTMC,  UMR  7600  of  CNRS,  Universit´e  Pierre  et  Marie  Curie,  Paris,  France
+                  2Dept.   of  Physics  and  NCSA,  U.  of  Illinois  at  Urbana-Champaign,  Urbana,  IL  61801,  USA
+
+                  We present new trial wave-functions which include 3-body correlations into the backﬂow coordi-
+               nates and a 4-body symmetric potential.  We show that our wavefunctions lower the energy enough
+               to stabilize the ground state energies of normal liquid  3He in the unpolarized state at all pressures
+               in  agreement  with  experiment;  however,  quantitative  discrepancies  remain.   Further,  we  include
+               strong spin coupling into the Fermi liquid by adapting pairing wave functions.  We demonstrate a
+               new, numerically stable method to evaluate pairing functions which is also useful for Path Integrals
+               calculations at low, but non-zero temperatures.
+
+
+  For  the  understanding  and  development  of  quantum                    a FN-DMC calculation.
+many-body systems, liquid helium is a key test case due                        Homogenous quantum systems play an important role
+to its experimentally well-characterized low temperature                    in understanding many-body correlations, since for inho-
+phases and the simplicity of the helium interaction.  The                   mogeneous systems,  the  Hartree-energy typically domi-
+calculation of its thermodynamic and ground state prop-                     nates the correlation energy. Translational invariance re-
+erties is one of the most important benchmarks for micro-                   stricts the single particle orbitals to be plane waves with
+scopic theory and for the quantum Monte Carlo(QMC)                          energies less than the Fermi level.  This explains why the
+simulation methods1,2,3,4.  While QMC can calculate ex-                     simple Fermi liquid Slater determinant gives accurate re-
+act properties for bosonic systems, and has successfully                    sults,  and,  at  the  same  time,  it  explains  the  diﬃculty
+been applied to calculate properties for liquid and solid                   in going beyond Slater-Jastrow without violating homo-
+4He5,6, fermion systems are still challenging, since anti-                  geneity.
+symmetry  leads  to  the  so-called  fermion  sign  problem.                   Backﬂow12  is  one  possibility  to  extend  this  type  of
+In general, no exact method is known which provides a                       wavefunction by including many-body correlations in the
+solution for an extended fermion quantum system in two                      nodes13,14,15  using  a  Slater  determinant  detkiφk(qBFi    )
+or three spatial dimensions.                                                where the bare coordinates ri  used in the Slater deter-
+  To overcome the fermion-sign problem, most fermion                        minant of the Slater-Jastrow wavefunctions are replaced
+QMC  calculations rely on  the  ﬁxed-node  (FN)  approx-                    by dressed “quasi-particle” coordinates
+imation  where  the  nodes  of  a  trial  wavefunction, ψT ,
+are imposed as a boundary condition on the many-body                                                   qBFi     = ri + Yi                            (2)
+Schr¨odinger equation with the projector Diﬀusion Monte
+Carlo (DMC) method7.  Since the nodal surfaces of the                       where Yk[R] = ∇k ∑ijy(rij).  An additional symmetric
+exact ground state wavefunction are, in general unknown,                    3-body potential,U3B, is also added to the Jastrow part
+the energies of FN-DMC calculations are higher than the                     of the trial function
+exact answer by a small but unknown amount.  Progress                                                           ∑
+in  fermionic  Monte  Carlo  calculations  is,  therefore,  of-                                    U3B =λT          WiWi                       (3)
+ten  connected  to progress in  constructing new  types of                                                       i
+trial wavefunctions. Actually, for homogeneous quantum
+systems, only a few types of diﬀerent trial wavefunctions                   with Wk[R] = ∇k ∑ijw(rij)16.  The resulting backﬂow-
+have been successfully applied within QMC, in particular                    3-body (BF-3) wavefunction,
+for liquid  3He8,9,10,11.
+  Many  calculations  use  the  simplest  possible  nodal                              ψBF 3 = detki φk(qBFi    ) exp {−UJ −U3B},         (4)
+structure based on a Slater-Jastrow wavefunction
+                  ψSJ = detki φk(ri) exp[−UJ]                   (1)         contains the unspeciﬁed functions u(r), w(r),  and y(r);
+                                                                            these are determined either by analytical theories or by
+where  ri  are  the  positions  of  the N   fermions  (i   =                numerically minimizing the expectation value of the en-
+1,...N).  Antisymmetry is assured by a Slater determi-                      ergy  using  simple  analytical  forms  with  free  parame-
+nant, detkiφk(ri) of single particle orbitals φk(r), where                  ters.  The backﬂow 3-body wavefunction (BF-3) has pro-
+k labels one of theN single particle orbitals and the Jas-                  vided the most accurate results for the electron-gas17,18,19
+trow potential UJ[R] = ∑iju(rij), rij = |ri − rj|, takes                    and for liquid  3He10,11,20,21.  Spin-dependent correlations
+into account correlations (R indicates its dependance on                    have  been  considered  in  Ref.22,  but  have  found  to  be
+all the particle coordinates).  Since it is symmetric with                  roughly equivalent to backﬂow.
+respect to particle exchange and real, it does not modify                      However,  the  calculated  liquid  3He  energy  and  mag-
+the  nodes  of  the  many-body  wavefunction  and,  there-                  netic  susceptibility  is  still  in  disagreement with  experi-
+fore, it does not inﬂuence the ground state energy within                   mental estimates20,21; the FN-DMC ground state energy
+                                                                                                                                                  2
+
+is higher by about 260mK. The prediction of the polar-                             ρ (nm−3)    wavefunction     Ev(K)       σ2  EDMC(K)
+ization energy is particularly unsatisfactory: within Vari-                          16.35          BF-3        -2.201(6)   23  -2.417(1)
+ational  Monte  Carlo  (VMC),  the  Slater-Jastrow  wave-                                          3BF-4        -2.284(3)   14  -2.438(1)
+function predicts a polarized ﬂuid at zero pressure23, in-                                         S3BF-4       -2.294(3)   14  -2.432(4)
+clusion of three-body correlations results in a slight im-                           19.46          BF-3        -1.775(5)   26  -2.155(5)
+provement, however, still largely unsatisfactory24.  Back-                                         3BF-4        -1.905(4)   20  -2.174(3)
+ﬂow  mainly  aﬀects  the  unpolarized  state  and  therefore                                       S3BF-4       -1.945(4)   20  -2.182(4)
+improves the estimate of the polarization energy.  Only                              23.80          BF-3        -0.055(1)   65  -0.77 (2)
+                                                                                                   3BF-4        -0.272(7)   53  -0.834(2)
+within FN-DMC is the unpolarized state stable at zero                                              S3BF-4       -0.340(5)   49  -0.861(4)
+pressure,  but  the  computed  susceptibility  is  still  too
+large, and at higher pressure, the unpolarized state be-                    TABLE I: Variational (Ev) and FN-DMC energies (EDMC) in
+comes unstable21.  Because liquid  3He is such an impor-                    K/atom for a system of N = 66 unpolarized  3He atoms with
+tant benchmark system, it is crucial to ﬁnd what corre-                     periodic boundary conditions at two diﬀerent densities; σ2 is
+lations are absent in the backﬂow-3-body wavefunctions.                     the variance per atom; BF-3 are results of the backﬂow-3body
+  Pairing  wavefunctions,  where  the  Slater  determinant                  wavefunction, 3BF-4 are the results presented here using an
+is replaced by the antisymmetrization of a pairing wave-                    additional 3-body correlation  for  the backﬂow and an addi-
+function φ(ri,rj) has been suggested by Bouchaud and                        tional symmetric 4-body term, and S3BF-4 is the pairing form
+                                                                            described below.
+Lhuillier25 to overcome this problem.  In general, the an-
+tisymmetrization of a pairing functions leads to a pfaf-
+ﬁan, Pfi,jφ(ri,rj) which reduces to a determinant for a                     wavefunction.   As  in  the  case  of  backﬂow,  the  Slater-
+M  = 0 (s-wave) pairing wavefunction.  Recently, singlet                    determinant  is  a  function  of  quasi-particle  coordinates,
+pairing wavefunctions, have been applied to calculations                    but  a  three-body  correlation  is  added  to  the  original
+on the BEC-BCS crossover of fermionic gases26,27,28.  As                    backﬂow coordinate
+far as the calculations on  3He are concerned, spin-triplet                                       q3BF
+pairing wavefunction with M  = 1 (p-wave) are promis-                                               i      = qBFi    + ˆQiDi                       (5)
+ing, but it remains to be shown that they indeed provide                    where    ˆQi[R]   is    a    tensor    with    generic   elements
+lower energies than the backﬂow-3 body wavefunctions.                       ˆQk[R])αβ = ∇kα∇kβ ∑                               ∑
+  It is known experimentally that the ground state of 3He                   Dk[R] = ∇k∑                   ijq(rij) +δαβ∇2k        ijq′(rij), and
+is a  superﬂuid with  spin  triplet  pairing.  The transition               metric 4-body potential is added to the Jastrow part ofijd(rij) is a vector.  Furthermore, a sym-
+occurs around 1mK which is an estimate of the  energy                       the trial function:
+gap, ∆.  We expect that energy diﬀerences between the
+true  superﬂuid  ground  state  and  the  best  Fermi  liquid                                       U4B = ∑      Xi ˆPiXi                         (6)
+state are small, of order ∆ ∼ 1mK and the introduction                                                        i
+of a superﬂuid pairing wavefunction alone can not resolve
+the  energetic  mismatch between theory and experiment                      where  ˆPi[R]  is  a  tensor  and Xi  a  vector,  analogous to
+of order 260mK. Further, one expects that pairing only                      ˆQ and D.  The new trial wavefunction including 3-body
+involves states close to the Fermi surface, e.g.  states of                 backﬂow and a 4-body potential (3BF-4) is:
+momentak withkF −δk<k<kF +δk wherek =kF  at
+the Fermi surface and δk ∼ 2m∆/kF  deﬁnes the typical                           ψ3BF 4 = detki φk(q3BFi     ) exp[−UJ −U3B −U4B].     (7)
+coherence length ξ ∼δk−1 of the pairing wave function.
+In  3He (kF ∼ 0.9˚A−1) one estimates δk ∼ 10−2˚A−1, and                        As in previous studies, we use gaussian functions as a
+the  coherence length ξ  ∼  100˚A exceeds  by  an  order of                 basis  for  the  1-D  functions  arising  in  the  wavefunction
+magnitude the size of a typical simulation box,L, asL ∼                     (such as q,q′ and d), and minimize a combination of en-
+10˚A for a system ofN = 66 atoms. Strong correlations in                    ergy and variance of the trial wavefunction within VMC.
+helium in changing the bare mass into the eﬀective mass                     Results for a system of N  = 66 unpolarized  3He atoms
+hardly modify  this  conclusion.  On  the  other hand  size                 interacting  with  the  recent  Aziz-SAPT2  potential29,30
+eﬀects (for a non-degenerate ground state) will favor the                   with  periodic  boundary  conditions  are  shown  in  table
+normal  state  since  the  energy  of  a  weakly  bound  state              I31.  To reduce ﬁnite size eﬀects we have also performed
+is  increased  when  the  size  of  the  system  is  decreased.             twist  averaging32  and  we  have  corrected  size-eﬀects  in
+For these reasons, we mainly limit the discussion to the                    the potential energy.  Results for diﬀerent polarizations
+normal state.                                                               are given in table II. For comparision we have added the
+  In this paper, we propose new types of trial wavefunc-                    twist-averaged results of the backﬂow 3-body wavefunc-
+tions  with  explicit  many-body  character  and  use  them                 tions of Ref.21  in table II and the corresponding results
+to calculate the unpolarized ground state energy of  3He                    for periodic boundary conditions in table I.
+at the maximum, intermediate, and the minimum densi-                           The  three  densities  16.35,  19.46,  and  23.80  atoms
+ties  of  liquid  3He.   First,  we  introduce  a  three-particle           nm−3  correspond to pressures equal to 0, 8.4, and 35.3
+backﬂow  and  4-body  correlations  (3BF-4),  as  a  natu-                  bar.   The  magnetic  susceptibility, χ/C,  has  been  esti-
+ral extension of the backﬂow-3-body (BF-3) Fermi liquid                     mated in table III by assuming E = E0 +ζ2/(2χ/C) +
+                                                                                                                                                    3
+
+    ρ        ζ       Ev(K)     EDMC(K)          Ev(K)   EDMC(K)              did  not  show  signiﬁcant  improvements  over  the  singlet
+(nm−3)               BF-3           BF-3         3BF-4        3BF-4          pairing, we restrict the pairing functions to spin-singlet
+  16.35      0    -2.1633(9)   -2.3586(8)      -2.241(1)   -2.3802(4)        pairing:  the  pfaﬃan  reduces  to  a  determinant  and  the
+          0.242   -2.1614(9)   -2.3548(10)     -2.242(1)   -2.3743(1)        antisymmetric part of the wavefunction is:
+          0.485   -2.1753(9)   -2.3433(8)      -2.248(1)   -2.3633(6)
+  19.46      0    -1.7469(12)  -2.0685(13)     -1.863(1)   -2.0972(9)                                  detij φs(ri↑ − rj↓)                          (8)
+          0.242   -1.7499(12)  -2.0623(13)     -1.873(1)   -2.0948(6)
+          0.485   -1.7984(12)  -2.0807(11)     -1.905(1)   -2.1046(8)
+  23.80      0    -0.0184(20)  -0.6612(20)     -0.203(2)   -0.7094(9)        where ri↑  (ri↓)  represents  the  coordinates  of  particle i
+          0.242   -0.0229(21)  -0.6619(21)     -0.222(2)  -0.7093(11)        with spin-up (down).  Using a Gaussian form for φs(r),
+                                                                             we have that the minimum energy orbital has a width as
+TABLE II: VMC and DMC energies of the BF-3 wavefunction                      large as the simulation cell, L.  In this case, the orbitals
+of Ref. .21 and of the 3BF-4 wavefunction using twist averaged               have to be periodized, which is most easily done using a
+boundary conditions.  Notations and units as in table I; ζ  is               Fourier sum.  Optimization of the Fourier coeﬃcients led
+the polarization.                                                            to the limiting form of the Fermi liquid:
+
+           ρ     χ/C(K−1)      χ/C(K−1)         ρexp    χexp/C                                       φFL(r) = ∑         eik·r                        (9)
+       (nm−3)       BF-3          3BF-4       (nm−3)    (K−1)                                                     k≤kF
+        16.35        8(2)         4.5(5)       16.37      3.0
+        19.46        5(2)          8(3)        19.44      4.0                We conclude that pairing of bounded singlet/triplet pairs
+        23.80          -        |χ/C|>∼14      23.45      6.1                does not improve the energy signiﬁcantly, consistent with
+                                                                             the small pairing energy in superﬂuid  3He.37
+TABLE III:  Magnetic susceptibility χ/C in K−1, where C is                      To go beyond the Fermi liquid trial function,  we can
+the molar Curie constant, estimated from the DMC calcula-                    use  the  singlet  pairing  wavefunction  as  a  way of  intro-
+tions using the 3BF-4 wavefunction; experimental values33 at                 ducing strong spin-correlations:
+densities ρexp are given for comparision.
+                                                                                              φs(r) = ∑        eik·r[1+η(r)]e−ν(r)              (10)
+                                                                                                         k≤kF
+a4ζ4  where ζ  is  the  spin  polarization.   At  the  equilib-
+rium density, inclusion of 3 and 4-body correlations re-                     in  the  determinant  of  Eq.  (8).   Here η(r)  and ν(r)  are
+duce the  magnetic susceptibility in agreement with  the                     localized functions vanishing at large particle separation.
+experimental value33.  Away from equilibrium density,a4                      They introduce modulations and correlations in the pair-
+becomes more important, and the estimate ofχ/C at the                        ing  of  opposite-spin  atoms  without  aﬀecting  the  long-
+intermediate density is less reliable.  Close to crystalliza-                range correlations of the Fermi-liquid determinant.  They
+tion,  the  energy variation between the  unpolarized and                    do not describe a bound state, so we do not expect them
+the partially polarized state for the 3BF-4 wavefunction                     to describe a superﬂuid state, but they might be a precur-
+is of the order of the uncertainty of the calculation.  We                   sor to superﬂuidity.  However, the  correlations between
+have not performed calculations for the 100% polarized                       unlike spins turn out to be much stronger than introduc-
+phase since backﬂow is already much less important than                      ing a spin-dependent backﬂow or Jastrow potential which
+in the unpolarized phase22; similarly 3-body correlations                    have not been successful in lowering the energy.  We also
+mainly aﬀect the unpolarized state24.  Therefore, we do                      include backﬂow,  3-body backﬂow, 3-body,  and 4-body
+not expect signiﬁcant corrections to the energies of the                     potentials as discussed above:
+complete polarized state of the BF-3 trial function.
+  We  have  tried  also  diﬀerent  tensorial  forms  for  a  4-                   ψS3BF 4 = deti,j φs(q3BFi↑   −q3BFj↓   )e−UJ −U3B−U4B.     (11)
+body  trial  function,  a  5-body  trial  function,  as  well  as
+4-body and k-dependent corrections to the quasi-particle                     As shown in table I, the energies are lowered by this wave-
+coordinates without signiﬁcant improvements (< 5mK).                         function.   By  construction,  this  wavefunction  does  not
+We cannot exclude the possibility that more eﬀective op-                     aﬀect the energy of the completely polarized state and,
+timization with more ﬂexible functions would lead to sig-                    therefore,  it stabilizes  the  unpolarized phase.   We  have
+niﬁcantly  lower  energy.   This  possibility,  together  with               not performed  twist-averaging, but  it  is  likely  that  the
+the application of the released node technique35 is under                    relative gain of the energy compared to the 3-body back-
+current investigation.                                                       ﬂow wavefunction survives in the thermodynamic limit,
+  We have also considered pairing wavefunctions.  Sim-                       but a more detailed study of the ﬁnite size extrapolation
+ple functional forms (Gaussians) for the pairing functions                   of this wavefunction remains to be done.  In Ref.21, it was
+(plus the Jastrow potential) have led to energies consid-                    estimated that the 3-body potential together with the ef-
+erably higher than those from the BF-3 trial functions.                      fect of higher order many body terms in the interparticle
+Shell eﬀects lead to large size eﬀects and make a direct                     interactions raise the energy by ∼ 140mK, and have to be
+comparison of energies of triplet and singlet pairing wave-                  added to the computed results when compared to the ex-
+functions problematic without a careful extrapolation to                     perimental energy36 −2.481K  at ρ = 16.35nm−3.  Even
+the thermodynamic limit.  Since triplet pairing functions                    if the absolute energies are therefore still in disagreement
+                                                                                                                                                    4
+
+with experiments by ∼ 240mK the agreement with the                           L−1D−1/2MD−1/2R−1.       Now,   the   determinant   of
+compressibility is considerably improved. Further, we ex-                    Eq.(13) can be written as:
+pect a reduced magnetic susceptibility compared to the
+3BF-4 wavefunctions, closer to the experimental values.                                   det Φ = detL detD detR det(1 +  ˜M)         (14)
+At high density 10 − 20mK might be still missing to sta-
+bilize  completely  the  unpolarized phase.   However,  size                 and  involves only the  usual Slater  determinants,  detL,
+eﬀects are of the order of 30mK, and a clear prediction                      detR and their inverses which are well-behaved. The ma-
+would involve an extensive ﬁnite size study.                                 trix   ˜M  is typically much more rapidly decaying in space
+  We brieﬂy explain our method to evaluate the deter-                        and  a  numerical  evaluation  of  the  terms  on  the  rhs  of
+minant  of  the  pairing  function  in  Eq.(11).   A  straight-              Eq. (14) is numerically stable, including all limiting cases.
+forward  evaluation  of  the  determinant  of  the  matrix                   This method is not restricted to spin singlet/triplet pair-
+Φij =φs(ri,rj) is numerically unstable in the limit where                    ing, but it is also useful to calculate ﬁnite temperature
+the wavefunction approaches a Fermi liquid, Eq. (9), be-                     density matrices well below the Fermi-temperature where
+cause  it  becomes  ill-conditioned;  a  direct  evaluation  of
+the determinant is dominated by round-oﬀ errors as the                       the same problem of extremely ill conditioned determi-
+number of particles,N, increases. Let us consider the ex-                    nants occurs.
+pansion of the pairing functions, into eigen-modes,ϕk(r),                       In conclusion, we have found 3-body and 4-body cor-
+                                                                             relations improving the energy and the magnetic suscep-
+                φs(ri,rj) = ∑       dkϕ∗k(ri)ϕk(rj)              (12)        tibility of liquid  3He.  We expect that the new terms will
+                                 k                                           be  important  to  calculate  the  Fermi  liquid  parameters
+wheredk is the occupation number of eigenstatek.  For a                      in strongly correlated liquids such as liquid  3He and the
+Fermi liquid, the summation is dominated by N  modes,                        electron  gas,  the  polarization transition  of the  electron
+k = 1,...,N.  We introduce the matrices of the Slater-                       gas close to Wigner crystallization and related systems.
+determinants of the Fermi Liquid, Lik  = ϕ∗k(ri), Rki  =                     The  method  to  calculate  pairing  function  close  to  the
+ϕk(ri), and a diagonal matrix Dkk′ =δk,k′dk, and write                       Fermi liquid should further allow the study the very di-
+Eq.(12) as a matrix,                                                         lute limit of a BCS gas.
+                                                 )                              Acknowledgments.  Computer time has been provided
+       Φ =LDR +M =LD1/2(1 +  ˜M                    D1/2R         (13)        by CNRS-IDRIS. Support for DMC was NSF DMR 04-
+                                                                             04853.  MH acknowledges discussions with  C. Lhuillier,
+                                                                             V. Goudon, and H. Godfrin, and hospitality of LP2MC
+with  Mij     =   ∑k>Ndkϕ∗k(ri)ϕk(rj),    and     ˜M     =                   (Grenoble).
+
+
+
+
+
+
+
+ 1  W.L. McMillan, Phys. Rev. 138, A442 (1965).                                  2504 (1979).
+ 2  D.  Levesque,  T.  Khiet,  D.  Schiﬀ,  and  L.  Verlet,  Orsay           15  E. Manousakis, S. Fantoni, V. R. Pandharipande, and Q.
+   report (unpublished) (1965).                                                  N. Usmani, Phys. Rev. B 28, 3770 (1983).
+ 3  M.H. Kalos,  D. Levesque, and L. Verlet, Phys. Rev. A9,                  16  The  3-body  potential  of  Eq.  (3)  includes  “self-terms”  of
+   2178 (1974).                                                                  the form ∑ij[∇iw(rij)]2 which should be subtracted out.
+ 4  D.  Ceperley,  G.V.  Chester,  and  M.H.  Kalos,  Phys.  Rev.                To simplify the notation self terms are assumed to be sub-
+   B16, 3081 (1977).                                                             tracted in the following.
+ 5  P.A.  Whitlock,  D.M.  Ceperley,  G.V.  Chester,  and  M.H.              17  Y. Kwon, D. M. Ceperley and R. M. Martin, Phys. Rev.
+   Kalos, Phys. Rev. B19, 5598 (1979).                                           B 48, 12037 (1993).
+ 6  D. M. Ceperley, Rev. Mod. Phys. 67, 279 (1995).                          18  Y. Kwon, D. M. Ceperley and R. M. Martin, Phys. Rev.
+ 7  P.J.  Reynolds,   D.M.  Ceperley,   B.J.  Alder,   and  W.A.                 B 58   6800 (1998).
+   Lester, J. Chem. Phys. 77, 5593 (1982).                                   19  M. Holzmann, D. M. Ceperley, C. Pierl´eoni and K. Esler,
+ 8  M. A. Lee, K. E. Schmidt, M.H. Kalos, and G. V. Chester,                     Phys. Rev. E68, 046707 (2003).
+   Phys. Rev. Lett. 46, 728 (1981).                                          20  S. Moroni, S. Fantoni, and G. Senatore, Phys. Rev. B 52,
+ 9  K. E. Schmidt, M. A. Lee, M. H. Kalos, and G.V. Chester,                     13547 (1995).
+   Phys. Rev. Lett. 47, 807 (1981).                                          21  F.H. Zong, D.M. Ceperley, S. Moroni, and S. Fantoni, Mol.
+10  R.  M.  Panoﬀ  and  J.  Carlson,  Phys.  Rev.  Lett. 62,  1130               Phys. 101, 1705 (2003).
+   (1989).                                                                   22  S. A. Vitiello, K. E. Schmidt, and S. Fantoni, Phys. Rev.
+11  J.  Casulleras  and  J.  Boronat,  Phys.  Rev. Lett. 84,  3121               B 55, 5647 (1997).
+   (2000).                                                                   23  D. Levesque, Phys. Rev. 21, 5159 (1981).
+12  R.  P.  Feynman  and  M.  Cohen,  Phys.  Rev.  102,  1189                24  C. Lhuillier and D. Levesque, Phys. Rev. B23, 2203 (1981).
+   (1956).                                                                   25  J.P. Bouchaud and C. Lhuillier,  Spin  Polarized  Quantum
+13  V. R. Pandharipande and N. Itoh, Phys. Rev. A 8, 2564                        Systems,  edited by S. Stringari,  Singapore:  World Scien-
+   (1973).                                                                       tiﬁc (1988).
+14  K. E. Schmidt and V. R. Pandharipande, Phys. Rev. B 19,                  26  J. Carlson, S. Y. Chang, V. R. Pandharipande, and K. E.
+                                                                                                                                                           5
+
+   Schmidt, Phys. Rev. Lett. 91, 050401 (2003).                                  33  V.  Goudon  et  al.  (CRTBT  Grenoble)  to  be  published;
+27  S. Y. Chang, V. R. Pandharipande, J. Carlson, and K. E.                          the experimental magnetic susceptibilities are roughly 5%
+   Schmidt, Phys. Rev. A70, 043602 (2004).                                           higher than those of Ref.34.
+28  G.  E.  Astrakharchik,  J.  Boronat,  J.  Casulleras,  and  S.               34  H. Ramm, P. Pedroni, J.R. Thompson, and H. Meyer, J.
+   Giorgini, Phys. Rev. Lett. 93, 200404 (2004).                                     of Low Temp. Phys. 2, 539 (1970).
+29  T. Korona, H.L. Williams, R. Bukowski, B. Jeziorski, and                     35  D. M. Ceperley and B. J. Alder, J. Chem. Phys. 81, 5833
+   K. Szakewicz, J. Chem. Phys. 106, 5109 (1997).                                    (1984).
+30  A.R.  Janzen  and  R.A.  Aziz,  J.  Chem.  Phys.  107,  914                  36  R.A. Aziz and  R.K. Pathria,  Phys. Rev. A7 809 (1973);
+   (1997).                                                                           the energy at zero pressure is from L. Reesink, PhD thesis,
+31  Size-eﬀects in the potential energy raise the energy by ∼                        University of Leiden (2001).
+   10mK at low density and ∼ 30mK at high density21; 3body                       37  Finite size eﬀects are important as one has to express the
+   potential corrections remain roughly unaﬀected.                                   pairing  function  in  Fourier  space  for  weakly  bound pairs
+32  C. Lin, F. H. Zong, and D. M. Ceperley, Phys. Rev. E64,                          and  the  discrete  level  spacing  of  the  ﬁnite  system  domi-
+   016702 (2001).                                                                    nates.

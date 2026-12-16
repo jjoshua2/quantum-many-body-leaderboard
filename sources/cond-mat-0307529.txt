@@ -1,0 +1,2528 @@
+      Exchange-correlation energy densities for two-dimensional
+                     systems from quantum dot ground-states
+
+                              Andreas  Wensauer1  and  Ulrich  R¨ossler1
+
+1Institut f¨ur Theoretische Physik, Universit¨at Regensburg, D-93040 Regensburg, Germany
+
+                                       (Dated:  November 21, 2018)
+                                                 Abstract
+
+  In  this  paper  we  present  a  new  approach  how  to  extract  polarization-dependent  exchange-
+correlation  energy densities for two-dimensional systems from reference densities and energies of
+
+quantum dots provided by exact diagonalization.  Compared with results from literature we ﬁnd
+
+systematic corrections for all polarizations in the regime of high densities.
+
+
+PACS numbers:  73.21.-b, 71.10.Ca, 71.15.Mb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     1
+I.   INTRODUCTION
+
+   Density  functional  theory  (DFT)1,2  and  spin-density  functional  theory  (SDFT)3,4  are
+powerful  techniques  to  investigate  interacting  electron  systems.   However,  the  results  of
+these  methods  sensitively  depend  on  the  quality  of  the  approximation  of  the  exchange-
+correlation  (XC)  functional  by  the  local  (spin)  density  approximation  (L(S)DA)  and/or
+gradient corrections.  In contrast to three-dimensional (3D) systems where a large number of
+parameterizations for XC energy densities and gradient corrections is available the situation
+is diﬀerent for two-dimensional (2D) systems.  The majority of all calculations for 2D (e.g. for
+QDs see Refs. [5,6,7,8,9,10,11,12,13]) relies on the parameterization of the XC energy density
+from Tanatar and Ceperley14  (TC). They numerically calculated XC energy densities as a
+function of the carrier density (density parameter rs) and spin polarization ξ  by applying
+variational Monte Carlo and ﬁxed-node Green’s function Monte Carlo methods.  The results
+for ξ = 0 (no polarization) and ξ = 1 (full polarization) and rs-values 1, 5, 10, 15, 20 etc.
+were ﬁtted and interpolated using a Pad´e approximation
+
+                        εTCc   (rs, ξ)/Ry = a0            1 + a1x1 + a1x + a2x2 + a3x3    (x = r1/2s   ).                         (1)
+
+with parameters aj for ξ = 0 and 1 respectively (see Tab. IV in Ref. [14]). In the limit of rs →
+                                                                [1 + brs + O    (r3/2)] whereby  logarithmic
+0 the asymptotic  behavior is characterized  by a0                                 s
+contributions (see ring-diagram summation in Ref. [25]) such as rs ln rs  are not taken into
+account.  The construction of the dependence on the polarization ξ is analogous to the 3D
+case3,4  where the interpolation of the exchange (X) energy in Hartree-Fock approximation[(1 + ξ)3/2 + (1 − ξ)3/2 − 23/2] /(2 − 23/2) is used
+f(ξ) =
+
+                                    2 [(1 + ξ)3/2 + (1 − ξ)3/2]
+       εTCXC(rs, ξ)/Ry = − 4√3πrs
+                                                         [εTC                                    ] f(ξ)/Ry.   (2)
+                             +εTCc   (rs, ξ = 1)/Ry +       c   (rs, ξ = 0) − εTCc   (rs, ξ = 1)
+
+   Attaccalite,  Moroni,  Gori-Giorgi,  and  Bachelet15  (AMGB)  pursue  a  similar  approach.
+They calculate the ground state (GS) energy of a 2DEG as a function of rs and ξ with ﬁxed-
+node  diﬀusion  Monte  Carlo  methods  which  also  take  into  account  back-ﬂow  correlations.
+Their parameterization of the XC energy density
+
+                            εAMGBXC     (rs, ξ)/Ry = εX(rs, ξ)/Ry + εC(rs, ξ)/Ry                              (3)
+
+                                                        2
+comprises the well-known X energy from the ring-diagram method25
+                              εX(rs, ξ)/Ry = − 4√2          [(1 + ξ)3/2 + (1 − ξ)3/2]                               (4)
+                                                     3πrs
+and the correlation energy
+                               (e−βrs − 1) ε(6)
+          εC(rs, ξ)/Ry =                        X  (rs, ξ)/Ry + 2α0(rs) + 2α1(rs)ξ2 + 2α2(rs)ξ4,        (5)
+
+with                                                      (
+                           ε(6)X  (rs, ξ) = εX(rs, ξ) −     1 + 38ξ2 +   3128ξ4)    εX(rs, 0)                           (6)
+
+being the Taylor expansion of the X energy with respect to ξ  of the order six and higher.
+This kind of representation of the XC energy allows for the identiﬁcation of the term 2α0(rs)
+with the correlation energy εC(rs, 0) and of the term 2α1(rs) with the spin stiﬀness.  The
+αi(rs)-parameterizations are generalizations of the Perdew-Wang form26 to 2D
+                             (Birs + Cir2s + Dir3s) log        (                                            )
+          αi(rs) = Ai +                                          1 +                      1Eirs + Fir3/2       .        (7)
+                                                                                     s    + Gir2s + Hir3s
+The parameters which were ﬁtted to the numerical results are summarized in Tab. II of Ref.
+[15].
+   Another recent work on 2D XC energy densities27 is based on a purely analytical approach.
+The interaction-strength-interpolation (ISI) connects the two limits of strongly and weakly
+interacting 2DEGs.  The result for the XC energy density reads
+
+        εXC(rs, ξ)/Ry  =  2a∞rs  + 4X(rs, ξ)Y (rs, ξ) ×
+                                   [                                                                           ]
+                                ×    (1 + Y (rs, ξ))1/2 − 1 − Z(ξ) log (1 + Y (rs, ξ))1/2 + Z(ξ)1 + Z(ξ)         .      (8)
+
+The functions and parameters entering the interpolation are
+
+                                            X(rs, ξ) =       −b0(ξ)rs [cx(ξ) − a∞]2 ,                                            (9)
+
+                                            Y (rs, ξ) =     4b0(ξ)2rs[cx(ξ) − a∞]4 ,                                              (10)
+
+                                            Z(ξ) =     −b0(ξ)[cx(ξ) − a∞]3 − 1                                              (11)
+
+and
+
+                         a∞ = −(2 − 8/(3π)),                                                                           (12)
+
+                         b0(ξ) = 0.1125ξ8 − 0.1495ξ6 + 0.083ξ4 + 0.107ξ2 − 0.192,                   (13)
+                         cx(ξ) = −2√2        [(1 + ξ)3/2 + (1 − ξ)3/2] .                                              (14)
+                                       3π
+
+                                                           3
+   Two observations  can be  made with  respect  to these  diﬀerent  forms of the  XC energy
+densities:
+
+   1.  To visualize the diﬀerent parameterizations we show in Fig. 1 the relative deviations,
+       i.e. ε(1)XC/ε(2)XC − 1.  Figs. 1 (a) and (b) compare the AMGB- and TC-XC energy density
+       on diﬀerent scales for rs.  We ﬁnd a good agreement (εAMGBXC    /εTCXC − 1 ≤ 0.008) which
+       is  not  surprising  as  both  expressions  are based  on the  same  method.   On the  other
+       hand it is nevertheless remarkable because AMGB explicitly calculated polarizations
+       0 < ξ < 1 whereas TC interpolated over this regime.  Larger deviations can be seen
+       for εISIXC/εTCXC − 1 in (c) and for εISIXC/εAMGBXC    − 1 in (d).  There, the relative diﬀerences
+       go up to 0.04, especially for full polarization.  This deviation should have its origin in
+       the diﬀerent applied methods (ISI analytical, TC and AMGB numerical).
+
+   2.  Besides looking at the diﬀerence between the various XC energy densities we can also
+       examine their performance when they are used as input in DFT. In a recent paper28 the
+       agreement between SDFT/LSDA (using the TC parameterization) and ED densities
+       for QDs was investigated and found to be fairly good.  However this has not to be true
+       for all systems.  For example in Fig. 2 we compare GS densities of a QD with N = 8,
+       ω  =  3meV,  S  = Sz  =  4, L  =  0  (¯h  =  1  in  this  paper).   Especially  for  the  density
+       maximum and minimum the diﬀerence between ED and SDFT/LSDA is considerably
+       large.  Further, this eﬀect does not depend on the applied parameterization.
+
+   These two ﬁndings are our motivation to check the accuracy of XC energy densities in
+2D by following a new approach.  Our starting point are GS densities and energies from ED
+from which the XC energy densities are extracted in two steps:  First we design an iterative
+scheme to calculate the self-consistent XC potentials of the KS equations which reproduce
+the exact densities.  The second step deals with the extraction of XC energy densities from
+these XC potentials assuming L(S)DA.
+   Our paper is organized as follows:  We brieﬂy introduce the QD Hamiltonian in Sec. II
+and the SDFT/LSDA in Sec. III. Then we describe how to extract XC potentials from GS
+densities (Sec. IV) and XC energy densities from XC potentials (Sec. V). Sec. VI contains
+the results for systems  with arbitrary polarization.  We end with a short summary of the
+most important conclusions in Sec. VII.
+
+
+                                                      4
+II.   QUANTUM DOT HAMILTONIAN AND GROUND STATE DENSITIES
+
+   We  consider  a  two-dimensional  QD  with  an  axially  symmetric  parabolic  conﬁnement
+potential of strength ω0.  As we are especially interested in GS conﬁgurations with vanishing
+angular momentum L = 0 a magnetic ﬁeld can be omitted.  The Hamiltonian for N particles
+in real-space representation [with r = (x, y), p = (px, py)] reads:
+                              N∑ (  p2j                )         N∑
+                       ˆH =                               + 1       ′          e2
+                             j=1   2m∗ + 12m∗ω20r2j          2 j,k=1  4πεε0|rj − rk|.                          (15)
+Here m∗ is the eﬀective mass, e is the electron charge, and ε is the screening constant of the
+host semiconductor.
+   In  order  to get  the  reference  densities  and  energies  for the  investigation  of  XC  energy
+densities we apply ED techniques which provide results of high accuracy.29 Please note that
+the (spin-)density of all eigenstates of the angular momentum operator are functions of radius
+r but not of the angle ϕ.  Therefore, the relevant quantities from ED are the spin-densities
+nσ(r) of the GS and its energy E0.
+
+
+III.   SPIN-DENSITY  FUNCTIONAL  THEORY  AND  LOCAL  (SPIN-)DENSITY
+
+APPROXIMATION
+
+   In this Section we  sketch  the basics  of (S)DFT and L(S)DA. The  DFT formalism was
+originally established by Hohenberg, Kohn, and Sham1,2  and generalized to spin-polarized
+systems3  by  including  the  coupling  of  the  polarization  to  an  applied  magnetic  ﬁeld.   Ac-
+cordingly, the Hohenberg-Kohn (HK) theorem has to be modiﬁed with respect to the spin
+degrees of freedom3.  For this case, it states that two diﬀerent non-degenerate ground-state
+wavefunctions |Ψ⟩  and |Ψ′⟩  always  yield  diﬀerent  combinations  (nσ(r)) ⁄=  (n′σ(r))  of spin
+densities.   This  is  suﬃcient  to  establish  a  functional  of  the  total  energy  with  the  usual
+functional properties                                         ∫
+                                EVσ[nσ] = FHK[nσ] +∑             drVσ(r)nσ(r)                                  (16)
+                                                            σ
+and the universal HK functional
+
+                                    FHK[nσ] = ⟨Ψ[nσ]|T + W|Ψ[nσ]⟩.                                        (17)
+
+Thus,  even  in  the  limit  of  vanishing  magnetic  ﬁelds  the  SDFT  scheme  can  yield  a  spin-
+polarized ground state for even electron numbers due to Hund’s rule.6,30
+
+                                                       5
+   For practical purposes the variational scheme has to be mapped on the Kohn-Sham (KS)
+system, i.e. an eﬀective single-particle system with the same GS densities as the interacting
+system.   The  spin-degree  of  freedom  is  considered  in  the  KS  equations3  by  assuming  the
+total spin Sz in z-direction to be a good quantum number
+      {                                    ∫                                    }
+        −  ¯h22m∗∇2 + Vσ(r) +    e24πεε0      dr′  n(r′)|r − r′| + VXC,σ([nσ], r)  ϕj,σ(r) = εj,σϕj,σ(r)       (18)
+
+with  the  spin σ  = ±  in z-direction  and the  KS  energies ε1,σ ≤ ε2,σ ≤ ...  .  For a system
+containing N  particles the spin densities are given by
+
+                                           nσ(r) =∑        γj,σ |ϕj,σ(r)|2                                               (19)
+                                                        j
+
+with γj,σ being occupation numbers of the KS levels in the ground state (∑j γj,σ = Nσ and
+N+ + N− = N).  Then the GS density and polarization are
+
+                                              n(r) = n+(r) + n−(r)                                                 (20)
+
+                                             ξ(r) = n+(r) − n−(r)n(r)       .                                                (21)
+
+The XC potentials
+                                           VXC,σ([nσ], r) = δEXC[nσ]δnσ(r)                                                (22)
+
+are deﬁned as functional derivatives of the XC energy functional
+                                                      e2    ∫      ∫
+                     EXC[nσ] = FHK[nσ] − 12         4πεε0      dr     dr′ n(r)n(r′)|r − r′|  − TS[nσ].                   (23)
+
+(TS[nσ]  denotes  the  kinetic  energy  functional  of  the  KS  system.)   The  total  ground-state
+energy E0 of the interacting system can be calculated from
+                             e2    ∫      ∫                         ∫
+ E0 =∑                   2 4πεε0      dr     dr′ n(r)n(r′)|r − r′|  −∑ dr VXC,σ([nσ], r)nσ(r)+EXC[nσ].  (24)
+         j,σ γj,σεj,σ− 1                                         σ
+
+Concerning the XC potentials we apply the L(S)DA
+                                                 ∫
+                                  EXC[nσ] ≈         dr n(r) εXC(n+(r), n−(r)).                                   (25)
+
+The most important parameterizations for the XC energy density εXC(n+, n−) (or εXC(rs, ξ))
+used in 2D calculations were introduced in Sec. I.
+
+
+
+                                                         6
+IV.   CALCULATION OF XC POTENTIALS
+
+   The  ﬁrst step  of our concept  to obtain XC  energy  densities  for 2D  systems  is  the  cal-
+culation of XC potentials from GS densities.  Before presenting our method we will brieﬂy
+review  the  literature  on  the  inversion  of  the  KS  equations  for  3D  systems.   In  a  pioneer
+work Almbladh and Pedroza adapt parametrized XC potentials to the electron densities of
+light atoms.16 An alternative approach by Aryasetiawan and Stott formulates the problem
+in terms of (N − 1) coupled non-linear diﬀerential equations.17  Holas and March derive a
+solution by applying the Pauli potential and energy  and (N − 1) Euler equations  leading√
+to a diﬀerential  equation  (DEQ) for the  density  amplitude                  n(r).18  G¨orling describes  an
+approach  based  on  the  linear  response  of  potentials  on  small  density  modiﬁcations.19  An
+iterative method to construct KS orbitals and XC potentials for a given electron density is
+presented by Wang and Parr20.  They use the inverted KS-Schr¨odinger equation to generate
+an improved  eﬀective  potential for the next  iteration.  In another paper which  mainly fo-
+cuses on kinetic energy functionals Zhao et al. propose a method which is based on Lagrange
+multipliers to gain XC potentials.21 Tozer et al. train neural networks23 using XC potentials
+calculated  with  Zhao  et  al.’s  method  and  determine  ﬁt  parameters  for  XC  functionals24.
+Following  Ref.  [20]  Leeuwen  and  Baerends  present  a  modiﬁed  form  of  the  inverted  KS-
+Schr¨odinger equation22 which will also be applied for a 2D system in the present paper and
+be discussed in detail below.
+   The KS-Hamiltonian of axially symmetric 2D QDs reads
+                             [1  ∂  (      )         ∂2  ]
+          HS,σ = −  ¯h22m∗    r ∂r    r ∂∂r   +  1r2∂ϕ2    + 12m∗ω20r2 + VH(r) + VXC,σ([nσ], r)       (26)
+
+Inversion  of  the  KS  equations  means  the  calculation  of  the  exact  XC  potentials  up  to  a
+gauge-constant cσ
+                                       VXC,σ(r) := VXC,σ([nσ], r) + cσ                                          (27)
+
+of a system with given electron spin densities nσ(r), i.e. we want to ﬁnd the self-consistent
+solution of the KS-Schr¨odinger equation (26) under the constraint nσ(r) = nKS,σ(r).  The
+iteration scheme22 is based on a method presented in Ref. [20].  It should not be considered
+as a strict proof but as plausibility argument.
+   In  a  ﬁrst  step  we  split  oﬀ  the  scalar  XC  potential  from  the  KS-Hamiltonian  (26)  and
+
+
+
+                                                       7
+denote the rest by  ˆH0,σ
+                                               ˆHS,σ =  ˆH0,σ + ˆVXC,σ.                                                 (28)
+
+Using the eigenfunctions ϕj,σ(r) and the eigenvalues εj,σ  of the KS-Hamiltonian we obtain
+the link between exact spin densities and exact XC-potentials
+
+                                                 ∑
+                          VXC,σ(r) =     1nσ(r)       γj,σϕ∗j,σ(r) (εj,σ − H0,σ) ϕj,σ(r).                         (29)
+                                                   j
+
+We denote eigenfunctions, eigenvalues, and densities of the k-th iteration step by ϕ(k)j,σ(r), ε(k)j,σ,
+and n(k)KS,σ(r), i.e. they are solutions of the KS-Schr¨odinger equation with the KS-Hamiltonian
+ˆH(k−1)S,σ     =  ˆH0,σ + ˆV (k−1)XC,σ  .  Thus, we are able to construct the XC potential for the next step
+
+by applying Eq. (29)
+
+                                               ∑             ∗(r) (ε(k)           ) ϕj,σ(r)(k).                      (30)
+                        V (k)XC,σ(r) =     1nσ(r)  γj,σϕ(k)j,σ       j,σ − H0,σ
+                                                j
+
+With  wavefunctions  ϕ(k)j,σ(r)  being  solutions  of   ˆH(k−1)S,σ    ,  the  iteration  scheme  for  scalar
+potentials22 is given by
+                                        V (k)                        KS,σ (r)
+                                          XC,σ(r) = V (k−1)XC,σ  (r)n(k−1)nσ(r)   .                                          (31)
+
+During the iteration we will assume V (k)XC,σ > 0.  If the KS density in the (k − 1)-th iteration
+step is locally too high (low) the potential of step k will be reduced (increased) at the same
+place.  Consequently, the new density will be larger (smaller).  However, the gauge constants
+cσ  of  the  potentials V (k)XC,σ  cannot  be  determined  by  this  method  (see  Ref.  [31]).   We  will
+discuss this problem in detail in the following Section.
+   In  the  context  of  the  iteration  process  the  aspect  of  representability  of  the  exact  GS
+density is also tested:  As result of a converging iteration we obtain an eﬀective potential so
+that the KS density reproduces the density of the exact system.
+   We tested the numerical procedure for a QD with six electrons and a conﬁnement potential
+of 3meV.  In the GS the two lowest shells are occupied, i.e. the system is unpolarized and the
+paramagnetic current density vanishes due to L = 0.  In this test calculation we started from
+a GS density which was calculated using conventional DFT/LDA and TC parameterization
+for XC energies.  Thus,  we could exclude any problems arising from representability.  The
+result of this test calculation shows perfect agreement between initial and ﬁnal densities and
+eﬀective potentials proving the validity of our program.
+
+
+                                                          8
+V.   CALCULATION OF XC ENERGY DENSITIES
+
+   In this Section we focus on the second step of the system, the extraction of XC energy
+densities  from  exact  XC  potentials.   In  order  to  establish  a  relation  between  these  two
+quantities we apply the L(S)DA (25) on the general Eq. (23) for the functionals and obtain
+
+                                      VXC,σ(r) = εXC(r) + n(r)∂εXC∂nσ  (r).                                       (32)
+
+We solve for  ∂εXC∂nσ (r)
+                                   ∂εXC
+                                    ∂nσ  (r) =    1n(r) (−εXC(r) + VXC,σ(r))                                    (33)
+and plug the result into the derivative of the XC energy density as a function of the radius
+
+                                            ∂εXC(r)            ∂εXC    ∂nσ
+                                                ∂r      =∑σ     ∂nσ    ∂r .                                              (34)
+
+After some algebra we arrive at a linear DEQ
+
+                                      ∂εXC(r)
+                                         ∂r      + ∂ log n∂r    (r)εXC(r) = I(r)                                      (35)
+
+with the inhomogeneity
+
+                                   I(r) =     1   ∑
+                                              n(r)   σ (VXC,σ(r) + cσ) ∂nσ∂r (r)                                     (36)
+
+which contains all the information about the dependence on the spin densities.  In Eq. (36)
+we take into account that the gauge constants cσ of the scalar potentials are not known from
+the previous step.  They will be calculated later.  The solution of the homogeneous part of
+DEQ (35) is given by εhomXC (r) = α/n(r), a special solution can be calculated using the ansatz
+εspezXC (r) = β(r)/n(r).  The function β(r) results from an elementary DEQ
+
+                                                ∂β
+                                                 ∂r (r) = n(r)I(r),                                                   (37)
+
+whose solution is                                  r∫
+                                        β(r) =       dr′ n(r′)I(r′) − β(0).                                          (38)
+                                                  0
+Thus the general solution of DEQ (35) is
+
+                                                                                  r∫
+                   εXC(r) = εhomXC (r) + εspezXC (r) = α − β(0)n(r)     +    1n(r)  dr′ n(r′)I(r′).                (39)
+                                                                                 0
+
+
+                                                          9
+After substituting the inhomogeneity the result reads
+
+                                                                        r∫
+            εXC(r) =   α−β(0)−nσ(0)∑σ cσ            σ cσ nσ(r)                  σ VXC,σ(r′) ∂nσ
+                                 n(r)           +∑        n(r)  +    1n(r)0 dr′∑              ∂r′ (r′).          (40)
+
+With the modulus of the XC energy being ﬁnite in L(S)DA
+                                       ⏐⏐⏐⏐∫                ⏐⏐⏐⏐ =∫
+                       |EXC[nσ]| ≈         dr n(r)εXC(r)            dr n(r)|εXC(r)| < ∞                      (41)
+
+we choose α − β(0) − nσ(0)∑σ cσ  = 0 thus avoiding  any divergent  contributions.  Conse-
+quently the analytical solution of (35) satisfying the physical boundary conditions is
+                                                            r∫
+                      εXC(r) =∑            n(r)  +    1n(r)   dr′∑                 ∂r′ (r′).                        (42)
+                                    σ  cσ nσ(r)            0        σ   VXC,σ(r′) ∂nσ
+   The last step is the calculation of the gauge constants cσ  of the scalar potentials.  One
+condition which has not been used yet is the agreement of the DFT GS energy and the exact
+GS energy.  If we eliminate VXC,σ(r) in Eq. (24) and write it in a modiﬁed form
+                       ∫              (  p2             )                ∫
+     EGZ =∑               dr ϕ∗jσ(r)    2m∗ + Vσ(r)        ϕjσ(r) + 12      dr VH(r)n(r) + EXC[nσ]       (43)
+               jσ γjσ
+we  can  calculate  the  (exact!)    XC  energy  EXC[nσ]  for  the  GS  densities  (nσ):   the  KS-
+wavefunctions  are  known  from  the  selfconsistent  solution  of  the  KS  equations  (see  IV).
+                                                    (   1               ) ϕjσ(r) of the non-interacting sys-
+Thus, the expectation values ∫ dr ϕ∗jσ(r)             2m∗ p2 + Vσ(r)
+tem can be calculated.  The Coulomb energy and the GS-energy are uniquely determined by
+the interacting system.  On the other hand the XC energy for QDs in L(S)DA is given by
+                          ∫                                      ∞∫     r∫
+            EXC[nσ] ≈        dr n(r)εXC(r) =∑                       dr    dr′∑                 ∂r′ (r′),         (44)
+                                                    σ  cσNσ +    0     0        σ  VXC,σ(r′)∂nσ
+what makes∑σ cσNσ accessible.  In the case of unpolarized systems c := c↑ = c↓ and for full
+polarization cσ of the unoccupied spin direction is irrelevant (as the corresponding Nσ = 0).
+Then  the  results  for  the  XC  energy  density  are  unique.   For  partially  polarized  systems
+uniqueness of the results can be achieved by additionally demanding asymptotic agreement
+of VXC,σ(r) for ﬁnite systems31
+
+
+                                        r→∞ VXC,↑(r) =  limlimr→∞ VXC,↓(r).                                           (45)
+
+   As a result of the inversion of the L(S)DA formalism we obtain the XC energy density
+as a function of the radius.  After eliminating the radius by using the spin densities nσ(r),
+or alternatively rs(r) and ξ(r), we arrive at the standard representation of the XC energy
+density as a function of (rs, ξ).
+
+                                                       10
+VI.   RESULTS
+
+   After introducing the methodology in the two previous Sections we summarize the nu-
+merical results for XC potentials and XC energy densities here.  The investigated systems
+are classiﬁed due to their degree of polarization.  For unpolarized (ξ = 0) and fully polarized
+systems (ξ = 1) the XC energy density is only a function of the density parameter rs whereas
+for partially polarized systems εXC depends on both rs and polarization ξ.  But ﬁrst we will
+examine an analytically solvable system for two electrons to study the asymptotics of XC
+potentials.
+
+
+
+   A.   The two-electron system
+
+
+   The system with two electrons will be used to ﬁnd the asymptotic behavior of densities,
+KS wavefunctions, and XC potentials as QD helium can be calculated analytically for special
+values of the conﬁnement potential.37  For a system with conﬁnement energy ω = 2 Ry the
+analytical expression for the singlet GS wavefunction (GS energy 6 Ry) reads
+
+                          Ψ(r1, r2)  =  ϕCM(|r1 + r2|/2) ϕrel(|r1 − r2|)
+
+                                      =  CCMe−|r1+r2|2/4 · Crel(1 + r)e−|r1−r2|2/4                          (46)
+
+                √                       √
+with CCM =        2/π and Crel = 1/        2π(√2π + 3).37 Consequently, we are also able to calculate
+the density, the Hartree potential and the XC potential analytically.  As the full expressions
+of these quantities are very complex and do not give much insight we restrict ourselves to
+the formulas which  yield the correct asymptotics  for the limit of large radii.  The density
+decays exponentially with
+
+
+
+                                      r→∞ n(r) = 2πC2CMC2relr2e−r2                                             (47)lim
+
+and the Hartree potential for large r is that of a point charge
+
+
+
+                                              r→∞ VH(r) = 4/r.                                                      (48)lim
+
+                                                                      √
+Thus, the asymptotics of the KS wavefunction R(r) =                     πn(r) is
+
+
+
+                                    r→∞ R(r) = √lim   2πCCMCrelre−r2/2.                                          (49)
+
+
+                                                       11
+         √
+R(r) =      πn(r) can be used to calculate the XC potential
+                                                                  [1 ∂        ] R(r)
+                         VXC(r)/Ry = ε0 − r2 − VH(r) +             r ∂r(r  ∂∂r)
+                                                                        R(r)        .                             (50)
+(r2 is the parabolic conﬁnement in Ry.)  The KS energy ε0 = 4 Ry was chosen so that the
+the XC potential vanishes in the limit r → ∞
+
+
+                                       r→∞ VXC(r) = −2/r + 1/r2.                                              (51)lim
+
+The  leading  term −2/r  is  a manifestation  of the  strong selﬁnteraction  in  the  case  of two
+electrons.  The selﬁnteraction potential is exactly compensated by the X potential VX(r) =
+VH(r)/2 in the case of a singlet conﬁguration.38
+   In summary we found from this analytical calculation that the asymptotic behavior of the
+XC potential is a rational function which converges to zero.  XC energy densities cannot be
+extracted from this kind of system because of the dominating selﬁnteraction contribution.
+
+
+
+   B.   Unpolarized systems
+
+   Unpolarized conﬁgurations without angular momentum are typically closed-shell systems
+with 2, 6, 12, etc. electrons.  Unfortunately, the GS densities from ED for 12 and more parti-
+cles are not convergent so far, so that they cannot be used as reference densities at present.
+On the other hand, ED will give excellent results for two particles.  However, predominating
+self-interaction eﬀects in a two-electron system are a problem for the extraction of reliable
+XC  energy  densities.   Therefore,  we will  focus on the  six-electron  system  with  two closed
+shells.
+   To illustrate the inversion of the KS equations we investigate a six-electron system with
+a standard conﬁnement potential 3.32 meV (see Fig. 3).  The reference GS density from ED
+is depicted in (a).  The quality of the ED results was tested using an increasing number of
+Slater determinants.  For the present calculation with 326120 Slater determinants we found
+a good convergence of GS densities up to a radius of 8 a0.
+   By applying the iteration scheme (31) we are now able to calculate the XC potential up
+to a constant (see black dotted line in (b)) which exactly reproduces the reference density
+from ED. For reasons of comparison there is also the TC XC-energy density plotted in (b)
+which was calculated with the reference density.  In the next step we solve the DEQ (35) to
+
+                                                      12
+calculate the XC energy density as a function of the radius and determine the gauge constant
+cσ.  The  extracted  XC  energy  density  (black  dashed  line)  is  shown  together with  the  TC
+XC energy density (grey solid) in (c).  In (d) the same two curves are plotted, however, we
+eliminated the radius in favor of the density parameter.  The redundancy in the extracted
+XC energy density (black, dashed curve) is explained as follows:  Close to the local density
+maximum we get two εXC values per density value as reﬂected in Fig. 3 (d).  The deviation
+between the two values will be discussed later.
+   First let  us  focus  on  the  diﬀerence  in  the  high-density  region in  the  center  and  in  the
+low-density regime at the edge (see Fig. 3).  While the results for high densities are reliable,
+the diﬀerences at the edge of the dot are a consequence of the ﬁnite basis set in ED. However,
+in the analytically solvable model for two electrons the XC potential (50) converges to zero,
+whereas this is not true for the ED result (see Fig. 3(b)).  Consequently, the problem emerges
+again in the XC energy density (see Fig. 3(c), (d)).  Thus, we can reassure that the behavior
+of VXC(r) at the edge is not due to the divergence of (∂n(r)/∂r)/n(r) or non-local eﬀects.
+However, we want to emphasize that the diﬃculties of XC energy densities at the edge do
+not aﬀect the accuracy of the gauge constant cσ  as in Eq. (43) εXC(r) is weighted with the
+exponentially decreasing density.
+   Now let us turn to the redundant structure in εXC of Fig. 3 (d). As the XC energy densities
+were extracted under the assumption of LDA the order of magnitude of non-local eﬀects is
+mapped  in  Fig.  3(d).   These  problems  have  to  be  taken  into  account  if  we  interpret  the
+results of extracted XC energy densities.  The best test for the reliability is the calculation
+of a number of systems with diﬀerent conﬁnement potentials.  In Fig. 4 we summarized the
+extracted εXC from systems with conﬁnement potentials between 3 meV and 100 meV.  The
+εXC were taken from the center and the density maximum.  Thus, they are not inﬂuenced by
+any edge eﬀects and in addition they represent upper and lower boundaries for the extracted
+XC energy densities (see Fig. 3 (d)).  All curves show the diﬀerence between a speciﬁc XC
+energy  density  and  the  TC  XC  energy  density.   While  the  other  parameterizations  from
+literature (AMGB, ISI) do not deviate too much from the TC reference both, the upper and
+lower bound of extracted XC energy densities exhibit systematic corrections in the regime
+of small density parameters or high densities.  This trend is stable and consistent for many
+diﬀerent  strengths of conﬁnement  potentials  and therefore it is reliable.  The tendency  to
+smaller  XC  energy  densities  is  also  consistent  with  an  increasing  diﬀerence  of  DFT  and
+
+                                                      13
+ED-GS energies with growing external conﬁnement.
+
+
+
+   C.   Fully polarized systems
+
+   In the case of full polarization we consider the conﬁgurations with N = 6, S = 3, L = 0
+and N = 8, S = 4, L = 0 (see Fig. 2 for N = 8).  In analogy to the unpolarized systems we
+invert the KS equations and solve the DEQ (35).  The resulting XC energy densities from
+the  extrema  (center,  maximum,  minimum)  are  plotted  in  Fig. 5 (a)  for six  electrons  and
+in (b) for eight electrons.  The strength of the conﬁnement potential varies between 3 meV
+and  100 meV.   The  plots  show  again the  deviation  from  the  TC  parameterization.   As  in
+the case  of unpolarized systems  we ﬁnd for six and eight electrons  systematic  corrections
+in  the  high  density  regime  towards  smaller  XC  energy  densities.   In  Fig.  5  (c)  we  check
+the consistency of the extracted XC energy densities by comparing not only results for one
+system with diﬀerent conﬁnement potentials but also diﬀerent systems.  The good agreement
+is an important proof for the quality and the reliability of our results.
+
+
+
+   D.   Partially polarized systems
+
+   Finally we investigate the partially polarized systems N  = 4, S = 1, L = 0 and N  = 6,
+S = 2, L = 0.  As an example we consider four electrons in a conﬁnement potential of 3 meV
+(see Fig. 6).  The spin-down and spin-up Fig. 6(a) densities from ED are exactly reproduced
+by the XC potentials plotted as dashed, black lines in Fig. 6 (b).  Please note that the XC
+potentials for the two spin-directions exhibit the same asymptotic behavior as demanded.
+The  grey,  solid lines  in  (b) are the  (gauged) TC-XC  potentials as they  can be calculated
+from the spin-densities in (a).  After solving the DEQ (35) we are able to plot the XC energy
+density as a function of the radius (see (d)).  However,  for partial polarization we have to
+take into account that εXC depends on both, rs and ξ.
+   In order to plot the results (Fig. 7) we have to collect all combinations (rs, εXC) for given
+polarization ξ from the systems with four and six electrons and conﬁnement energies from
+3 meV to 100 meV. All the values were taken from areas with a reasonably high density.  Only
+in this regime results are reliable as follows from the same arguments as for unpolarized and
+fully polarized systems.  The summary of extracted XC energy densities is shown in Fig. 7
+
+
+                                                      14
+for the  polarizations ξ  =  0.2  (a), ξ  =  0.4 (b), ξ  =  0.6 (c),  and ξ  =  0.8 (d)  as  deviation
+from the TC parameterization.  Similar to unpolarized and fully polarized systems we ﬁnd
+systematic corrections for small rs compared to TC, AMGB, and ISI. The reliability of the
+extracted εXC is emphasized by the fact that the diﬀerence between them is not larger than
+for ξ = 0 and ξ = 1.
+
+
+
+VII.   SUMMARY AND OUTLOOK
+
+
+   In this paper we present  a new  approach how to extract  2D-XC energy  densities  from
+GS densities and energies of QDs calculated by ED. Our focus was on conﬁgurations with
+arbitrary polarization but without paramagnetic current  density.  In comparison with pa-
+rameterizations from literature (TC14, AMGB15, ISI27) we ﬁnd systematic corrections in the
+regime of small density parameters or high densities for all polarizations.  This result was
+consistently accomplished by exploiting the redundancy arising from diﬀerent conﬁgurations
+and/or diﬀerent strengths of the external conﬁnement potentials.
+   However, our results are restricted to a small range of density parameters.  Therefore, it
+would be useful to extend the calculations to more conﬁnement potentials or to conﬁrm them
+by an alternative method which also provides an approach for an improved parameterization.
+   Another  open  question  is  the  role  of  the  corrections  due  to  the  paramagnetic  current
+density or vorticity32,33 which lead to an XC vector potential.  Up to now these eﬀects have
+been considered in form of complicated interpolations.34,35,36  This problem will be tackled
+in a forthcoming paper.
+
+
+
+VIII.   ACKNOWLEDGEMENT
+
+   A. W. thanks the the RRZE Erlangen and the DFG (Ro 522/19-1).
+
+
+
+
+
+
+ 1  P. Hohenberg and W. Kohn, Phys. Rev. 136, B 864 (1964).
+
+ 2  W. Kohn and L. J. Sham, Phys. Rev. 140, A 1133 (1965).
+
+ 3  U. von Barth and L. Hedin, J. Phys. C 5, 1629 (1972).
+
+ 4  U. K. Rajagopal and J. Callaway, Phys. Rev. B 7, 1912 (1973).
+
+
+                                                     15
+ 5  G. Ortiz, D. M. Ceperley, and R. M. Martin, Phys. Rev. Lett. 71, 2777 (1993).
+
+ 6  M. Koskinen, M. Manninen, and S. M. Reimann, Phys. Rev. Lett. 79, 1389-1392 (1997).
+
+ 7  D. G. Austing, S. Sasaki, S. Tarucha, S. M. Reimann, M. Koskinen, and M. Manninen, Phys.
+
+   Rev. B 60, 11514 (1999).
+
+ 8  K. Hirose and N.S. Wingreen, Phys. Rev. B 59, 4604 (1999).
+
+ 9  O. Steﬀens and M. Suhrke, Phys. Rev. Lett. 82, 3891 (1999).
+
+10  A. Wensauer, O. Steﬀens, M. Suhrke, and U. R¨ossler, Phys. Rev. B 62, 2605 (2000).
+
+11  A. Wensauer, J. Kainz, M. Suhrke, and U. R¨ossler, phys. stat. sol. (b) 224, 675 (2001).
+
+12  M. Ciorga,  A. Wensauer,  M. Pioro-Ladriere,  M. Korkusinski, J. Kyriakidis,  A. S. Sachrajda,
+
+   and P. Hawrylak, Phys. Rev. Lett. 88, 256804 (2002).
+
+13  A. Wensauer, M. Korkusinski, and P. Hawrylak, Phys. Rev. B 67, 035325 (2003).
+
+14  B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+
+15  C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,  and  G.  B.  Bachelet,  Phys.  Rev.  Lett. 88,  256601
+
+   (2002).
+
+16  C.-O. Almbladh and A. C. Pedroza, Phys. Rev. A 29, 2322, (1984).
+
+17  F. Aryasetiawan and M. J. Stott, Phys. Rev. B 38, 2974 (1988).
+
+18  A. Holas and N. H. March, Phys. Rev. A 44, 5521 (1991).
+
+19  A. G¨orling, Phys. Rev. A 46, 3753 (1992).
+
+20  Y. Wang and R. G. Parr, Phys. Rev. A 47, 1591 (1993).
+
+21  Q. Zhao and R. C. Morrison and R. G. Parr, Phys. Rev. A 50, 2138 (1994).
+
+22  R. van Leeuwen and E. J. Baerends, Phys. Rev. A 49, 2421 (1994).
+
+23  D. J. Tozer, V. E. Ingamells, and N. C. Handy, J. Chem. Phys. 105, 9200 (1996).
+
+24  D. J. Tozer, N. C. Handy, and W. H. Green, Chem. Phys. Lett. 273, 183 (1997).
+
+25  A. K. Rajagopal and J. C. Kimball, Phys. Rev. B 15, 2819 (1977).
+
+26  J. P. Perdew and Y. Wang, Phys. Rev. B 45, 13244 (1992).
+
+27  M. Seidl, University of Regensburg, unpublished (2001).
+
+28  S. M. Reimann, M. Koskinen, and M. Manninen, Phys. Rev. B 62, 8108 (2000).
+
+29  A. Wensauer, M. Korkusinski, and P. Hawrylak, submitted to Phys. Rev. B, 2003.
+
+30  O. Steﬀens, U. R¨ossler, and M. Suhrke, Europhys. Lett. 42, 529 (1998).
+
+31  K. Capelle and G. Vignale, Phys. Rev. Lett. 86, 5546 (2001).
+
+32  G. Vignale and M. Rasolt, Phys. Rev. Lett. 59, 2360 (1987).
+
+
+                                                        16
+33  G. Vignale and M. Rasolt, Phys. Rev. B 37, 10685 (1988).
+
+34  D. Levesque, J. J. Weis, and A. H. MacDonald, Phys. Rev. B 30, 1056 (1984).
+
+35  G. Fano and F. Ortolani, Phys. Rev. B 37, 8179 (1988).
+
+36  M. Rasolt and F. Perrot, Phys. Rev. Lett. 69, 2563 (1992).
+
+37  M. Taut, J. Phys. A 27, 1045 (1994).
+
+38  C. Filippi, C. J. Umrigar, and M. Taut, J. Chem. Phys. 100, 1290 (1994).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                        17
+FIG.  1:   Comparison  of  TC14,  AMGB15,  and  ISI27  parameterizations  as  a  function  of  density
+parameter and polarization.  In (a) and (b) the relative deviation εAMGBXC      /εTCXC − 1 between TC and
+
+AMGB is plotted on diﬀerent scales for  rs.  (c) and (d) show the diﬀerence between ISI and TC
+
+(εAMGBXC      /εTCXC − 1) and ISI and AMGB (εAMGBXC      /εTCXC − 1).
+
+
+FIG. 2:  Comparison of GS densities from ED and DFT for a fully polarized eight-electron system
+
+(L = 0,  S = 4) with pronounced diﬀerences in the density extrema.  The three DFT curves with
+TC, AMGB, and ISI parameterization lie so close that they cannot be resolved.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3:  Numerical results of an unpolarized six-electron system with L = S = 0 and conﬁnement
+
+potential 3.32 meV.  In (a) we show the GS density from ED in (a) as a function of the radius.
+
+It is reproduced by the XC potential (black, dashed line) in (b) which gives rise to the extracted
+XC energy density (black, dashed line) in (c).  In (d) the extracted XC energy density is plotted
+
+versus the density parameter  rs (black, dashed line).  The redundant structure is a conseuquence
+
+of the density proﬁle (see text).  The grey, solid line in (b), (c), and (d) is the corresponding result
+calculated with TC parameterization.
+
+                                                         18
+FIG. 4:  Summary of extracted XC energy densities for unpolarized systems (six electrons, diﬀerent
+conﬁnement potentials) as a function of rs.  We plotted the deviation of the AMGB, the ISI, and
+
+the extracted  XC energy densities from the TC parameterization.  The results from the density
+
+maximum and the dot center are upper and lower bounds for the calculated εXC-values.  For small
+rs we ﬁnd a systematic correction towards smaller XC energy densities.
+
+
+FIG. 5:  Summary of extracted  XC energy densities for polarized  systems (six (a) and eight (b)
+
+electrons,  diﬀerent conﬁnement potentials)  as a function  of  rs.  We  plotted  the deviation  of the
+
+AMGB, the ISI, and the extracted XC energy densities from the TC parameterization.  The results
+
+from  the  density  extrema  represent  upper  and  lower  bounds for  the  calculated  εXC-values.   (c)
+shows  the  combined  results  for  six  and  eight  electrons  and  diﬀerent  conﬁnement  strength.   For
+
+both electron numbers, we ﬁnd consistent and systematic corrections towards smaller XC energy
+
+densities at small density parameters.
+
+
+FIG. 7: Summary of extracted XC energy densities for partially polarized systems (combined results
+for  four and  six electrons,  diﬀerent  conﬁnement potentials)  as a  function of  rs  and  polarization
+
+ξ = 0.2 (a), 0.4 (b), 0.6 (c) and 0.8 (d).  We plotted the deviation of the AMGB, the ISI, and the
+
+extracted XC energy densities from the TC parameterization.  For all systems we ﬁnd consistent
+and systematic corrections towards smaller XC energy densities at small density parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  6:  Numerical  results of a  partially  polarized  four-electron  system with  L = 0,  S  = 1 and
+
+conﬁnement potential 3 meV.  In (a) and (b) we show the GS densities from ED for up- and down-
+spins as a function of the radius.  They are reproduced by the XC potentials (black, dashed lines)
+
+in (c) which give rise to the extracted XC energy density (black,  dashed line) in (d).  The grey,
+
+solid line in (b), (c), and (d) is the corresponding result calculated with TC parameterization.
+
+                                                          19
+                               (a)
+
+                              0.008
+                              0.006
+                              0.004
+                              0.002
+                                   0
+                             –0.002
+                                      0   20  40  60  80 100
+                                                r                  0 0.20.40.60.81ξ
+                                                 s
+                              (b)
+
+
+                               0.008
+                               0.006
+                               0.004
+                               0.002
+                                   0
+
+                                      0    2    4    6    8   10
+                                               rs                  0 0.20.40.60.81ξ
+                               (c)
+
+
+                               0.0350.04
+                               0.0250.03
+                                0.02
+                               0.0150.01
+                               0.005
+                                      0   20  40  60  80 100
+                                                                0 0.20.40.60.81ξ
+                                                rs
+                              (d)
+
+                                 0.04
+                                 0.03
+                                 0.02
+                                 0.01
+                                    0  0   20  40  60  80 100
+
+                                               r                   0 0.20.40.60.81ξ
+                                                s
+Fig. 1, Wensauer, PRB
+     0,12
+                                                         ED
+     0,10                                                DFT/LDA
+
+     0,08
+
+     0,06
+
+     0,04
+
+     0,02
+
+     0,00
+
+            0      1      2      3      4      5      6      7      8      9     10
+                                        r [a0]
+
+
+
+
+
+
+Fig. 2, Wensauer, PRB
+                                                   0,10                                             ED
+                                      (a)
+                                                   0,08
+
+                                                   0,06
+
+                                                   0,04
+
+                                                   0,02
+
+                                                   0,00
+
+                                                    0,0           from ED
+                                      (b)          -0,2           TC
+                                                   -0,4
+                                                   -0,6
+                                                   -0,8
+                                                   -1,0
+                                                   -1,2
+                                                   -1,4
+                                                   -1,60,1
+                                                    0,0          from ED
+                                      (c)          -0,1          TC
+                                                   -0,2
+                                                   -0,3
+                                                   -0,4
+                                                   -0,5
+                                                   -0,6
+                                                   -0,7
+                                                   -0,8
+                                                   -0,9
+                                                   -1,0 0       1       2       3       4       5       6       7       8
+                                                                              r [a0]
+
+
+                                                  -0,52          from ED
+                                      (d)         -0,56          TC
+                                                  -0,60
+                                                  -0,64
+                                                  -0,68
+                                                  -0,72
+                                                  -0,76
+                                                  -0,80
+                                                  -0,84
+                                                           1,8     2,0     2,2     2,4     2,6     2,8     3,0
+                                                                                rS
+Fig.3, Wensauer, PRB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                   
+      0,00
+
+      -0,05
+
+      -0,10
+
+      -0,15
+                                          ISI
+      -0,20                               AMGB
+      -0,25                               Dot center
+                                          Density maximum
+      -0,30
+           0,0          0,5          1,0           1,5           2,0           2,5
+                                         rS
+
+
+
+
+
+Fig. 4, Wensauer, PRB
+                  0,00
+           (a)   -0,05
+
+
+                 -0,10
+
+                 -0,15                          ISI
+                                                AMGB
+                 -0,20                          Dot center
+                                                Density minimum
+                 -0,25                          Density maximum
+                  0,00
+          (b)    -0,05
+
+
+                 -0,10
+
+                 -0,15                         ISI
+                                               AMGB
+                 -0,20                         Dot center
+                                               Density minimum
+                 -0,25                         Density maximum
+                  0,00
+           (c)   -0,05
+
+
+                 -0,10
+
+                 -0,15
+                                                              ISI
+                 -0,20                                        AMGB
+                                                              N=6
+                 -0,25                                        N=8
+
+                        0,2 0,4 0,6 0,8 1,0 1,2 1,4 1,6 1,8 2,0 2,2 2,4
+                                              rS
+
+Fig. 5, Wensauer, PRB
+            (a)     0,06                                                   ED
+
+                    0,05
+
+                    0,04
+
+                    0,03
+
+                    0,02
+
+                    0,01
+
+                    0,00
+                      0,0
+                     -0,2           TC
+            (b)                     from ED
+                     -0,4
+
+                     -0,6
+                     -0,8
+                     -1,0
+                     -1,2
+                     -1,4
+                     -1,60,0
+            (c)      -0,1           TC
+                     -0,2           from ED
+
+                     -0,3
+                     -0,4
+                     -0,5
+                     -0,6
+                     -0,7
+                     -0,8
+                     -0,9
+                          0        1        2        3        4        5        6        7        8
+                                                   r [a0]
+
+
+
+Fig. 6, Wensauer, PRB
+                                 (a)      0,00
+
+
+                                         -0,05
+
+
+                                         -0,10
+
+
+                                         -0,15                                            ED
+                                                                                           ISI
+                                         -0,20                                             AMGB
+                                 (b)      0,00
+
+
+                                         -0,05
+
+
+                                         -0,10
+
+
+                                         -0,15                                            ED
+                                                                                           ISI
+                                         -0,20                                             AMGB
+
+                                          0,00
+                                 (c)
+
+                                         -0,04
+
+
+                                         -0,08
+
+
+                                         -0,12                                            ED
+                                                                                           ISI
+                                         -0,16                                             AMGB
+                                          0,00
+                                 (d)     -0,02
+
+
+
+                                         -0,04
+
+
+                                         -0,06
+                                                                                          ED
+                                         -0,08                                             ISI
+                                                                                           AMGB
+                                         -0,10
+                                                   0,0         0,5         1,0         1,5         2,0         2,5
+                                                                         rS
+Fig. 7, Wensauer, PRB

@@ -1,0 +1,1045 @@
+                       Ab-initio quantum chemistry with neural-network wavefunctions
+
+JanHermann1,†,JamesSpencer2,†,KennyChoo3,4,†,AntonioMezzacapo5,W.M.C.Foulkes6,DavidPfau2,6,*,
+                                                 GiuseppeCarleo7,*,andFrankNoé1,8,9,10,*
+
+
+                       1FU Berlin, Department of Mathematics and Computer Science, Arnimallee 12, 14195 Berlin, Germany
+                                           2DeepMind, 6 Pancras Square, London N1C 4AG, United Kingdom
+                           3University of Zurich, Department of Physics, Winterthurerstrasse 190, 8057 Zurich, Switzerland
+                                4IBM Quantum, IBM Research Zurich, Saumerstrasse 4, 8803 Ruschlikon, Switzerland
+                            5IBM Quantum, Thomas J. Watson Research Center, Yorktown Heights, New York 10598, USA
+                 6Imperial College London, Department of Physics, South Kensington Campus, London SW7 2AZ, United Kingdom
+                                              7EPFL, Institute of Physics, CH-1015 Lausanne, Switzerland
+                                      8FU Berlin, Department of Physics, Arnimallee 12, 14195 Berlin, Germany
+                             9Rice University, Department of Chemistry, 6100 Main St, Houston, TX 77005, United States
+                                10Microsoft Research Cambridge, 21 Station Rd, Cambridge CB1 2FB, United Kingdom
+
+
+            Abstract  Machine learning and speciﬁcally deep-learning methods have outperformed human capabilities in many pattern
+            recognition and data processing problems, in game playing, and now also play an increasingly important role in scientiﬁc
+            discovery. Akeyapplicationofmachinelearninginthemolecularsciencesistolearnpotentialenergysurfacesorforceﬁelds
+            fromab-initiosolutionsoftheelectronicSchrödingerequationusingdatasetsobtainedwithdensityfunctionaltheory,coupled
+            cluster,orotherquantumchemistrymethods. Herewereviewarecentandcomplementaryapproach: usingmachinelearning
+            toaidthedirectsolutionofquantumchemistryproblemsfromﬁrstprinciples. Speciﬁcally,wefocusonquantumMonteCarlo
+            (QMC)methodsthatuseneuralnetworkansatzfunctionsinordertosolvetheelectronicSchrödingerequation,bothinﬁrstand
+            second quantization, computing ground and excited states, and generalizing over multiple nuclear conﬁgurations. Compared
+            toexistingquantumchemistrymethods,thesenewdeepQMCmethodshavethepotentialtogeneratehighlyaccuratesolutions
+            of the Schrödinger equation at relatively modest computational cost.
+
+
+1 Introduction                                                                   ditional QC methods.
+                                                                                     The goal of computational chemistry is to predict properties
+Inthepastdecade,machinelearning(ML)hasmadeinroadsinto                            of known molecules and to design molecules with desired prop-
+manyareasofthephysicalsciences(Carleoetal.2019),oftenout-                        erties.  Most molecular properties are determined by the be-
+performingmoretraditionalcomputationalmethods(Deringeret                         haviour of the electrons, so QC methods attempt to approximate
+al.2021b;Jumperetal.2021)oroﬀeringentirelynewapproaches                          the Schrödinger equation for electrons in molecules. Tradition-
+to solve scientiﬁc problems (Huang & von Lilienfeld2020; Noé                     ally, QC methods are divided into ab-initio and semi-empirical
+et al.2019). Quantum chemistry (QC) has been among the ﬁrst                      methods, where the former have no ﬁtted parameters determined
+ﬁelds to have been aﬀected by this revolution (Noé et al.2020;                   from external data, whereas the latter do. Methods that do not
+Tkatchenko2020; von Lilienfeld & Burke2020). Most applica-                       usequantummechanicsatall(suchasforceﬁelds)arecalledem-
+tionsofMLinQChavebeenconcernedwithsupervisedlearning                             pirical and are typically not considered part of QC, although this
+ofmolecularpropertiesfrommolecularstructure(Dral2020),ei-                        view may be changing with the advent of principled and accu-
+ther across conformational (Unke et al.2021) or chemical space                   rate ML-based empirical methods. It is useful to cast these three
+(vonLilienfeldetal.2020),aswellaswithunsupervisedlearning                        categories of methods in the light of ML terminology (Fig.1a).
+for the generation of novel molecules (Bian & Xie2021). These                        MLcanberoughlydividedintosupervised,unsupervised,and
+methods all require a pre-existing dataset of molecules and their                reinforcement learning. In supervised learning the ML model
+properties as an input, typically obtained with standard methods                 learns to predict the labels (outputs) of the data (inputs) from a
+of QC such as density functional theory (Jones2015) or cou-                      given dataset so as to minimize the diﬀerence between the pre-
+pled cluster theory (Bartlett & Musiał2007). In these scenarios,                 dictedandreferencelabels. Byidentifyingtheinputswithmolec-
+ML accurately approximates a given method of QC at vastly in-                    ular structures and the outputs with molecular properties, all
+creasedcomputationaleﬃciency. Thisapproachhasbeenalready                         semi-empirical and empirical methods of QC ﬁt into supervised
+reviewed in other works cited above. In contrast, the current re-                learning, but using mostly relatively simple and physically mo-
+view focuses on the complementary use of ML as an ab-initio                      tivated functional forms rather than the more general and highly
+technique in QC, which requires no external data and instead re-                 ﬂexible functions typical for ML. Vice versa, the many recent
+covers molecular properties from ﬁrst principles. Here, ML is                    successful supervised ML models that predict energies or other
+“integrated” into QC, with the goal of arriving at ab-initio meth-               molecular properties based on QC training data can be classiﬁed
+odswithamorefavourableaccuracy–eﬃciencytrade-oﬀthantra-                          as empiricalmethods (Behler2021; Deringer etal.2021a; Musil
+
+    †These authors contributed equally                                           etal.2021;Unkeetal.2021). Unsupervisedlearningisconcerned
+    ∗Emails: frank.noe@fu-berlin.de, giuseppe.carleo@epﬂ.ch,                     withunlabelleddata,andthegeneraltaskistolearntheunderly-
+       pfau@google.com                                                           ing probability distribution that would generate a given dataset.
+
+
+                                                                               1
+                                                                                             tually most similar to ab-initio QC, in the sense that no external
+                                                                                             data other than the rules of the system or game are required for
+                                                                                             either.
+                                                                                                In the traditional picture, one moves from empirical to ab-
+                                                                                             initio methods by retaining more of the ﬁrst-principles physics.
+                                                                                             Similarly, there is a general trend for ML models in chemistry
+                                                                                             to encode an increasing amount of molecular physics. This in-
+                                                                                             cludesphysicalconstraintssuchasenergyconservation(Chmiela
+                                                                                             et al.2017), invariance and equivariance of molecular proper-
+                                                                                             ties with respect to rotation, translation, or exchange of indis-
+                                                                                             tinguishable particles (Behler & Parrinello2007; Schütt et al.
+                                                                                             2017), as well as other physical concepts such as many-body ex-
+                                                                                             pansions (Drautz2019) or even surrogate quantum-mechanical
+                                                                                             models(Kirkpatricketal.2021;Lietal.2018;Schüttetal.2019).
+                                                                                             Similar considerations can be made for the problem of ab-initio
+                                                                                             learningofsolutionstotheelectronicSchrödingerequationintro-
+                                                                                             ducedhereandwewilldiscussdiﬀerentstrategiesthroughoutthe
+                                                                                             review.
+                                                                                                TheSchrödingerequationisaneigenvalueproblemthatcanbe
+                                                                                             equivalentlyformulatedviaseveralvariationalprinciples—itsso-
+                                                                                             lutions, the eigenstate wavefunctions and energies, can be found
+                                                                                             by searching for stationary points of certain functionals over the
+                                                                                             space of all physically admissible wavefunctions. Importantly,
+                                                                                             the ground state of a molecule can be found by minimizing the
+                                                                                             energy expectation value of a wavefunction. This principle un-
+            Fig.1ðQuantumchemistryandmachinelearning. (a)Machinelearn-                       derlies many ab-initio QC methods, and also the methods in this
+            ingdisciplinesandtheirdependenceondatacanbemappedtodisciplines                   review, as such a variational principle naturally deﬁnes a ML
+            inquantumchemistry. Thisworkreviewstheuseofmachinelearningin                     problem—the eigenstates (such as the ground state) are repre-
+            ab-initioquantumchemistry,wheretheonlyinputtomachinelearningis                   sentedasaneuralnetworkandtheparametersofthatnetworkare
+            the Schrödinger equation itself. This approach uses self-generated data,         obtainedbyminimizingthevariationalelectronicenergy. There-
+            rather than relying on external data. The closest analogue in machine            viewedmethodsdiﬀerintheparticularformoftheneural-network
+            learning is reinforcement learning with self-play, which substitutes data        ansatz used, as described below.
+            from an external environment with data generated by the agent, though               Section2brieﬂy reviews the components of electronic struc-
+            in many other respects the two approaches are distinct. (b) Trade-oﬀ             ture theory necessary for the development of the ML methods to
+            between computational eﬃciency and accuracy in quantum chemistry                 bediscussedlateron. Theelectronicstructureproblemismapped
+            methods. Accuracy of electronic structure methods against the asymp-             toMLinSection3,whichisfollowedbyareviewoftheab-initio
+            totic scaling of their computational cost with system size, 𝑁. Popular           ML methods for QC formulated in real space and in a discrete
+            methods,suchasdensityfunctionaltheory,areoutliersfromthegeneral
+            trend.                                                                           basis in Sections4and5, respectively. The review is concluded
+                                                                                             in Section6.
+
+            Examples in chemistry include generative models for structural                   2 Electronic structure
+            formulas(Gómez-Bombarellietal.2018)aswellasfull3Dstruc-
+            turesofmolecules(Hoogeboometal.2022;Noéetal.2019),and                            2.1Schrödinger equation
+            in physics the estimation of quantum states from measurements,
+            knownasquantumtomography(Torlaietal.2018). Finally,inre-                         QCaimsatﬁndingapproximatesolutionsoftheelectronicSchrö-
+            inforcementlearning,theMLmodel(alsoreferredtoasanagent                           dinger equation that strike a good balance between accuracy and
+            isabletointeractdirectlywithitsenvironment,ratherthantojust                      eﬃciency (Piela2020) (Fig.1b). The non-relativistic electronic
+            passively receive data. Here, the aim is for the agent to learn a                SchrödingerequationwithintheBorn–Oppenheimerapproxima-
+            policyforhowtointeractwiththeenvironmentsoastomaximize                           tionforagivenmoleculespeciﬁedbythechargesandcoordinates
+            along-termreward(Sutton&Barto2018). Reinforcementlearn-                          of the nuclei,𝑍𝐼, 𝐑𝐼, is a second-order diﬀerential equation for
+            ingisbehindsomeofthemostprominentsuccessesofMLsuchas                             thewavefunction,𝜓(𝐫1,…, 𝐫𝑁), whichis afunction ofthe coor-
+            playing games at a superhuman level (Mnih et al.2015; Silver et                  dinates of𝑁 electrons (Fig.2a):
+            al.2016;Tesauro1994)orthecontrolofplasmaintokamaks(De-
+            grave et al.2022). In certain settings the agent can self-generate                                  ̂𝐻𝜓(𝐫1,…, 𝐫𝑁)=𝐸𝜓(𝐫1,…, 𝐫𝑁),         (1)
+            databytreatingitsownpolicyastheenvironment. Thisisknown                                           0                       𝑍𝐼     1
+            as self-play, and has been the basis for many advances in sym-                         ̂𝐻 ∶= É       − 1                            +É          1
+            metricgames(Heinrichetal.2015;Silveretal.2018). Although                                       𝑖        2∇2𝐫𝑖−É𝐼      ð𝐫𝑖− 𝐑𝐼ð         𝑖<𝑗  ð𝐫𝑖− 𝐫𝑗ð.   (2)
+            there are many key diﬀerences, this is the branch of ML concep-
+                                                                                                AnalternativeformulationoftheSchrödingerequationusesthe
+
+
+                                                                                           2
+
+a
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+b
+Fig.2ðElectronicstructureproblemanditsneural-networksolutions. (a)Theproblemisfullyspeciﬁedbythegeometryofamoleculeandthe
+electronicSchrödingerequation. (b)OnlyfullyantisymmetricwavefunctionsareadmissibleassolutionsduetothePauliexclusionprincipleand(c)
+theseareoftenrepresentedwithSlaterdeterminants. (d,e)Solutionsformulatedinﬁrstquantizationuseantisymmetricneuralnetworkstorepresent
+the wavefunction directly in real space. (f) Second quantization transfers the antisymmetry to a ﬁxed ﬁnite basis, enabling the use of vanilla neural
+networks.
+
+
+notion of an expectation value,                                                When interpreting 𝜙𝑗(𝐫𝑖) as the 𝑗-the component of a 𝑁-
+                                                                               dimensional feature vector for the 𝑖-th electron (using ML par-
+       ⟨ ̂𝐻⟩𝜓 ≡ ⟨𝜓ð ̂𝐻ð𝜓⟩                                                      lance), φ(𝐫𝑖), a Slater determinant is in fact the only antisym-
+                    ⟨𝜓ð𝜓⟩                                               (3)    metric function of 𝑁 feature vectors that is linear in every one
+              = ﬂd𝐫1⋯d𝐫𝑁𝜓(𝐫1,…, 𝐫𝑁) ̂𝐻𝜓(𝐫1,…, 𝐫𝑁)                              of them, making it a natural choice.  Alternative antisymmet-
+                          ﬂd𝐫1⋯d𝐫𝑁ð𝜓(𝐫1,…, 𝐫𝑁)ð2    .                          ric forms exist, such as the Pfaﬃan (Bajdich et al.2006) or the
+                                                                               Vandermondedeterminantanditsgeneralizations(Acevedoetal.
+Instead of solving Eq. (1), the ground-state (lowest-energy) so-               2020;Hanetal.2019),butthesearefarlesscommonandwewill
+lution can be found by minimizing this energy expectation value                not discuss them here.
+withrespecttoallpossiblewavefunctions(variationalprinciple),                      Slater determinants formed from diﬀerent orbitals can be fur-
+                                                                               thermixedinalinearcombinationwithoutbreakingtheantisym-
+                             𝐸=min𝜓 ⟨ ̂𝐻⟩𝜓.                 (4)                metry (Fig.2c). In fact, this simple technique is the powerhouse
+                                                                               behindallthehigh-accuracymethodsofQC,yetitisalsoitsbane,
+2.2Antisymmetric wavefunctions                                                 because the number of Slater determinants required to achieve a
+                                                                               given accuracy rises exponentially with the number of atoms in
+Electrons are fermions, and as such their wavefunction must be                 most cases. For fermionic wavefunctions there is no known gen-
+antisymmetric with respect to exchange of any two electrons.                   eralapproachtoeﬀectivelyreducethesearchspacefromthisex-
+This cardinal feature of electronic wavefunctions permeates the                ponential regimewithout sacriﬁcingaccuracy. However, QC has
+wholeofQC. Ingeneral,electronsalsopossessspincoordinates,                      produced many methods that achieve excellent approximations
+𝑠𝑖 ∈{↑, ↓}, but the nonrelativistic Hamiltonian does not operate               forspeciﬁcmoleculesandmaterialsofpracticalinterest. Thecost
+onspin,sothespincoordinateofeachelectroncanbeconsidered                        of these highly accurate methods is generally less than exponen-
+ﬁxed. To simplify the presentation here (for full treatment, see               tial,butneverthelessincreasesrapidlywithsystemsize(Fig.1b).
+Foulkes et al.2001, Sec. IV.E), we take advantage of the ﬁxed
+spin coordinates, so the spatial wavefunction must be antisym-                 2.3Variational wavefunction methods
+metric only with respect to the exchange of same-spin electrons,               AnimportantclassofQCmethodsderivesdirectlyfromthevari-
+i.e., when𝑠𝑖=𝑠𝑗 (Fig.2b),                                                      ational principle (Eq.4), by assuming a certain wavefunction
+           𝜓(…, 𝐫𝑖,…, 𝐫𝑗,…)=−𝜓(…, 𝐫𝑗,…, 𝐫𝑖,…).     (5)                         ansatz,𝜓(⋅; θ),parametrizedby θ. Minimizingtheenergyofthis
+  By far the most common way to form antisymmetric wave-                       ansatzwithrespectto θthenalwaysyieldsanupperboundforthe
+functionsinQCisasantisymmetrizedproductsofsingle-electron                      exact ground-state energy,
+functions (orbitals),𝜙𝑗(𝐫). These products can be written as de-                                  𝐸=min𝜓 ⟨ ̂𝐻⟩𝜓 ≤minθ ⟨ ̂𝐻⟩𝜓(⋅;θ).           (7)
+terminantsofan𝑁×𝑁 matrix,𝜙𝑗(𝐫𝑖),formedbyputting𝑁 elec-
+trons into𝑁 orbitals, and are referred to as Slater determinants               Theboundbecomestighterastheexpressivenessoftheansatzis
+(Fig.2c):                                                                      improved.
+                                óóóóóóóó𝜙1(𝐫1)  𝜙1(𝐫2)  ⋯  𝜙1(𝐫𝑁)      óóóóóóóó   One can distinguish two strategies to construct the ansatzes.
+  𝐷φ(𝐫1,…, 𝐫𝑁)=  1√              𝜙2(𝐫1)  𝜙2(𝐫2)  ⋯  𝜙2(𝐫𝑁)               .     First, traditional QC uses relatively simple forms, such that the
+                           𝑁!       ⋮     ⋮   ⋱   ⋮                            integral of Eq. (3) can be evaluated analytically, which drasti-
+                                 𝜙𝑁(𝐫1)  𝜙𝑁(𝐫2) ⋯  𝜙𝑁(𝐫𝑁)                      cally simpliﬁes the minimization problem (Piela2020; Szabo &
+                                                                        (6)    Ostlund1996). Second, quantum Monte Carlo (QMC) enables
+
+
+                                                                             3
+                                                                                       Hartree–Fock  Perhaps the simplest nontrivial ansatz in QC is
+                                                                                       the single Slater determinant of Eq. (6), where the orbitals  𝜙𝑗(𝐫)
+                                                                                       are considered as free parameters. Optimized variationally, this
+                                                                                       ansatzleadstotheso-calledHartree–Fock(HF)method. Inprac-
+                                                                                       ticetheorbitalsarelinearlyexpandedinaﬁxedﬁniteone-electron
+                                                                                       basis,𝜑𝑘(𝐫),𝑘=1,…,𝐾, with𝐾 ∼𝑁 in most cases:
+
+                                                                                            𝐸HF=min𝜙𝑗 𝐸[det𝜙𝑗(𝐫𝑖)]≈min𝐶𝑘𝑗 𝐸det∑𝑘𝐶𝑘𝑗𝜑𝑘(𝐫𝑖).   (8)
+
+                                                                                       Theuseofaﬁnitebasissetturnsthefunctionaloptimizationprob-
+                                                                                       lem of Eq. (8) into a computational problem whose cost scales
+                                                                                       with the fourth power of the number of basis functions,𝑂(𝐾4),
+                                                                                       assuming a naive implementation. On its own, the HF ansatz is
+                                                                                       expressive enough to describe much of chemistry qualitatively,
+                                                                                       but not always and certainly not quantitatively. However, it can
+                                                                                       be considered a starting point for most wavefunction-based QC
+Box 1 | First and second quantization                                                  methods.
+                                                                                          Density functional theory (DFT) is not such a method, relying
+Computational methods for the electronic Schrödinger                                   instead on an in-principle exact mapping of the ab-initio Hamil-
+equation can be divided to ﬁrst-quantized approaches in                                tonian (Eq.2) to a mean-ﬁeld-like problem, which can be solved
+real space and second-quantized approaches in a discrete                               exactly with a single Slater determinant (Jones2015; Teale et
+basis. In ﬁrst quantization, one works with the individ-                               al.2022). However, the variational principle does not hold in
+ual electrons and their coordinates directly in real space                             DFT because the exchange-correlation contributions to the en-
+(𝐫𝑖∈ ℝ3,𝑖=1,…,𝑁) as in Eq. (1),                                                        ergyfunctionalarenotknownexactlyandmustbeapproximated
+                                                                                       inpractice. Fromhereon,wewillstaywithinthevariationalprin-
+         ð𝜓⟩= åd𝐫1d𝐫2⋯𝜓(𝐫1, 𝐫2,…)ð𝐫1𝐫2⋯⟩,                                              cipleandinsteadfocusonincreasingtheexpressivenessoftheHF
+                                                                                       ansatz.
+Here,𝜓 mustbeanantisymmetricfunction,whichspeci-
+ﬁeswhichelectronsoccupywhichcoordinates,whilethe                                       Conﬁguration interaction  The HF ansatz can be straightfor-
+many-electron basis states (ð𝐫1𝐫2⋯⟩) are ordinary non-                                 wardly extended by forming multiple Slater determinants from
+symmetric (Cartesian) product states.                                                  diﬀerentsetsoforbitalsandconsideringtheirlinearcombination
+  Insecondquantization,onehastoﬁrstintroduceadis-                                      (Fig.2c),
+crete basis (in practice ﬁnite), labelled by𝑘, which then                                             𝜓(𝐫1,…, 𝐫𝑁)= É           𝑐𝑝𝐷φ𝑝(𝐫1,…, 𝐫𝑁).        (9)
+enablesonetoworkwithpreformedantisymmetricmany-
+electronbasisstates(Slaterdeterminants),andratherthan                                                                       𝑝
+specifying which electrons occupy which one-electron                                   When the orbitals of each determinant are pooled from a larger
+states,theoccupationnumbers(𝑛𝑘∈{0,1},∑𝑘𝑛𝑘=𝑁)                                           superset of (mutually orthogonal) ﬁxed orbitals of size𝑀 > 𝑁,
+specify which one-electron states are occupied without                                 andtheonlyfreeparametersarethelinearcoeﬃcientsofthedeter-
+any reference to a particular electron,                                                minants, the ansatz is called conﬁguration interaction (CI). One
+                ð𝜓⟩= É         𝜓𝑛1𝑛2⋯ð𝑛1𝑛2⋯⟩.                                          of the appeals of the CI ansatz is that its Slater determinants can
+                        𝑛1𝑛2⋯                                                          be considered a many-electron antisymmetric basis and labelled
+                                                                                       using the occupation numbers of the one-electron states. This
+Here,𝜓𝑛1𝑛2⋯ canbeanarbitrarytensorwithoutantisym-                                      so-calledsecondquantizedformalismhasmanyconvenientprop-
+metry,whichisinsteadencodedinthemany-electronba-                                       erties for computation (see Box1). The simplest version of CI, possible Slater determi-
+sis statesð𝑛1𝑛2⋯⟩.                                                                     called full CI (FCI), considers all  𝑀𝑁
+  This ability to push the antisymmetry from the wave-                                 nants and is exact within the chosen ﬁnite one-electron basis. In
+function object to the many-electron basis is the main                                 the usual case when𝑀 ∼ 𝑁, however, the computational eﬀort
+advantage of second quantization, at the cost of havingthe use of arbitrarily complex ansatzes at the cost of having toscales exponentially with 𝑁, which makes FCI applicable only
+to commit to a particular discrete basis. But regardlessdotheintegralevaluationandminimizationstochastically(Beccato the smallest molecules. Ways to tackle the exponential scal-
+ofthecomputationalframework,eitherthewavefunction&Sorella2017). Thelatterisanaturalframeworktoincorporateing include ﬁxed truncation of the CI expansion or its “compres-
+object itself (in ﬁrst quantization) or the many-electronneuralnetworks,andweintroduceitinmoredetailinSection3.1.sion”throughanalyticalmeans(coupledclustertheory,Bartlett&
+basis (in second quantization) consists of Slater determi-Here we introduce three ansatzes for electronic wavefunctionsMusiał2007; matrix product states, Chan & Sharma2011), de-
+nants, and in high-accuracy methods their number growsof the ﬁrst (traditional) kind, since they serve as scaﬀolding forterministic pruning (selected CI, Huron et al.1973), or stochas-
+rapidly with system size.the neural-network ansatzes of Sections4and5. We also brieﬂy  tic sampling (FCI-QMC, Booth et al.2009). Section5explores
+        discuss how they relate to other popular QC methods.                           a novel way of “compressing” the CI expansion through neural
+                                                                                       networks.
+
+                                                                                       Beyondﬁxedbases  TheeﬀectivenessoftheCIansatzdepends
+                                                                                       on the choice of the ﬁxed molecular orbitals 𝜙𝑗(𝐫) from which
+Firstandsecondquantization. Illustrationon𝑁 =3electrons
+in 1D and a ﬁnite basis of size 5. 𝖗=(𝐫1, 𝐫2, 𝐫3).                                   4
+        Fig. 3ð Variational Monte Carlo with neural networks. Electron po-
+        sitions, 𝐫𝑗, or orbital occupation numbers,𝑛𝑘, describe an electron con-
+        ﬁguration which is an input to the wavefunction, 𝜓, represented by a
+Box 2 | Variational Monte Carloneural network parametrized with θ. The wavefunction is used in two
+Optimizationofwavefunctionswithneuralnetworksnat-ways: ﬁrst,tosamplenewelectronconﬁgurationswhichprovidenewin-
+        puttotheneuralnetwork(yellow),andsecond,toevaluatetheelectronic
+urallyleadstothevariationalMonteCarlo(VMC)frame-energy, which is minimized by varying the network parameters (blue).
+work.  First, Monte Carlo integration of Eq. (3) can
+handle arbitrarily complicated ansatzes for which ana-
+lytical integrals are not available. Second, VMC sam-the Slater determinants𝐷φ𝑝(𝐫1,…, 𝐫𝑁) are built. A natural ex-
+ples these integrals stochastically which naturally com-tension of CI allows both the orbitals and the CI expansion coef-
+bines with the stochastic gradient descent used for op-ﬁcients𝑐𝑝 to vary during the variational minimization. Such an
+timizing neural networks. In traditional QC, VMC hasansatzoftwostackedlinearcombinations(Eqs.8and9)isharder
+been used extensively with real-space ﬁrst-quantized ap-to optimize but much more expressive. The most common vari- Slater determinants formed by letting
+proaches (Foulkes et al.2001) and more recently inant is to consider all  𝑀¤𝑁¤
+the discrete-basis second-quantized setting (Neuscam-𝑁¤ < 𝑁 electrons occupy a space of𝑀¤ < 𝑀 orbitals, while
+man2013; Sabzevari & Sharma2018).the remaining 𝑁 −𝑁¤ electrons occupy a ﬁxed set of inactive
+  The expectation value of any operator, such as theobitals. This is called the complete active space self-consistent
+Hamiltonian (Eq.3), can be written as a Monte Carlo in-ﬁeld (CASSCF) method (Olsen2011). Due to the larger varia-
+tegral over a continuous or discrete basis,{ð𝐱⟩},tional freedom, a CASSCF ansatz typically requires many fewer
+        determinants than a CI ansatz of comparable accuracy.ð⟨𝐱ð𝜓⟩ð2⟨𝐱ð ̂𝐻ð𝜓⟩
+ ⟨ ̂𝐻⟩𝜓 = å𝐱But CASSCF and even FCI are still limited by the ﬁxed one-⟨𝜓ð𝜓⟩⟨𝐱ð𝜓⟩ = 𝔼𝐱∼ð⟨𝐱ð𝜓⟩ð2 𝐸loc(𝐱).
+        electronbasisusedtoformthemolecularorbitals(Eq.8): FCIis
+Here, the expectation value is obtained as an expectedonly exact in the complete basis set limit, which in practice can-
+value of a “local” energy𝐸loc, local in the sense that itnot be reached for any but the smallest molecular systems. An
+is deﬁned for every basis element 𝐱.extension of the CASSCF ansatz would allow not only the one-
+  A straightforward and generally applicable way to ob-electronorbitalsbutalsotheone-electronbasisfunctionstovary.
+tainthesamplesisMarkov-chainMonteCarlo(MCMC).The stacked structure of such an ansatz would be reminiscent of
+MCMC is an iterative procedure, in which a new sampledeep neural networks, and Section4explores the culmination of
+point, 𝐱¤, is produced from a current one, 𝐱, by making athislineofthoughtbyincorporatingactualdeepneuralnetworks
+proposalstepwithprobability𝑔(𝐱¤ð𝐱),andthenacceptinginto the ansatz. This removes any a priori limitations on the ex-
+or rejecting the proposal with probabilitypressiveness. Bymakingeachindividualdeterminantmaximally
+        expressive, such ansatzes further reduce the number of determi-01
+        nants required to reach a given accuracy.𝑝=min1, ð⟨𝐱¤ð𝜓⟩ð2𝑔(𝐱ð𝐱¤).
+                              ð⟨𝐱ð𝜓⟩ð2𝑔(𝐱¤ð𝐱)
+        3 Machine learning for electronic Schrödinger equation
+TheresultingMarkovchainthensamplesð⟨𝐱ð𝜓⟩ð2. Vari-                                       pectation value corresponding to this wavefunction. The inputs
+ants of MCMC diﬀer in the construction of the proposal3.1Mapping quantum mechanics to machine learning
+steps and 𝑔, and include the simplest Metropolis algo-A ML problem and its solution are speciﬁed by the model, itsaresampledfromtheprobabilitydistributiongivenbythesquare
+rithm (𝑔(𝐱¤ð𝐱) = 𝑔(𝐱ð𝐱¤)) as well as more sophisticatedinputs and outputs, the data, and the optimization criterion (lossof the wavefunction represented by the current neural network,
+ﬂavours such as Langevin Monte Carlo.function). In this regard, solving the Schrödinger equation withandtheHamiltonianoperatorisusedtoobtainanestimateofthe
+  TheVMCformulafortheexpectationvalueisexactinthe variational principle amounts to the following ML problemloss function from the samples. The parameters of the network,
+thelimitofinﬁnitesamplesize,   →∞,butinpracticeit(Fig.3). The neural network (Section3.2) represents a wave-and thus the wavefunction, are then modiﬁed to minimize the
+incurs a statistical error proportional to √function, which accepts electron coordinates (ﬁrst quantization)Var[𝐸loc]∕.loss function. Except for the representation of the wavefunction
+           √                                                                            as a network, this is the regular variational Monte Carlo (VMC)
+While1∕or occupation numbers (second quantization) as input and out- converges slowly with sample size, VMCframework (Box2). The optimization methods used (Box3) are
+hasthegreatbeneﬁtthattheastheansatzconvergestotheputs the wavefunction value. The loss function is the energy ex-
+exacteigenstates,thelocalenergyconvergestoaconstant
+(the exact energy), and as such its variance vanishes and
+so does the statistical sampling error.                                               5
+         Table 1ðDictionary of electronic structure and machine learning.
+
+                Electronic structure         Machine learning
+                   Wavefunction          Probability distribution
+                   Natural orbital          Marginal distribution
+            Stochastic reconﬁguration    Natural gradient descent
+                   Hartree–Fock       Mean-ﬁeld variational Bayes
+              Diﬀusion Monte Carlo         Particle ﬁltering;
+                                                  Sequential Monte Carlo
+
+
+        also fairly conventional, although adapted to a neural network
+        context. ThisstraightforwardcorrespondencebetweentheSchrö-
+        dingerequationandMLledtotheintroductionofsimilarconcepts
+Box 3 | Optimizing neural-network ansatzeson both sides, albeit known under diﬀerent names (Table1).
+           Theapplicabilityofdeeplearningforquantum-mechanicalcal-
+Uptothestatisticalerror,theVMCexpectationvalueforculations was ﬁrst realized and exploited by Carleo & Troyer
+theenergy(Box2)obeysthevariationalprinciple(Eq.4).(2017) for the case of spin lattices in one and two dimensions.
+VMCexploitsthisbyvaryingaparametricwavefunctionTheir approach, known as Neural Quantum States (NQS), has
+ansatz𝜓θ soastominimizetheenergy. Forasuﬃcientlysince been applied to many diﬀerent quantum systems (Adams
+expressive ansatz, the variational energy will eventuallyet al.2021; Astrakhantsev et al.2021; Nomura et al.2017; Saito
+approximate the ground state energy of Eq. (1) and the2017). Inessence,thisreviewisconcernedwiththeextensionof
+ansatzwillapproximatethegroundstatewavefunctionΨ.this approach to electrons in molecules.
+  The most straightforward optimization method is gra-
+dient descent, where the parameters are iteratively up-3.2Deep learning
+dated as
+        Thestandardpracticeinab-initioQCtodayisinsomewaysanal-θ  ← θ−𝜂𝜕𝐸(θ)
+        ogoustothestateofcomputervisionbeforetheriseofdeeplearn-𝜕θ
+withlearningrate𝜂>0. Theenergygradientisgivenbying. Priorto2012,thebestpipelinesforlarge-scaleimagerecog-
+        nition consisted of a combination of hand-designed features and𝜕𝐸
+        simple ML models (Perronnin et al.2010). A single deep con-𝜕𝜃𝑘 = ⟨̂𝑂∗𝑘 ̂𝐻⟩−⟨ ̂𝐻⟩⟨̂𝑂∗𝑘⟩,
+        volutional neural network trained end-to-end was able to cut the
+where   recognition error in half relative to these systems (Krizhevsky et
+        al.2012), and since then deep neural networks have dominated̂𝑂𝑘(𝐱)= 𝜕ln𝜓(𝐱; θ)
+        computer vision research.𝜕𝜃𝑘
+is an operator representing the logarithmic derivatives ofIn ab-initio QC, ground-state solutions to the Schrödinger
+the wavefunction. This gradient can be eﬃciently esti-equation are usually represented by a wavefunction ansatz with
+mated using Monte Carlo integration (Box2).a relatively simple functional form, and parameters are usually
+  In some cases the optimization can be sped up andﬁt through a mix of procedures (ﬁxed-point iteration, variational
+mademorestablewithhigher-ordermethods,suchastheoptimization)ratherthanauniﬁedend-to-endestimationofallpa-
+stochastic reconﬁguration (SR) scheme (Sorella1998).rameters simultaneously. The development of deep QMC meth-
+SR takes the correlation between individual variationalodsisdrivenbythehopethattheuseofneuralnetworkswillsig-
+parametersintoaccountbyintroducingthequantumgeo-niﬁcantly increase the expressiveness of wavefunction ansatzes,
+metric tensor𝑆:enabling large leaps in accuracy as in image recognition. To ap-
+        preciate how and why deep neural networks can be usefully ap-
+        pliedinQC,abriefreviewoftheirapplicationinartiﬁcialintelli-𝑆𝑘𝑘¤ = ⟨𝑂∗
+        gence is necessary. For a thorough review of the history of deep𝑘𝑂𝑘¤⟩−⟨𝑂∗𝑘⟩⟨𝑂𝑘¤⟩.
+The update rule is then modiﬁed tolearning,seeSchmidhuber(2015),andforareviewofthefunda-
+        mental concepts in deep learning, see LeCun et al. (2015).
+           Neural networks date back to the very beginning of computerθ  ← θ−𝜂𝐒−1𝜕𝐸(θ)
+        science (McCulloch & Pitts1943), and their modern form origi-𝜕θ .               layer as the input to the next, the resulting multi-layer percep-
+The SR scheme approximates an imaginary-time evolu-nates with the single perceptron “unit” (Rosenblatt1958), whichtron (MLP) can, in theory, represent any smooth function to ar-
+tion where each iteration tries to best approximate theproducesasoutputanon-linearfunctionofthesumofaconstant,bitrary accuracy given enough units (Hornik et al.1989). How-
+statee−𝜂 ̂𝐻 ð𝜓⟩. SR is similar to the natural gradient de-known as the bias, and a linear combination of its inputs. Theever, actually ﬁtting or learning a set of parameters that matches
+scent algorithm (Amari1998) that is well-known in thenon-linear function rises from zero to one as its input increases,any given function is diﬀerent matter. A form of gradient de-
+ML community, and 𝐒 can be interpreted as a quantummimicking the activation function of a biological neuron. Whenscent utilizing derivatives computed using backpropagation, or
+        many such units are assembled in parallel to form a “layer,” and                reverse-modeautomaticdiﬀerentiation(Linnainmaa1970,1976;
+generalizationoftheFisherinformationmatrix (Ayetal.several layers are computed serially, taking the output from oneWerbos1974), was found to be eﬀective for training neural net-
+2017). Insomecases,itisconvenienttoapproximatethe                                       works (Rumelhart et al.1986). This led to a wave of enthusiasm
+quantumgeometrictensor 𝐒usingtheKronecker-factored
+approximate curvature (KFAC) approach (Martens &
+Grosse2015).                                                                          6
+forneuralnetworks,whicheventuallyfadedasseveralissueswere                      of these equivariant layers can be uniﬁed in a conceptual frame-
+discovered, such as the infamous “vanishing gradients” and get-                work based around the language of geometry and group theory,
+ting stuck in local minima.                                                    wherein the choice of transformation to be equivariant to leads
+  Several factors were instrumental in rehabilitating neural net-              naturally to recipes for constructing the appropriate neural net-
+works under the banner of “deep learning”: a combination of al-                work layers (Bronstein et al.2021).
+gorithmicadvances(Glorot&Bengio2010)andtheuseofmod-                               Anotherclassofneuralnetworkarchitectures,whichhavebeen
+ern GPU hardware (Hooker2020) made the computations much                       inﬂuential as wavefunction ansatzes, are restricted Boltzmann
+faster, and the resulting ability to train larger networks made is-            machines (RBMs) (Hinton & Salakhutdinov2006). These were
+sues with local minima less severe (Choromanska et al.2015;                    originally developed for unsupervised learning, but in the VMC
+Dauphin et al.2014). Furthermore, deep neural networks with                    setting considered here they lead to a simple deterministic ex-
+thehelpofstochasticgradientdescentcanbeappliedstraightfor-                     pressionforthelogprobabilitythatcloselyresemblesaone-layer
+wardly and eﬃciently to large datasets, unlike other ML models                 MLP. Despite their early popularity, RBMs have been largely
+(Bottou & Bousquet2008,2011). Finally, empirical successes                     eclipsedintheAIcommunitybyothermethodsforunsupervised
+likewinningtheImageNetLargeScaleVisualRecognitionChal-                         learning, such as variational autoencoders (Kingma & Welling
+lenge (Russakovsky et al.2015) helped legitimize deep learning                 2013), generative adversarial networks (Goodfellow et al.2014),
+research and generate excitement among researchers.                            normalizing ﬂows (Rezende & Mohamed2015), autoregressive
+  Today, the barrier to entry for developing and training deep                 models(vandenOordetal.2016a,b),anddiﬀusionmodels(Sohl-
+neural networks is quite low, thanks to a mature ecosystem of                  Dickstein et al.2015). In fact, some of these newer models have
+software libraries for numerical computing with automatic dif-                 startedtohaveanimpactasneuralnetworkwavefunctionansatzes
+ferentiation and hardware accelerators (Abadi et al.2016; Brad-                for spin systems.  Examples are deep autoregressive quantum
+buryetal.2018;Paszkeetal.2017). However,actuallyachieving                      states (Sharir et al.2020), convolutional neural networks (Choo
+goodperformancefromadeeplearningmodelstillrequiressome                         et al.2019), recurrent neural networks (Hibat-Allah et al.2020),
+ﬁnesseandapplicationofvariousheuristics. Itissafetosaythata                    and normalizing ﬂows (Xie et al.2022).
+signiﬁcantamountofthepracticeofdeeplearningremainsmore
+art than science. The good news is that once eﬀective heuristics               4 Electrons in ﬁrst quantization
+foraparticularproblemdomainhavebeendeveloped,thesesame
+heuristics can often be applied with little modiﬁcation to other               Oneapproachtostudyingtheelectronicproblemwithdeeplearn-
+problems in the same domain.                                                   ing is to work with parameterized many-body wavefunctions
+                                                                               in ﬁrst quantization, 𝜓(𝖗; θ).  Here  𝖗 stands for the 𝑁-tuple
+3.3Neural network architectures                                                of electron coordinates, 𝐫1, 𝐫2,…, 𝐫𝑁, and sampling is realized
+Thestartingpointformostneuralnetworksisthemulti-layerper-                      over electronic positions  𝖗 (Box2).  The antisymmetry con-
+ceptron (MLP), formed as a composition of𝐿layers,                              straint (Eq.5) must be imposed in    𝜓 to avoid collapsing onto
+                                                                               a lower-energy bosonic state.  A commonly adopted form is
+                  MLP(𝐱)=𝑓𝐿◦𝑓𝐿−1◦⋯◦𝑓1(𝐱),                                      𝜓(𝖗; θ) = 𝑆(𝖗; θ)×𝐴(𝖗; θ), where the ﬁrst factor is symmet-
+                     𝑓𝓁(𝐳)=𝑓  𝐖𝓁𝐳+ 𝐛𝓁,              (10)                      ric(or“bosonic”)underexchangeofelectroncoordinatesandthe
+                                                                               second factor carries the necessary antisymmetry. The simplest
+where𝑓 is some non-linear activation function, and 𝐖𝓁 and 𝐛𝓁                   and most common approach is to build the antisymmetric part
+are the matrices of weights and vectors of biases to learn. While              of the wavefunctions using Slater determinants (Eq.6). As dis-
+a vanilla MLP is capable of representing arbitrary functions, the              cussedinSection2,singleSlaterdeterminantswithﬁxedorbitals
+realpowerofneuralnetworkscomesfrommoresophisticatedar-                         havelimitedexpressivenessandmanysuchdeterminantsneedto
+chitectures. Many of these architectures are designed to encode                becombinedtoachievehighaccuracy. Anaturalgeneralizationof
+someparticularinvarianceorequivariance—thatis,whenthein-                       a sum of ﬁxed-orbital Slater determinants is the commonly-used
+put to the network is transformed in a particular way, the output              Slater–Jastrow wavefunction
+shouldeither beunchangedorshould transformina correspond-                                                        óóóóóóó𝜙𝑘                         óóóóóóó
+                                                                                                                    1(𝐫1; θ)  ⋯  𝜙𝑘1(𝐫𝑁; θ)
+ing way. For instance, the weights in a layer of a convolutional                   𝜓(𝖗; θ)=e𝐽({𝖗};θ)É𝑐𝑘                ⋮    ⋱    ⋮                     (11)
+neuralnetwork(ConvNet)(LeCunetal.1998)arerestrictedtobe                                                    𝑘      𝜙𝑘𝑁(𝐫1; θ) ⋯  𝜙𝑘𝑁(𝐫𝑁; θ)
+adiscreteconvolutionoperator,whichconstrainseachlayertobe
+translation-equivariant,anaturalconstraintforimagerecognition,                 where the Jastrow factor, 𝐽({𝖗}; θ) constitutes the symmetric
+and also dramatically reduces the number of possible weights in                (“bosonic”)partofthestateandtypicallycontainsone-andtwo-
+a layer.                                                                       body (and in many cases higher-order) parameterized correla-
+  Equivariancetopermutationisanotherfrequentlyusefulprop-                      tions. The set notation,{𝖗} ≡{𝐫1,…, 𝐫2}, indicates that𝐽 does
+erty,andonethatisespeciallyimportantinreal-spaceapproaches                     notdependontheorderoftheelectroncoordinates. Thedetermi-
+to representing electronic wavefunctions (see Section4). A sim-                nants in Eq. (11) are typically replaced with the product of spin-
+plepermutation-equivariantlayerﬁrstproposedbyShawe-Taylor                      upandspin-downdeterminants(Foulkesetal.2001). Separating
+(1989) can be constructed by applying the same transforma-                     theup-anddown-spindeterminantsimprovescomputationaleﬃ-
+tion to each input and summing the results. More sophisticated                 ciency,simpliﬁestheimplementation,andmakesiteasiertohan-
+permutation-equivariantlayersareusedbymodelsliketheTrans-                      dle the electron-electron cusps, while leaving expectation values
+former(Vaswanietal.2017)orSchNet(Schüttetal.2018). Many                        of spin-independent operators unchanged.
+
+
+                                                                             7
+Fig.4ðNeural-networkarchitecturesforselectedreal-spacewavefunctions. (a)OriginalPauliNetarchitecturefrom(Hermannetal.2020). (      b)
+Original FermiNetarchitecture from (Pfauet al.2020). Botharchitectures have beenmodiﬁed and extendedby various contributionsmentioned in
+this review. (c) Approach to computing exciting states in (Entwistle et al.2022).
+
+
+   Moreﬂexibleparametricformscanbeobtainedleveragingthe                          when discussing continuous space later on. The symmetric part
+approximationpowerofartiﬁcial neuralnetworks. Inthe follow-                      𝑆(𝖗; θ) can be readily parameterized with a strategy closely re-
+ing, we discuss neural-network-based strategies to parameterize                  lated to NQS for spins:
+these forms.
+                                                                                                           𝑆(𝖗; θ)=𝑔(𝑛(𝖗); θ),              (12)
+4.1Discrete space                                                                where𝑛(𝖗) is the unique occupation number representation cor-
+                                                                                 respondingtotheelectronicpositions 𝖗and𝑔 representageneric
+The ﬁrst applications of neural networks to electronic systems                   function which could be represented by a neural network. Since
+wereforelectronsmovingindiscretizedspace,asrealized,forex-                       the occupation numbers𝑛(𝖗) are invariant under permutation of
+ample,inthe2DHubbardmodelofstrongly-interactingelectrons.                        theelectronpositions,𝑔(𝑛(𝖗))isalsosymmetricunderexchange.
+Inthefollowing,forsimplicity,wediscussthecaseof𝑁 spinless                        Any of the NN architectures also adopted for spin systems (Car-
+electrons in𝑀 lattice sites, and denote with𝑙(𝐫) ∈ [1,𝑀] the                     leo & Troyer2017) or lattice bosons (Saito2017) can be used
+discrete lattice index corresponding to electron position 𝐫. The                 to represent the symmetric part 𝑆.  Early works on the Hub-
+extension to the spinful case will be considered more in detail                  bard model adopted positive-deﬁnite RBM-based parameteriza-
+
+
+                                                                              8
+tions of𝑆(𝖗; θ) (Nomura et al.2017), while more recent works                   4.2Continuous space
+have adopted deep-network parameterizations allowing for sign                  Wenowfocusondescribingtheimportantcaseofﬁrst-quantized
+changes (Stokes et al.2020).                                                   electronsincontinuousspace,directlycorrespondingtotheelec-
+  The simplest parameterization for the antisymmetric part,                    tronic Schrödinger equation. As in the discrete-space case, the
+𝐴(𝖗; θ), is again a Slater determinant                                         Slater–Jastrowformmaybeimprovedinamattersuitableforuse
+                          óóóóóó𝜙1(𝐫1; θ)  ⋯  𝜙1(𝐫𝑁; θ)     óóóóóó             withneuralquantumstatesbyaddingabackﬂowtransformation,
+             𝐴(𝖗; θ)=           ⋮    ⋱    ⋮                  ,      (13)       inwhichtheone-electronorbitals𝜙𝑖(𝐫𝑗; θ)arereplacedbymany-
+                           𝜙𝑁(𝐫1; θ) ⋯  𝜙𝑁(𝐫𝑁; θ)                              electron functions ̃𝜙𝑖(𝐫𝑗,{𝖗}; θ). The backﬂow transformation
+                                                                               can either modify the orbitals directly via a multiplicative and/or
+wherethematrixΦ∈ ℂ𝑁×𝑀 ofdiscreteorbitals𝜙𝑖(𝐫𝑗)=Φ𝑖,𝑙(𝐫𝑗)                        additive term:
+                                                                                                              ⨂                    ⨁
+holds the variational parameters to be optimized. This approach,                  ̃𝜙𝑖(𝐫𝑗,{𝖗}; θ)=𝜙𝑖(𝐫𝑗)𝑓𝑖 (𝐫𝑗,{𝖗}; θ)+𝑓𝑖 (𝐫𝑗,{𝖗}; θ),  (16)
+however, has the important drawback of not providing enough
+variationalﬂexibility,sinceiteﬀectivelyﬁxestheanti-symmetric                   or act as a quasiparticle transformation of the electron coordi-
+part to a mean-ﬁeld reference solution.                                        nates:                                  𝐫𝑗+ ξ({𝖗}; θ),        (17)
+                                                                                                ̃𝜙𝑖(𝐫𝑗,{𝖗}; θ)=𝜙𝑖
+                                                                                                                           ⨂     ⨁
+Neural backﬂow  A signiﬁcant improvement is obtained by                        where the paramterized functions, 𝑓𝑖 ,𝑓𝑖 , ξ, are invariant to
+consideringamany-bodybackﬂowtransformationoftheorbitals                        permutations of{𝖗}, and ξ({𝖗}; θ) is a three-component vector
+(Feynman & Cohen1956; Kwon et al.1993). In this variational                    that modiﬁes 𝐫𝑗. If we consider a determinant of orbitals of this
+form, the matrix of one-electron orbitalsΦ is promoted to a pa-                form,       óóóóóó                                      óóóóóó
+rameterizedmany-electronfunctiondependingonalltheoccupa-                                          𝜙1(𝐫1;{𝖗})  ⋯  𝜙1(𝐫𝑁;{𝖗})
+tion numbers:                                                                                          ⋮     ⋱     ⋮                     ,        (18)
+                                                                                                 𝜙𝑁(𝐫1;{𝖗}) ⋯  𝜙𝑁(𝐫𝑁;{𝖗})
+                    ̃Φ𝑖𝑗(θ)=Φ𝑖𝑗(θ)+Δ𝑖𝑗(𝑛(𝖗); θ),          (14)                 then we see that orbitals with backﬂow transformations are just
+                                                                               one example of a broader class of functions: in order for the de-
+where Δ is a correction to the single-particle orbitals Φ.  In                 terminant to be antisymmetric, the matrix with elementsΦ𝑖𝑗 =
+physics-inspired parameterizations, Δ is typically taken to be a               𝜙𝑖(𝐫𝑗;{𝔯}) must be permutation-equivariant; that is, exchanging
+simple function of the electronic occupation numbers (Tocchio                  electrons𝑘 and𝑙 also exchanges columns𝑘 and𝑙. While tradi-
+et al.2008). The neural backﬂow method (Luo & Clark2019)                       tional Slater–Jastrow–backﬂow wavefunctions have had consid-
+insteadintroducedaﬂexibleparameterizationofthebackﬂowor-                       erable success, they also have limitations due to the choice of
+bitals based on artiﬁcial neural networks. In this case,Δ is pa-               ﬁxed functional forms. The goal, therefore, is to come up with
+rameterized with a MLP taking as inputs the electronic occupa-                 more ﬂexible permutation-equivariant functions. Here we high-
+tionnumbersandoutputingamany-bodycorrectiontothematrix                         light several approaches that share this common theme.
+Φ. This approach allows the orbitals to dynamically change de-
+pending on the positions of the electrons, thus allowing one to                Iterative backﬂow  Taddei et al. (2015) introduced a form of
+include genuinely many-body correlations in the antisymmetric                  backﬂowthatappliedEq.(17)repeatedlyinaninterativefashion.
+part of the wavefunction.                                                      Such an ansatz is formally equivalent to expressing the backﬂow
+                                                                               as a deep neural network (Ruggeri et al.2018), albeit with arti-
+Constrained hidden fermions  Neural backﬂow transforma-                        ﬁcial restriction on the dimensionality of the hidden layers. The
+tionsarenottheonlywaytointroduceﬂexibleparameterizations                       iterativebackﬂowwasusedforstudyingthe3Heand4Heliquids
+
+of the antisymmetric part of the wavefunction. The constrained                 DeepWF  The DeepWF (Han et al.2019) approach uses an
+hidden fermion formalism builds on the idea of introducing a set               ansatz similar to a Slater–Jastrow wavefunction but with a sim-
+of ̃𝑁 auxiliary fermionic particles, with positions 𝔮, and living              pler antisymmetric term:
+on ̃𝑀 lattice sites. These auxiliary particles are used to eﬀec-
+tively mediate correlations among the physical degrees of free-                                   𝜓(𝖗)=𝑆({𝖗},𝑅)𝐴↑(𝖗↑)𝐴↓(𝖗↓).         (19)
+dom (Robledo Moreno et al.2022). Calling      ̃𝐴(𝖗, 𝖖; θ) a Slater
+determinant for the extended (physical+hidden) system, the re-                 The learned symmetric function𝑆 is similar to a Jastrow factor
+sulting antisymmetric form for the physical system is given by                 and ensures that the wavefunction captures the electron-nuclear
+                                                                               and electron-electron cusp conditions. The antisymmetric fac-
+                       𝐴(𝖗; θ)= ̃𝐴(𝖗,𝐹(𝖗; θ)).             (15)                tors 𝐴𝜎 are constructed from the Vandermonde-like determi-
+                                                                               nant of an explicitly antisymmetric two-body function, 𝐴𝜎 = 𝑎(𝐫𝑖, 𝐫𝑗,𝑟𝑖𝑗)−𝑎(𝐫𝑗, 𝐫𝑖,𝑟𝑖𝑗). The two-body antisym-
+Inthisexpression,𝐹 isafunction,parameterizedbyaneuralnet-                      ∏
+                                                                                  1≤𝑖≤𝑗≤𝑁
+work, mapping the physical positions to the hidden ones. This                  metricfunctionisentirelylearned. Suchafunctionalformcanbe
+approachhasbeenshowntoimprovesystematicallyovertheneu-                         evaluatedin (𝑁2)operations,comparedto (𝑁3)foradetermi-
+ral backﬂow form for the 2D Hubbard model (Robledo Moreno                      nant. However, the use of a simpliﬁed antisymmetric function is
+et al.2022).                                                                   also likely to limit the accuracy achieved: DeepWF obtains only
+
+
+                                                                            9
+                                                                                FermiNet  FermiNet(Pfauetal.2020)takesamoreminimalist
+                                                                                (or machine-learning maximalist) approach and attempts to train
+                                                                                a neural network to represent the entire wavefunction (Fig.4b).
+                                                                                FermiNet uses two parallel networks, describing one- and two-
+                                                                                electronfeaturesrespectively. Theinputstoeachlayerintheone-
+                                                                                electron stream are permutation-equivariant functions of the ac-
+                                                                                tivations from the previous layers of the one- and two-electron
+                                                                                streams. Theﬁnallayerprojectsthelatentspaceintotherequired
+                                                                                number of orbitals, from which determinants can be formed and
+                                                                                evaluated. AswithPauliNet,theﬁnalwavefunctionisasumover
+                                                                                a number of determinants. For most of the results reported in
+                                                                                Pfau et al. (2020), 16 determinants were used. FermiNet builds
+                                                                                up a rich description of electron-electron interactions from the
+                                                                                permutation-equivariant mixing of information describing one-
+                                                                                and two-electron features. In particular, the electron-nuclear and
+                                                                                electron-electroncuspsinthewavefunctionarerepresentedaccu-
+                                                                                rately, despite not being encoded explicitly. Whereas PauliNet is
+                                                                                usuallytrainedwiththeADAMoptimizer,FermiNettrainingwas
+                                                                                found to be substantially improved when employing the KFAC
+                                                                                optimizer.
+                                                                                   WhilebothPauliNetandFermiNetexceedtheaccuracyofcon-
+                                                                                ventional SJB wavefunctions on small systems, there are impor-
+Fig. 5 ð Automerization of cyclobutadiene with neural-network                   tant tradeoﬀs between the two models. Results from both on the
+ansatzes. Both PauliNet and FermiNet predict relative energies within           automerizationofcyclobutadienecanbeseeninFig.5. TheFer-
+the range of experimental values and agree with multireference cou-             miNetistypicallytrainedwithalargernumberofparametersthan
+pled cluster. The PauliNet converges more quickly, while the FermiNet           thePauliNet,requiringmoreiterationsandmorecomputationper
+reaches lower total energy. Figure modiﬁed from Spencer et al. (2020).          iteration to converge, but it typically converges to a lower ab-
+                                                                                solute energy. Recently, Gerard et al. (2022) proposed a hybrid
+                                                                                ansatzwhichusesneuralnetworklayerssimilartotheSchNetand
+43.6% of the correlation energy for the beryllium atom and does                 PauliNet in a FermiNet-like architecture. This hybrid ansatz was
+notevenreachHFaccuracyfortheboronatom. ThePauliNetand                           foundtoreachevenlowerabsoluteenergiesthantheFermiNeton
+FermiNet approaches described below do much better. Vanilla                     systems like benzene and the potassium atom.
+PauliNet obtained 99.94% and 97.3% of the correlation energies
+for the beryllium and boron atoms, and FermiNet 99.97% and
+99.83%, respectively. Furthermore, FermiNet and PauliNet both                   Potentialenergysurfaces  Typicallyoneoptimisesawavefunc-
+substantiallysurpassconventionalSlater-Jastrow-backﬂow(SJB)                     tionataspeciﬁcgeometrybutthisquicklybecomesprohibitively
+wavefunctions on ﬁrst-row atoms, for which nearly exact bench-                  expensive for exploring the high-dimensional potential energy
+mark values exist.                                                              surfaceofevenrelativelysmallmolecules. Scherbelaetal.(2022)
+                                                                                developedatrainingmethodologythatallowsweightsharingbe-
+PauliNet  PauliNet (Hermann et al.2020) builds upon HF or                       tween (simpliﬁed) PauliNet architectures targeting diﬀerent ge-
+CASSCF orbitals as a physically meaningful baseline and takes                   ometries. Byswitchingthegeometrybeingtrainedateachepoch,
+a neural network approach to the SJB wavefunction in order to                   they showed that the computational cost for training across a set
+correct this baseline towards a high-accuracy solution (Fig.4a).                ofgeometriescanbeimprovedbyanorderofmagnitudewithout
+Cusp conditions are explicitly met via the inclusion of cusp cor-               aﬀecting the accuracy of the ﬁnal energies, with 95% of network
+rection terms in the wavefunction (Ma et al.2005). A graph-                     parameterssharedacrossallgeometries. Thisimpliesthatthenet-
+convolutionalblockbasedonSchNet(Schüttetal.2018)isusedto                        work is learning features of electron correlation in general rather
+create a permutation-equivariant latent space representation de-                than ﬁtting to a speciﬁc geometry. They also demonstrated that
+pending on the many-electron conﬁguration. This embedding is                    a wavefunction for a larger molecule could be initialised from a
+thenpassedintoseparatedeepneuralnetworksthatlearntheJas-                        wavefunctionforasmallermoleculeandcouldthenbeﬁne-tuned
+trowfactoranda(cuspless)backﬂowtransformation. Hermannet                        in a relatively short optimization stage. Pretraining neural net-
+al. (2020) introduced PauliNet with a purely multiplicative back-               work wavefunctions from smaller systems has also been shown
+ﬂow as shown in Fig.4a; Schätzle et al. (2021) generalized this                 to dramatically accelerate convergence for Kagome lattice mod-
+to a multiplicative and additive backﬂow as shown in Eq. (16).                  els (Yang et al.2020a).
+PauliNetisoptimizedwithaﬁxednumberofSlaterdeterminants.                            In a similar vein, Gao & Günnemann (2022a,b) demonstrated
+MostoftheresultsreportedinHermannetal.(2020)andSchätzle                         that a meta-learning approach, where a graph neural network is
+et al. (2021) were obtained with around 10 determinants.                        used to parameterize a wavefunction model, can accurately rep-
+                                                                                resentthewavefunctionsformultiplegeometries,enablingafully
+                                                                                quantum-mechanicalpotentialenergysurfacetoberepresentedin
+                                                                                a single model. Their approach used a FermiNet-like wavefunc-
+
+
+                                                                             10
+tion model, but the meta-learning concept is directly applicable               al. (2020), which were already within 1mH of exact results for
+to other wavefunction representations, assuming the wavefunc-                  all ﬁrst-row atoms. Given evidence that the mean-ﬁeld equiva-
+tion form is suﬃciently ﬂexible.                                               lent of PauliNet can essentially match HF in the complete basis
+                                                                               set limit (Schätzle et al.2021), it is possible that the remaining
+Periodic systems  There has also been progress on using ﬁrst-                  error in PauliNet and FermiNet wavefunctions is dominated by
+quantized neural network architectures in periodic systems, such               errorsinthenodalsurface,whicharerarelysampledregionsdur-
+as interacting quantum gases in low dimension (Pescia et al.                   ing optimisation. If this is the case, diﬀusion Monte Carlo with
+2022), the electron gas (Cassella et al.2022; Li et al.2022b;                  theﬁxednodeapproximationmaynotproducesubstantiallylower
+Wilson et al.2022), and for small cells of solids such as lithium              energies. Ontheotherhand,sinceneuralnetworkwavefunctions
+hydride and graphene (Li et al.2022b).  Again, suﬃciently                      routinelycaptureover90%ofthecorrelationenergyattheVMC
+expressive networks at the VMC level have been found capa-                     level, the need to perform expensive diﬀusion Monte Carlo cal-
+ble of rivalling or surpassing the accuracy of ﬁxed-node diﬀu-                 culations is greatly reduced. More recently, Ren et al. (2022)
+sionMonteCarlocalculationsusingconventionalSlater-Jastrow-                     showedthatDMCcancaptureroughlyhalfoftheremainingcor-
+backﬂow trial wavefunctions.                                                   relation energy for the atoms Li-Ar, when using a very small
+                                                                               FermiNet-basedarchitecture. Whilstitispossibletoachieveener-
+                                                                               gieswithinchemicalaccuracyusingFermiNetattheVMClevel,
+4.3Extensions                                                                  these calculations model the case for larger systems where con-
+Pseudopotentials  The electronic structure of heavy atoms, es-                 vergingtheenergywithrespecttonetworksizemightnotbefea-
+pecially transition metals, is complicated and challenging for all             sible. Ren et al. (2022) went on to demonstrate that DMC using
+QC methods. The diﬃculty is compounded by the high com-                        FermiNet trial wavefunctions noticeably reduces the energy for
+putational cost of variational Monte Carlo methods, which scale                larger systems. In the case of the benzene dimer, the reduction
+roughly as (𝑍5) (Hammond et al.1987), where     𝑍 is the nu-                  was 50mH.
+clear charge. Whilst the core electrons contribute heavily to the
+totalenergy,energydiﬀerencesarelargelydeterminedbythebe-
+haviourofthevalenceelectrons. Thecoreelectronscantherefore
+be removed and the eﬀective nuclear charge reduced by the use                  Excited States  Our discussion so far, and most VMC calcula-
+of pseudopotentials. The use of pseudopotentials is common in                  tions, have focused on ground state properties. However, excited
+many methods, including density functional theory and conven-                  states are of critical importance to understand the behaviour of
+tionalvariationalMonteCarlo. Lietal.(2022a)demonstratethat                     materials. Fortunately, recent algorithmic developments by mul-
+eﬀective core potentials can be readily combined with FermiNet                 tiple groups have demonstrated that the calculation of excited
+and achieve accuracy comparable to CCSDT(Q) extrapolated to                    states using VMC methods is feasible and can achieve an ac-
+the complete basis set limit for ﬁrst-row transition metal atoms.              ceptable trade-oﬀ in accuracy and cost. Here we highlight three
+The computational time per iteration was reduced by 43% (17%)                  suchapproachesutilizingconventionalVMCwavefunctions. One
+for the scandium (zinc) atom using an argon core. Again, this                  approach is the state-averaged VMC method (Dash et al.2019;
+approach is not restricted to FermiNet. Pseudopotentials can be                Schautz&Filippi2004),inwhichtheaverageenergyovermulti-
+used with any ﬁrst-quantized neural network wavefunction.                      plestatesisminimisedandindividualstatesareprojectedoutvia
+                                                                               diagonalization within the basis of excited states. Similar tech-
+Diﬀusion Monte Carlo (DMC)  Projector methods such as                          niques are used with other quantum chemistry methods. Zhao
+DMC (Needs et al.2020) and auxiliary-ﬁeld Monte Carlo (Shi                     & Neuscamman (2016) instead minimized a diﬀerent objective
+& Zhang2021) go beyond VMC by using stochastic algorithms                      function, such that the state with energy closest to a desired en-
+to sample the ground state without requiring its wavefunction to               ergytargetisobtained. Pathaketal.(2021)suggestedasimpleal-
+be represented as a known function or network. DMC is in prin-                 ternative,whereastateisforcedtobe(approximately)orthogonal
+ciple exact but, for many-fermion systems, relies in practice on               toalllowerenergystatesviaapenaltyterm. Thesetechniquescan
+the ﬁxed-node approximation, in which collapse to the bosonic                  be readily applied to VMC using neural-network wavefunctions
+groundstateisavoidedbyimposingthesignstructureofthetrial                       and,inparticular,penaltyfunctionapproacheshaverecentlybeen
+wavefunction on the DMC wavefunction.  A DMC simulation                        explored. Aswithground-statecalculations,theﬂexibilityofthe
+thereforesamples(stochastically)thelowestenergystatewiththe                    wavefunction ansatz to represent the desired state is critical. En-
+samesign structureasthetrial wavefunction. The improvements                    twistle et al. (2022) demonstrated that the PauliNet architecture
+that result from applying DMC to conventional Slater-Jastrow-                  combined with a penalty function can represent the lowest few
+backﬂow trial functions optimized using VMC methods are sub-                   excited states of molecules up to the size of benzene (Fig.4c).
+stantial, explaining why DMC is so often used to provide im-                   Relatedly, Choo et al. (2018) demonstrated that NQS on lattice
+proved estimates of the ground-state wavefunction and energy.                  models can obtain the lowest-energy state of any given Abelian
+Wilsonetal.(2021)combinedDMCwithaFermiNettrialwave-                            symmetry by performing what is essentially a ground-state sim-
+function. For ﬁrst-row atoms, DMC captured much of the re-                     ulation in that symmetry sector, and multiple states of the same
+maining correlation energy (94% of the diﬀerence between the                   symmetry using a penalty function. However, the most accurate
+VMC energy and the exact energy in the case of the nitrogen                    and eﬃcient way to obtain excited states within VMC, irrespec-
+atom). However,Wilsonetal.(2021)usedasimpliﬁedFermiNet                         tiveofwavefunctionansatz,remainsanopenquestion(Cuzzocrea
+that gave VMC energies higher than those reported by Pfau et                   et al.2020).
+
+
+                                                                            11
+Fig. 6 ð Electronic energies for molecules and solids in second quantization (a) Dissociation curve for𝐶2 molecule in the STO-3G basis. The
+green stars show results for a restricted Boltzmann machine which represents the electrons in discrete space. Figure taken from (Choo et al.2020).
+(b) Graphene on a honeycomb lattice solved using the cc-pVDZ basis set. Figure taken from (Yoshioka et al.2021).
+
+
+5 Electrons in second quantization                                               systems. The same duality allows the creation and annihilation
+                                                                                 operators appearing in the electronic Hamiltonian (Eq.20) to be
+Instead of working directly with the inﬁnite-dimensional Hilbert                 writtenintermsofspinoperators. Thiscanbeachieved,forexam-
+space corresponding to the real-space Hamiltonian of Eq. (2), it                 ple, with the Jordan–Wigner mapping (Jordan & Wigner1928),
+is common practice in QC to use a ﬁnite basis set. By choosing                   that transforms annihilation and creation operators into, respec-
+a set of electronic basis functions{𝜑1(𝐫),𝜑2(𝐫),…}, we can de-                   tively, lowering and raising spin operators ̂𝜎±𝑗 = (̂𝜎𝑥𝑗 ±𝑖̂𝜎𝑦𝑗)∕2.
+ﬁne a set of second-quantised operators ̂𝑐†𝑖 (̂𝑐𝑖) which create (an-             Thismappingisnotunique,however,andthereexistmorerecent
+nihilate) an electron in the𝑖-th basis function, and which satisfy               alternatives,suchasparityorBravyi–Kitaevencodings(Bravyi&
+the canonical anticommutation relations {̂𝑐†𝑖,̂𝑐𝑗} = 𝛿𝑖𝑗. These                  Kitaev2002), both of which have been developed in the context
+operatorsthenactonthesecond-quantizedwavefunction𝜓𝑛1𝑛2⋯,                         of quantum simulations.
+whichencodesamplitudesfordiﬀerentoccupationsoftheorbitals                           Regardlessofthechoiceofspinencoding,theﬁnaloutcomeis
+(Box1). Projectingthereal-spaceHamiltonianontothissetofor-                       a spin Hamiltonian with the general form
+bitals then yields the corresponding discretized Hamiltonian,                                                           𝑟É
+                 ̂𝐻 = É    𝑡𝑖𝑗 ̂𝑐†          𝑢𝑖𝑗𝑘𝑙 ̂𝑐†                                                           ̂𝐻𝑞 =     ℎ𝑝̂Ξ𝑝,                (23)
+                        𝑖𝑗      𝑖 ̂𝑐𝑗 +É           𝑖 ̂𝑐†𝑗 ̂𝑐𝑙 ̂𝑐𝑘,        (20)                                        𝑝=1
+                                       𝑖𝑗𝑘𝑙
+where                                                                            deﬁned as a linear combination with real coeﬃcients ℎ𝑝 of ̂Ξ𝑝,
+                        H                            I                           which are𝑁-fold tensor products of single-qubit Pauli operators
+       𝑡𝑖𝑗 = å𝜑∗          −1                 𝑍𝐼         𝜑𝑗(𝐫)𝑑𝐫,    (21)         and the identity: ̂𝐼,̂𝜎𝑥,̂𝜎𝑦,̂𝜎𝑧.
+                  𝑖(𝐫)       2∇2−É        ð𝐫− 𝐑𝐼ð                                   The ground state of the spin Hamiltonian in Eq. (23) can be
+                                       𝐼                                         approximated using a spin-based NQS representation based on
+     𝑢𝑖𝑗𝑘𝑙= æ𝜑∗𝑖(𝐫)𝜑∗𝑗(𝐫¤)  1                                                    complex-valued RBMs (Carleo & Troyer2017). For a system of
+                                ð𝐫− 𝐫¤ð𝜑𝑘(𝐫)𝜑𝑙(𝐫¤)𝑑𝐫𝑑𝐫¤,     (22)                𝑁 spins,themany-bodyamplitudecorrespondingtoastateinthe
+arematrixelementsoftheone-andtwo-electrontermsinthereal-                         𝜎𝑧 basis, i.e., σ=(𝜎𝑧1…𝜎𝑧𝑁), takes the compact form
+space Hamiltonian of Eq. (2). For simple basis functions such as                                       ∑        𝑀˙         0        𝑁É          1
+Gaussians or plane waves, the matrix elements can be evaluated                          𝜓(σ; θ)=𝑒        𝑖𝑎𝑖𝜎𝑧𝑖     2cosh    𝑏𝑗+        𝑊𝑖𝑗𝜎𝑧     ,     (24)
+analytically. ThisHamiltonianservesasthestartingpointforthe                                                                          𝑖        𝑖
+                                                                                                               𝑗=1
+methods described in this section.
+                                                                                 with parameters θ = (𝑎𝑖,𝑏𝑗,𝑊𝑖𝑗). This ansatz can be optimised
+5.1Fermionic neural quantum states                                               with VMC techniques (Box3), typically relying on the stochas-
+Insteadofworkingdirectlywiththeoccupation-numberrepresen-                        tic reconﬁguration (Sorella1998) approach. A number of works
+tationofthewavefunction(Box1),itisalsopossibletomapoccu-                         have adopted this approach and achieved competitive variational
+pationnumbers𝑛𝑘∈{0,1}ontodegreesoffreedom𝜎𝑧                                      results for small basis sets (Choo et al.2020; Yang et al.2020b),
+                                                                 𝑘∈{↓, ↑}        eveninconjunctionwithquantumcomputers(Iouchtchenkoetal.
+ofspin-1/2particles,suchthatemptyorbitalsmaptodownspins                          2022; Torlai et al.2020). In Fig.6(a), we show the dissociation
+and occupied orbitals to up spins. This mapping makes it possi-                  curve of𝐶2, in the STO-3G basis, using the RBM as described
+bletoleverageNQSandothermethodsforsolvingquantumspin                             above (Choo et al.2020).
+
+                                                                              12
+Solids  The second-quantization framework also allows one to                      3.Construct the Hamiltonian  ̂𝐻𝑖 for the expanded set𝑆¤𝑖 and
+treatsolids,usingasabasistheBlochorbitalsobtainedbysolving                           diagonalise to obtain the wavefunction coeﬃcients for the
+the crystalline HF equations (Del Re et al.1967). Creation and                       conﬁgurations in the set.
+annihiliation operators, ̂𝑐†𝑖𝐤 and ̂𝑐𝑖𝐤, for electrons in band𝑖 with              4.Discard the conﬁgurations whose coeﬃcient is less than a
+crystal momentum𝑘 are introduced, and the resulting Hamilto-                         given threshold 𝑐min.  The remaining conﬁgurations then
+nian is similar to Eq. (20), with the noticeable diﬀerence that the                  form a new set of conﬁgurations𝑆𝑖+1.
+one- and two-body matrix elements now depend on the crystal                       5.Repeat until convergence.
+momenta:𝑡𝑖𝑗  →𝑡𝐤𝑖𝑗 and𝑢𝑖𝑗𝑘𝑙  →𝑢𝐤1𝐤2𝐤3𝐤4𝑖𝑗𝑘𝑙    ,withthefourmomenta             ML techniques can be used to improve selection of the conﬁgu-
+appearinginthetwo-bodyintegralssatisfyingtheconservationof                     ration set. One such approach is to perform supervised learning
+the total crystal momentum. Using Gaussian-based atomic func-                  (Coe2018;Glielmoetal.2020),whereaneuralnetworkistrained
+tions as the single-particle basis and RBM wavefunctions to rep-               to predict the wavefunction coeﬃcients using the data from the
+resent the many-body state, (Yoshioka et al.2021) applied this                 MCCI method, i.e., the wavefunction coeﬃcients of the conﬁgu-
+approach to study the electronic structure of solids. In Fig.6(b),             rationsintheset𝑆¤𝑖. Aftertraining,thenetworkcanbequeriedor
+we show the computed ground-state energies for graphene crys-                  sampled to select the conﬁgurations with the largest coeﬃcients.
+tals as a function of the lattice constant.                                    In other words, the network is used to bootstrap and predict the
+                                                                               coeﬃcients of conﬁgurations not yet seen in the data set. It was
+Exact Sampling  Fermionic NQS are typically sampled using                      showninCoe(2018)thatsuchanapproachconvergesfasterthan
+theMCMCapproachcommonlyadoptedinVMC(Box2). How-                                the vanilla MCCI method.
+ever,themixingrateoftheMCMCalgorithmisknowntobeslow                               ThetaskofselectingconﬁgurationsforselectedCIcanalsobe
+insomecases,suchasclosetophasetransitions,andMCMCsim-                          castasareinforcement-learningtaskwherethestateisthecurrent
+ulationscansuﬀerfromcriticalslowingdown. Awaytocircum-                         set of conﬁgurations and an agent is trained to perform actions
+vent this limitation is to introduce model wavefunctions explic-               on the set to iteratively modify the conﬁgurations with the aim
+itly designed to allow exact sampling of their square modulus,                 of minimising the variational energy. This approach was applied
+thus avoiding the need to use MCMC. One such family are au-                    in Goings et al. (2021) to achieve near-FCI accuracy for small
+toregressive neural network wavefunctions (Sharir et al.2020), a               molecules in a small basis set.
+
+complex-valuedgeneralizationoftheautoregressivemodelscom-
+monly adopted in deep learning. Such networks represent nor-                   6 Challenges and outlook
+malized wavefunctions and allowone to directly obtain perfectly
+uncorrelatedsamples;thisisusefulasthewavefunctiondistribu-                     Ab-initio QC with neural-network wavefunctions has only just
+tionformanyQCproblemscanbehighlymulti-modal. Theexact                          emerged as a viable path to highly accurate electronic-structure
+sampling approach was applied to QC hamiltonians in a recent                   methods,yetitalreadycompeteswithestablishedapproachesthat
+workbyBarrettetal.(2022). OptimizationsinthewayHamilto-                        havebeendevelopedfordecades. Weimaginethatitmaybecome
+nianmatrixelementsandthecorrespondingMonteCarloestima-                         the methodology with the best trade-oﬀ between eﬃciency and
+torsarecomputedhavemadeitpossibletotreatmuchlargersys-                         accuracyforsystemswithuptoonetotwohundredelectronsand
+temsthan wereaccessible inthe earlyapplicationsof Chooet al.                   a nontrivial electronic structure. Before that can happen, how-
+(2020). Speciﬁcally, Zhao et al. (2022)) obtain competitive vari-              ever, several challenges must be addressed. All the methods are
+ational energies, improving on the CCSD energies of molecules                  currently in a development stage and only limited benchmarking
+inminimalbasissets. Resultsforuptoaround50electronsin80                        is available. As such, it is not yet clear whether the excellent
+orbitals(Na2CO3 atequilibrium)havebeenobtainedatrelatively                     accuracy seen so far will be maintained across a broader range
+modest computational cost.                                                     of chemical systems, or how rapidly the accuracy will degrade
+                                                                               withsystemsize. Relatedtothisisourincompleteunderstanding
+5.2ML-assisted selected CI                                                     of what limits the accuracy of neural-network ansatzes, and how
+                                                                               their success or failure is related to physical phenomena such as
+For many QC problems, although the dimension of the Hilbert                    strongcorrelation. Sincetheunderlyingelectronicproblemisex-
+space grows exponentially with system size, the number of rele-                ponentiallyhardbutthealgorithmsarepolynomial,theymustbe
+vant conﬁgurations in the ground state typically remains sparse.               limited in accuracy in some ways. It is not currently clear, how-
+This suggests that by eﬃciently selecting the relevant conﬁgu-                 ever, whether the limitations seen to date are caused by the re-
+rations and then diagonalising the Hamiltonian on the reduced                  strictedexpressivenessoftheneuralnetworksorbydiﬃcultiesin
+subspace,onecanachievehighlyaccurateresults. Thissetofap-                      optimization or both. For instance, while it has been proven that
+proachesisalsoknownasselectedCI(Gineretal.2013;Holmes                          asinglegeneralizedSlaterdeterminantisinprinciplesuﬃcientto
+et al.2016; Huron et al.1973; Sharma et al.2017). Diﬀerent                     represent any antisymmetric function (Hutter2020), it might not
+ﬂavoursofselectedCIvaryinthewayrelevantconﬁgurationsare                        be possible to parametrize it with a polynomially scaling neural
+selected.                                                                      network or train it within a polynomially scaling time.
+  One well-known approach is called Monte Carlo CI (MCCI)                         Apart from these fundamental issues, there are many practi-
+(Greer1998) and can be brieﬂy summarised as follows:                           cal challenges. While the scaling of variational QMC with sys-
+  1.Start from a ﬁnite set of conﬁgurations  𝑆𝑖={ð𝑥⟩}                          temsizeisfavourable,theprefactorduetotheneuralnetworksis
+  2.By considering single or double excitations starting from                  large. Until very recently, this limited applications to systems no
+     conﬁgurations in𝑆𝑖, construct an expanded set𝑆¤𝑖.                         larger than the benzene molecule (42 electrons), which is three
+
+
+                                                                            13
+to four times below our envisaged applicability range, although                                           Becca,F.&S.Sorella(2017).QuantumMonteCarloApproachesforCorrelated
+results for a 108-electron simulation cell of solid LiH have now                                              Systems 1st ed. (Cambridge Univ. Press). DOI: /one.tosf/zero.tosf/h/eight.tosf/three.tosfn.
+been reported (Li et al.2022b). The prefactor can be reduced                                              Behler, J. (2021). “Four Generations of High-Dimensional Neural Network Po-
+                                                                                                              tentials.” Chem. Rev.121, 10037. DOI: /one.tosf/zero.tosf/gjxh/nine.tosfz.
+byintegratingtraditionalQCtechniquessuchaspseudopotentials                                                Behler, J. & M. Parrinello (2007). “Generalized Neural-Network Representation
+(Lietal.2022a),developingmoreeﬃcientneural-networkarchi-                                                      ofHigh-DimensionalPotential-EnergySurfaces.”Phys.Rev.Lett.98,146401.
+tectures, or using ML techniques such as pre-training and trans-                                              DOI: /one.tosf/zero.tosf/c/seven.tosfkbsq.
+fer learning. Speciﬁc to the discrete-basis second-quantized ap-                                          Bian,Y.&X.-Q.Xie(2021).“GenerativeChemistry:DrugDiscoverywithDeep
+                                                                                                              Learning Generative Models.” J. Mol. Model.27, 71. DOI: /one.tosf/zero.tosf/gkfx/six.tosfd.
+proaches is the issue of basis-set convergence, where suﬃciently                                          Booth, G. H., A. J. W. Thom & A. Alavi (2009). “Fermion Monte Carlo without
+largebasissetsmayincreasetheprefactorbyuptothreeordersof                                                      Fixed Nodes: A Game of Life, Death, and Annihilation in Slater Determinant
+magnitude comparedto minimal basissets. Another challenge is                                                  Space.” J. Chem. Phys.131, 054106. DOI: /one.tosf/zero.tosf/d/three.tosf/eight.tosf/two.tosf/eight.tosfh.
+relatedtothestochasticoptimization,whichproducesnoiseinthe                                                Bottou, L. & O. Bousquet (2008). “Learning Using Large Datasets.” In Mining
+                                                                                                              Massive Data Sets for Security (IOS Press), 15–26. DOI: /one.tosf/zero.tosf/hr/nine.tosf/seven.tosf.
+converged energies that is especially ampliﬁed when calculating                                           — (2011). “The Tradeoﬀs of Large-Scale Learning.” In Optimization for Ma-
+small energy diﬀerences.                                                                                      chine Learning (MIT Press), 351–368. URL: https://mitpress.mit.edu/
+   We are, however, optimistic that many of these challenges can                                              /nine.tosf/seven.tosf/eight.tosf/zero.tosf/two.tosf/six.tosf/two.tosf/zero.tosf/one.tosf/six.tosf/four.tosf/six.tosf/nine.tosf/optimization-for-machine-learning/.
+be addressed and can be addressed quickly, thanks to the rela-                                            Bradbury, J., R. Frostig, P. Hawkins, M. J. Johnson, C. Leary, D. Maclaurin &
+                                                                                                              S. Wanderman-Milne (2018). JAX: Composable Transformations of Python+
+tive simplicity of the framework based on variational QMC and                                                 NumPy Programs. URL: http://github.com/google/jax.
+of neural networks compared to traditional QC approaches. In-                                             Bravyi, S. & A. Kitaev (2002). “Fermionic Quantum Computation.” Ann. Phys.
+deed, this simplicity has already enabled rapid development of                                                298, 210. DOI: /one.tosf/zero.tosf/cx/five.tosf/three.tosfkk.
+multiple extensions to the ﬁrst single-point ground-state calcula-                                        Bronstein, M. M., J. Bruna, T. Cohen & P. Veličković (2021). “Geometric Deep
+                                                                                                              Learning: Grids, Groups, Graphs, Geodesics, and Gauges.” arXiv:  /two.tosf/one.tosf/zero.tosf/four.tosf .
+tionsonmolecules,includingtransferablewavefunctions,excited                                                   /one.tosf/three.tosf/four.tosf/seven.tosf/eight.tosf.
+states,andformulationsforperiodicsystems,alloriginatingfrom                                               Carleo, G., I. Cirac, K. Cranmer, L. Daudet, M. Schuld, N. Tishby, L. Vogt-
+multiple independent research groups.                                                                         Maranto & L. Zdeborová (2019). “Machine Learning and the Physical Sci-
+                                                                                                              ences.” Rev. Mod. Phys. 91, 045002. DOI: /one.tosf/zero.tosf/ggd/five.tosfqv.
+   First-quantized approaches such as FermiNet, PauliNet, and                                             Carleo,G.&M.Troyer(2017).“SolvingtheQuantumMany-BodyProblemwith
+their successor architectures already match essentially exact                                                 Artiﬁcial Neural Networks.” Science355, 602. DOI: /one.tosf/zero.tosf/f/nine.tosfqd/five.tosf/three.tosf.
+benchmarkresultstowithinchemicalaccuracyforsmallsystems.                                                  Cassella, G., H. Sutterud, S. Azadi, N. D. Drummond, D. Pfau, J. S. Spencer
+Yetthesenetworksarejustasmallsubsetofpossiblearchitectures                                                    & W. M. C. Foulkes (2022). “Discovering Quantum Phase Transitions with
+for representing antisymmetric wavefunctions, and it is unlikely                                              Fermionic Neural Networks.” arXiv: /two.tosf/two.tosf/zero.tosf/two.tosf./zero.tosf/five.tosf/one.tosf/eight.tosf/three.tosf.
+                                                                                                          Chan,G.K.-L.&S.Sharma(2011).“TheDensityMatrixRenormalizationGroup
+that the optimal ones were found on the ﬁrst attempt, so we ex-                                               in Quantum Chemistry.” Annu. Rev. Phys. Chem. 62, 465. DOI: /one.tosf/zero.tosf/bkvrzh.
+pect that signiﬁcant innovation lies ahead. We believe that ab-                                           Chmiela, S., A. Tkatchenko, H. E. Sauceda, I. Poltavsky, K. T. Schütt & K.-R.
+initio methods based on neural-network wavefunctions will be-                                                 Müller(2017).“MachineLearningofAccurateEnergy-ConservingMolecular
+                                                                                                              Force Fields.” Sci. Adv.3, e1603015. DOI: /one.tosf/zero.tosf/f/nine.tosf/seven.tosfdkz.
+come an integral part of the QC toolbox that enables straightfor-                                         Choo, K., G. Carleo, N. Regnault & T. Neupert (2018). “Symmetries and Many-
+wardelectronic-structurecalculationsofcomplexmolecularsys-                                                    BodyExcitationswithNeural-NetworkQuantumStates.”Phys.Rev.Lett.121,
+tems.                                                                                                         167204. DOI: /one.tosf/zero.tosf/gfgtrg.
+                                                                                                          Choo,K.,A.Mezzacapo&G.Carleo(2020).“FermionicNeural-NetworkStates
+                                                                                                              for Ab-Initio Electronic Structure.”Nat. Commun.11, 2368. DOI: /one.tosf/zero.tosf/ghmzr/five.tosf.
+References                                                                                                Choo, K., T. Neupert & G. Carleo (2019). “Two-Dimensional Frustrated J1-
+                                                                                                              J2 Model Studied with Neural Network Quantum States.” Phys. Rev. B 100,
+Abadi,M.etal.(2016).“TensorFlow:ASystemforLarge-ScaleMachineLearn-                                            125124. DOI: /one.tosf/zero.tosf/ghmzrr.
+   ing.” In Proceedings of the 12th USENIX Symposium on Operating Systems                                 Choromanska,A.,M.Henaﬀ,M.Mathieu,G.B.Arous&Y.LeCun(2015).“The
+   Design and Implementation (USENIX Association), 265–283. URL: https :                                      Loss Surfaces of Multilayer Networks.” In Proceedings of the 18th Interna-
+   / / www . usenix . org / conference / osdi/one.tosf/six.tosf / technical -  sessions /                     tional Conference on Artiﬁcial Intelligence and Statistics (PMLR), 192–204.
+   presentation/abadi.                                                                                        URL: https://proceedings.mlr.press/v/three.tosf/eight.tosf/choromanska/one.tosf/five.tosf.html.
+Acevedo, A., M. Curry, S. H. Joshi, B. Leroux & N. Malaya (2020). “Vander-                                Coe,J.P.(2018).“MachineLearningConﬁgurationInteraction.”J.Chem.Theory
+   mondeWaveFunctionAnsatzforImprovedVariationalMonteCarlo.”In2020                                            Comput.14, 5739. DOI: /one.tosf/zero.tosf/gfpc/two.tosfm.
+   IEEE/ACM Fourth Workshop on Deep Learning on Supercomputers (DLS)                                      Cuzzocrea, A., A. Scemama, W. J. Briels, S. Moroni & C. Filippi (2020). “Vari-
+   (IEEE), 40–47. DOI: /one.tosf/zero.tosf/gm/seven.tosf/eight.tosf/two.tosf/two.tosf.                        ational Principles in Quantum Monte Carlo: The Troubled Story of Variance
+Adams, C., G. Carleo, A. Lovato & N. Rocco (2021). “Variational Monte Carlo                                   Minimization.”J. Chem. Theory Comput.16, 4203. DOI: /one.tosf/zero.tosf/gqpvn/two.tosf.
+   Calculations of A≤4 Nuclei with an Artiﬁcial Neural-Network Correlator                                 Dash, M., J. Feldt, S. Moroni, A. Scemama & C. Filippi (2019). “Excited States
+   Ansatz.” Phys. Rev. Lett.127, 022502. DOI: /one.tosf/zero.tosf/gpz/four.tosfr/three.tosf.                  with Selected Conﬁguration Interaction-Quantum Monte Carlo: Chemically
+Amari,S.(1998).“NaturalGradientWorksEﬃcientlyinLearning.”NeuralCom-                                           Accurate Excitation Energies and Geometries.” J. Chem. Theory Comput. 15,
+   put. 10, 251. DOI: /one.tosf/zero.tosf/dtsdwt.                                                             4896. DOI: /one.tosf/zero.tosf/gqpvn/four.tosf.
+Astrakhantsev,N.,T.Westerhout,A.Tiwari,K.Choo,A.Chen,M.H.Fischer,G.                                       Dauphin, Y., R. Pascanu, C. Gulcehre, K. Cho, S. Ganguli & Y. Bengio (2014).
+   Carleo&T.Neupert(2021).“Broken-SymmetryGroundStatesoftheHeisen-                                            “Identifying and Attacking the Saddle Point Problem in High-Dimensional
+   berg Model on the Pyrochlore Lattice.” Phys. Rev. X 11, 041021. DOI: /one.tosf/zero.tosf /                 Non-Convex Optimization.” In Advances in Neural Information Processing
+   gpz/four.tosfr/two.tosf.                                                                                   Systems27(CurranAssociates),2933–2941.URL: https://papers.nips.cc/
+Ay, N., J. Jost, H. V. Lê & L. Schwachhöfer (2017). Information Geometry                                      paper//two.tosf/zero.tosf/one.tosf/four.tosf/hash//one.tosf/seven.tosfe/two.tosf/three.tosfe/five.tosf/zero.tosfbedc/six.tosf/three.tosfb/four.tosf/zero.tosf/nine.tosf/five.tosfe/three.tosfd/eight.tosf/two.tosf/zero.tosf/four.tosfce/zero.tosf/six.tosf/three.tosfb-Abstract.html.
+   (Springer). DOI: /one.tosf/zero.tosf/h/eight.tosf/three.tosfm.                                         Degrave, J. et al. (2022). “Magnetic Control of Tokamak Plasmas through Deep
+Bajdich,M.,L.Mitas,G.Drobný,L.K.Wagner&K.E.Schmidt(2006).“Pfaﬃan                                              Reinforcement Learning.”Nature 602, 414. DOI: /one.tosf/zero.tosf/gpg/nine.tosfdn.
+   Pairing Wave Functions in Electronic-Structure Quantum Monte Carlo Simu-                               Del Re, G., J. Ladik & G. Biczó (1967). “Self-Consistent-Field Tight-Binding
+   lations.”Phys. Rev. Lett. 96, 130201. DOI: /one.tosf/zero.tosf/dms/eight.tosf/two.tosft.                   Treatment of Polymers. I. Inﬁnite Three-Dimensional Case.” Phys. Rev. 155,
+Barrett, T. D., A. Malyshev & A. I. Lvovsky (2022). “Autoregressive Neural-                                   997. DOI: /one.tosf/zero.tosf/czgzkm.
+   NetworkWavefunctionsforAbInitioQuantumChemistry.”Nat.Mach.Intell.                                      Deringer,V.L.,A.P.Bartók,N.Bernstein,D.M.Wilkins,M.Ceriotti&G.Csányi
+   4, 351. DOI: /one.tosf/zero.tosf/gp/six.tosfr/three.tosf/three.tosf.                                       (2021a). “Gaussian Process Regression for Materials and Molecules.” Chem.
+Bartlett,R.J.&M.Musiał(2007).“Coupled-ClusterTheoryinQuantumChem-                                             Rev. 121, 10073. DOI: /one.tosf/zero.tosf/gmkffv.
+   istry.”Rev. Mod. Phys. 79, 291. DOI: /one.tosf/zero.tosf/fpfwfb.
+
+
+
+                                                                                                      14
+Deringer,V.L.,N.Bernstein,G.Csányi,C.BenMahmoud,M.Ceriotti,M.Wil-                                                       Huron,B.,J.P.Malrieu&P.Rancurel(1973).“IterativePerturbationCalculations
+    son, D. A. Drabold & S. R. Elliott (2021b). “Origins of Structural and Elec-                                             ofGroundandExcitedStateEnergiesfromMulticonﬁgurationalZeroth-order
+    tronic Transitions in Disordered Silicon.” Nature 589, 59. DOI: /one.tosf/zero.tosf/ghsb/eight.tosf/four.tosf.           Wavefunctions.” J. Chem. Phys.58, 5745. DOI: /one.tosf/zero.tosf/czvzff.
+Dral, P. O. (2020). “Quantum Chemistry in the Age of Machine Learning.” J.                                              Hutter, M. (2020). “On Representing (Anti)Symmetric Functions.” arXiv: /two.tosf/zero.tosf/zero.tosf/seven.tosf.
+    Phys. Chem. Lett. 11, 2336. DOI: /one.tosf/zero.tosf/gg/two.tosfbcq.                                                     /one.tosf/five.tosf/two.tosf/nine.tosf/eight.tosf.
+Drautz, R. (2019). “Atomic Cluster Expansion for Accurate and Transferable In-                                          Iouchtchenko,D.,J.F.Gonthier,A.Perdomo-Ortiz&R.G.Melko(2022).“Neu-
+    teratomic Potentials.”Phys. Rev. B 99, 014104. DOI: /one.tosf/zero.tosf/ghdhfv.                                          ral Network Enhanced Measurement Eﬃciency for Molecular Groundstates.”
+Entwistle,M.,Z.Schätzle,P.A.Erdman,J.Hermann&F.Noé(2022).“Electronic                                                         arXiv: /two.tosf/two.tosf/zero.tosf/six.tosf./one.tosf/five.tosf/four.tosf/four.tosf/nine.tosf.
+    Excited States in Deep Variational Monte Carlo.” arXiv: /two.tosf/two.tosf/zero.tosf/three.tosf./zero.tosf/nine.tosf/four.tosf/seven.tosf/two.tosf.Jones,R.O.(2015).“DensityFunctionalTheory:ItsOrigins,RisetoProminence,
+Feynman,R.P.&M.Cohen(1956).“EnergySpectrumoftheExcitationsinLiq-                                                             and Future.” Rev. Mod. Phys.87, 897. DOI: /one.tosf/zero.tosf/f/seven.tosfphd/nine.tosf.
+    uid Helium.” Phys. Rev.102, 1189. DOI: /one.tosf/zero.tosf/c/seven.tosf/seven.tosfrcn.                              Jordan,P.&E.Wigner(1928).“ÜberDasPaulischeÄquivalenzverbot.”Z.Phys.
+Foulkes,W.M.C.,L.Mitas,R.J.Needs&G.Rajagopal(2001).“QuantumMonte                                                             47, 631. DOI: /one.tosf/zero.tosf/d/four.tosfdxmd.
+    Carlo Simulations of Solids.” Rev. Mod. Phys.73, 33. DOI: /one.tosf/zero.tosf/dmgh/seven.tosf/six.tosf.             Jumper,J.,R.Evans,A.Pritzel,T.Green,M.Figurnov,O.Ronneberger,K.Tun-
+Gao, N. & S. Günnemann (2022a). “Ab-Initio Potential Energy Surfaces by                                                      yasuvunakool, R. Bates, A. Žídek, A. Potapenko, et al. (2021). “Highly Ac-
+    Pairing GNNs with Neural Wave Functions.” In International Conference                                                    curate Protein Structure Prediction with AlphaFold.” Nature 596, 583. DOI:
+    on Learning Representations (ICLR 2022) (OpenReview). URL:  https : / /                                                  /one.tosf/zero.tosf/gk/seven.tosfnfp.
+    openreview.net/forum?id/equal.tosfapv/five.tosf/zero.tosf/four.tosfXsysP.                                           Kingma, D. P. & M. Welling (2013). “Auto-Encoding Variational Bayes.” arXiv:
+— (2022b).“Sampling-FreeInferenceforAb-InitioPotentialEnergySurfaceNet-                                                      /one.tosf/three.tosf/one.tosf/two.tosf./six.tosf/one.tosf/one.tosf/four.tosf.
+    works.” arXiv: /two.tosf/two.tosf/zero.tosf/five.tosf./one.tosf/four.tosf/nine.tosf/six.tosf/two.tosf.              Kirkpatrick, J. et al. (2021). “Pushing the Frontiers of Density Functionals by
+Gerard, L., M. Scherbela, P. Marquetand & P. Grohs (2022). “Gold-Standard So-                                                SolvingtheFractionalElectronProblem.”Science374,1385. DOI: /one.tosf/zero.tosf/gnqwfr.
+    lutionstotheSchrödingerEquationUsingDeepLearning:HowMuchPhysics                                                     Krizhevsky, A., I. Sutskever & G. E. Hinton (2012). “Imagenet Classiﬁcation
+    Do We Need?” arXiv: /two.tosf/two.tosf/zero.tosf/five.tosf./zero.tosf/nine.tosf/four.tosf/three.tosf/eight.tosf.         with Deep Convolutional Neural Networks.” In Advances in Neural Informa-
+Giner,E.,A.Scemama&M.Caﬀarel(2013).“UsingPerturbativelySelectedCon-                                                          tion Processing Systems 25 (Curran Associates), 1097–1105. URL: https://
+    ﬁguration Interaction in Quantum Monte Carlo Calculations.” Can. J. Chem.                                                papers.nips.cc/paper//two.tosf/zero.tosf/one.tosf/two.tosf/hash/c/three.tosf/nine.tosf/nine.tosf/eight.tosf/six.tosf/two.tosfd/three.tosfb/nine.tosfd/six.tosfb/seven.tosf/six.tosfc/eight.tosf/four.tosf/three.tosf/six.tosfe/nine.tosf/two.tosf/four.tosfa/six.tosf/eight.tosfc/four.tosf/five.tosfb-
+    91, 879. DOI: /one.tosf/zero.tosf/gffmj/three.tosf.                                                                      Abstract.html.
+Glielmo,A.,Y.Rath,G.Csányi,A.DeVita&G.H.Booth(2020).“GaussianPro-                                                       Kwon, Y., D. M. Ceperley & R. M. Martin (1993). “Eﬀects of Three-Body and
+    cessStates:AData-DrivenRepresentationofQuantumMany-BodyPhysics.”                                                         Backﬂow Correlations in the Two-Dimensional Electron Gas.” Phys. Rev. B
+    Phys. Rev. X 10, 041026. DOI: /one.tosf/zero.tosf/gmjhdq.                                                                48, 12037. DOI: /one.tosf/zero.tosf/bnjx/two.tosf/three.tosf.
+Glorot, X. & Y. Bengio (2010). “Understanding the Diﬃculty of Training Deep                                             LeCun, Y., Y. Bengio & G. Hinton (2015). “Deep Learning.” Nature 521, 436.
+    FeedforwardNeuralNetworks.”InProceedingsofthe13thInternationalCon-                                                       DOI: /one.tosf/zero.tosf/bmqp.
+    ferenceonArtiﬁcialIntelligenceandStatistics(PMLR),249–256.URL: https:                                               LeCun, Y., L. Bottou, Y. Bengio & P. Haﬀner (1998). “Gradient-Based Learning
+    //proceedings.mlr.press/v/nine.tosf/glorot/one.tosf/zero.tosfa.html.                                                     Applied to Document Recognition.”Proc. IEEE 86, 2278. DOI: /one.tosf/zero.tosf/d/eight.tosf/nine.tosfc/two.tosf/five.tosf.
+Goings,J.J.,H.Hu,C.Yang&X.Li(2021).“ReinforcementLearningConﬁgu-                                                        Li, H., C. Collins, M. Tanha, G. J. Gordon & D. J. Yaron (2018). “A Density
+    ration Interaction.”J. Chem. Theory Comput. 17, 5482. DOI: /one.tosf/zero.tosf/gpz/four.tosfrz.                          FunctionalTightBindingLayerforDeepLearningofChemicalHamiltonians.”
+Gómez-Bombarelli, R., J. N. Wei, D. Duvenaud, J. M. Hernández-Lobato, B.                                                     J. Chem. Theory Comput.14, 5764. DOI: /one.tosf/zero.tosf/gfqk/nine.tosff.
+    Sánchez-Lengeling, D. Sheberla, J. Aguilera-Iparraguirre, T. D. Hirzel, R. P.                                       Li, X., C. Fan, W. Ren & J. Chen (2022a). “Fermionic Neural Network with Ef-
+    Adams & A. Aspuru-Guzik (2018). “Automatic Chemical Design Using a                                                       fective Core Potential.”Phys. Rev. Research 4, 013021. DOI: /one.tosf/zero.tosf/gpz/four.tosfrx.
+    Data-DrivenContinuousRepresentationofMolecules.”ACSCent.Sci.4,268.                                                  Li, X.,Z. Li& J.Chen (2022b). “AbInitio Calculationof RealSolids via Neural
+    DOI: /one.tosf/zero.tosf/ch/eight.tosf/two.tosf.                                                                         Network Ansatz.” arXiv: /two.tosf/two.tosf/zero.tosf/three.tosf./one.tosf/five.tosf/four.tosf/seven.tosf/two.tosfv/two.tosf.
+Goodfellow, I., J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley, S. Ozair,                                           Linnainmaa, S. (1970). “The Representation of the Cumulative Rounding Error
+    A. Courville & Y. Bengio (2014). “Generative Adversarial Nets.” In Ad-                                                   of an Algorithm as a Taylor Expansion of the Local Rounding Errors.” MA
+    vances in Neural Information Processing Systems 27 (Curran Associates),                                                  thesis. University of Helsinki.
+    2672–2680. URL:  https : / / papers . nips . cc / paper / /two.tosf/zero.tosf/one.tosf/four.tosf / hash /           — (1976). “Taylor Expansion of the Accumulated Rounding Error.” BIT Numer.
+    /five.tosfca/three.tosfe/nine.tosfb/one.tosf/two.tosf/two.tosff/six.tosf/one.tosff/eight.tosff/zero.tosf/six.tosf/four.tosf/nine.tosf/four.tosfc/nine.tosf/seven.tosfb/one.tosfafccf/three.tosf-Abstract.html.Math. 16, 146. DOI: /one.tosf/zero.tosf/cv/four.tosfd/six.tosf/three.tosf.
+Greer,J.(1998).“MonteCarloConﬁgurationInteraction.”J.Comput.Phys.146,                                                   Luo, D. & B. K. Clark (2019). “Backﬂow Transformations via Neural Networks
+    181. DOI: /one.tosf/zero.tosf/bckb/four.tosfc.                                                                           forQuantumMany-BodyWaveFunctions.”Phys.Rev.Lett.122,226401. DOI:
+Hammond,B.L.,P.J.Reynolds&W.A.Lester(1987).“ValenceQuantumMonte                                                              /one.tosf/zero.tosf/ghp/three.tosf/three.tosf/two.tosf.
+    CarlowithAbInitioEﬀectiveCorePotentials.”J.Chem.Phys.87,1130. DOI:                                                  Ma, A., M. D. Towler, N. D. Drummond & R. J. Needs (2005). “Scheme for
+    /one.tosf/zero.tosf/b/five.tosf/nine.tosfsdb.                                                                            Adding Electron–Nucleus Cusps to Gaussian Orbitals.” J. Chem. Phys. 122,
+Han,J.,L.Zhang&W.E(2019).“SolvingMany-ElectronSchrödingerEquation                                                            224322. DOI: /one.tosf/zero.tosf/ffqp/two.tosfb.
+    UsingDeepNeuralNetworks.”J.Comput.Phys.399,108929.DOI: /one.tosf/zero.tosf/gmg/five.tosf/six.tosfw.                 Martens, J. & R. Grosse (2015). “Optimizing Neural Networks with Kronecker-
+Heinrich, J., M. Lanctot & D. Silver (2015). “Fictitious Self-Play in Extensive-                                             Factored Approximate Curvature.” In Proceedings of the 32nd International
+    Form Games.” In Proceedings of the 32nd International Conference on Ma-                                                  Conference on Machine Learning (PMLR), 2408–2417. URL:  https : / /
+    chine Learning (PMLR), 805–813. URL: https://proceedings.mlr.press/                                                      proceedings.mlr.press/v/three.tosf/seven.tosf/martens/one.tosf/five.tosf.html.
+    v/three.tosf/seven.tosf/heinrich/one.tosf/five.tosf.html.                                                           McCulloch,W.S.&W.Pitts(1943).“ALogicalCalculusoftheIdeasImmanent
+Hermann,J.,Z.Schätzle&F.Noé(2020).“Deep-Neural-NetworkSolutionofthe                                                          in Nervous Activity.”Bull. Math. Biophys.5, 115. DOI: /one.tosf/zero.tosf/djsbj/six.tosf.
+    Electronic Schrödinger Equation.” Nat. Chem.12, 891. DOI: /one.tosf/zero.tosf/ghcm/five.tosfp.                      Mnih,V.,K.Kavukcuoglu,D.Silver,A.A.Rusu,J.Veness,M.G.Bellemare,A.
+Hibat-Allah,M.,M.Ganahl,L.E.Hayward,R.G.Melko&J.Carrasquilla(2020).                                                          Graves, M. Riedmiller, A. K. Fidjeland, G. Ostrovski, et al. (2015). “Human-
+    “Recurrent Neural Network Wave Functions.” 2, 023358. DOI: /one.tosf/zero.tosf/ghmzrq.                                   Level Control through Deep Reinforcement Learning.” Nature 518, 529. DOI:
+Hinton, G. E. & R. R. Salakhutdinov (2006). “Reducing the Dimensionality of                                                  /one.tosf/zero.tosf/gc/three.tosfh/seven.tosf/five.tosf.
+    Data with Neural Networks.” Science313, 504. DOI: /one.tosf/zero.tosf/b/seven.tosfvgmj.                             Musil, F., A. Grisaﬁ, A. P. Bartók, C. Ortner, G. Csányi & M. Ceriotti (2021).
+Holmes,A.A.,N.M.Tubman&C.Umrigar(2016).“Heat-BathConﬁgurationIn-                                                             “Physics-Inspired Structural Representations for Molecules and Materials.”
+    teraction: An Eﬃcient Selected Conﬁguration Interaction Algorithm Inspired                                               Chem. Rev.121, 9759. DOI: /one.tosf/zero.tosf/gmmn/nine.tosff.
+    byHeat-BathSampling.”J.Chem.TheoryComput.12,3674. DOI: /one.tosf/zero.tosf/f/eight.tosf/two.tosfq/four.tosfp.       Needs, R. J., M. D. Towler, N. D. Drummond, P. López Ríos & J. R. Trail
+Hoogeboom, E., V. G. Satorras, C. Vignac & M. Welling (2022). “Equivariant                                                   (2020). “Variational and Diﬀusion Quantum Monte Carlo Calculations with
+    Diﬀusion for Molecule Generation in 3D.” arXiv: /two.tosf/two.tosf/zero.tosf/three.tosf./one.tosf/seven.tosf/zero.tosf/zero.tosf/three.tosf.the CASINO Code.”J. Chem. Phys. 152, 154106. DOI: /one.tosf/zero.tosf/gm/seven.tosf/eight.tosf/three.tosfw.
+Hooker, S. (2020). “The Hardware Lottery.” arXiv: /two.tosf/zero.tosf/zero.tosf/nine.tosf./zero.tosf/six.tosf/four.tosf/eight.tosf/nine.tosf.Neuscamman, E.(2013). “The Jastrow AntisymmetricGeminal Power in Hilbert
+Hornik, K., M. Stinchcombe & H. White (1989). “Multilayer Feedforward Net-                                                   Space: Theory, Benchmarking, and Application to a Novel Transition State.”
+    works Are Universal Approximators.” Neural Netw.2, 359. DOI: /one.tosf/zero.tosf/c/four.tosfwch/five.tosf.               J. Chem. Phys.139, 194105. DOI: /one.tosf/zero.tosf/gkr/five.tosf/nine.tosfc.
+Huang, B. & O. A. von Lilienfeld (2020). “Quantum Machine Learning Using                                                Noé,F.,S.Olsson,J.Köhler&H.Wu(2019).“BoltzmannGenerators:Sampling
+    Atom-in-Molecule-BasedFragmentsSelectedontheFly.”Nat.Chem.12,945.                                                        EquilibriumStatesofMany-BodySystemswithDeepLearning.”Science365,
+    DOI: /one.tosf/zero.tosf/ghqj/four.tosf/nine.tosf.                                                                       eaaw1147. DOI: /one.tosf/zero.tosf/gf/seven.tosfqsx.
+                                                                                                                        Noé,F.,A.Tkatchenko,K.-R.Müller&C.Clementi(2020).“MachineLearning
+                                                                                                                             for Molecular Simulation.” Annu. Rev. Phys. Chem.71, 361. DOI: /one.tosf/zero.tosf/ggz/eight.tosf/eight.tosfh.
+
+
+                                                                                                                   15
+Nomura, Y., A. S. Darmawan, Y. Yamaji & M. Imada (2017). “Restricted Boltz-                                       Shawe-Taylor, J. (1989). “Building Symmetries into Feedforward Networks.” In
+    mann Machine Learning for Solving Strongly Correlated Quantum Systems.”                                            1989 First IEE International Conference on Artiﬁcial Neural Networks (IET),
+    Phys. Rev. B 96, 205152. DOI: /one.tosf/zero.tosf/gfxfv/six.tosf.                                                  158–162. URL: https://ieeexplore.ieee.org/document//five.tosf/one.tosf/nine.tosf/five.tosf/one.tosf.
+Olsen, J. (2011). “The CASSCF Method: A Perspective and Commentary:                                               Shi,H.&S.Zhang(2021).“SomeRecentDevelopmentsinAuxiliary-FieldQuan-
+    CASSCF Method.” Int. J. Quantum Chem.111, 3267. DOI: /one.tosf/zero.tosf/cw/four.tosfpgx.                          tum Monte Carlo for Real Materials.” J. Chem. Phys. 154, 024107. DOI: /one.tosf/zero.tosf/
+Paszke,A.,S.Gross,S.Chintala,G.Chanan,E.Yang,Z.DeVito,Z.Lin,A.Des-                                                     gptz/six.tosfw.
+    maison,L.Antiga&A.Lerer(2017).“AutomaticDiﬀerentiationinPyTorch.”                                             Silver, D., A. Huang, C. J. Maddison, A. Guez, L. Sifre, G. Van Den Driessche,
+    URL: https://openreview.net/forum?id/equal.tosfBJJsrmfCZ.                                                          J. Schrittwieser, I. Antonoglou, V. Panneershelvam, M. Lanctot, et al. (2016).
+Pathak, S., B. Busemeyer, J. N. B. Rodrigues & L. K. Wagner (2021). “Excited                                           “Mastering the Game of Go with Deep Neural Networks and Tree Search.”
+    States in Variational Monte Carlo Using a Penalty Method.” J. Chem. Phys.                                          Nature 529, 484. DOI: /one.tosf/zero.tosf/f/seven.tosf/seven.tosftw/six.tosf.
+    154, 034101. DOI: /one.tosf/zero.tosf/gm/nine.tosfxw/two.tosf.                                                Silver,D.etal.(2018).“AGeneralReinforcementLearningAlgorithmThatMas-
+Perronnin, F., Y. Liu, J. Sánchez & H. Poirier (2010). “Large-Scale Image Re-                                          ters Chess, Shogi, and Go through Self-Play.” Science 362, 1140. DOI: /one.tosf/zero.tosf /
+    trievalwithCompressedFisherVectors.”In2010IEEEComputerSocietyCon-                                                  cxq/three.tosf.
+    ferenceonComputerVisionandPatternRecognition(IEEE),3384–3391.DOI:                                             Sohl-Dickstein, J., E. Weiss, N. Maheswaranathan & S. Ganguli (2015). “Deep
+    /one.tosf/zero.tosf/bzns/three.tosf/five.tosf.                                                                     Unsupervised Learning Using Nonequilibrium Thermodynamics.” In Pro-
+Pescia, G., J. Han, A. Lovato, J. Lu & G. Carleo (2022). “Neural-Network Quan-                                         ceedingsofthe32ndInternationalConferenceonMachineLearning(PMLR),
+    tum States for Periodic Systems in Continuous Space.” Phys. Rev. Res. 4,                                           2256–2265. URL:  https : / / proceedings . mlr . press / v/three.tosf/seven.tosf / sohl -
+    023138. DOI: /one.tosf/zero.tosf/gqpvnw.                                                                           dickstein/one.tosf/five.tosf.html.
+Pfau, D., J. S. Spencer, A. G. D. G. Matthews & W. M. C. Foulkes (2020). “Ab                                      Sorella, S. (1998). “Green Function Monte Carlo with Stochastic Reconﬁgura-
+    Initio Solution of the Many-Electron Schrödinger Equation with Deep Neural                                         tion.” Phys. Rev. Lett.80, 4558. DOI: /one.tosf/zero.tosf/dh/four.tosf/three.tosfx/nine.tosf.
+    Networks.”Phys. Rev. Research 2, 033429. DOI: /one.tosf/zero.tosf/ghmf/five.tosfc.                            Spencer, J. S., D. Pfau, A. Botev & W. M. C. Foulkes (2020). “Better, Faster
+Piela, L. (2020). Ideas of Quantum Chemistry3rd ed. (Elsevier). DOI: /one.tosf/zero.tosf/h/eight.tosf/three.tosfr.     Fermionic Neural Networks.” arXiv: /two.tosf/zero.tosf/one.tosf/one.tosf./zero.tosf/seven.tosf/one.tosf/two.tosf/five.tosf.
+Ren, W., W. Fu & J. Chen (2022). “Towards the Ground State of Molecules via                                       Stokes,J.,J.Izaac,N.Killoran&G.Carleo(2020).“QuantumNaturalGradient.”
+    Diﬀusion Monte Carlo on Neural Networks.” arXiv: /two.tosf/two.tosf/zero.tosf/four.tosf./one.tosf/three.tosf/nine.tosf/zero.tosf/three.tosf.Quantum 4, 269. DOI: /one.tosf/zero.tosf/ghpb/nine.tosfk.
+Rezende, D. & S. Mohamed (2015). “Variational Inference with Normalizing                                          Sutton, R. S. & A. G. Barto (2018). Reinforcement Learning: An Introduction
+    Flows.” In Proceedings of the 32nd International Conference on Machine                                             (MIT press).
+    Learning (PMLR), 1530–1538. URL: https : / / proceedings . mlr . press /                                      Szabo, A. & N. S. Ostlund (1996). Modern Quantum Chemistry (Dover Publica-
+    v/three.tosf/seven.tosf/rezende/one.tosf/five.tosf.html.                                                           tions).
+RobledoMoreno,J.,G.Carleo,A.Georges&J.Stokes(2022).“FermionicWave                                                 Taddei, M., M. Ruggeri, S. Moroni & M. Holzmann (2015). “Iterative Backﬂow
+    FunctionsfromNeural-NetworkConstrainedHiddenStates.”Proc.Natl.Acad.                                                Renormalization Procedure for Many-Body Ground-State Wave Functions of
+    Sci. 119, e2122059119. DOI: /one.tosf/zero.tosf/gqpvnx.                                                            Strongly Interacting Normal Fermi Liquids.” Phys. Rev. B 91, 115106. DOI:
+Rosenblatt, F. (1958). “The Perceptron: A Probabilistic Model for Information                                          /one.tosf/zero.tosf/gm/seven.tosf/eight.tosf/two.tosfw.
+    StorageandOrganizationintheBrain.”Psychol.Rev.65,386.DOI: /one.tosf/zero.tosf/fg/six.tosfwr/five.tosf.        Teale, A. M. et al. (2022). “DFT Exchange: Sharing Perspectives on the
+Ruggeri,M.,S.Moroni&M.Holzmann(2018).“NonlinearNetworkDescription                                                      WorkhorseofQuantumChemistryandMaterialsScience.”Phys.Chem.Chem.
+    forMany-BodyQuantumSystemsinContinuousSpace.”Phys.Rev.Lett.120,                                                    Phys. DOI: /one.tosf/zero.tosf/gqphzw.
+    205302. DOI: /one.tosf/zero.tosf/gdg/six.tosf/four.tosfn.                                                     Tesauro, G. (1994). “TD-Gammon, a Self-Teaching Backgammon Program,
+Rumelhart, D. E., G. E. Hinton & R. J. Williams (1986). “Learning Representa-                                          Achieves Master-Level Play.” Neural Comput. 6, 215. DOI: /one.tosf/zero.tosf/bqsszt.
+    tions by Back-Propagating Errors.” Nature323, 533. DOI: /one.tosf/zero.tosf/cvjdpk.                           Tkatchenko, A. (2020). “Machine Learning for Chemical Discovery.” Nat. Com-
+Russakovsky, O., J. Deng, H. Su, J. Krause, S. Satheesh, S. Ma, Z. Huang, A.                                           mun. 11, 4125. DOI: /one.tosf/zero.tosf/gg/eight.tosf/nine.tosfph.
+    Karpathy,A.Khosla,M.Bernstein,etal.(2015).“ImagenetLargeScaleVisual                                           Tocchio, L. F., F. Becca, A. Parola & S. Sorella (2008). “Role of Backﬂow Cor-
+    Recognition Challenge.” Int. J. Comput. Vis.115, 211. DOI: /one.tosf/zero.tosf/gcgk/seven.tosfw.                   relationsfortheNonmagneticPhaseofthe𝑡–𝑡’HubbardModel.”Phys.Rev.B
+Sabzevari,I.&S.Sharma(2018).“ImprovedSpeedandScalinginOrbitalSpace                                                     78, 041101. DOI: /one.tosf/zero.tosf/fqzg/two.tosff.
+    VariationalMonteCarlo.”J.Chem.TheoryComput.14,6276.DOI: /one.tosf/zero.tosf/gqpjjf.                           Torlai,G.,G.Mazzola,G.Carleo&A.Mezzacapo(2020).“PreciseMeasurement
+Saito,H.(2017).“SolvingtheBose–HubbardModelwithMachineLearning.”J.                                                     ofQuantumObservableswithNeural-NetworkEstimators.”Phys.Rev.Res.2,
+    Phys. Soc. Jpn.86, 093001. DOI: /one.tosf/zero.tosf/gbv/two.tosf/two.tosf/four.tosf.                               022060. DOI: /one.tosf/zero.tosf/ghmzsh.
+Schätzle,Z.,J.Hermann&F.Noé(2021).“ConvergencetotheFixed-NodeLimit                                                Torlai,G.,G.Mazzola,J.Carrasquilla,M.Troyer,R.Melko&G.Carleo(2018).
+    in Deep Variational Monte Carlo.” J. Chem. Phys. 154, 124108. DOI:  /one.tosf/zero.tosf /                          “Neural-Network Quantum State Tomography.” Nat. Phys. 14, 447. DOI: /one.tosf/zero.tosf/
+    gm/seven.tosfxvm.                                                                                                  gcz/seven.tosfjj.
+Schautz, F. & C. Filippi (2004). “Optimized Jastrow–Slater Wave Functions for                                     Unke,O.T.,S.Chmiela,H.E.Sauceda,M.Gastegger,I.Poltavsky,K.T.Schütt,
+    Ground and Excited States: Application to the Lowest States of Ethene.” J.                                         A. Tkatchenko & K.-R. Müller (2021). “Machine Learning Force Fields.”
+    Chem. Phys. 120, 10931. DOI: /one.tosf/zero.tosf/cn/three.tosftqr.                                                 Chem. Rev. 121, 10142. DOI: /one.tosf/zero.tosf/gj/seven.tosfn/five.tosfp.
+Scherbela, M., R. Reisenhofer, L. Gerard, P. Marquetand & P. Grohs (2022).                                        Van den Oord, A., S. Dieleman, H. Zen, K. Simonyan, O. Vinyals, A. Graves, N.
+    “Solving the Electronic Schrödinger Equation for Multiple Nuclear Geome-                                           Kalchbrenner,A.Senior&K.Kavukcuoglu(2016a).“WaveNet:AGenerative
+    tries with Weight-Sharing Deep Neural Networks.” Nat. Comput. Sci. 2, 331.                                         Model for Raw Audio.” arXiv: /one.tosf/six.tosf/zero.tosf/nine.tosf./zero.tosf/three.tosf/four.tosf/nine.tosf/nine.tosf.
+    DOI: /one.tosf/zero.tosf/gqpvzj.                                                                              Van den Oord, A., N. Kalchbrenner, O. Vinyals, L. Espeholt, A. Graves & K.
+Schmidhuber,J.(2015).“DeepLearninginNeuralNetworks:AnOverview.”Neu-                                                    Kavukcuoglu (2016b). “Conditional Image Generation with PixelCNN De-
+    ral Netw.61, 85. DOI: /one.tosf/zero.tosf/f/six.tosfv/seven.tosf/eight.tosfn.                                      coders.” In Advances in Neural Information Processing Systems 29 (Curran
+Schütt,K.T.,M.Gastegger,A.Tkatchenko,K.-R.Müller&R.J.Maurer(2019).                                                     Associates), 4797–4805. URL: https://papers.nips.cc/paper//two.tosf/zero.tosf/one.tosf/six.tosf/hash/
+    “UnifyingMachineLearningandQuantumChemistrywithaDeepNeuralNet-                                                     b/one.tosf/three.tosf/zero.tosf/one.tosf/one.tosf/four.tosf/one.tosffeffabac/four.tosf/five.tosf/five.tosfe/one.tosff/nine.tosf/zero.tosfa/seven.tosfde/two.tosf/zero.tosf/five.tosf/four.tosf-Abstract.html.
+    workforMolecularWavefunctions.”Nat.Commun.10,5024.DOI: /one.tosf/zero.tosf/ggdh/four.tosf/nine.tosf.          Vaswani, A., N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+Schütt, K. T., H. E. Sauceda, P.-J. Kindermans, A. Tkatchenko & K.-R. Müller                                           Ł. Kaiser & I. Polosukhin (2017). “Attention Is All You Need.” In Ad-
+    (2018).“Schnet–aDeepLearningArchitectureforMoleculesandMaterials.”                                                 vances in Neural Information Processing Systems 30 (Curran Associates),
+    J. Chem. Phys. 148, 241722. DOI: /one.tosf/zero.tosf/gdtbj/six.tosf.                                               5998–6008. URL:  https : / / papers . nips . cc / paper / /two.tosf/zero.tosf/one.tosf/seven.tosf / hash /
+Schütt,K.T.,F.Arbabzadah,S.Chmiela,K.R.Müller&A.Tkatchenko(2017).                                                      /three.tosff/five.tosfee/two.tosf/four.tosf/three.tosf/five.tosf/four.tosf/seven.tosfdee/nine.tosf/one.tosffbd/zero.tosf/five.tosf/three.tosfc/one.tosfc/four.tosfa/eight.tosf/four.tosf/five.tosfaa-Abstract.html.
+    “Quantum-ChemicalInsightsfromDeepTensorNeuralNetworks.”Nat.Com-                                               VonLilienfeld,O.A.&K.Burke(2020).“RetrospectiveonaDecadeofMachine
+    mun. 8, 13890. DOI: /one.tosf/zero.tosf/f/nine.tosfkzdv.                                                           Learning for Chemical Discovery.” Nat. Commun.11, 4895. DOI: /one.tosf/zero.tosf/ghqj/five.tosfd.
+Sharir,O.,Y.Levine,N.Wies,G.Carleo&A.Shashua(2020).“DeepAutoregres-                                               Von Lilienfeld, O. A., K.-R. Müller & A. Tkatchenko (2020). “Exploring Chem-
+    sive Models for the Eﬃcient Variational Simulation of Many-Body Quantum                                            ical Compound Space with Quantum-Based Machine Learning.” Nat. Rev.
+    Systems.” Phys. Rev. Lett.124, 020503. DOI: /one.tosf/zero.tosf/ggw/nine.tosfkm.                                   Chem. 4, 347. DOI: /one.tosf/zero.tosf/ghdztf.
+Sharma, S., A. A. Holmes, G. Jeanmairet, A. Alavi & C. J. Umrigar (2017).                                         Werbos, P. (1974). “Beyond Regression: New Tools for Prediction and Analysis
+    “Semistochastic Heat-Bath Conﬁguration Interaction Method: Selected Con-                                           in the Behavioral Sciences.” PhD thesis. Harvard University.
+    ﬁgurationInteractionwithSemistochasticPerturbationTheory.”J.Chem.The-                                         Wilson, M., N. Gao, F. Wudarski, E. Rieﬀel & N. M. Tubman (2021). “Simu-
+    ory Comput. 13, 1595. DOI: /one.tosf/zero.tosf/f/nine.tosfwgq/three.tosf.                                          lations of State-of-the-Art Fermionic Neural Network Wave Functions with
+                                                                                                                       Diﬀusion Monte Carlo.” arXiv: /two.tosf/one.tosf/zero.tosf/three.tosf./one.tosf/two.tosf/five.tosf/seven.tosf/zero.tosf.
+
+
+                                                                                                              16
+Wilson, M., S. Moroni, M. Holzmann, N. Gao, F. Wudarski, T. Vegge & A.
+    Bhowmik(2022).“WaveFunctionAnsatz(butPeriodic)NetworksandtheHo-
+    mogeneous Electron Gas.” arXiv: /two.tosf/two.tosf/zero.tosf/two.tosf./zero.tosf/four.tosf/six.tosf/two.tosf/two.tosf.
+Xie,H.,L.Z.null&L.Wang(2022).“Ab-InitioStudyofInteractingFermionsat
+    Finite Temperature with Neural Canonical Transformation.” J. Mach. Learn.
+    1, 38. DOI: /one.tosf/zero.tosf/gqpv/two.tosfj.
+Yang, L., W. Hu & L. Li (2020a). “Scalable Variational Monte Carlo with Graph
+    Neural Ansatz.” arXiv: /two.tosf/zero.tosf/one.tosf/one.tosf./one.tosf/two.tosf/four.tosf/five.tosf/three.tosf.
+Yang, P.-J., M. Sugiyama, K. Tsuda & T. Yanai (2020b). “Artiﬁcial Neural Net-
+    works Applied as Molecular Wave Function Solvers.” J. Chem. Theory Com-
+    put. 16, 3513. DOI: /one.tosf/zero.tosf/gm/seven.tosf/eight.tosf/two.tosfz.
+Yoshioka,N.,W.Mizukami&F.Nori(2021).“SolvingQuasiparticleBandSpec-
+    traofRealSolidsUsingNeural-NetworkQuantumStates.”Commun.Phys.4,
+    1. DOI: /one.tosf/zero.tosf/gj/six.tosftnr.
+Zhao, L. & E. Neuscamman (2016). “An Eﬃcient Variational Principle for the
+    Direct Optimization of Excited States.” J. Chem. Theory Comput. 12, 3436.
+    DOI: /one.tosf/zero.tosf/gqpvn/three.tosf.
+Zhao, T., J. Stokes & S. Veerapaneni (2022). “Scalable Neural Quantum States
+    Architecture for Quantum Chemistry.” arXiv: /two.tosf/two.tosf/zero.tosf/four.tosf./one.tosf/three.tosf/nine.tosf/zero.tosf/three.tosf.
+
+Acknowledgements
+
+We acknowledge funding from the German Ministry for Education and Research
+(Berlin Institute for the Foundations of Learning and Data, BIFOLD), the Berlin
+MathematicsResearchCenterMATH+(AA1-6,AA2-8),andEuropeanCommis-
+sion (ERC CoG 772230 ScaleCell).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                  17

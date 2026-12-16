@@ -1,0 +1,799 @@
+      Structural, Electronic, and Magnetic Properties of Bulk and Epitaxial LaCoO3
+                                                through Diﬀusion Monte Carlo
+
+          Kayahan Saritas,∗  Jaron T. Krogel, Satoshi Okamoto, Ho Nyung Lee, and Fernando A. Reboredo†
+        Materials Science and Technology Division, Oak Ridge National Laboratory, Oak Ridge, Tennessee 37831, USA
+                                                             (Dated:  June 10, 2021)
+                  Magnetism in lanthanum cobaltite (LCO, LaCoO3) appears to be strongly dependent on strain,
+                defects, and nanostructuring.  LCO on strontium titanate (STO, SrTiO3) is a ferromagnet with an
+                interesting strain relaxation mechanism that yields a lattice modulation.  However, the driving force
+                of the ferromagnetism is still controversial.  Experiments debate between a vacancy-driven or strain-
+                driven mechanism for epitaxial LCO’s ferromagnetism.  We found that a weak lateral modulation of
+                the superstructure is suﬃcient to promote ferromagnetism.  Our research also showed that ferromag-
+                netism appears under uniaxial compression and expansion.  Although earlier experiments suggest
+                that bulk LCO is nonmagnetic, our Diﬀusion Monte Carlo calculations found that magnetic phases
+                have a lower energy ground state for bulk LCO. This article discusses recent experiments indicating
+                a more complicated picture for the bulk magnetism and closer agreement with our calculations.  The
+                role of defects are also discussed through excited-state calculations.
+
+
+                    I.    INTRODUCTION                                       due  to  the  diminished  crystal  ﬁeld  splitting  with  the
+                                                                             larger  Co-O  interatomic  distances.   Therefore,  the  HS
+  The  electronic  structure  of  correlated  systems  can                   state of Co3+  in darker stripes might explain the ferro-
+be  heavily  dependent  on  their  geometry  and  external                   magnetism observed in LCO thin ﬁlms. Two mechanisms
+stimuli  such  as  epitaxial  strain,  temperature,  and  im-                are proposed to explain the lattice modulation and the
+purities.     Using  lattice  distortions,   the  balance  be-               ferromagnetism:  The ﬁrst mechanism indicates that an
+tween  crystal  ﬁeld  splitting  and  Hund’s  exchange  can                  ordered  array  of  oxygen  vacancies  is  the  driving  force
+be   manipulated   to   drive   metal/insulator   and   ferro-               for the superstructure formation and the ferromagnetism
+magnetic/antiferromagnetic  (FM/AFM)  transitions  [1–                       [4–6].  However, the second mechanism indicates that the
+3].  Lanthanum cobaltite (LCO, LaCoO   3) is an example                      epitaxial strain drives the ferromagnetism through the re-
+of a material that becomes a ferromagnet under epitaxial                     arrangement of the Co-octahedra [7–9].  The controversy
+strain [4–9].  Ferromagnetism in epitaxial LCO is particu-                   between  the  two  experimentally  suggested  mechanisms
+larly interesting, as the bulk material was thought to be                    arises from the interpretation of the methods, which pro-
+nonmagnetic  [10].   The  ability  to  control  the  ferromag-               vides averaged information.  These mechanisms were also
+netism in epitaxial LCO could yield novel basic proper-                      studied using Density Functional Theory (DFT) [22,23]
+ties and new technological applications.  A combination                      to help resolve the controversy.  However, the accuracy of
+of external factors has been found to simultaneously af-                     DFT has not yet been suﬃcient to diﬀerentiate between
+fect  the  atomic  spin  states  of  LCO  [11–21].   Therefore,              the two mechanisms [4,7].
+having  a  clear  understanding  of  the  origin  of  the  spin                 Projector methods [24], such as Diﬀusion Monte Carlo
+transition can be extremely challenging.                                     (DMC) [25,26], are shown to be the most accurate and
+  Several authors [4–9] have reported an unconventional                      practical  methods  to  tackle  the  ground  states  of  com-
+mechanism of strain relaxation in epitaxial LCO. In scan-                    plex,  highly  correlated  materials  with  a  similar  success
+ning  transmission  electron  microscope  (STEM)  images,                    in  the  excited  states  [27–43].   Although  it  is  computa-
+LCO grown on strontium titanate (STO) typically yields                       tionally more expensive, DMC explicitly accounts for the
+a  superstructure  of  two  bright  stripes  following  a  dark              antisymmetry of the many-body wave function and elec-
+stripe.   In  these  images,  brightness  is  associated  with               tron  correlation,  without  using  any  empirical  parame-
+the  larger  electron  density  of  La  atoms.   The  brighter               ters [25,26,44,45].  DMC previously predicted the cor-
+stripes  indicate  a  smaller  La-La  separation  (∼3.61  ˚A),               rect energetic ordering between the three polymorphs of
+whereas  the  La-La  separation  in  the  darker  stripes  is                CoO,  surpassing  the  accuracy  of  DFT  approximations
+larger (∼4.54 ˚A) on the in-plane axis [4].  In LCO, Co has                  [46].  DMC was shown to yield accurate energies for La-
+a nominal charge of 3+.  Thus, Co3+ can have three dif-                      containing compounds as well [47,48].  Thanks to its fa-
+ferent atomic magnetic moments:  high-spin (HS, t42ge2g,                     vorable computational scaling,O(N 3), DMC can be an
+S=2),  intermediate-spin  (IS, t52ge1g, S=1)  and  low-spin                  ideal theoretical method to study LCO.
+(LS, t62ge0g, S=0,  nonmagnetic).    Dark  stripes  with  a                     In this work, we studied the magnetism of bulk and epi-
+larger La-La distance might be ascribed to the HS state,                     taxial LCO using DMC under isotropic scaling and lattice
+                                                                             modulation.  Understanding the magnetism of bulk LCO
+                                                                             is an integral part of our study.  Bulk LCO has long been
+                                                                             thought to be nonmagnetic [10], but recent experiments
+∗ saritask@ornl.gov                                                          challenge this idea [49–54].  We predict an AFM ground
+† reboredofa@ornl.gov
+                                                                             state for the bulk LCO using DMC. In uniaxially strained
+                                                                                                                                                   2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  (Color online) LCO spin conﬁgurations investigated in this work.  Cobalt atoms have high-spin (HS), intermediate-
+spin (IS), and low-spin (LS) states with ferromagnetic (FM) or antiferromagnetic (AFM) ordering.  HS-AFM and HS-FM/LS
+orderings are G-type, meaning that spins are parallel aligned on (111), but this is not mentioned further on for brevity.  Majority
+spin vectors are shown in blue, while minority spins are shown in red arrows.  IS vectors are shown half the size of HS vectors.
+Co and O atoms are shown as blue and red circles, while La atoms are omitted for clarity.
+
+
+LCO, we ﬁnd a complete transition from HS-AFM to HS-                         provide study conclusions and discuss future research.
+FM at a La-La separation of nearly 4.5 ˚A. When La-La
+separation is allowed to contract, another transition be-
+tween HS-AFM and HS/LS-FM mixed phase is also ob-                                                     II.    METHODS
+served at 3.71 ˚A. In epitaxial LCO, we ﬁnd that a mixed
+phase of HS-AFM and HS/LS-FM phases is allowed to                               For  this  work,  we  used  DMC  to  obtain  ground-state
+exist  that  is  less  than  0.1  eV  per  Co  above  the  LCO               energies of bulk and epitaxial LCO, as well as the excited-
+ground state.  Yet,  the stable lattice modulation of the                    state  energies  of  bulk  LCO.  Methods  for  calculating
+epitaxial  LCO  from  DMC  is  not  as  large  as  the  lattice              excited  states  will  be  discussed  later  in  this  section.
+modulation  observed  in  the  experiments.   Our  ﬁndings                   DFT  functionals  used  in  this  work  include  local  (LDA
+suggest  that  defects  may  be  playing  a  more  dominant                  [55]), semilocal (PBE [56] and PBEsol [57]), and meta-
+role in driving this lattice modulation.  We calculated the                  GGA  (SCAN  [58])  functionals  involving  benchmarks
+quasiparticle and optical gaps of LCO using various DFT                      with hybrid-DFT (B3LYP [59], HSE [60], and PBE0 [61])
+approximations and DMC. Our results indicate LCO op-                         from the literature.  In addition, Dudarev’s Hubbard-U
+tical and quasiparticle gaps of 3.75 eV from DMC, while                      [62, 63]  corrected  LDA,  PBE,  and  PBEsol  functionals
+1.6–1.9 eV Kohn-Sham gaps from DFT. Our theoretical                          are  also  used  to  avoid  well-known  self-interaction  error
+estimates of these gaps are signiﬁcantly larger than the                     in correlated systems.
+experimental estimates, which are less than 1 eV. We ar-                        Geometry relaxation in DMC is possible for extended
+gue that the presence of defects in LCO or internal d-d                      systems, but it is still computationally intensive and chal-
+transitions provides a possible explanation for both the                     lenging [64,65]. Due to this challenge, DMC studies often
+substantially  large  lattice  modulation  and  the  overesti-               use  experimental  structural  parameters  with  no  relax-
+mation of the experimental gap energies.                                     ation [64].  Similarly for bulk LCO, experimental struc-
+
+  SectionIIbrieﬂy describes the DMC approach and our                         tural parameters are available from the neutron diﬀrac-
+methods.   In  SectionIII A,  using  the  experimental  ge-                  tion  experiments  done  at  4  K  (ICSD  no.   201761)  [66].
+ometry  from  the  literature,  we  study  the  ground-state                 However, for epitaxial LCO, the experimental structures
+magnetic  and  structural  properties  of  bulk  LCO  using                  are  not  available.   Therefore,  a  structural  optimization
+DMC.  In  SectionIII B,  we  ﬁrst  calculate  the  ground-                   method that is empirically validated and can best repro-
+state  DMC  energies  of  various  magnetic  phases  in  epi-                duce the experimental structures can be used in DMC.
+taxial LCO with uniform La-La separation.  Then, under                       Ref.49shows  that  PBEsol+    U  =  4  eV  is  superior  to
+the  epitaxial  equilibrium  conditions,  we  study  the  lat-               PBE+U  and LDA+U  functionals in terms of producing
+tice modulation (i.e., superstructure formation).  Section                   accurate Co-O-Co bond angles and the equilibrium vol-
+III Bshows that external factors such as defects are re-                     ume of bulk LCO. Therefore, we used PBEsol+U = 4 eV
+quired  to  drive  larger  lattice  modulations.   In  Section               to obtain the structural parameters of epitaxial LCO to
+III C, we present the results of our DFT and DMC calcu-                      be used in DMC calculations.  For the DMC calculations
+lations for optical and electronic gaps, which suggest the                   on bulk LCO, the experimental structural parameters are
+existence of intrinsic defects.  In SectionIII D, we study                   used  with  no  relaxation.   For  the  DFT  benchmark  cal-
+the orbital ordering in LCO, which provides the physical                     culations,  the  geometry  optimization  is  performed  sep-
+reasoning for HS-FM ordering over HS-AFM as observed                         arately with each functional.  Benchmark DFT calcula-
+in SectionIII B. In SectionIII E, we present our DFT and                     tions and band decomposed charge density calculations
+DMC benchmark for the magnetic ground states of bulk                         were  performed  using  VASP  code  with  projector  aug-
+LCO studied in SectionIII A. Finally, in SectionIV, we                       mented  wave  (PAW)  pseudopotentials  [67, 68],  using  a
+                                                                                                                                                    3
+
+kinetic energy cutoﬀ of 520 eV with 6x6x6 reciprocal grid.
+  The Variational Monte Carlo (VMC) and DMC [26,45]
+calculations  were  performed  using  QMCPACK  [69],
+while DFT-VMC-DMC calculation workﬂows were gen-
+erated  using  Nexus  [70]  software  suite.   We  used  DMC
+trial  wavefunctions  in  the  Slater-Jastrow  form  [71, 72].
+Quantum  Espresso  [73]  (QE)  code  was  used  to  gen-
+erate the single determinant spin-up and spin-down or-
+bitals.  We included terms up to three-body Jastrow cor-
+relation functions as described in [74].  These functions
+were parameterized in terms of radial blip-splines for one-
+and  two-body  terms  and  in  terms  of  low-order  polyno-
+mials  for  the  three-body  terms.   The  purpose  of  using
+a  trial-wavefunction  with  the  Slater-Jastrow  form  is  to
+guide the simulation to achieve the ground-state energy
+with higher accuracy, smaller localization error [75], and
+reduced variance [26].  Jastrow parameters are optimized
+using subsequent VMC variance and energy minimization                        FIG. 2.  (Color online) DMC equation of states curves using
+calculations using the linear method [76].  Cost function                    isotropically scaled experimental structure [66].  Co-O-Co an-
+of  the  energy  minimization  is  split  as  95/5  energy  and              gle is set to 161.1 degrees.  The minimum energy from the ﬁts
+variance minimization, which is shown to provide a good                      is used as the reference energy with -451.0164 Ha/f.u., using a
+balance  for  improvements  in  DMC  with  the  resulting                    20-atom simulation cell.  Green region shows the uncertainty
+variance [77].  The Slater part of the trial wavefunction is                 in the experimental volume of LCO.
+optimized by improving the nodal surface.  DMC has the
+zero-variance property,  meaning that as the trial wave-
+function approaches the exact ground state (i.e., having                        QMC simulations were performed using supercells con-
+exact nodal surface), statistical ﬂuctuations in the energy                  taining a minimum of 8 formula units (40 atoms for bulk
+reduce to zero [26].  Various sophisticated methods can                      LCO) when the energies of two structures with identical
+be used to optimize the nodal surface of the trial wave-                     lattice parameters are compared.  When the energy dif-
+function [78–81].  However, we used a simpler approach                       ference between two structures with diﬀerent lattice pa-
+with LDA+U, where the Hubbard-U  value is used as a                          rameters is calculated, ﬁnite-size extrapolations are per-
+variational parameter to optimize the nodal surface us-                      formed  using  up  to  90-atom  cells  [82].   The  real-space
+ing DMC. In the appendix, we show that DMC minima                            blip-spline basis sets used in the ﬁnite-size extrapolation
+is largely insensitive to the choice of DFT functional, and                  calculations can have very large memory requirements on
+the choice ofU value does not aﬀect the ordering between                     computational nodes, making large simulations inacces-
+the magnetic phases of LCO. Our ﬁndings are also sup-                        sible.  Therefore, a hybrid orbital scheme [92], separating
+ported by previous studies on NiO [42],  TiO       2  [35],  and             core and interatomic regions, was used in the ﬁnite-size
+CoO  [46].   We  found  that  LDA+  U  =  6  eV  gives  opti-                extrapolation  calculations.   Within  this  scheme,  cutoﬀ
+mized DMC energies for all the magnetic phases of LCO                        radii  of  2.2  ˚A,  1.4  ˚A,  and  1.2  ˚A  were  used  on  La,  Co,
+studied here; hence it is used throughout this work.                         and O atoms, respectively.  The radii values we used for
+  A timestep of 0.01 Ha−1  and a supercell 3x3x3 recip-                      Co and O closely resemble the values used for Ni and O
+rocal twist were used in all DMC calculations.  Conver-                      in NiO [92].  These values were found to provide ground-
+gence tests regarding the timestep error and the one-body                    state energies converged under 10 meV per atom [82].
+ﬁnite-size eﬀects are given in the appendix and the sup-                        Excited-state calculations in DMC are done using au-
+plementary information [82].  The locality approximation                     tomated workﬂows developed using Nexus. In this work-
+is used to evaluate the nonlocal pseudopotentials within                     ﬂow, the primitive cell of the structures is standardized
+DMC  [75].    Compared  to  the  T-moves  approximation                      using  Spglib  [93],  and  the  irreducible  Brillouin  zone
+[83],  the  locality  approximation  is  found  to  reduce  the              paths are obtained using SeeK-path  [94] for the band
+localization  error  further  for  the  pseudopotentials  used               structure calculations.  Starting from an upper diagonal
+in  this  work  [84, 85].   Model  periodic  Coulomb  (MPC)                  Hermite normal form [95], tiling matrices are optimized
+[86,87] interaction was used to eliminate spurious two-                      for each twist for the largest Wigner-Seitz radius possi-
+body  interactions  on  the  potential  energy  [88, 89].   We               ble to reduce ﬁnite-size errors.  While the experimental
+used  hard  LDA  [55]  RRKJ  pseudopotentials  that  had                     bulk LCO structure has a perfect Co octahedra, the ge-
+been  generated  using  OPIUM  [90]  and  were  previously                   ometry optimization yields a slight distortion, modifying
+tested for use in Quantum Monte Carlo (QMC) opera-                           the location of valence band maximum (VBM) and con-
+tions [46–48,91].  The kinetic energy cutoﬀ we used, 350                     duction band minimum (CBM). Following the geometry
+Ry, is found to converge total energies within 1 meV per                     optimization with PBEsol+U  = 4 eV, LDA+U  = 6 eV
+atom.                                                                        calculations  are  used  to  determine  VBM/CBM  and  to
+                                                                                                                                                 4
+
+generate trial wavefunctions.  Orbitals for the optical and                    In  Fig.2,  we  present  the  DMC  calculations  with
+quasiparticle calculations are extracted from the neutral                   isotropic scaling in all three dimensions, to identify the
+ground-state wavefunction.  An optical excitation is pro-                   DMC equilibrium volume and the DMC magnetic ground
+duced by annihilating the electron at VBM and creating                      state of bulk LCO. In these calculations, we use the equi-
+another  electron  at  CBM.  To  ﬁnd  the  optical  gap,  the               librium LCO geometry from neutron diﬀraction experi-
+energy of this excited state, Eex, is subtracted from the                   ments  at  4  K  (ICSD  no.   201761)  [66]  without  apply-
+energy of the ground state, EN, where N  is the number                      ing geometry relaxation.  In Fig.2, each ﬁtted curve is
+of electrons at the ground state.  Therefore,  the energy                   obtained  using  the  Murnaghan  equation  [109].   Fig.2
+of  the  optical  gap, Eg,  is  deﬁned  as Eg  = Eex−EN.                    shows that the HS-AFM state is predicted as the mag-
+For the quasiparticle gap calculations, the ground-state                    netic ground state.  Given the recent experiments, which
+energies of positively and negatively charged cells, EN+1                   show stronger short-range AFM correlation up to 37 K
+andEN−1, respectively, are used.  The quasiparticle gap,                    [49, 52–54],  our  results  are  worth  further  investigation.
+EQP , is deﬁned as EQP  =EN+1 +EN−1− 2EN, which                             At the experimental volume,  HS-FM/LS is the second-
+is equal toEQP  =Ea−IP , such thatEa is the electron                        most-stable  phase  according  to  DMC,  followed  by  HS-
+aﬃnity and IP  is the ionization potential.                                 FM. Compression yields a HS-FM/LS state more favor-
+                                                                            able compared to the HS-AFM state.  We ﬁnd that the
+                                                                            HS-FM and HS-AFM curves in Fig.2are almost parallel
+          III.    RESULTS AND DISCUSSION                                    to each other within the investigated volume range.  This
+                                                                            can  be  explained  by  the  isotropic  scaling  of  the  struc-
+            A.    Isotropic scaling of bulk LCO                             ture in Fig.2; any rotation on the Co-O octahedra and
+                                                                            change in Co-O-Co angle is not allowed.
+  Bulk  LCO  has  a  rhombohedral,  R¯3c  structure  (a  =                     In addition to the coexisting Co3O4 phase, the material
+5.35 ˚A,β = 60.96◦), with the Co3+ ions havingd6 valence                    may also have signiﬁcant intrinsic defects in the powder
+structure [66,96,97].  The ground spin state of Co                    3+ in form. In SectionIII C, we discuss that photoemission and
+bulk LCO (T < 30 K) is reported to be LS [10,98–102],                       optical conductivity measurements yield a much smaller
+though current experiments now question this long-held                      band gap compared to the Kohn-Sham gaps from DFT
+conclusion.  In the low-temperature region, AFM corre-                      functionals [110–114].  It is known that oxygen vacancies
+lations  are  shown  to  dominate  the  coexisting  FM  cor-                can change the charge state of Co atoms, modifying the
+relations [49–54].  This is diﬀerent from an LS scenario                    magnetic structure of LCO. However, to our knowledge,
+where all Co atoms would be diamagnetic.  However, an                       a complete study of possible intrinsic defects in LCO has
+AFM ground state cannot be claimed since no long-range                      not  yet  been  done.   Additionally,  it  has  been  claimed
+magnetic ordering has been reported in LCO [10,13,49–                       that a spin-canted magnetic structure can also be ener-
+51, 66].   Any  materials  disorder  can  strongly  aﬀect  the              getically more favorable compared to the magnetic states
+long-range  ordering,  such  as  a  coexisting  Co3O4  phase                we studied in this work [115].
+reported to exist up to 5 wt % in even high-quality LCO                        Finally, in this section, we investigate the DMC equi-
+crystals [50,51].  Surface FM in LCO is well known and                      librium volume of HS-AFM bulk LCO. Fig.2shows that
+can inﬂuence the magnetic ground state of bulk LCO de-                      HS-AFM  has  an  equilibrium  volume  of  58.2(1)  ˚A3  per
+pending on the materials preparation [14,51,103].  Sim-                     formula  unit  (eV/f.u.),  which  is  nearly  4%  larger  than
+ilarly, in LCO nanoparticles, an empirical model with an                    the experimental volume of 55.8(3).  DMC overestimates
+FM surface and an AFM core magnetism has been found                         the equilibrium volume by nearly 4%, hence 1.3% for the
+to be the best explanation for the magnetic response [50].                  lattice  parameter.   The  accuracy  of  DMC  on  the  equi-
+  We  ﬁrst  introduce  the  magnetic  phases  of  LCO  that                 librium  volume  is  comparable  to  the  DFT  functionals
+will  be  studied  throughout  this  work.    Detailed  illus-              (see SectionIII Eand TableI). It was shown that the La
+trations  are  given  in  Fig.1.    Using  the  HS,  IS,  and               pseudopotential we use overestimates the La2O3 equilib-
+LS  spin  states  on  Co3+  ions,  we  investigate:   G-type                rium volume by nearly 3%,  although it produces excel-
+antiferromagnetic  high-spin  (HS-AFM),  ferromagnetic                      lent cohesive energies and bulk moduli with DMC [47].
+high-spin (HS-FM), ferromagnetic intermediate-spin (IS-                     Given that the La3+  ionic radii is almost twice as large
+FM), ferromagnetic G-type mixed high-spin and low-spin                      as Co3+ [116], the La         3+ ion can dominate the packing of
+(HS-FM/LS) and the low-spin (LS, nonmagnetic) states                        the LCO crystal, and performance similar to La2O3 can
+of  LCO.  The  HS-FM,  IS-FM,  LS-FM,  and  HS-FM/LS                        be observed in equilibrium volume.  We also calculated
+phases  have  been  studied  previously  using  DFT  [104–                  the standard formation enthalpy of LaCoO3 using DMC
+108].  Therefore, these phases are included in our work as                  and found a formation energy of 2.62(1) eV eV/f.u.  com-
+well for comparison.  We have also included the HS-AFM                      pared to the experimental standard formation enthalpy
+phase, which is often not considered in other theoretical                   of 2.55(1) eV/f.u.  Details of this calculation are found in
+works.   The  magnetic  phases  we  studied  can  be  repre-                the Supplementary Information [82].  We must note that
+sented  using  the 10-atom  unit  cell  of bulk  LCO,  which                the DMC formation enthalpy calculation also yields the
+can form an acceptable starting point prior to studying                     same HS-AFM phase.  The HS-AFM phase is of lower en-
+supercells with more complex magnetic orderings.                            ergy compared to other magnetic phases; therefore, the
+                                                                                                                                                    5
+
+                                                                                               1.    Uniform La-La Separation
+
+
+
+                                                                                We  initially  studied  the  system  with  uniform  La-La
+                                                                             separation along the−→a  direction, by varying the size of
+                                                                             a,  while  keeping  the  remaining  lattice  parameters  con-
+                                                                             stant.   Meanwhile,  all  the  ionic  degrees  of  freedom  are
+                                                                             optimized, except for the La atoms in the−→a  direction.
+                                                                             The geometry optimization was performed separately for
+                                                                             each point in Fig.3.  Our results are presented in Fig.3.
+                                                                             We compare the results in Fig.3to Fig.2and ﬁnd that
+                                                                             the results are qualitatively similar near each equilibrium.
+                                                                             However, the results in Fig.3are more scattered com-
+                                                                             pared to Fig.2, due to the systematic contributions from
+                                                                             the DFT relaxations, as previously observed in [107]. The
+                                                                             energy diﬀerence between the minimum energy LS and
+                                                                             HS-AFM  structures  is  identical  in  Fig.3and  Fig.2
+                                                                             with 0.40(2) and 0.39(1) eV. However, the diﬀerence be-
+FIG. 3.  (Color online) DMC energy of epitaxial LCO/f.u.  as                 tween the HS-AFM and the HS-FM minima reduces from
+a function of La-La distance, for the magnetic states given in               0.22(1) in Fig.2to 0.14(1) eV in Fig.3.  A similar re-
+Fig.1.  Energy on the y-axis is relative to the ground-state                 duction is also observed between the HS-AFM and the
+energy of HS-AFM phase in this ﬁgure.                                        HS-FM/LS states,  from 0.20(2)  to 0.11(1) eV.  Because
+                                                                             the stability between HS-AFM and LS states remains un-
+                                                                             changed,  we can conclude that HS-FM and HS-FM/LS
+                                                                             states become more stabilized with geometry optimiza-
+other magnetic phases investigated yielded less accurate                     tion in Fig.3.  We ﬁnd that the ionic relaxations on the
+estimates of the formation energy up to 0.7 eV. Further                      Co and O atoms under uniaxial strain lead to distorted
+benchmarks  with  DFT  functionals  on  the  ground-state                    octahedra, compared to the perfect octahedra of the ex-
+energies and volumes are given in SectionIII E.                              perimental  structure  we  studied  in  Fig.2.   However,
+                                                                             qualitative energetic ordering around the equilibrium in
+                                                                             each case is unchanged between the two studies.
+
+
+                                                                                Another important result from Fig.3is the crossing
+                                                                             between the HS-FM and HS-AFM energy curves at 4.6 ˚A.
+                       B.    Epitaxial LCO                                   A crossing between HS-FM and HS-AFM states in Fig.3
+                                                                             indicates that exchange coupling the constant changes its
+  In this section, we study the lattice modulation (i.e.,                    sign as a function of the La-La separation.  Goodenough-
+                                                                             Kanamori-Anderson  (GKA)  rules  [101, 118, 119]  state
+superstructure formation) of the epitaxial LCO thin ﬁlms                     that ∼180◦  superexchange  of  two  magnetic  ions  with
+on the strontium titanate (STO) substrate.  We ﬁrst ex-                      partially  ﬁlled d  orbitals  is  strongly  antiferromagnetic.
+amine how the  simulation cells used in this section  are                    However, a FM state can be stabilized over the an AFM
+constructed.   LaCoO3  is  known  to  grow  in  a  cube-on-                  state if orbital ordering exists in the FM state [120].  This
+cube  manner  on  many  substrates  including  STO,  since                   point will be discussed further in SectionIII D. The cal-
+STO also has a cubic lattice with aSTO = 3.905 ˚A [20].                      culations in Fig.3are useful to show that (1) a cross-
+Therefore, we use a 2×2×2 (40-atom) pseudocubic cell of                      ing  between  HS-FM  and  HS-AFM  states  is  possible  as
+LCO using the starting ionic positions as mapped from                        a function of strain and (2) the qualitative energetic or-
+the bulk LCO. We deﬁne a and b as the in-plane lattice                       dering  is  identical  both  in  Fig.2and3.   In  Fig.3,
+parameters, whereas c is the out-of-plane lattice param-                     we  have  only  studied  a  single  magnetic  phase  through-
+eter.  Similarly,−→a ,−→b , and−→c  are deﬁned as the corre-                 out the bulk material.  However, bright and dark stripes
+sponding lattice directions.  Using this starting cell, ionic                shown  in  the  STEM  images  of  epitaxial  LCO  samples
+relaxation is performed with PBEsol+U  = 4 eV, where                         [4–9] clearly demonstrate a structural modiﬁcation with
+a =b = 2× 3.905 ˚A, while the c is varied systematically                     two lateral domains.  These domains can choose diﬀerent
+using  ﬁxed  lattice  angles  (90◦).   The  out-of-plane  axis               magnetic ground states given the large variation in their
+lattice constant, c,  is found to be 7.52 ˚A, which agrees                   La-La separations.  Therefore, in SectionIII B 2, we will
+with the experiment (7.524 ˚A) [5,117] and PBE (7.54          ˚A)            study the structural modulation of epitaxial LCO along
+[7].   Therefore,  c  is  kept  constant  for  all  the  remaining           with the diﬀerent magnetic phases applied on each lateral
+calculations performed in this section.                                      domain.
+                                                                                                                                                      6
+
+                                                                              tahedra, down-spin Co3+ octahedra are shown in green,
+                                                                              and the nonmagnetic (LS) Co3+  octhedra are shown in
+                                                                              gray.    For  example,  (HS-FM)d(HS-AFM)b  means  HS-
+                                                                              FM  ordering  is  in  the  dark  (larger,  single-striped)  re-
+                                                                              gion, whereas HS-AFM ordering is studied in the bright
+                                                                              (smaller, double-striped) region as seen in the STEM im-
+                                                                              ages.   In  Fig.4,  energies  on  the  y-axis  are  relative  to
+                                                                              the HS-AFM phase with uniform La-La separation (as in
+                                                                              Fig.3) for every point.  All magnetic states studied in
+                                                                              Fig.4, including (HS-FM)          d(HS-AFM)b, have an optimal
+                                                                              (La-La)d distance of∼4.0 ˚A, meaning (La-La)b is∼3.85
+                                                                              ˚A, which is slightly larger than the lattice parameter of
+                                                                              the STO unit cell (3.905 ˚A). We list the results obtained
+                                                                              from Fig.4(d) below for a better discussion.
+
+                                                                                  i)It costs almost no energy to induce a lattice modu-
+                                                                                     lation with (HS-FM)d(HS-AFM)b  magnetic struc-
+                                                                                     ture  under  epitaxial  strain.   STEM  images  from
+                                                                                     the LCO on STO samples [4,5,7] show that the
+                                                                                     immediate LCO on STO boundary has very small
+FIG. 4.  (Color online) Lattice modulation in epitaxial LCO.                         lattice modulation. Although most studies focus on
+(a)–(c)  Magnetic  conﬁgurations  of  the  superstructures.   Su-                    the emergence of ferromagnetism within the LCO
+perstructures  are  formed  in  a  single  larger  striped  and  two                 layer (which has much larger lattice modulation),
+smaller  striped  regions,  which  are  identiﬁed  with  their  in-                  we  show  that  a  FM  layer  along  the  LCO/STO
+plane  La-La  distances.   Larger  stripes  are  associated  with                    boundary can also be energetically favorable.
+dark,  d,  regions,  and  smaller  stripes  are  associated  with                ii)To stabilize experimentally observed (La-La)    d (4.5
+bright, b,  regions as seen in their STEM analysis.  The col-                        ˚A), an additional 0.3 eV/f.u.  is required.
+oring  of  the  atoms  is  identical  to  Fig.1.   Additionally,  La             iii)Substitutional  or  vacancy  defect  formations  may
+atoms are shown in green.  (d) DMC energies of the magnetic                          be needed to drive lattice separations, (La-La)d, of
+conﬁgurations in (a)–(c) as a function of La-La separation of                        the  magnitude  observed  in  experiments.   Oxygen
+the dark striped regions.  Energies on the y-axis are relative to                    vacancy  formation  has  been  suggested  as  a  likely
+the HS-AFM phase in Fig.3with identical amount of strain.                            defect in the dark-striped regions,  but this would
+                                                                                     mean a change from Co3+ to Co2+ charge state as
+                                                                                     well.  So far, this has not been observed in the Co
+                 2.    Modulated La-La Separation                                    electron energy loss spectra [4,5,7].
+                                                                                 iv)As  the  (La-La)     d  distance  is  increased,  energies  of
+  In Fig.4, we study the lattice modulation under the                                the distinct conﬁgurations start approaching each
+                                                                                     other with less than 2 σ uncertainty, with σ < 0.1
+epitaxial conditions with two coexisting magnetic phases.                            eV. Meaning that the magnetic conﬁgurations not
+The deﬁnitions for the lattice parameters and directions                             studied in Fig.4could also yield very similar en-
+here are identical to SectionIII B. Here, the lattice pa-                            ergies at (La-La)d separation of 4.5 ˚A.
+rameters are ﬁxed as a = 3×aSTO, b = 2×aSTO, and
+c = 7.52 ˚A. However, the La-La distances along the−→a
+direction  are  modulated  to  simulate  the  superstructure
+with two bright stripes and one dark stripe as seen in the                      C.    Electronic structure, quasiparticle and optical
+STEM images [4–9].  To simulate this structure, we use a                                                       gaps
+relation such as (La-La)d + 2× (La-La)b =a.  Here, (La-
+La)d is the La-La separation in the dark stripes, whereas                        In  TableI,  we  show  the  experimental,  DFT  Kohn-
+(La-La)b  is  the  La-La  separation  in  the  bright  stripes,               Sham, and DMC optical/quasiparticle gaps for the HS-
+both along the−→a  direction.  In Fig.4, (La-La)          d is varied         AFM  and  LS  states  of  LCO.  However,  before  present-
+between 3.8 to 4.5 ˚A. La ionic degrees of freedom along                      ing  the  DMC  band  gaps,  we  ﬁrst  benchmark  the  DFT
+the−→a  direction are kept ﬁxed throughout the geometry                       band gaps of LS LCO using our calculations and the re-
+optimization to maintain the lateral modulation. Geome-                       sults  collected  from  the  literature.   Because  QE-RRKJ
+try optimizations are performed separately for each point                     orbitals  are  used  to  perform  ground-state  and  excited-
+in Fig.4.                                                                     state  DMC  calculations,  it  is  important  to  benchmark
+  We  study  three  diﬀerent  spin  conﬁgurations  in  the                    their performance with respect to the other codes and the
+lattice-modulated  superstructure  deﬁned  above.    The                      pseudopotentials to test any systematic diﬀerence.  The
+spin conﬁgurations we studied are shown in Fig.4(a)–(c).                      results  with  an  asterisk  (∗)  in  TableIare  VASP-PAW
+Here, the up-spin Co3+ octahedra are shown with red oc-                       calculations,  whereas  all  the  calculations  with  (†)  are
+                                                                                                                                                       7
+
+TABLE I.  Excited-state properties of LS and HS-AFM LCO.                       DFT+U =4 eV and hybrid-DFT calculations are in very
+Indirect and direct band gaps from DFT calculations corre-                     good agreement with the literature; therefore, we validate
+spond  to  the  generalized  Kohn-Sham  eigenvalue  diﬀerences                 the VASP-PAW results from Gryaznov et.  al.  [124].  On
+from  band-structure  calculations.   DMCQP  is  the  quasipar-                the other hand, the benchmark on the QE-RRKJ band
+ticle  gap  calculated  using  DMC.  DFT  values  reported  from               gaps indicates that QE-RRKJ band gaps are closer to the
+the  literature  are  obtained  using  the  density  of  states  cal-          WIEN2k-FLAPW gaps with respect to the VASP-PAW
+culations.   The  asterisk  (∗)  indicates  that  the  calculations            gaps.   The  QE-RRKJ  PBE0  band  gap  is  in  very  good
+were performed using VASP-PAW pseudopotentials, whereas                        agreement with the CRYSTAL-LCAO, again indicating
+the dagger (†) indicates that the QE-RRKJ pseudopotentials                     an  estimate  that  is  0.8  eV  larger  than  the  VASP-PAW
+were used.                                                                     PBE0 band gap.
+HS-AFM                                                       Eg(eV )              The hybrid-DFT band gap values are rather large com-
+LDA(+U=6 eV)                                                  1.94†            pared  to  some  of  the  experiments  claiming  0.6–0.9  eV
+DMC (X→X)                                                 3.77± 0.12           from photoemission measurements [110,111], and at 0.1–
+DMCQP  (X→X)                                             3.87± 0.22            1.1  eV  from  optical  conductivity  measurements  [112–
+LS                                                                             114].   However,  the  recent  photoluminescence  and  UV-
+LDA(+U=4 eV)                                   0.72∗, 0.87∗ [108], 0.95  †     Vis spectroscopy measurements yield a gap of nearly 3.5
+LDA(+U=6 eV)                                             1.15∗, 1.45†          eV  which  agrees  very  well  with  the  CRYSTAL-LCAO
+                                                                               and QE-RRKJ PBE0 calculations.  There can be multi-
+LDA(+U=7 eV)                                     1.23∗, 1.6†, 1.72 [121]       ple reasons to explain this discrepancy:  (1) The interpre-
+LDA(+U=7.8 eV, +J=0.9 eV)                  1.23∗, 2.06 [106]                   tation of the experimental spectra has been challenging.
+PBE(+U=4 eV)                                         1.12∗, 1.12∗[108],        While a value of 0.6 eV is reported by Chainani et.  al.
+PBE(+U=5.4 eV)                                  1.25∗, 1.58†, 1.5 [122]        [110], the same data are interpreted as 2–3 eV by Saitoh
+PBE(+U=6 eV)                                              1.34∗, 1.7†          et.  al.  [16].  (2) It is also possible that some of the mea-
+B3LYP                                                              2.2 [104]   sured  excitations  may  correspond  to  internal d-d  tran-
+HSE                                                       2.38∗, 2.44 [123], 2.54  †sitions.   We  have  reported  a  similar  discrepancy  in  the
+PBE0                                              2.42∗, 2.4∗ [124], 3.29  †, 3.2[124]band gap of CoO, where the band gaps were found to be
+                                                                               between 2.5 and 6 eV using diﬀerent experimental tech-
+DMC (Γ→ Γ)                                                3.65± 0.06           niques [46].  However, in CoO, ellipsometry studies have
+DMCQP  (Γ→ Γ)                                             3.7± 0.1             indicated that the band gap is observed at 5.43 eV, while
+Experimental                                                                   the lower energy excitations (around 2–3 eV) may corre-
+Optical conductivity                                   0.1-1.1 [112–114]       spond to the internal d-d transitions [130].  (3) The ﬂex-
+X-ray photoemission spectroscopy             0.6-0.9 [110,111]                 ible nature of the magnetic state of LCO may also play
+Photoluminescence and UV/Vis              3.44-3.50 [125,126]                  a role in the discrepancy between some of the theoreti-
+                                                                               cal and experimental results.  Fig.2shows that diﬀerent
+                                                                               magnetic states of Co3+ (e.g., HS or IS) can be accessi-
+                                                                               ble within 0.7 eV per Co of the ground state.  This may
+using QE-RRKJ. All electron band gap calculations us-                          suggest that changing the spin of a single Co3+  ion can
+ing WIEN2k-FLAPW [121,122,127], CRYSTAL-LCAO                                   be  achieved  within  an  excitation  of  similar  magnitude.
+[128], and LMTO [106] are taken from the literature.  Un-                      Therefore, we believe that additional experimental stud-
+less a reference is given next to a value, all the calcula-                    ies may be needed to understand the optical transitions
+tions in TableIare performed by us.  A general trend we                        in LCO.
+identiﬁed in these DFT calculations is that harder pseu-                          Excited-state DMC calculations require identifying the
+dopotentials [91] and all-electron calculations yield larger                   conduction band and valence band wavevectors of the ex-
+band  gaps  compared  to  softer  core  pseudopotentials  in                   citation.   Therefore,  we  obtained  band  structures  using
+VASP-PAW  [68].    In  LDA+(  U   =  7  eV)  calculations,                     LDA+U=6  eV  to  identify  VBM  and  CBM.  The  band
+VASP-PAW  yields  a  gap  of  1.23,  whereas  a  gap  with                     structures of both materials are given in the Supplemen-
+1.72 eV [121] is found using WIEN2k-FLAPW. Similarly,                          tary Information [82].  We ﬁnd that both HS-AFM and
+for LDA+U  =7.8 eV and +J  =0.9 eV calculations (us-                           LS LCO are indirect band gap materials, where indirect
+ing Liechtenstein’s rotationally invariant method [129]),                      and direct band gap energies diﬀer less than 0.1 eV in the
+VASP-PAW underestimates the band gap by nearly 0.8                             LDA+U  calculations.  HS-AFM LCO has a well deﬁned
+eV compared to LMTO [106].  We found that the VASP                             valence band maximum at X  with a bandwidth of 1 eV
+LDA+U +J  band gap is identical to the LDA+U  = 7                              at the valence band. However, HS-AFM LCO conduction
+eV band gap (1.23 eV) using Dudarev’s simpliﬁed scheme                         band and the LS LCO conduction and valence bands are
+(Ueff  = U−J), meaning that the +U  implementation                             found to be rather ﬂat with bandwidths smaller than 0.2
+has only minimal eﬀect on the band gaps.  Interestingly,                       eV. Therefore, we study the direct band gaps in the DMC
+a  large  discrepancy  was  reported  by  Gryaznov  et.   al.                  calculations, since it provides more ﬂexible choice for the
+[124]  between  the  PBE0  VASP-PAW  and  CRYSTAL-                             supercell tiling matrices to eliminate the ﬁnite size errors.
+LCAO band gaps (2.4 eV vs.  3.2 eV). Our VASP-PAW                              We study HS-AFM direct band gap at X, while the LS-
+                                                                                                                                                    8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                             FIG. 6.  (Color online) Orbital ordering in the high-spin FM
+                                                                             state for the occupied minority t2g  orbitals, hybridized with
+                                                                             O-p,  along  the  [100]  direction  of  the  pseudocubic  cell.   La
+                                                                             atoms and the periodicity in y  and z  directions are omitted
+                                                                             for clarity.
+
+
+                                                                             gle  electrons  overlap  over  the  intermediate  anions  (lig-
+FIG. 5.  (Color online) Optical and quasiparticle gaps of LS                 ands)  near  linear  angles  [101, 118, 119].   However,  in
+and AFM LCO using DMC. For LS and AFM states, Γ→F                            broken  symmetry  states,  orbital  ordering  may  emerge,
+and  L→F  transitions  are  investigated,  respectively.   The  x-           leading to an alternating pattern of localized occupied or-
+axis  is  the  inverse  number  of  atoms  in  the  simulation  cell,        bitals [135]. If orbital ordering occurs, the ﬁlled orbital at
+while the y-axis is the gap energies in eV. LS and AFM ener-                 one site can overlap with a vacant orbital in the adjacent
+gies are shown in blue and black, respectively.  Optical gaps                site and lead to relatively weaker FM interactions [120].
+are connected with dashed lines, while quasiparticle gaps are                Orbital  ordering  in  LCO  was  initially  proposed  for  the
+connected with solid lines.                                                  formation of the IS-FM state [106].  Co          3+  ions have the
+                                                                             t52ge1g  conﬁguration in the IS-FM state where the order-
+LCO is studied at Γ.  The reported DMC band gap values                       ing is observed on the majority-spin eg  orbitals.  In HS-
+are obtained from the ﬁnite-size extrapolation in Fig.5.                     FM  LCO,  however,  the  majority-spin  orbitals  on  Co3+
+We ﬁnd DMC band gaps of roughly∼3.7(2) eV for both                           are completely ﬁlled.  Therefore, the orbital ordering can
+LS  and  HS-AFM  LCO.  This  agrees  very  well  with  the                   only form over the minority spin t2g orbitals as the hop-
+photoluminescence  and  UV/Vis  [125, 126]  experiments                      ping between the ﬁlled parallel spin electrons is forbidden
+and also with PBE0, where a band gap of 3.2–3.3 eV is                        by  the  Pauli  principle.   The  superexchange  mechanism
+obtained using QE-RRKJ and CRYSTAL-LCAO. DMC                                 among the minority spin electrons of the Co3+ ions in the
+band  gaps  are  larger  than  the  hybrid-DFT  band  gaps                   HS-FM phase LCO is analogous to the superexchange of
+as  observed  previously  [32, 46, 87].   We  used  a  simple                d1 ions such as Ti3+ in LaTiO3 and YTiO3.
+single-determinant scheme to obtain the band gaps from                          In Fig.6, we plot the band decomposed charge den-
+DMC; therefore, our results should be treated as an up-                      sity at the VBM of the minority spin electrons for HS-FM
+per  bound  due  to  the  ﬁxed  node  bias,  which  may  not                 LCO to demonstrate the orbital ordering.  The ordering
+fully cancel between the ground and excited states.  Mul-                    alternates between the dxy and dxz orbitals. As expected,
+tideterminant wavefunctions can be used to optimize the                      a similar orbital ordering has not been observed for the
+excited-state nodal surface and control ﬁxed node bias,                      HS-AFM  state.   In  the  case  of  orbital  ordering,  GKA
+although  studies  for  extended  systems  are  very  limited                rules  do  not  apply,  and  the  hopping  from  a  ﬁlled  to  a
+[131–133],  because  of  the  signiﬁcant  computational  re-                 degenerate empty orbital favors the FM interaction over
+sources that would be required using DMC. A very recent                      the  AFM  interaction.   The  presence  of  orbital  ordering
+work on VMC, however, shows that nodal surface errors                        is also supported by the diﬀerence in octahedra distor-
+can be minimized using orbital rotations on the single-                      tion indices [136] found on the Co-O octahedra.  We ﬁnd
+determinant wavefunction [134].  DMC quasiparticle and                       that the distortion index monotonously increases in both
+optical  gaps  in  Fig.5are  identical  given  the  statisti-                HS-FM  and  HS-AFM  states  as  a  function  of  increased
+cal uncertainties,  suggesting very small exciton binding                    uniaxial strain, while the distortion index is less than 2%
+energies.                                                                    near the equilibrium of each curve.
+
+
+
+                D.    Orbital ordering in LCO                                           E.    Comparisons with DFT methods
+
+  Superexchange   interactions   usually   lead   to   strong                   Several theoretical approaches have been used to study
+AFM when the transition metald-orbitals containing sin-                      the role of various external stimuli and the environment
+                                                                                                                                                        9
+
+of the Co atom on the spin state of bulk and epitaxially                       TABLE  II.   Stability  of  the  HS-AFM  state  with  respect  to
+strained  LCO.  Density  functional  mean  ﬁeld  [137, 138]                    the  LS  state,  ∆E  =  EHS−AFM− ELS,  ground-state  mag-
+and quantum chemistry calculations [16,139–142] have                           netic  structure  and  ground-state  volume  percentage  error
+been  extensively  used  for  this  end  [104, 108, 121, 143,                  from DFT functionals.  ∆V  = V− V0, where V  is the equilib-
+144].   DFT  methods  with  Hubbard-  U  [63, 145]  correc-                    rium volume from the used method and V0 is the experimental
+tions and exchange mixing [59,60] are often highly tuned                       volume.  Energies are given eV per formula unit, and U values
+to  reproduce  bulk  spin  ground  states,  band  gaps,  and                   used are in units of eV. For ∆E, no numerical value indicates
+geometric properties reported experimentally [105,107].                        that HS-AFM state is not stable.
+The accuracy of these methods depends critically on the                                                   ∆E (eV)   Ground state   ∆V/V0∗ 102
+corrections applied.  Experimental properties might also                        LDA                                -                  LS                 -7.16
+depend  strongly  on  the  presence  of  defects  and  strain.                  LDA(+U=2 eV)           0.52               LS                 -7.51
+Therefore,  the  use  of  a  more  accurate  method,  such  as
+DMC, and benchmarking is rather critical for consistent                         LDA(+U=4 eV)           0.21               LS                 -7.70
+results.                                                                        LDA(+U=6 eV)          -0.19          HS-AFM            -2.54
+   In TableII, we present our benchmark on the ground-                          LDA(+U=8 eV)          -0.65          HS-AFM            -4.02
+state  energetic,  magnetic,  and  structural  properties  of                   PW91                              -                  LS                 -0.32
+LCO. Here, the geometry relaxations are performed for                           PBEsol                            -                  LS                 -4.52
+the  DFT  calculations,  whereas  DMC  results  are  trans-                     PBEsol(+U=4 eV)      -0.19          HS-AFM             1.70
+ferred from Fig.2.  TableIIshows that, with increased                           PBE                                -                  LS                 -0.21
+U  values,  the  HS-AFM  state  is  stabilized  over  the  LS                   PBE(+U=2 eV)           -0.04        HS-FM/LS           2.56
+state for all DFT functionals.  For LDA, the crossing be-                       PBE(+U=4 eV)           -0.38          HS-AFM             5.78
+tween LS and HS-AFM states occurs at aU value of 4–6                            PBE(+U=6 eV)           -0.77          HS-AFM             5.40
+eV, whereas for PBE this crossing occurs with a smaller                         PBE(+U=8 eV)           -1.20          HS-AFM             4.50
+value ofU between 0–2 eV. However, with SCAN, the +U
+correction is not needed to stabilize the HS-AFM state                          SCAN                           -0.77          HS-AFM             3.50
+over the LS state.  We ﬁnd that hybrid-DFT functionals,                         SCAN(+U=2 eV)        -1.43          HS-AFM             3.55
+HSE and B3LYP, also predict the HS-AFM state to be                              SCAN(+U=4 eV)        -1.95          HS-AFM             2.77
+more  stable  than  the  LS  state.   Interestingly,  TableII                   SCAN(+U=6 eV)        -2.45          HS-AFM             2.06
+shows that it is not possible to stabilize the LS state over                    SCAN(+U=8 eV)        -2.99          HS-AFM             1.08
+the  HS-AFM  state  with  the  SCAN+U  approach.   This                         B3LYP                         -0.09          HS-AFM             7.80
+contrasts with LDA and PBE, where tuning the +U  pa-                            HSE                             -0.19          HS-AFM            -4.30
+rameter to smaller values allows for studying the LS state                      DMC                          -0.40(2)       HS-AFM           4.30(5)
+as the ground state of LCO [106].  Various examples in
+the literature suggest a reduced self-interaction error and
+an improvement in performance with SCAN over GGA
+[58,146–148].  This is also observed in our calculations                       pseudopotentials we use in binary Co-oxides, in terms of
+such that signiﬁcantly lower U  values are required with                       giving a reasonable compromise across diﬀerent proper-
+SCAN to reproduce equivalent results with GGA+U, in-                           ties [115,149,150].
+dicating a possible improved description of the exchange
+interactions is provided with SCAN. We previously ob-
+served that SCAN provided an improvement over PBE                                                    IV.    CONCLUSIONS
+in predicting the energy diﬀerences between CoO poly-
+morphs [46].                                                                      DMC  has  consistently  produced  accurate  structural
+   Percent errors for the equilibrium volumes are also pre-                    and energetic properties for challenging materials prob-
+sented  for  each  method  in  TableI.  As  expected,  LDA                     lems,    such   as   improving   DFT   approximations   on
+largely  underestimates  the  equilibrium  volume,  while                      transition-metal oxides.  Because the accuracy of DMC
+PBE  underestimates  with  a  much  smaller  percentage.                       is established in materials with minimal controversy be-
+PW91, PBEsol+U  = 4 eV, and SCAN+U  = 8 eV have                                tween the experiments, we believe our results are signiﬁ-
+are the most accurate in reproducing equilibrium volume.                       cant enough to explain the experimental and theoretical
+The  performance  of  the  PBEsol+U  =  4  eV  functional                      controversies observed for various physical properties of
+has been reported elsewhere for bulk LCO [49].  As ex-                         LCO.
+plained previously, the PBEsol+U  = 4 eV functional is                            We studied bulk and epitaxial LCO subject to uniaxial
+used throughout this work to optimize the systems’ struc-                      strain and lattice modulation.  We ﬁrst found that bulk
+tural parameters due to the functional’s superior perfor-                      LCO has an AFM ground state that is of lower energy
+mance.  Considering all the factors investigated in Table                      compared to the nonmagnetic state.  This is in contrast
+II, we ﬁnd that PBE+ U  = 4 eV gives the best compro-                          to  long-standing  experiments;  our  experiments  support
+mise in all properties compared to DMC.U values of 3–4                         this idea.  However, experimental characterization of the
+eV  were  reported  to  be  typical  for  PBE  and  the  PAW                   magnetic ground state of LCO is a challenging problem
+                                                                                                                                                        10
+
+that  has  been  actively  researched  since  the  1950s  [10].                 showed that, under epitaxial strain, a FM phase can ap-
+In  our  calculations,  we  also  ﬁnd  that  a  magnetic  state                 pear with little extra energy and small lattice distortion.
+with  net  FM  can  be  stabilized  through  uniaxial  strain                   We  pointed  out  that  defects  can  provide  suﬃcient  en-
+or compression.  However, our study shows that the pe-                          ergy to yield experimentally observed La-La separations
+riodic structural deformation observed experimentally is                        in  epitaxial  LCO  that  is  nearly  4.5  ˚A.  We  found  that
+not  stabilized  by  the  FM  state.   We  showed  that  ad-                    DFT  and  DMC  electronic  gaps  are  signiﬁcantly  larger
+ditional external factors, with an energy comparable to                         than  experimental  energy  gaps,  suggesting  possible  in-
+0.3 eV/f.u., should play a role in generating lattice mod-                      trinsic defects.
+ulation  of  epitaxial  LCO  with  experimentally  observed
+La-La separation.
+                                                                                                   ACKNOWLEDGMENTS
+   We  calculated  the  optical  and  quasiparticle  gaps  of
+LCO and found that DFT and DMC predictions are sig-                                We are grateful for helpful discussions with Dr.  Jaime
+niﬁcantly  larger  than  the  experimental  values.   We  ex-                   Fernandez-Baca and Dr.  Feng Ye on analyzing our neu-
+plained this discrepancy and showed that the spin tran-                         tron  diﬀraction  experiments.   The  work  was  supported
+sitions below 0.7 eV may explain the low excitation ener-                       by  the  Materials  Sciences  and  Engineering  Division  of
+gies observed in the experiments.  In addition, we pointed                      the Oﬃce of Basic Energy Sciences,  US Department of
+out that possible defects in the structure should also be                       Energy (DOE). Computational resources were provided
+considered.  A subsequent study involving defects is un-                        by  the  Oak  Ridge  Leadership  Computing  Facility  at
+der way.                                                                        the   Oak   Ridge   National   Laboratory,   supported   by
+   In summary,  we calculated the electronic,  structural,                      the  Oﬃce  of  Science  of  the  DOE  under  Contract  no.
+and magnetic properties of bulk and epitaxial LCO us-                           DE-AC05-00OR22725.
+ing a range of density functionals and the DMC method
+to study the origin of FM in LCO thin ﬁlms.  We found
+the ground state of bulk LCO to be magnetic, while the                             Appendix: DMC wavefunction optimization and
+G-type HS-AFM structure was the lowest energy among                                                      convergence tests
+the structures considered.  We discussed the signiﬁcance
+of this result in light of recent experimental results and
+
+
+
+
+
+  [1]E. Dagotto,Science (80-. ).                 309, 257 (2005).                [11]C. Zobel, M. Kriener, D. Bruns, J. Baier, M. Gruninger,
+  [2]Y.  Tokura  and  N.  Nagaosa,Science  (80-.  ).                 288,  462         T. Lorenz, P. Reutler,  and A. Revcolevschi,Phys. Rev.
+       (2000).                                                                         B 66, 020402(R) (2002).
+  [3]K.  H.  Ahn,  T.  Lookman,   and  A.  R.  Bishop, Nature                    [12]R. F. Klie, J. C. Zheng, Y. Zhu, M. Varela, J. Wu,  and
+       428, 401 (2004).                                                                C. Leighton,Phys. Rev. Lett.       99, 047203 (2007).
+  [4]N.  Biˇskup,   J.  Salafranca,   V.  Mehta,   M.  P.  Oxley,                [13]P.  G.  Radaelli  and  S.  W.  Cheong,Phys  Rev  B                  66,
+       Y.  Suzuki,  S.  J.  Pennycook,  S.  T.  Pantelides,    and                     094408 (2002).
+       M. Varela,Phys. Rev. Lett.         112, 087202 (2014).                    [14]M. Se˜nars-Rodrguez and J. Goodenough,J. Solid State
+  [5]V.  V.  Mehta,  N.  Biskup,  C.  Jenkins,  E.  Arenholz,                          Chem. 116, 224 (1995).
+       M.  Varela,   and  Y.  Suzuki,Phys.  Rev.  B   91,  144418                [15]A.  Podlesnyak,   S.  Streule,   J.  Mesot,   M.  Medarde,
+       (2015).                                                                         E.   Pomjakushina,   K.   Conder,   A.   Tanaka,   M.   W.
+  [6]J.  Gazquez,  W.  Luo,  M.  P.  Oxley,  M.  Prange,  M.  A.                       Haverkort,   and  D.  I.  Khomskii,Phys.  Rev.  Lett.               97,
+       Torija, M. Sharma, C. Leighton, S. T. Pantelides, S. J.                         247208 (2006).
+       Pennycook,  and M. Varela,Nano Lett.         11, 973 (2011).              [16]T.  Saitoh,   T.  Mizokawa,   A.  Fujimori,   M.  Abbate,
+  [7]J. H. Kwon, W. S. Choi, Y. K. Kwon, R. Jung, J. M.                                Y.  Takeda,    and  M.  Takano,Phys.  Rev.  B       55,  4257
+       Zuo, H. N. Lee,   and M. Kim,Chem. Mater.        26, 2496                       (1997).
+       (2014).                                                                   [17]K.  Asai,  A.  Yoneda,  O.  Yokokura,  J.  M.  Tranquada,
+  [8]W. S. Choi, J. H. Kwon, H. Jeen, J. E. Hamann-Borrero,                            G. Shirane,  and K. Kohn,J. Phys. Soc. Japan          67, 290
+       A. Radi, S. MacKe, R. Sutarto, F. He, G. A. Sawatzky,                           (1998).
+       V.  Hinkov,  M.  Kim,   and  H.  N.  Lee,Nano  Lett.       12,            [18]D. Phelan, D. Louca, S. Rosenkranz, S.-H. Lee, Y. Qiu,
+       4966 (2012).                                                                    P.  J.  Chupas,  R.  Osborn,  H.  Zheng,  J.  F.  Mitchell,
+  [9]L.  Qiao,  J.  H.  Jang,  D.  J.  Singh,  Z.  Gai,  H.  Xiao,                     J. R. D. Copley, J. L. Sarrao,  and Y. Moritomo,Phys.
+       A.  Mehta,   R.  K.  Vasudevan,   A.  Tselev,   Z.  Feng,                       Rev. Lett. 96, 027201 (2006).
+       H.  Zhou,  S.  Li,  W.  Prellier,  X.  Zu,  Z.  Liu,  A.  Bori-           [19]S. Zhou, L. Shi, J. Zhao, L. He, H. Yang,  and S. Zhang,
+       sevich, A. P. Baddorf,  and M. D. Biegalski,Nano Lett.                          Phys. Rev. B 76, 172407 (2007).
+       15, 4677 (2015).                                                          [20]D. Fuchs, C. Pinta, T. Schwarz, P. Schweiss, P. Nagel,
+ [10]W. C. Koehler and E. O. Wollan,J. Phys. Chem. Solids                              S.  Schuppler,  R.  Schneider,  M.  Merz,  G.  Roth,    and
+       2, 100 (1957).                                                                  H. v. L¨ohneysen,Phys. Rev. B               75, 144402 (2007).
+                                                                                                                                                                11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                    FIG.  9.   DMC  wavefunction  optimization  of  20-atom  bulk
+FIG.  7.   One-body  ﬁnite  size  error  as  a  function  of  k-point               LaCoO3 with 2x2x2 reciprocal grid. The wavefunction of each
+grid set size on 20-atom HS-AFM bulk LaCoO3 using VMC.                              magnetic state is optimized using LDA+U.  The ﬁgure shows
+                                                                                    that nodal surfaces of the wavefunctions of the all magnetic
+                                                                                    states of LaCoO3 are optimized near U = 6 eV.
+
+
+                                                                                     [29]R. J. Needs and M. D. Towler,Int. J. Mod. Phys. B             17,
+                                                                                           5425 (2003).
+                                                                                     [30]C. Mitra, J. T. Krogel, J. A. Santana,   and F. A. Re-
+                                                                                           boredo,J. Chem. Phys.          143, 164710 (2015).
+                                                                                     [31]J. A. Schiller, L. K. Wagner,  and E. Ertekin,Phys. Rev.
+                                                                                           B 92, 235209 (2015).
+                                                                                     [32]K.  Saritas,  J.  T.  Krogel,  P.  R.  C.  Kent,    and  F.  A.
+                                                                                           Reboredo,Phys. Rev. Materials     2, 085801 (2018).
+                                                                                     [33]K. Saritas, T. Mueller, L. Wagner,  and J. C. Grossman,
+                                                                                           J. Chem. Theory Comput. 13, 1943 (2017).
+                                                                                     [34]J. Trail, B. Monserrat, P. L´opez R´ıos, R. Maezono,  and
+                                                                                           R. J. Needs,Phys. Rev. B          95, 121108(R) (2017).
+                                                                                     [35]Y.  Luo,  A.  Benali,  L.  Shulenburger,  J.  T.  Krogel,
+                                                                                           O.  Heinonen,    and  P.  R.  C.  Kent,New  J.  Phys.    18,
+                                                                                           113049 (2016).
+                                                                                     [36]A.  Benali,  L.  Shulenburger,  J.  T.  Krogel,  X.  Zhong,
+                                                                                           P. R. C. Kent,   and O. Heinonen,Phys. Chem. Chem.
+FIG. 8. DMC wavefunction optimization of 20-atom HS-AFM                                    Phys. 18, 1 (2016).
+bulk LaCoO3 using LDA+U, PBE+U, and PBEsol+U.                                        [37]H.  Zheng  and  L.  K.  Wagner,Phys.  Rev.  Lett.               114,
+                                                                                           176401 (2015).
+                                                                                     [38]I. Kyl¨anp¨a¨a, J. Balachandran, P. Ganesh, O. Heinonen,
+                                                                                           P. R. C. Kent,  and J. T. Krogel,Phys. Rev. Materials
+ [21]D. Fuchs, L. Dieterle, E. Arac, R. Eder, P. Adelmann,                                 1, 065408 (2017).
+       V.  Eyert,  T.  Kopp,  R.  Schneider,  D.  Gerthsen,   and                    [39]J. Yu, L. K. Wagner,  and E. Ertekin,Phys. Rev. B                 95,
+       H. v. L¨ohneysen,Phys. Rev. B               79, 024424 (2009).                      075209 (2017).
+ [22]W.  Kohn  and  L.  J.  Sham,Phys.  Rev.               140,  A1133               [40]J.  A.  Santana,  J.  T.  Krogel,  J.  Kim,  P.  R.  C.  Kent,
+       (1965).                                                                             and F. A. Reboredo,The J. Chem. Phys.          142, 164705
+ [23]P. Hohenberg and W. Kohn,Phys. Rev. B               136, B864                         (2015).
+       (1964).                                                                       [41]H.  Shin,  Y.  Luo,  P.  Ganesh,  J.  Balachandran,  J.  T.
+ [24]F. Ma,  S. Zhang,   and H. Krakauer, New J. Phys.      15                             Krogel,  P.  R.  C.  Kent,  A.  Benali,   and  O.  Heinonen,
+       (2013),arXiv:1211.4635.                                                             Phys. Rev. Materials 1, 073603 (2017).
+ [25]D. M. Ceperley and B. J. Alder,Phys. Rev. Lett.               45,               [42]H.  Shin,   A.  Benali,   Y.  Luo,   E.  Crabb,   A.  Lopez-
+       566 (1980).                                                                         Bezanilla,   L.   E.   Ratcliﬀ,   A.   M.   Jokisaari,      and
+ [26]W.  Foulkes,  L.  Mitas,  R.  Needs,    and  G.  Rajagopal,                           O. Heinonen,Phys. Rev. Materials       2, 075001 (2018).
+       Rev. Mod. Phys. 73, 33 (2001).                                                [43]K. Saritas, W. Ming, M.-H. Du,   and F. A. Reboredo,
+ [27]J.  Kolorenc,  S.  Hu,   and  L.  Mitas,Phys.  Rev.  B               82,              J. Phys. Chem. Lett. 10, 67 (2019).
+       115108 (2010).                                                                [44]L. Shulenburger and T. R. Mattsson,Phys. Rev. B                    88,
+ [28]J.  Yu,  L.  K.  Wagner,   and  E.  Ertekin,The  J.  Chem.                            245117 (2013).
+       Phys. 143, 224707 (2015).                                                     [45]R.  J.  Needs,  M.  D.  Towler,  N.  D.  Drummond,    and
+                                                                                                                                                               12
+
+     P. L´opez R´ıos,J. Phys.:  Condensed Matter      22, 023201                          Rev. B 70, 235119 (2004).
+     (2010).                                                                        [75]L.  Mitas,  E.  L.  Shirley,   and  D.  M.  Ceperley, The  J.
+[46]K.  Saritas,  J.  T.  Krogel,   and  F.  A.  Reboredo,Phys.                           Chem. Phys. 95, 3467 (1991).
+     Rev. B 98, 155130 (2018).                                                      [76]C. J. Umrigar, J. Toulouse, C. Filippi, S. Sorella,   and
+[47]J. A. Santana, J. T. Krogel, P. R. C. Kent,   and F. A.                               R. G. Hennig,Phys. Rev. Lett.            98, 110201 (2007).
+     Reboredo,J. Chem. Phys.          144, 174707 (2016).                           [77]C.  J.  Umrigar  and  C.  Filippi,Phys.  Rev.  Lett.                 94,
+[48]J. A. Santana, J. T. Krogel, P. R. C. Kent,   and F. A.                               150201 (2005).
+     Reboredo,J. Chem. Phys.          147, 034701 (2017).                           [78]Y.  Kwon,  D.  M.  Ceperley,   and  R.  M.  Martin,Phys.
+[49]D. P. Belanger, T. Keiber, D. Bridges, A. M. Durand,                                  Rev. B 48, 12037 (1993).
+     A. Mehta, H. Zheng, J. F. Mitchell,  and V. Borzenets,                         [79]Y.  Kwon,  D.  M.  Ceperley,   and  R.  M.  Martin,Phys.
+     J. Phys. Condens. Matter 28, 025602 (2016).                                          Rev. B 58, 6800 (1998).
+[50]A.  M.  Durand,  D.  P.  Belanger,  T.  J.  Hamil,  F.  Ye,                     [80]P. L´opez R´ıos, A. Ma, N. D. Drummond, M. D. Towler,
+     S. Chi, J. A. Fernandez-Baca, C. H. Booth, Y. Abdol-                                 and R. J. Needs,Phys. Rev. E          74, 066701 (2006).
+     lahian,    and  M.  Bhat,J.  Phys.  Condens.  Matter         27,               [81]M. Bajdich, M. L. Tiago, R. Q. Hood, P. R. C. Kent,
+     176003 (2015).                                                                       and  F.  A.  Reboredo,Phys.  Rev.  Lett.          104,  193001
+[51]A.  M.  Durand,  T.  J.  Hamil,  D.  P.  Belanger,  S.  Chi,                          (2010).
+     F. Ye, J. A. Fernandez-Baca, Y. Abdollahian,  and C. H.                        [82]See Supplementary Information at ...
+     Booth,J. Phys. Condens. Matter       27, 126001 (2015).                        [83]M.  Casula,  S.  Moroni,  S.  Sorella,    and  C.  Filippi,J.
+[52]G. M. Kaminsky, D. P. Belanger, F. Ye, J. A. Fernandez-                               Chem. Phys. 132, 154113 (2010).
+     Baca, J. Wang, M. Matsuda,  and J. Q. Yan,Phys. Rev.                           [84]A. L. Dzubak, J. T. Krogel,   and F. A. Reboredo,The
+     B 97, 024418 (2018).                                                                 J. Chem. Phys. 147, 024102 (2017).
+[53]A.  M.  Durand,  D.  P.  Belanger,  C.  H.  Booth,  F.  Ye,                     [85]J.  T.  Krogel  and  P.  R.  C.  Kent,The  J.  Chem.  Phys.
+     S. Chi, J. A. Fernandez-Baca,   and M. Bhat,J. Phys.                                 146, 244101 (2017).
+     Condens. Matter 25, 382203 (2013).                                             [86]A.  J.  Williamson,  G.  Rajagopal,  R.  J.  Needs,  L.  M.
+[54]M.  Itoh,  M.  Sugahara,  K.  Motoya,   and  I.  Natori,J.                            Fraser, W. M. C. Foulkes, Y. Wang,   and M.-Y. Chou,
+     Phys. Soc. Japan 64, 3967 (1995).                                                    Phys. Rev. B 55, R4851 (1997).
+[55]J.  P.  Perdew  and  A.  Zunger,Phys.  Rev.  B                 23,  5048        [87]P.  R.  C.  Kent,  R.  Q.  Hood,  A.  J.  Williamson,  R.  J.
+     (1981).                                                                              Needs,  W.  M.  C.  Foulkes,    and  G.  Rajagopal,Phys.
+[56]J. P. Perdew, K. Burke,  and M. Ernzerhof,Phys. Rev.                                  Rev. B 59, 1917 (1999).
+     Lett. 77, 3865 (1996).                                                         [88]N.  D.  Drummond,   R.  J.  Needs,   A.  Sorouri,     and
+[57]J. P. Perdew,  A. Ruzsinszky,  G. I. Csonka,  O. A. Vy-                               W. M. C. Foulkes,Phys. Rev. B     78, 125106 (2008).
+     drov, G. E. Scuseria, L. A. Constantin, X. Zhou,   and                         [89]L.  M.  Fraser,  W.  M.  C.  Foulkes,  G.  Rajagopal,  R.  J.
+     K. Burke,Phys. Rev. Lett.   100, 136406 (2008).                                      Needs, S. D. Kenny,  and A. J. Williamson,Phys. Rev.
+[58]J.  P.  Perdew,  W.  Yang,  K.  Burke,  Z.  Yang,  E.  K.  U.                         B 53, 1814 (1996).
+     Gross,  M. Scheﬄer,  G. E. Scuseria,  T. M. Henderson,                         [90]“Opium   pseudopotential   generator,”         http://opium.
+     I. Y. Zhang, A. Ruzsinszky, H. Peng, J. Sun, E. Trushin,                             sourceforge.net.
+     and A. G¨orling,PNAS          114, 2801 (2017).                                [91]J. T. Krogel, J. A. Santana,  and F. A. Reboredo,Phys.
+[59]A. D. Becke,J. Chem. Phys.        98, 5648 (1993).                                    Rev. B 93, 075143 (2016).
+[60]J. Heyd, G. E. Scuseria,   and M. Ernzerhof,J. Chem.                            [92]Y. Luo, K. P. Esler, P. R. C. Kent,  and L. Shulenburger,
+     Phys. 118, 8207 (2003).                                                              J. Chem. Phys 149, 84107 (2018).
+[61]C.  Adamo  and  V.  Barone,J.  Chem.  Phys.                 110,  6158          [93]A. Togo and I. Tanaka,(2018),arXiv:1808.01590.
+     (1999).                                                                        [94]Y.  Hinuma,   G.  Pizzi,   Y.  Kumagai,   F.  Oba,     and
+[62]V. I. Anisimov, F. Aryasetiawan,  and A. I. Lichtenstein,                             I. Tanaka,Comput. Mater. Sci.    128, 140  (2017).
+     J. Phys.:  Condens. Matter 9, 767 (1997).                                      [95]J. H. Lloyd-Williams and B. Monserrat,Phys. Rev. B
+[63]S.  L.  Dudarev,  G.  A.  Botton,  S.  Y.  Savrasov,  C.  J.                          92, 184301 (2015).
+     Humphreys,   and A. P. Sutton,Phys. Rev. B           57, 1505                  [96]C.  Autret,  J.  Hejtm´anek,  K.  Kn´ıˇzek,  M.  Maryˇsko,
+     (1998).                                                                              Z. Jir´ak,  M. Dlouh´a,   and S. Vratislav,J. Phys. Con-
+[64]R. Archibald, J. T. Krogel,   and P. R. Kent,J. Chem.                                 dens. Matter 17, 1601 (2005).
+     Phys. 149, 164116 (2018).                                                      [97]V. Oygarden, H. L. Lein,  and T. Grande,J. Solid State
+[65]S. Sorella and L. Capriotti,J. Chem. Phys.                 133, 234111                Chem. 192, 246 (2012).
+     (2010).                                                                        [98]E. O. Wollan and W. C. Koehler,Phys. Rev.              100, 545
+[66]G. Thornton, B. C. Toﬁeld,  and A. W. Hewat,J. Solid                                  (1955).
+     State Chem. 61, 301 (1986),0112017.                                            [99]R. R. Heikes, R. C. Miller,   and R. Mazelsky,Physica
+[67]G. Kresse and J. Furthm¨uller,Phys. Rev. B             54, 11169                      30, 1600 (1964).
+     (1996).                                                                       [100]P. M. Raccah and J. B. Goodenough,Phys. Rev.            155,
+[68]G. Kresse and D. Joubert,Phys. Rev. B          59, 1758 (1999).                       932 (1967).
+[69]J.  Kim       et  al., J.  Phys.:  Condens.  Matter  30,  195901               [101]J. B. Goodenough,J. Phys. Chem. Solids                    6, 287 (1958).
+     (2018).                                                                       [102]J. B. Goodenough,Czechoslov. J. Phys.                    17, 304 (1967).
+[70]J. T. Krogel,Comput. Phys. Commun.                198, 154  (2016).            [103]J.-Q.  Yan,  J.-S.  Zhou,   and  J.  B.  Goodenough,Phys.
+[71]J. C. Slater,Phys. Rev.             34, 1293 (1929).                                  Rev. B 70, 014402 (2004).
+[72]R. Jastrow,Phys. Rev.         98, 1479 (1955).                                 [104]S. Mukhopadhyay, M. W. Finnis,  and N. M. Harrison,
+[73]P.  Giannozzi        et  al., J.  Phys.:   Condens.  Matter   21,                     Phys. Rev. B 87, 125132 (2013).
+     395502 (2009).                                                                [105]J. Buckeridge, F. H. Taylor,  and C. R. A. Catlow,Phys.
+[74]N. D. Drummond, M. D. Towler,  and R. J. Needs,Phys.                                  Rev. B 93, 155123 (2016).
+                                                                                                                                                             13
+
+[106]M. A. Korotin, S. Y. Ezhov, I. V. Solovyev, V. I. Anisi-                             Phys. Rev. B 52, R5467 (1995).
+       mov, D. I. Khomskii,   and G. A. Sawatzky,Phys. Rev.                        [130]T. Dong, H. Suk,  and H. Hosun,J. Korean Phys. Soc.
+       B 54, 5309 (1996).                                                                 50, 632 (2007).
+[107]J. M. Rondinelli and N. A. Spaldin,Phys. Rev. B                   79,         [131]A. Scemama, A. Benali, D. Jacquemin, M. Caﬀarel,  and
+       054409 (2009).                                                                     P. F. Loos,J. Chem. Phys.     149, 034108 (2018).
+[108]A. M. Ritzmann, M. Pavone, A. B. Mu˜noz-Garc´ıa, J. A.                        [132]N.  S.  Blunt  and  E.  Neuscamman,J.  Chem.  Theory
+       Keith,   and E. A. Carter,J. Mater. Chem. A           2, 8060                      Comput. 15, 178 (2019).
+       (2014).                                                                     [133]N. S. Blunt and E. Neuscamman,J. Chem. Phys.                           147,
+[109]F. D. Murnaghan,Proc. Natl. Acad. Sci.                        30, 244 (1944).        194101 (2017).
+[110]A. Chainani, M. Mathew,  and D. D. Sarma,Phys. Rev.                           [134]L.  Zhao  and  E.  Neuscamman,Phys.  Rev.  Lett.                           123,
+       B 46, 9976 (1992).                                                                 036402 (2019).
+[111]M.  Abbate,  J.  C.  Fuggle,  A.  Fujimori,  L.  H.  Tjeng,                   [135]E.   Pavarini,   E.   Koch,   J.   van   den   Brink,      and
+       C. T. Chen, R. Potze, G. A. Sawatzky, H. Eisaki,   and                             G.  Sawatzky,  Quantum  Materials:   Experiments  and
+       S. Uchida,Phys. Rev. B        47, 16124 (1993).                                    Theory, Modeling and Simulation, Vol. 6 (2016).
+[112]A.  Razzaque  Sarker,Int.  J.  Mater.  Sci.  Appl.            4,  159         [136]W. H. Baur,Acta Crystallogr. Sect. B Struct. Crystal-
+       (2015).                                                                            logr. Cryst. Chem. 30, 1195 (1974).
+[113]Y.  Tokura,  Y.  Okimoto,  S.  Yamaguchi,  H.  Taniguchi,                     [137]V.  Kˇr´apek,  P.  Nov´ak,  J.  Kuneˇs,  D.  Novoselov,  D.  M.
+       T.  Kimura,   and  H.  Takagi,Phys.  Rev.  B  -  Condens.                          Korotin,  and V. I. Anisimov,Phys. Rev. B    86, 195104
+       Matter Mater. Phys. 58, R1699 (1998).                                              (2012).
+[114]T. Arima, Y. Tokura,   and J. B. Torrance,Phys. Rev.                          [138]M.  Izquierdo,  M.  Karolak,  C.  Trabant,  K.  Holldack,
+       B 48, 17006 (1993).                                                                A.  F¨ohlisch,   K.  Kummer,   D.  Prabhakaran,   A.  T.
+[115]H. Seo, A. Posadas,   and A. A. Demkov,Phys. Rev. B                                  Boothroyd,  M.  Spiwek,  A.  Belozerov,  A.  Poteryaev,
+       86, 014430 (2012).                                                                 A.  Lichtenstein,   and  S.  L.  Molodtsov,Phys.  Rev.  B
+[116]R.  D.  Shannon,Acta  Crystallogr.  Sect.  A                     32,  751            - Condens. Matter Mater. Phys. 90, 235128 (2014).
+       (1976).                                                                     [139]Y. Wang, Z. Wang, Z. Fang,  and X. Dai,Phys. Rev. B
+[117]Y. Li,  S. J. Peng,  D. J. Wang,  K. M. Wu,   and S. H.                              91, 125139 (2015).
+       Wang,AIP Adv. , 056317 (2008).                                              [140]L.   Siurakshina,   B.   Paulus,   V.   Yushankhai,      and
+[118]J. Kanamori,J. Appl. Phys.  (1960).                                                  E. Sivachenko,Eur. Phys. J. B    74, 53 (2010).
+[119]P. W. Anderson,Phys. Rev.                      79, 350 (1950).                [141]R. Eder,Phys. Rev. B               81, 035101 (2010).
+[120]K. I. Kugel’ and D. I. Khomskii,         Acad. Sci. USSR Usp.                 [142]H. Takahashi, F. Munakata,   and M. Yamanaka,Phys.
+       Fiz. Nauk, Tech. Rep. (1982).                                                      Rev.  B  -  Condens.  Matter  Mater.  Phys.  57,  15211
+[121]H. Hsu, K. Umemoto, M. Cococcioni,   and R. Wentz-                                   (1998).
+       covitch,Phys. Rev. B    79, 125124 (2009).                                  [143]A. Kushima, S. Yip,   and B. Yildiz,Phys. Rev. B                 82,
+[122]K. Kniaek, P. Nov´ak,   and Z. Jir´ak,Phys. Rev. B            71,                    115435 (2010).
+       054420 (2005).                                                              [144]J.  W.  Han  and  B.  Yildiz,J.  Mater.  Chem.                 21,  18983
+[123]J. He and C. Franchini,Phys. Rev. B              86, 235117 (2012).                  (2011).
+[124]D. Gryaznov, R. A. Evarestov,  and J. Maier,Phys. Rev.                        [145]V. I. Anisimov, J. Zaanen,  and O. K. Andersen,Phys.
+       B 82, 224301 (2010).                                                               Rev. B 44, 943 (1991).
+[125]S.  Jayapandi,  D.  Lakshmi,  S.  Premkumar,  P.  Packi-                      [146]H. Peng and J. P. Perdew,Phys. Rev. B                 96, 100101(R)
+       yaraj,  and K. Anitha,Mater. Lett.            218, 205 (2018).                     (2017).
+[126]S. Jayapandi, V. A. Prakasini,   and K. Anitha, in         AIP                [147]D. A. Kitchaev, H. Peng, Y. Liu, J. Sun, J. P. Perdew,
+       Conf. Proc., Vol. 1942 (2018) p. 140048.                                           and G. Ceder,Phys. Rev. B          93, 045132 (2016).
+[127]S. K. M. G. K. D. Blaha, P. and L. J.,.                                       [148]G. Sai Gautam and E. A. Carter,Phys. Rev. Mater.                  2,
+[128]R. Dovesi, A. Erba, R. Orlando, C. M. Zicovich-Wilson,                               095401 (2018).
+       B. Civalleri, L. Maschio, M. R´erat, S. Casassa, J. Baima,                  [149]L. Wang, T. Maxisch,  and G. Ceder,Phys. Rev. B                 73,
+       S.  Salustro,   and  B.  Kirtman,Wiley  Interdiscip.  Rev.                         195107 (2006).
+       Comput. Mol. Sci. 8, e1360 (2018).                                          [150]A.  Jain,  G.  Hautier,  S.  P.  Ong,  C.  J.  Moore,  C.  C.
+[129]A.  I.  Liechtenstein,  V.  I.  Anisimov,    and  J.  Zaanen,                        Fischer,  K.  A.  Persson,   and  G.  Ceder,Phys.  Rev.  B
+                                                                                          84, 045115 (2011).

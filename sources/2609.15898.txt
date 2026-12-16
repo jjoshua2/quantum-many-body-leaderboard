@@ -1,0 +1,821 @@
+                Toward Predictive Hydride Bond Energetics with Neural-Network Wavefunctions∗
+
+                                          Aqsa Shaikh,1  Lubos  Mitas,1  P.  Ganesh,2  and Jaron  T.  Krogel3
+                         1Department of Physics, North Carolina State University, Raleigh, North Carolina 27695-8202, USA
+                   2Center for Nanophase Materials Sciences, Oak Ridge National Laboratory, Oak Ridge, Tennessee 37831, USA
+                  3Materials Science and Technology Division, Oak Ridge National Laboratory, Oak Ridge, Tennessee 37831, USA
+
+                       Accurate prediction of transition-metal hydride (TM-H) bond dissociation energies (BDEs) remains chal-
+                    lenging because of strong electron correlation, relativistic effects, and nuclear quantum contributions.  Recent
+                    advances in neural-network wavefunctions have enabled highly accurate electronic structure calculations, yet
+                    their performance for hydride bond energetics has not been systematically benchmarked.  Here, we assess the
+                    performance of neural-network variational Monte Carlo (NN-VMC) based on the Psiformer ansatz for systems
+                    with increasing complexity (LiH, OH, TiH and NiH), and compare it against coupled-cluster singles, doubles,
+                    triples, and perturbative quadruples with complete basis set extrapolation (CCSDT(Q)/CBS) as well as avail-
+                    able theoretical and experimental data. Throughout this study, both NN-VMC andab initiocalculations employ
+                    a common correlation-consistent effective core potential (ccECP) Hamiltonian to enable tractable and consis-
+                    tent comparisons. To reduce finite-training errors, we introduce complementary zero-variance and infinite-step
+                    extrapolation schemes.  For LiH and OH systems, NN-VMC yields total energies that differ within sub-milli
+                    Hartree compared to CBS extrapolatedab initioresults and the BDE differences remain under 2σ.   In case
+                    of the early transition-metal systems Ti and TiH, the variational NN-VMC energies at the end of training are
+                    already consistent with CCSD(T)/CBS, while post-training extrapolation systematically closes the gap towards
+                    the CCSDT(Q)/CBS results.   In contrast,  NiH provides a stringent test of wavefunction expressivity,  where
+                    increasing the number of determinants in NN-wavefunction ansatz, by going from 16 determinants to 160, im-
+                    proves the recovered correlation energy at the end of training by 14 mHa. The comparison of NiH BDE further
+                    reveals that, while the existing theoretical predictions cluster into distinct high and low BDE groups, the broad
+                    scatter and large uncertainties in available experimental data prevents a definitive assessment of the most ac-
+                    curate theoretical approach for NiH. Overall, this work demonstrates that NN-VMC with ccECPs Hamiltonian
+                    provides a competitive framework for quantitative prediction of main-group and early transition-metal hydride
+                    energetics, while identifying late transition-metal hydrides as an important benchmark for future developments
+                    in neural-network wavefunctions and electronic structure theory.
+
+
+                               I. Introduction                                         and  hierarchical  description,  the  estimation  of  expectations  is
+                                                                                       practically  possible  only  in  a  stochastic  manner,  in  effect  fol-
+   Computational  tools  based  on  machine  learning  (ML)  ap-                       lowing  VMC  approaches  with  sampling  corresponding  to  the
+proaches such as neural networks (NN) and related methodolo-                           electronic  degrees  of  freedom.   Optimization  of  such  flexible
+gies  have  opened  new  perspectives  for  many-body  electronic                      forms have been shown to be highly effective in a number of
+structure calculations   [1–4].  These approaches have produced                        cases,  as  cited  before,  with  calculations  now  feasible  for  sys-
+remarkably accurate results for several types of atomic, molec-                        tems  within  moderate  size  limits  (∼200  electrons  at  present).
+ular, condensed and model systems   [5–13].  In some of these                          However, systematic comparisons between NN-VMC and other
+cases accuracy proved to be competitive with the most accurate                         high-level  wavefunction  benchmarksunder  consistent  basis  set
+correlated wave function methods that exploit basis set expan-                         convergence, pseudopotential protocols, and controlled extrapo-
+sions such as Configuration Interaction and large-scale Coupled                        lation, remain limited.
+Cluster.   Similarly,  these approaches were on par or improved                            Several recent benchmark studies have shown that transition
+upon well-known stochastic approaches such as quantum Monte                            metal (TM) systems are one of the difficult testing grounds for
+Carlo (QMC)  [14–16].  In fact, many aspects of these NN/ML                            a  variety  of  widely  used  electronic  structure  methods.   Aoto
+based methods are shared with variational Monte Carlo (VMC)                            et  al.   [22]  produced  a  60-molecule  TM  diatomic  benchmark
+[17] that has been used for decades  [18–21].                                          set  using  a  composite  core-valence  coupled-cluster  with  sin-
+   The new NN approaches employ multi-layer functional archi-                          gles,  doubles,  perturbative  triples  at  complete  basis  set  limit
+tectures that vastly expand the variational freedom for descrip-                       (CCSD(T)(CV)/CBS) along with an internally contracted mul-
+tion  of  many-body  quantum  effects.   One  of  the  advances  is                    tireference correction,∆                    MR, from icMRCCSD(T). Their main
+based on multi-particle/all-particle orbitals that are subsequently                    conclusion is not simply that coupled cluster fails for transition
+used to build the antisymmetric forms such as generalized many-                        metals,  but  rather  that  carefully  extrapolated  CCSD(T)  along
+body Slater determinants [2–4]. This provides a qualitative step                       with relevant corrections, such as spin-orbit (SO) and relativis-
+forward in expanding the variational freedom at the orbital level.                     tic treatments,  can be  reliable in many  cases,  while  some hy-
+The second important point is the vast increase in the number                          drides remain problematic even after multireference corrections.
+of variational parameters that are organized into multi-layer, ef-                     In particular, TiH and NiH were included among the hydrides for
+fectively nonlinear functional forms that are adaptive along the                       which the calculated bond dissociation energy (BDE) values are
+training/optimization evolution.   Since this creates a nonlinear                      systematically higher than experiment by several kcal/mol; for
+                                                                                       NiH the disagreement was especially large, about 12 kcal/mol.
+                                                                                       This is important because the reported∆               MR corrections for TiH
+                                                                                       and  NiH  are  sizeable  (≈3-3.7  kcal/mol)  but  do  not  remove
+∗   Notice:   This  manuscript  has  been  authored  by  UT-Battelle,  LLC,  under     the  discrepancy,  suggesting  that,  in  their  study,  the  disagree-
+  contract DE-AC05-00OR22725 with the US Department of Energy (DOE).                   ment is not easily explained by a simple missing multireference
+  The  US  government  retains  and  the  publisher,  by  accepting  the  article  for correction alone.  Shee and co-workers [23] later examined 44
+  publication,  acknowledges  that  the  US  government  retains  a  nonexclusive,     first  row  TM  diatomics  with  phaseless  Auxiliary  Field  quan-
+  paid-up, irrevocable, worldwide license to publish or reproduce the published        tum MonteCarlo (ph-AFQMC) and compared directly to Den-
+  form of this manuscript,  or allow others to do so,  for US government pur-
+  poses.   DOE  will  provide  public  access  to  these  results  of  federally  spon-sity  Functional  theory  (DFT),  CCSD(T),  and  multi-reference
+  sored  research  in  accordance  with  the  DOE  Public  Access  Plan  (http:        (MR) CCSD(T) data.  Their ph-AFQMC results showed an im-
+  //energy.gov/downloads/doe-public-access-plan).                                      proved overall consistency with experiment, but also reinforced
+                                                                                                                                                                   2
+
+the special difficulty of certain hydrides, including NiH. For TiH                  present and discuss the total energies and bond dissociation en-
+the ph-AFQMC estimate lies closer to the selected experimen-                        ergies obtained for the systems considered in this study. We con-
+tal value than the MR-CCSD(T) result of Aoto et al., whereas                        clude our findings in section IV.
+NiH required their most complete ph-AFQMC/CBS treatment,
+where  ph-AFQMC  at  triple-  and  quadruple-zeta  (TZ  and  QZ)
+basis sets levels were used to extrapolate to CBS value, unlike                                                  II.Methodology
+for TiH where CBS correction was scaled using coupled-cluster
+at perturbative triples.  Notably, Moltved and Kepp identified a                      A.Theoretical Framework: Electronic Structure Hamiltonian
+broadermetal hydride problemby studying neutral and cationic                                                 and Wavefunction Approaches
+M–H  bonds  across  the  transition  series  [24].   Their  study  in-
+cludes testing various DFT functionals as well as CCSD(T) with                         The stationary many-body Schr¨ondinger equation with Born-
+TZ basis set.  They trace much of the DFT difficulty to self in-                    Oppenheimer Hamiltonian that is given by
+teraction error and diffuse hydride-like density, while also noting                                          N∑
+that single-reference post-HF methods such as CCSD(T) can be-                                     H=−            1                   ZA
+have unexpectedly poorly for these bonds. In their analysis, NiH                                                 2∇2i − ∑       |r i −R   A|
+is one of the pathological CCSD(T) cases, further supporting the                                            i=1            i,A
+view that NiH is not a routine single-reference benchmark. The                                           + ∑          1                   ZAZB
+aforementioned studies also emphasized on the need for a re-                                                i<j  |r i −r   j| + ∑A<B   |R A −R   B|             (1)
+vised experimental data for NiH. Taken together, these studies
+motivate the present focus on TiH and NiH, providing an early                       where{r             i}and{R          A,R B}denote spatial positions of electrons
+resolvable TM-H, TiH, and a more challenging case, NiH, with                        and static nuclei, respectively, while{Z            A, ZB}are the charges.
+persistent discrepancies among experiment and various theoret-                      Throughout this work,  we employ pseudopotentials to replace
+ical results.                                                                       chemically inert core electrons with an effective potential.  This
+   In  this  contribution  we  first  address  the  technicalities  just            reduces  the  variational  parameter  space  and  restricts  the  cal-
+mentioned such as basis set extrapolations, convergence proto-                      culation to valence energy scales, thereby improving computa-
+cols, etc., so that we can start with a clean slate for more salient                tional efficiency and mitigating numerical and statistical errors
+aspects of the considered methods.  We examine zero-variance                        due to lowered energy scale.   In the present study we employ
+[25] and infinite-training extrapolations [26] recently used to ob-                 correlation-consistent Effective Core Potentials (ccECPs) across
+tain asymptotic predictions for NN-VMC energies within a par-                       both  the  methods,  these  ccECPs  and  the  respective  basis  sets
+ticular ansatz. We develop a robust regression approach in order                    can  be  found  at  the  Pseudopotential  Library  [27].   Except  for
+to  control  the  outliers  and  to  allow  for  a  direct  assessment  of          the smallest systems, the exact eigenstate of this Hamiltonian,
+sensitivity to various choices in the fitting process further dis-                  in eq  1 , is often inaccessible.  Hence, the central challenge of
+cussed in III B. We show that,  for the studied systems,  robust                    the electronic structure theory is to obtain the accurate/best ap-
+regressions  toward  zero-variance  and  infinite-training  produce                 proximation to the exact many-electron wavefunction and/or its
+BDEs  in  quantitative  agreement,  despite  the  distinct  assump-                 corresponding ground-state energy.  While various approximate
+tions intrinsic to each approach. While the primary objective of                    methods exist, coupled cluster methods are known for their high
+this work is to assess the expressivity of neural-network wave-                     accuracy,  and for this reason,  we choose to compare our NN-
+functions for transition-metal systems, we begin with two com-                      based results against our coupled cluster calculations, as well as
+paratively simplesp-block molecules, LiH and OH. These sys-                         previous theory and experiment.
+tems serve as useful reference cases, as the different electronic-                     a. Coupled  cluster  theory:Coupled-cluster  (CC)  theory
+structure approaches considered here yield results that are sta-                    represents the correlated wavefunction as an exponential of ex-
+tistically indistinguishable within their respective numerical un-                  citation operators acting on a single reference slater determinant,
+certainties. For LiH, we quantify the impact of pseudopotential-                    |Ψ CC⟩=e      ˆT |Φ 0⟩, with   ˆT=    ˆT1 +  ˆT2 +···  [28].  The expo-
+related errors present in both the NN-VMC and other high-level                      nential ansatz ensures size extensivity and incorporates discon-
+ab initiocalculations.  We then extend the analysis to the early                    nected excitations through the nonlinear structure of the cluster
+transition-metal  hydride  TiH,  where  the  NN-VMC  total  ener-                   operator which enables a systematically improvable treatment of
+gies of both Ti and TiH reach the CCSD(T)/CBS level by the                          dynamic electron correlation. The amplitudes associated with  ˆT
+end of training,  while the extrapolated estimates approach the                     are obtained by projecting the similarity-transformed Hamilto-
+CCSDT(Q)/CBS benchmark.  In contrast, NiH presents a sub-                           nian onto excited determinants, giving a set of coupled nonlin-
+stantially  greater  challenge.   Despite  the  use  of  extrapolation              ear equations.  Truncation at singles and doubles yields CCSD,
+techniques, the NN-VMC calculations, with the same parame-                          while CCSD(T), widely regarded as the gold standard of thermo-
+ters as for the other systems, remain approximately 2%short of                      chemistry, includes a perturbative treatment of connected triple
+the correlation energy recovered by CCSDT(Q)/CBS. To better                         excitations.  In CCSDT(Q) the theory is extended to perturba-
+understand this discrepancy, we investigate avenues for improv-                     tive quadruples. Since the theory is typically realized in a gaus-
+ing  the  wavefunction  expressivity  and  recovering  parts  of  the               sian basisset, estimates of the ground state energy rely on semi-
+remaining correlation energy.                                                       empirical,  but widely validated,  angular-momentum based ex-
+   The  subsequent  sections  are  divided  into  two  main  parts,                 trapolations to the complete basis set (CBS) limit.
+methodology in section II and discussion of key findings in sec-                       b.   Neural-Network  Variation  Monte  Carlo:An  alterna-
+tion III. A theoretical overview of coupled cluster and NN-VMC                      tive route toab initiomethods is provided by variational meth-
+electronic structure methods is contained in section II A, while                    ods, where the variational ground state energy (E V ) is obtained
+II B and II C are dedicated to bond dissociation energy formal-                     by optimizing a parameterized trial wavefunction (ψ t) according
+ism and and an overview of existing experimental data. We pro-                      to the Rayleigh−Ritz variational principle,
+vide computational details of both the explored approaches in                                                                    ⟨ψ  t|H|ψ      t⟩
+II D. In the results and discussion section, we examine the qual-                                        EV  =⟨H⟩= min     ψt      ⟨ψ  t|ψ t⟩  .                     (2)
+itative behavior of the NN-VMC wavefunctions in section III A
+followed by section III B which outlines the extrapolation meth-                    Due to its stochastic nature, besides the variational energy it is
+ods utilized in the NN-VMC approach.  Sections III C and III D                      also instructive to evaluate the corresponding variance (second
+                                                                                                                                                                          3
+
+central moment ofH) given by                                                            and its corresponding dissociation fragments. To enable a direct
+                                                                                        comparison between theoretical predictions and experimentally
+            σ2 =⟨(H−E             V )2⟩=  ⟨ψ  t|(H−E          V )2|ψ t⟩                 reported bond dissociation energies at room temperature(D                      o298),
+                                                   ⟨ψ  t|ψ t⟩         .         (3)     zero-point vibrational energy (ZPE) and a finite temperature cor-
+                                                                                        rection (RT  correction) are applied. We also include spin-orbit (SO)
+that measures energy fluctuations aroundE            V . The variance van-              correction as per the system.  The ZPE for the small molecules
+ishes only for an exact eigenstate and therefore serves as an ad-                       (LiH and OH) is obtained from the works of Irikura [31], and for
+ditional indicator of wavefunction quality.                                             TM-H we use the data provided in ref [22], both these references
+   Neural-network  variational  Monte  Carlo  (NN-VMC)  fol-                            use spectroscopic data to calculate ZPE. Bond dissociation en-
+lows  this  variational  framework  and  employs  highly  expres-                       ergy (D  o298), to be compared with experimental results at room
+sive neural-network parameterizations of the many-body wave-                            temperature, is calculated using the following equations,
+function.  Recent developments have introduced NN ansatze in
+which the trial wavefunction is constructed from the slater de-                                             Do298 =D   e −ZPE+RT                   correction,                   (5)
+terminants containing multi-particle permutation-equivariant or-                        where,RT               correction = 3.7 kJ/mol [32]. We obtain the equilibrium
+bitals, enabling highly accurate real-space descriptions of elec-                       dissociation energy (D e), from the energy difference of the dis-
+tronic  correlation.   The  parameters  of  the  neural  network  are                   sociated fragments and parent molecule (D  elece   ) with added spin-
+optimized through the minimization of eq   2.   Similar to con-                         orbit corrections as discussed below,
+ventional VMC, a common reference for NN-VMC is the an-
+tisymmetrized product wavefunction of electron orbitalsϕ(x),                                                        De =D     elece    + ∆D    soe                                (6)
+Ψ(ϕ(x)) =A[ϕ                     1(x  1)ϕ  2(x  2)...ϕ  N(x  N)], whereAdenotes the
+antisymmetrization operator.  The state of electroniis denoted                          The value forD      elece     is obtained from our total energy calcula-
+byx    i = (r  i, σi), wherer            i andσ      i are its spatial and spin coordi- tions withab initioand NN-VMC methodologies for fragments
+nates, respectively, andx= (x           1, . . . , xN)denotes the full elec-            (E(A)andE(B)) and the parent molecule (E(A−B)),
+tronic configuration. In case of traditional VMC, this wavefunc-
+tion contains single particle orbitals,Ψ(ϕ                   j(x  i)), which are fixed                   Delece    =E(A) +E(B)−E(A−B)               (7)
+functions of individual electron coordinates and the correlation
+effects are often achieved through Jastrow factors [20, 29, 30].                        For  systems  containing  Li  no  SO  correction  was  required
+In contrast, NN-VMC methods employ generalized many body                                (∆E       so  =  0)  and  for  OH  it  is  directly  taken  from  ref.   [33].
+orbitals  which  include  explicit  dependence  on  the  full  set  of                  Whereas,  for  the  TM-H  systems  the  total∆D           soe   is  calculated
+electronic  coordinates,Ψ(ϕ                          j(x  i;x ̸=i  )).   Neural-network  (NN)using atomic and molecular spin-orbit contributions,
+wavefunctions such as FermiNet, PauliNet, and Psiformer con-                               ∆D    soe   = ∆E    atom
+struct antisymmetric many-electron wavefunctions using deter-                                               so    (A) + ∆E         atomso    (B)−∆E               molso   (A−B)  (8)
+minants whose matrix elements are parameterized by neural net-                          Here, the molecular SO term∆E                mol
+works [2–4, 7, 13]. Here, we focus on the Psiformer ansatz, fol-                        was computed using CASSCF with Breit–Pauli spin–orbit cou-so   is from ref.  [22], where it
+lowing the notation of Ref. [4], the Psiformer wavefunction can                         pling and for atomic SO contributions, we use the statistical av-
+be written as                                                                           erage over the atomic fine structure levels [22],
+
+                                            Ndet∑                                                                            ∑
+                Ψθ(x) = exp[J            θ(x)]    det[ϕkθ(x)   ] ,              (4)                        ∆E    atom            J(2J+ 1), E(J)∑
+                                            k=1                                                                 so     =−
+                                                                                                                                     J(2J+ 1)          ,                 (9)
+whereθdenotes the trainable parameters,klabels the determi-                             EnergiesE(J)and total angular momentum quantum numbers
+nants, andΦ      kθ(x)∈R         N×N       is the learned orbital matrix associ-        Jare taken from the NIST Atomic Spectra Database [34].   It
+ated with determinantk.  Unlike a conventional Slater determi-                          should be noted that the relativistic corrections are included nat-
+nant, whose matrix elements are single-electron orbitals, the ele-                      urally by employing correlation-consistent effective core poten-
+ments ofΦ    kθ(x)are permutation-equivariant functions of the full                     tials (ccECPs).  These pseudopotentials are constructed using a
+electronic configuration and can therefore encode many-electron                         tenth-order Douglas–Kroll–Hess Hamiltonian to incorporate av-
+correlations  directly.   In  the  Psiformer, Φ kθ(x)is  constructed                    eraged scalar relativistic effects [35–37]. Throughout this work,
+from electron features processed through a sequence of multi-                           experimental bond lengths are employed, taken from the NIST
+head self-attention and nonlinear layers [4].  The self-attention                       database for lighter molecules (LiH and OH) and from ref  [22]
+mechanism allows the representation associated with each elec-                          for  transition-metal  systems  (TiH  and  NiH).  Zero-point  ener-
+tron to incorporate information from all other electrons through                        gies (ZPE) and SO corrections (∆E     so) along with the respective
+learned query−key interactions, providing a flexible representa-                        bond lengths of the studied molecules are listed in Supplemen-
+tion of electron correlation without imposing a fixed functional                        tary Table S2.
+form for electron-electron interactions.   The resulting electron
+representations are projected onto the elements of the determi-
+nant  matrices  and  multiplied  by  exponentially  decaying  enve-                                  C.Experimental Bond Dissociation Energies
+lope functions to enforce the appropriate asymptotic behavior.
+An optional Jastrow factorJ         θ(x)is included to impose the cusp                     While comparing various electronic structure methods,  it is
+conditions.   Efficiency  of  other  explored  ansatze  available  in                   essential to benchmark theoretical results not only against each
+DeepQMC package, FermiNet [2] and PauliNet2 [3], is shown                               other but also against available experimental measurements and
+in section S1 of the supplementary information.                                         previously reported high accuracy theoretical studies in the lit-
+                                                                                        erature.  Experimental reference values for each molecule were
+                                                                                        collected from standard spectroscopic and thermochemical com-
+              B.Bond Dissociation Energy Calculations                                   pilations, including the CRC Handbook [32], Lange’s Handbook
+                                                                                        [38], and the Huber–Herzberg database [39].  BDE values from
+   Bond  dissociation  energies  for  each  molecular  species  are                     these databases along with selected experimental estimates from
+evaluated as the energy difference between the parent molecule                          the literature are tabulated in Supplementary Table S3.
+                                                                                                                                                                     4
+
+   For the lighter molecules, LiH and OH, nearly all experimen-                      was carried out using the Kronecker-Factored Approximate Cur-
+tal and theoretical bond dissociation energies fall within chemi-                    vature (KFAC) [47] method in combination with a hybrid elec-
+cal accuracy of each other.  The few exceptions typically corre-                     tronic sampler.  A walker batch size of 4096 is used with10        5
+spond to the studies that either report only upper/lower bounds                      training iterations performed for each atom and molecule.  The
+or rely on older experimental measurements that have since been                      overall computational workflow is divided into training and in-
+revised. In contrast, the experimental values of bond dissociation                   ference  phases,  both  of  which  were  carried  out  on  individual
+energy reported for TiH exhibit a bimodality, clustering around                      compute nodes containing 4 NVIDIA A100 GPUs.  Details of
+two distinct values separated by approximately 50 kJ/mol,  in-                       the computational expense with a summary of the computational
+dicating unresolved experimental inconsistencies.  The situation                     setup and parameters is provided in supplementary section S4
+is most severe for NiH, where reported experimental bond dis-                        and Table S5, respectively.
+sociation energies show substantial scatter across the literature.                       To  estimate  the  asymptotic  energies  within  practical  com-
+This  dispersion  highlights  the  need  for  renewed  experimental                  putational budgets,  we employ two post-training extrapolation
+investigation and, in the interim, justifies meaningful compari-                     schemes:  zero-variance (σ  2  →0) and infinite-step (t→ ∞)
+son against reliable high-level theoretical predictions.  As noted                   extrapolations. These procedures mitigate residual optimization
+above, prior studies have been performed in service of this goal,                    bias arising from finite training length.   Details of the extrap-
+and we add our own predictions to this body of work.                                 olation protocols that we have explored and further developed,
+                                                                                     along with the resulting energies, are discussed in sections III B
+                                                                                     and III C respectively.
+                        D.   Computational Details
+
+   In  both,  theab  initioframework  and  neural-network  (NN)                                              III.Results and discussion
+based  wavefunction  approaches,  we  use  the  recently  devel-
+oped  ccECPs,  which  adopt  a  semi-local  form  with  averaged                                         A.NN-VMC Training Efficiency
+scalar  relativistic  effects  and  are  optimized  at  the  CCSD(T)
+level  against  all-electron  atomic  spectra  and  bonding  environ-                    Before moving on to the resulting energies for the studied sys-
+ments.  The ccECPs are accompanied by correlation-consistent                         tems, first we assess the accuracy of our neural-network imple-
+basis  sets  constructed  by  minimizing  the  CCSD(T)  ground-                      mentation by comparing our training efficiency with previously
+state  total  atomic  energy  and  validated  for  smooth  CBS  ex-                  published results for the Ti atom which was obtained using the
+trapolation.    Details  of  their  construction  and  validation  are               FermiNet ansatz combined with ccECPs [9].  Here we employ
+given  in  refs.  [35–37,  40],  and  the  potentials  and  basis  sets              the same training parameters as provided by Li.et.  alin ref.
+in  various  formats  are  publicly  available  in  the  pseudopoten-                [9].  Notably, the Psiformer ansatz in DeepQMC, using default
+tial  library  [27].    For  theab  initiocalculations  we  employ                   hyperparameters, recovers a comparable fraction of the correla-
+augmented  correlation-consistent  atomic  basis  sets,  (aug)-cc-                   tion energy with approximately five times fewer training steps
+p(C)VnZ withn∈ {D, T, Q,5,(6)}, where core–valence (C)V                              than reported by Li.et.  al, suggesting the improved efficiency
+sets are used for TM-systems. All CCSD(T) calculations are per-                      of the attention based architecture as compared to the published
+formed with MOLPRO codebase [41], for perturbative quadru-                           FermiNet based results. We also observe that the DeepQMC im-
+ples,  CCSDT(Q),  we  additionally  integrate  MRCC  package                         plementation of the FermiNet ansatz yields variational energies
+[42].                                                                                similar to those reported in Ref. [9].
+   All reportedab initioenergies are extrapolated to the complete
+basis set (CBS) limit. This CBS extrapolation is performed in a
+two step process, where the Hartree–Fock (HF) and correlation
+components are extrapolated separately according to [43]:
+
+
+                         EHFn   =E    HFCBS +ae  −bn                            (10)
+
+
+            Ecorrn    =E    corrCBS +        α(n+ 3/8)         3 +        β(n+ 3/8)         5         (11)
+
+Here,nis the cardinal number of the basis set andE                    HFCBS  and
+EcorrCBS  denote the extrapolated HF and correlation energies, re-
+spectively. Direct CCSDT(Q) calculations with larger basis sets
+(QZ–5Z) were computationally prohibitive, therefore, the corre-
+sponding total energies are estimated using the previously vali-
+dated ratio-based approach described in Ref. [44]. Total energies
+at various basis levels and the corresponding extrapolated values                      FIG. 1: Training curves for the Ti atom, shown as the percentage of
+for all the studied systems are listed in Supplementary Table S4.                      residual correlation energy with respect to CCSDT(Q)/CBS results.
+   Moving on to the second electronic structure method, all the                       DeepQMC based optimization with FermiNet architecture (solid red)
+neural-network  VMC  (NN-VMC)  calculations  are  performed                           is qualitatively similar to the FermiNet based result in ref.  [9] (dashed
+using the DeepQMC package [45], which utilizes JAX [46] for                               red). Notably, the Psiformer ansatz [4] (blue) recovers a greater
+efficient  execution  on  accelerator  hardware.   As  discussed  in                   amount of correlation energy in fewer training steps. Median energy
+section   II A,  due  to  its  enhanced  ability  to  capture  electronic                        over the last 10% of iterations is shown for clarity.
+correlation, all quantitative comparisons of BDEs presented in
+this work are performed using the Psiformer ansatz [4], with de-                         To further assess the performance of the Psiformer architec-
+fault parameters provided by DeepQMC package, unless spec-                           ture, we examine the convergence curves across the atomic sys-
+ified otherwise.  During the training phase, VMC optimization                        tems  considered  in  this  study:  Li,  O,  Ti,  and  Ni.   Figures  2a
+                                                                                                                                                                       5
+
+and 2b outline the training behavior of the Psiformer ansatz in                        subset of the training steps.  Since these inference calculations
+terms  of  the  total  energy  error  and  the  variance-to-energy  ra-                are performed with substantially larger sampling than the corre-
+tio (σ  2V /|E|), which together provide complementary indicators                      sponding training evaluations, they possess significantly smaller
+of convergence.   The curves are constructed by evaluating the                         statistical uncertainties and provide a more reliable basis for the
+wavefunction at a series of saved training checkpoints through                         extrapolation.  As an alternative, for inverse step extrapolation
+separate inference calculations. The total energy error, in Figure                     only,  we also perform smoothing on the original training data
+2a, is relative to the calculated CCSDT(Q)/CBS energies for the                        without  additional  inference.   To  smooth  the  data,  we  obtain
+respective atoms.   For all systems, the training initially shows a                    the median energy over fixed ranges (1000 steps) of the training
+rapid decrease in energy error followed by a slower asymptotic                         curves. This is beneficial because the median is quite insensitive
+regime.  The convergence rate depends on the atomic number,                            to outliers.  One example of energy variance and step based ex-
+e.g.  lighter systems such as Li and O reach chemical accuracy                         trapolations is shown in Figure  3 for the Ni atom (see SI for the
+(<1 kcal/mol) with respect to CCSDT(Q)/CBS earlier in train-                           rest of the systems).  Energy variance extrapolation is shown in
+ing, whereas the heavier TM-systems require longer optimiza-                           green and step-based extrapolation in blue. The horizontal lines
+tion.  By the end of our training, using the set up listed in sup-                     beneath the linear fits are the total energies obtained from basis-
+plementary Table S5, Ni remains approximately 12 mHa above                             set extrapolated CCSD(T) and CCSDT(Q). While in this exam-
+the CCSDT(Q)/CBS reference,  while the other atoms demon-                              ple the two extrapolated NN-VMC values closely agree, approx-
+strate that the neural-network wavefunction is capable of reach-                       imately 1σapart, this need not be the case in general.  Indeed,
+ing  close  to  high-accuracy  theoretical  values.   Moving  to  the                  we observe small differences in a number of cases, as reported
+quality of wavefunction demonstrated in Figure  2b, a substantial                      in Table I (also see supplementary Figures S3, S6, S9 and S12).
+improvement in the V-E-ratio,σ                2V /|E|, relative to the conven-         We take these differences as a final indicator of uncertainty (or
+tional Slater-Jastrow ansatz is observed [48, 49].  Remarkably,                        the lack thereof) in our predicted ground state energies based on
+even for Ni, which exhibits the slowest convergence among the                          the Psiformer wavefunction ansatz.
+atomic  systems  studied,  the  V-E-ratio  drops  to  approximately
+0.01  Ha  within  the  first  quarter  of  the  training  process,  high-
+lighting the effectiveness of the ansatz in rapidly approaching a                                 1. Extrapolations Based on Energy Variance
+high-quality wavefunction.
+                                                                                          In quantum Monte Carlo studies, extrapolations based on ra-
+                                                                                       tios of the first and second moment of the Hamiltonian have been
+                 B.NN-VMC Extrapolation Protocols                                      used for some time,  see for example [50–52].   More recently,
+                                                                                       NN based study, by W. Fuet al, have also found variance based
+   In an attempt to arrive at the most accurate estimates possible                     extrapolation to provide a reliable estimate of the asymptotic en-
+for atomic/hydride total and binding energies,  we employ two                          ergies.  [25].  As we now demonstrate, an approximate scaling
+distinct extrapolation approaches.  The first has been applied by                      relation that provides the basis for data analysis can be placed
+the QMC community for a long time: energy vs energy variance                           on a more sound mathematical footing in the limit of high qual-
+extrapolation -(E, σ    2)[50–52].  The second is newer, based on                      ity wavefunctions.  Neural-network wavefunctions certainly fall
+observations of the progression of the NN-VMC training ener-                           within this class, as many prior studies in addition to our own
+gies, where power-law behavior is evident -(E,1/t      α)[26].  In                     have shown that it could obtain correlations at the∼99% level
+each case, linearity between the primary variables is assumed:                         and beyond (shown in Figure 1 and later in Figures 5 and 6).
+                                                                                          By expanding a given trial wavefunction in the basis of the
+                          Eσ2 =E   σ2→0    +mσ    2                           (12)     many-body eigenstates,|Ψ                     t⟩=c     0|Ψ 0⟩+  ∑i>0    ci|Ψ i⟩with en-
+                            Et =E   t→∞  +m/t   α                          (13)        ergiesE       i, we can define thecontaminationin the first and second
+                                                                                       moments of the energy distribution as
+Where,E            σ2→0    andE      t→∞  represent the extrapolated asymptotic
+energies for variance (σ  2) and training step (t) extrapolations and                                         ES = ⟨H⟩ −E         0
+mis the slope of the fit. In keeping with this assumption, we use                                                        1−c      20                                           (14)
+a robust regression scheme to extract essential linear relation-                                            E(2)
+ships in the data.   The Theil-Sen [53, 54] method is a known                                                 D   = ⟨H  2⟩ −E    201−c      20    −2E      0ES                    (15)
+robust regression approach. We further reduce outlier sensitivity
+by using RANSAC [55], with Theil-Sen as its interior regressor.                        where⟨H            n⟩=⟨Ψ       t|H  n|Ψ t⟩.  Using these expressions for⟨H⟩
+The combined systematic and statistical uncertainty is estimated                       and⟨H         2⟩one can derive the following (exact) identity
+in the following way.   We draw a large number of 50/50 split
+samples from the(E, σ        2, t)data points (sub-sampling) to repre-                                ⟨H⟩=E           0 +  ES [σ 2V  + (⟨H⟩ −E           0)2]            (16)
+sent systematic variability in the points generated by the training                                                     E(2)
+process.   For  each  50/50  split,  we  include  statistical  error  via                                                 D
+resampling based on the estimated error on the mean energy at                          For accurate trial functions we haveσ  2V ≫(⟨H⟩−E                0)2 and we
+each training point. For each of these perturbed sub-datasets we                       can write
+perform robust linear regression as just described.  We then ex-
+tract the mean estimates of the asymptotic energies (E σ2→0    and                                   ⟨H⟩=E           0 +  ES σ2V  +O[(⟨H⟩ −E                    0)2]          (17)
+Et→0     ) and their uncertainties from the distribution of extrapo-                                                   E(2)D
+lated values.
+   The bare training data are often extremely noisy, producing a                       The proportionality factor is the ratio of the contaminations that
+large number of extreme outliers.  To remedy this, we consider                         are both positive.  More details regarding the derivation can be
+two different approaches to obtain well-behaved data for subse-                        found in supplementary section S5.  The last expression shows
+quent regression.   In the first approach,  we notice that the in-                     that for accurate trial wavefunctions the dominant scaling of the
+termediately optimized wavefunctions show reduced sensitivity                          total energy is nominally proportional to the variance. However,
+relative to the training energies produced at low sampling.  We                        there remain important issues to consider.  One issue is that the
+therefore performed inference calculations on an evenly spaced                         proportionality constant in front ofσ    2V ,  in fact,  stillindirectly
+                                                                                                                                                                          6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                        (a)                                                                                     (b)
+
+ FIG. 2: Convergence behavior of the Psiformer ansatz (16 determinants) during training.(a)Total energy errors for Li, O, Ti, and Ni atoms with
+ respect to the CCSDT(Q)/CBS reference energies. Accuracy at the 1 mHa level is denoted by the horizontal dashed line.(b)Variance-to-energy
+           ratio, the horizontal dashed line corresponds to a level not often crossed in the traditional Slater-Jastrow ansatz (0.01 Ha) [48].
+
+
+                                                                                                      2. Extrapolations Based on Training Step
+
+                                                                                           A complementary and independent predictor of total energies
+                                                                                        is  extrapolation  based  on  the  training  steps  (t).   For  this  ex-
+                                                                                        trapolation, we employ the empirical power law approach pro-
+                                                                                        posed by Scherbelaet al.[26], in which the residual error de-
+                                                                                        cays asE(t)−E               t→∞  ∝t  −α   , withα≈1andtis the train-
+                                                                                        ing/optimization step.  Here we explicitly consider how the re-
+                                                                                        sulting estimates ofE    t→∞  depend on the choice of exponent (α)
+                                                                                        and the portion of the training trajectory included in the fit.
+                                                                                           The first set of investigation is performed on median smoothed
+                                                                                        training data, in the absence of large number of inference points
+                                                                                        one  can  utilize  training  trajectory  to  estimate  the  asymptotic
+                                                                                        energy.   We  perform  multiple  fits  for  each  value  ofα(α∈
+                                                                                        [0.7,2.0])  as  successively  larger  amounts  of  the  early  training
+                                                                                        data are excluded. Whenever proportionality to1/t     α holds well,
+                                                                                        we expect a stable prediction of the energy.   As a demonstra-
+                                                                                        tion, we choose NiH binding energies here since Ni systems are
+    FIG. 3: Extrapolation of the NN-VMC total energy toward zero                        least converged in total energy with respect to the finite train-
+ variance (E σ2→0   ) (green) and infinite training steps (E t→∞ ) (blue)               ing  and  thus  represent  the  largest  challenge  for  extrapolation.
+ shown for the Ni atom with 16 determinants in the NN-wavefunction                      As shown in Figure 4 for NiH, we find that over a significant
+ansatz. Robust linear fitting is performed via the methods described in                 range of excluded data, the extrapolated energies converge to a
+  III B. The horizontal lines refer to CBS extrapolated CCSD(T) and                     plateau separately for each value ofαwhich represent the best
+                             CCSDT(Q) energies.                                         estimates.  We also observe that the inclusion of early training
+                                                                                        steps results in largerαdependence, due to abundant outliers in
+                                                                                        initial training stage, suggesting that the asymptotic convergence
+                                                                                        regime has not yet been reached. For example, while quantifying
+                                                                                        theαsensitivity within each fitting window relative toα= 1,
+depends onσ     2V , ie, the perfect linearity is not guaranteed even                   the decay exponent proposed in ref. [26], the largest deviation
+when the explicitly quadratic error term is small.  Empirically,                        in the meanD         o298  is 7 kJ/mol, obtained forα=  0.7when fit-
+it has turned out that this indirect dependence might be visible                        ting the full training trajectory.   Excluding the initial2×10                 4
+and depending on the details of the wavefunction this effect can                        steps reduces this deviation to below∼3kJ/mol.   This is an
+be  pronounced  or  diminished.   We  also  have  to  consider  that                    expected behavior due to the fit running over two distinct train-
+the dependence⟨H⟩vsσ                                  2V  can exhibit irregularities (eg, lowering phases; early transient dynamics and late asymptotic region.
+variational energy can lead to higher variance and vice versa)                          Further  on,  when  more  than  half  the  training  steps  have  been
+that might occur during training and therefore one could expect                         excluded, the fitted data gain higher variability with higher sta-
+some  additional  scatter  from  inherent  VMC  randomness.   In-                       tistical uncertainty, as shown in Figure  4, indicating that robust
+terestingly, indeed even high accuracy variational results show                         extrapolation requires retaining data from the intermediate train-
+some dispersion.  However, we were able to reach meaningful                             ing regime through the end of training (EOT). Together,  these
+extrapolations that has enabled us to either confirm agreement                          results show that the extrapolation is most sensitive to the inclu-
+with independent, essentially accurate CC/CBS calculations, or                          sion of initial training regime or excluding too large a fraction
+to point out residual level of variational bias as shown in the fol-                    of the trajectory. The same qualitative dependence on the fitting
+lowing sections.                                                                        window andαis reproduced when the analysis is performed us-
+                                                                                                                                                                  7
+
+ing inference checkpoints for the asymptotic energy estimates
+of other studied systems (supplementary Figures S7, S10, and
+S13). Based on these observations we exclude the initial2×10                 4
+training steps in all final energy extrapolations and adoptα= 1,
+as also observed by  [26]. For these parameters, we obtainD           o298
+(NiH) =271.9(1.3) kJ/mol.
+
+
+
+
+
+
+
+
+
+
+
+                                                                                      FIG. 5: Percentage of uncaptured correlation energy for Ti and TiH
+                                                                                      through the two studied eletronic structure methods. 1. CCSD(T) at
+                                                                                    QZ and 5Z basis levels and in the CBS extrapolated limit. 2. NN-VMC
+                                                                                       at end of training (EOT), after extrapolation through infinite-step
+                                                                                      (NN-step-ext) and zero-variance (NN-var-ext) approaches. In each
+                                                                                       case, CCSDT(Q)/CBS is used as the reference to estimate the full
+                                                                                      correlation energy and the error bars show the combined propagated
+                                                                                            uncertainty of each respective method and the reference.
+
+ FIG. 4: Sensitivity of the infinite step extrapolatedD                  o298(NiH) to the
+choice of the polynomial decay factor (α) and the fitting window. Each              ing extrapolation. Within all comparisons, whether CCSD(T) or
+point on the x-axis specifies the beginning of the fitting window, such             NN-VMC, the molecular system is substantially more difficult,
+  that the corresponding fit is performed over the interval ([x,EOT]),              perhaps due to symmetry lowering intrinsic to bond formation.
+                 where EOT denotes the end of training.                             In Figure  5, we compare NN-VMC with CCSD(T) against the
+                                                                                    CCSDT(Q)/CBS benchmark. The quantity shown is the percent-
+                                                                                    age of missing correlation energy.  For CCSD(T), the finite but
+                                                                                    large QZ and 5Z basis sets miss more than 4% and 2% of the
+                        C.Total Energy Results                                      correlation energy and in the complete basis set limit reaching or
+                                                                                    exceeding∼1% accuracy with respect to CCSDT(Q)/CBS. Our
+   a. Li  and  O  containing  systems:Supplementary  Tables                         final variational energies obtained at the end of10    5 training steps
+S4 and S6 report the total energies entering eq   7 for thesesp-                    (NN-EOT) already matches the quality of CCSD(T)/CBS. The
+systems. These total energies were computed using two comple-                       infinite-step extrapolated NN-VMC energies show only a small
+mentary methodologies:  conventionalab initioquantum chem-                          increase  in  gained  correlation  energy,  while  the  zero-variance
+istry methods and neural network based Variational Monte Carlo                      extrapolation reduces the error to 0.5% or less.   Overall,  NN-
+(NN-VMC). For the smallest systems in this study,  atomic Li                        VMC  with  the  Psiformer  ansatz  shows  excellent  quality  as  a
+and LiH, calculations were carried out using both ccECP-based                       benchmark level electronic structure methods for the Ti-based
+pseudopotentials and all-electron Hamiltonians. Removal of the                      systems.
+1s  2 core reduces Li and LiH to effective one-electron and two-
+electron systems for which HF/CBS and CISD/CBS values are
+reported as exact within a given basis set.  For the all-electron
+case we provide the total energies obtained with FCI/CBS. The
+NN-VMC energies, both at the end of training and after extrap-
+olation, agree withinab initioCBS energies within their respec-
+tive uncertainties (see supplementary Table 6).
+   For  atomic  oxygen  and  its  hydride,  ccECP-basedab  initio
+and stochastic NN-VMC calculations were performed where we
+find  the  EOT  and  extrapolated  asymptotic  NN-VMC  energies
+to be within sub-milli Ha agreement with the CBS-extrapolated
+CCSD(T) results as shown in supplementary Table S6.  Inclu-
+sion  of  higher-order  correlation  through  CCSDT(Q)/CBS  fur-
+ther  lowers  the  total  energies  of  both  O  and  OH  by  approxi-
+mately0.5mHa.   For  the  oxygen  atom,  however  this  correc-
+tion remains within the combined uncertainties and is therefore                     FIG. 6: Same as Figure  5, now for Ni and NiH, with NN-VMC results
+indistinguishable from the CCSD(T)/CBS value.  For these sys-                              shown for both 16 and 160 determinant Psiformer ansatze.
+tems, the agreement of NN-VMC with the reference is reached
+purely at the variational level and no extrapolations were nec-                        c. Ni and NiH:The situation is different for the most chal-
+essary.  More detailed discussion of energetics involving these                     lenging systems considered here, namely Ni and NiH. Figure 6
+prototypicalsp-system can be found in supplementary section                         similarly shows the remaining correlation energy relative to the
+S7.                                                                                 CCSDT(Q)/CBS  benchmark.   Somewhat  surprisingly,  in  con-
+   b.   Ti and TiH:For the early transition-metal systems, Ti                       trast to Ti/TiH, in these cases CCSD(T)/CBS shows complete
+and TiH, using the Psiformer ansatz with the parameters listed                      agreement with CCSDT(Q), while NN-VMC shows increased
+in supplementary Table S5,  we observe good performance for                         error.  Considering the case of default Psiformer ansatz with 16
+both the lowest achieved variational energies and those includ-                     determinants (NN-16), NN-VMC still recovers more correlation
+                                                                                                                                                                                              8
+
+  TABLE I: Total energies (Ha) and BDEs,D           o298 kJ/mol (eq  5), for TiH and NiH. Listed are our results (NN-VMC, CCSD(T) and CCSDT(Q)),
+      prior theoretical and experimental estimates. Where relevant, extrapolation methods used to arrive at the final results are specified. EOT
+      (end-of-training) refers to the energies obtained by performing inference calculation at the last trained checkpoint (after training for10     5
+ optimization steps). For TiH, dataset of inference points along the training curves is used for extrapolation whereas NiH uses median-smoothed
+   training data for extrapolation as described in III B 2. For NiH, here we show energies obtained from expanded wavefunction ansatz with 160
+            determinants, energetics via default 16 determinant ansatz can be found in Figures S12 and S14 in supplementary information.
+
+                        System     Method                                         Extrap.      E             atom (Ha) E        mol (Ha)  D        o298 (kJ/mol)
+                                   This Study:
+                         TiH       NN-VMC                                     EOT                       -58.090754(42)  -58.670359(55)  202.79(0.18)
+                                   NN-VMC                                     eq  13  (t→ ∞)     -58.09145(10)    -58.67112(13)    202.96(0.42)
+                                   NN-VMC                                     eq  12  (σ  2 →0)    -58.09297(19)    -58.67362(37)    205.53(1.1)
+                                   CCSD(T)-QZ                                                              -58.07270087    -58.65043884    197.89
+                                   CCSD(T)-5Z                                                               -58.08119845    -58.65931705    198.89
+                                   CCSD(T)-CBS                              eqs  10 - 11           -58.09078(81)    -58.66949(71)    200.4(2.8)
+                                   CCSDT(Q)-CBS                           eqs  10 - 11           -58.09241(80)    -58.67593(70)    213.1(2.8)
+                                   Prior Theory:
+                                   CCSD(T)-QZ[24]                                                                                                             210.2
+                                   CCSD(T)(CV)/CBS[22]                                                                                                  200.2
+                                   CCSD(T)(CV)/CBS+∆                                       MR[22]                                                                                       215.7
+                                   AFQMC/TZ[23]                          CCSD(T) corr.                                                             194.8(3.8)
+                                   Prior Expt.:
+                                   CRC [32]                                                                                                                          204.6(8.8)
+                                   Armentrout [56]                                                                                                               192.7(6.0)
+
+                                   This Study:
+                         NiH       NN-VMC                                     EOT                       -169.37924(19)  -169.98598(16)  268.08(65)
+                                   NN-VMC                                     eq  13  (t→ ∞)     -169.38533(37)  -169.99354(35)  271.9(1.3)
+                                   CCSD(T)-QZ                                                              -169.3357012    -169.9430187    269.6
+                                   CCSD(T)-5Z                                                               -169.3582773    -169.9666837    272.5
+                                   CCSD(T)-CBS                              eqs  10 - 11           -169.38885(63)  -169.99856(56)  275.9(2.2)
+                                   CCSDT(Q)-CBS                           eqs  10 - 11           -169.38830(64)  -169.99985(56)  280.7(2.2)
+                                   Prior Theory:
+                                   CCSD(T)-QZ[24]                                                                                                             293.1
+                                   CCSD(T)(CV)/CBS [22]                                                                                                 275.2
+                                   CCSD(T)(CV)/CBS+∆                                       MR [22]                                                                                      290.7
+                                   AFQMC/TZ [23]                         CCSD(T) corr.                                                             270.2(4.6)
+                                   AFQMC/CBS[23]                       TZ–QZ basis sets                                                        248.2(7.4)
+                                   Prior Expt.:
+                                   CRC [32]                                                                                                                          240(8)
+                                   Tolbert [57]                                                                                                                      272(25)
+
+
+energy at the end of training (10  5 training steps) than thefinite-                              case of NiH, which remained farthest from the CCSDT(Q)/CBS
+basisCCSD(T)/5Z but remains approximately 12 and 28 mHa                                           reference, we increased the number of determinants in the Psi-
+above the CCSDT(Q)/CBS benchmarks for atomic and hydride                                          former ansatz from the default value of 16 to 160 and the further
+systems, respectively.                                                                            recovered correlation energy (in percentage) is shown in Figure
+   We should also note that at fixed training length (10  5), NN-                                 6 (NN-160).  The resulting infinite step extrapolated value (us-
+VMC reaches less of its full potential in each respective system                                  ing  median-smoothed  training  curve)  improves  by∼15  mHa
+from LiH to NiH. This is illustrated particularly well in Figure                                  over the 16 determinant case, reducing the difference from the
+2b, where the independent variance-to-energy ratio metric shows                                   CCSDT(Q)/CBS reference from 22 mHa to 6 mHa – a 3.5x im-
+reduced quality in this exact ordering, while also suggesting that                                provement – which brings the the level of missing correlation
+equal quality might be reached between the systems at succes-                                     energy down to<1% similar to other cases.  A comparison of
+sively larger training times at higher electron count.  To deter-                                 training curves obtained from 16 and 160 determinant Psiformer
+mine whether the remaining difference could be attributed to in-                                  anstaz  is  shown  is  supplementary  Figure  S2(b).   Importantly,
+complete optimization, we extended the NiH training to2×10          5                             a tenfold increase in determinant count results in only about a
+steps followed by a final inference calculation (see supplemen-                                   twofold increase in the computational cost. This suggests the ul-
+tary  Figure  S2(a)).   Despite  the  doubled  training  time,  corre-                            timate limit of the Psiformer ansatz promises much greater gains
+sponding energy improvement at the end of extended training                                       and merits further systematic investigation in later studies.
+remained limited to∼2 mHa.  This modest gain suggests that
+the optimization trajectory is approaching saturation, hence, fur-                                                         D.   Bond Dissociation Energies
+ther improvement likely requires a more expressive representa-
+tion of the wavefunction. Given the well-established multirefer-
+ence character of NiH [58] and the near-degeneracies present in                                       We now examine hydride bond dissociation energies (BDE),
+the Ni electronic manifold, the determinant content of the ansatz                                 Do298, obtained with various levels of theory, including coupled
+is expected to play an important role. To investigate this effect in                              cluster and extrapolated neural network wavefunction data. Here
+                                                                                                                                                                     9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    FIG. 7: Deviation of predicted NiH BDEs with respect to the average experimental value of 258.4(6.6)  kJ/mol (See Table S3 in supporting
+  information for list of experimental values). Our results are shown with cross-hatched bars and prior theory shown with solid colors. Coupled
+   cluster approaches are colored red, while QMC methods (NN-VMC and AFQMC) are marked green. The gray band around zero represents
+                                                               averaged experimental uncertainty.
+
+
+we choose to focus the discussion on TiH and NiH. Data for LiH                       infinite step extrapolation, where the asymptotic energy is rep-
+and  OH  can  be  found  in  the  section  S7  of  the  supplementary                resented  by  an  inverse  power  law  (eq  13).   As  shown  in  sup-
+information, where it can be seen that the results are essentially                   plementary  Figure  S11,  selecting  the  decay  exponentαover
+exact compared to prior experiment and other high-level theory                       the range [0.7−2.0] shows robust performance over tested fit-
+and relevant explanations are provided in case of disagreement.                      ting windows, with the BDEs falling in a narrow range between
+   a. TiH:Among the3dmonohydrides, TiH provides an in-                               202.4(1.4)and204.9(6.6)kJ/mol. Altogether, the theoretical re-
+termediate  case,  exhibiting  moderate  correlation  effects  while                 sults provide a unified picture with nearly all methods predicting
+remaining  computationally  tractable.   The  experimental  situa-                   a bond dissociation energy of∼195(4)or higher. This strongly
+tion,  however,  remains  unsettled.   Two  reported  values  differ                 suggests  that  the  experimental  results  of  204.6(8.8)(CRC[32])
+by approximately50kJ/mol:  204.6(8.8)kJ/mol from the CRC                             and 192.7(6.0) (Armentrout[56]) are the most accurate.
+Handbook [32] andca.159 kJ/mol from data reported in Lange’s                            b.   NiH:NiH represents the most demanding system con-
+Handbook [38].  This discrepancy far exceeds the stated uncer-                       sidered  in  this  work  due  to  its  pronounced  near-degeneracies
+tainties and complicates direct experimental validation.  Hence                      and multireference character [58].  Among the3dhydrides ex-
+we compare our results with published high-accuracy theoreti-                        amined  by  Moltvedet  al.[24],  NiH  was  judged  to  have  the
+cal predictions [22–24].  These prior theoretical results for TiH                    largest absolute deviation between CCSD(T) predictions and ex-
+bond dissociation energies,D        o298, can be found in Table I, along-            perimental BDEs, marking it a particularly challenging case for
+side experimental data and our own calculations.                                     electronic structure theories.  The experimental literature values
+   In the present study, the ccECP-based CCSDT(Q)/CBS cal-                           summarized in Table I (more listed in supplementary Table S3)
+culation  yields  a  BDE  of  213.1(2.8)kJ/mol,  placing  it  higher                 show a large scatter and uncertainties reaching several tens of
+than the stated CRC experimental value, but with very low sta-                       kJ/mol, complicating direct assessment of theoretical accuracy.
+tistical  significance  (1σ)  due  large  uncertainty  in  the  reported             Tolbert and Beauchamp [57] determined the NiH bond dissocia-
+experimental  estimate.   A  similar  trend  is  observed  in  previ-                tion energy using ion-beam mass spectrometry.  The heterolytic
+ous high-level coupled-cluster studies:  Moltvedet al.reported                       bond  energy  BDE(Ni+−H  −)  was  obtained  by  bracketing  hy-
+a CCSD(T)/QZ  value of210.2kJ/mol,  while Aotoet al.ob-                              dride  transfer  reactions  with  reference  donors  of  known  ther-
+tained215.7kJ/mol using icMRCC/CBS (with MR corrections                              mochemistry, and the homolytic BDE was subsequently derived
+on  CCSD(T)/CBS  result).   Prior  AFQMC  found  a  somewhat                         through a thermochemical cycle involving the ionization poten-
+lower value of194.8(3.8)kJ/mol close to icMRCC without MR                            tial of Ni and the electron affinity of H yielding BDE(NiH) =
+correction, which was reported at200.2kJ/mol.  Our own cou-                          272(25)  kJ/mol.  Later, Armentrout and Beauchamp [56] deter-
+pled cluster results largely comport with these prior studies, as                    mined the NiH bond dissociation energy using guided ion beam
+we find dissociation energies of 200.4(2.8)and 213.1(2.8) kJ/mol                     tandem mass spectrometry.  By measuring the onset energy of
+with  CCSD(T)/CBS  and  CCSDT(Q)/CBS,  respectively.    The                          the  reaction  Ni++H    2  →NiH     ++H,  they  obtained  the  bond
+NN-VMC  results  fall  in  the  middle  of  the  other  reported  the-               energy of NiH+, which was subsequently converted to the neu-
+oretical values,  where,  infinite training step and zero variance                   tral NiH BDE through a thermochemical cycle involving IP(Ni)
+extrapolations provide results within≈2σof each other, finding                       and IP(NiH), giving 240(8.0) kJ/mol,  matching with the BDE
+a  BDE  of  202.96(0.42)  and   205.53(1.1)  kJ/mol.   Since  these                  listed in CRC Handbook [32], while an additional higher value
+results  rely  on  extrapolation,  it  is  worthwhile  to  consider  the             of 289(13) kJ/mol appears in Lange’s Handbook [38], though the
+sensitivity  to  choices  in  the  fitting  process.   For  this  purpose,           primary experimental source underlying this compilation entry
+we have examined the consequences of the fitting form used in                        is not explicitly identified.
+                                                                                                                                                                10
+
+   Due  to  the  large  spread  in  experimental  results,  we  choose             from simple main-group molecules (LiH and OH) to transition
+to compare theoretical BDEs with the average over experimen-                       metal hydrides (TiH and NiH). In order to provide a meaningful
+tal values.  Theoretical results referenced against the average of                 assessment, we have taken particular care to both control for and
+258.4(6.6)   kJ/mol are shown in Figure   7.  Within theoretical                   accurately measure sources of systematic errors. And to achieve
+BDEs,  we  observe  a  consistent  trend  among  high-level  elec-                 nearlyexact total energies via highly-accurate CCSDT(Q)/CBS,
+tronic  structure  methods.   Both  all-electron  and  ccECP-based                 we probed and slightly improved the accuracy of some of the
+coupled-cluster  calculations,  including  single  and  multirefer-                previous total energy calculations [40].
+ence treatments, generally predict larger BDE values than the ex-                     Partially due to their high degree of flexibility, neural-network
+perimental central estimates. The CBS extrapolated CCSDT(Q)                        wavefunctions continue to improve over very long training tra-
+and CCSD(T) values (ours and those of Aoto et al.   [22]) fall                     jectories, sometimes leaving unrealized the full quality possible
+between∼275 and 280 kJ/mol. The inclusion of multireference                        within a given ansatz. For this reason, extrapolation approaches
+corrections results in an even higher estimate of 290.7 kJ/mol                     are  often  employed,  in  our  study  we  include  extrapolation  to
+[22]. A separate theoretical approach involving QMC methodol-                      zero-variance and infinite-training length.  While linearity is of-
+ogy, is pursued by Sheeet al., where ph-AFQMC, was applied to                      ten assumed in these extrapolations, it is not guaranteed.  In the
+a set of 44 3d-TM diatomics. In most cases, the BDEs were com-                     case of zero-variance extrapolation, we have established a more
+puted from ph-AFQMC/TZ data with a residual CBS correction                         formal basis to explain the approximate linearity empirically ob-
+scaled  via  CCSD(T).  For  a  select  set  of  diatomics,  including              served in QMC studies involving neural-network and other high
+NiH, that showed large inconsistencies with experimental data,                     quality wavefunctions. In addition, to control for systematic and
+CBS  extrapolation  was  additionally  performed  directly  within                 statistical uncertainties in these procedures, we have developed
+ph-AFQMC (two point TZ-QZ). In the CCSD(T) based extrap-                           robust regression techniques that further allow us to assess the
+olation case, (ph-AFQMC/CCSD(T)-CBS), the estimated BDE                            sensitivity of the extrapolations.  In all of our assessments, we
+was 270.2(4.6) kJ/mol, aligning closely with coupled cluster. In                   employ both zero-variance and infinite training extrapolations,
+contrast, the ph-AFQMC/CBS obtained solely with QMC data                           with significant agreement while still showing marginal, residual
+yielded a lower dissociation energy of 248.2(7.4) kJ/mol. It is in-                differences between the distinct approaches in more complicated
+teresting to note that the methods that aim to more fully account                  systems with heavier elements.
+for multireference effects differ by the most among prior theo-                       The LiH and OH results provide useful reference cases.  For
+ries, with a 42.5(7.4) kJ/mol gap between the ph-AFQMC/CBS                         these systems, we find that the end-of-training and extrapolated
+and CCSD(T)/CBS+∆                            MR results.                           bond energies are essentially converged. The resulting BDE val-
+   Compared to the just discussed theoretical methods, a poten-                    ues are statistically consistent with our high quality CBS extrap-
+tial advantage of the NN-VMC approach is that it both intrinsi-                    olatedab  initiobenchmarks  such  as  FCI  and  CCSDT(Q)  and
+cally includes multireference effects and naturally resides in the                 also with published experimental BDEs in CRC Handbook [32].
+CBS (continuum) limit. As mentioned III C, we employed 160-                        These systems therefore establish that for moderately correlated
+determinant Psiformer ansatz on Ni and its hydride to investigate                  hydrides, the Psiformer ansatz in DeepQMC can reach the chem-
+the bond dissociation question.  At the final training point (10  5                ically relevant limit with little to no dependence on post-training
+steps), we find a BDE of 268.08(65) kJ/mol.  At this point, the                    extrapolation. Notably, the two extrapolation schemes give mu-
+energy  variance  between  Ni  and  NiH  were  nearly  identical–a                 tually consistent results for these simpler systems, validating the
+criterion that is often sought to improve the quality of energy                    protocols before they are applied to harder cases.
+differences. We find a similar result when applying infinite step                     The two transition metal hydrides studied here, TiH and NiH,
+extrapolation  on  the  training  data.   The  extrapolated  result  of            have  previously  been  identified  as  non-trivial  cases  when  ex-
+271.9(1.3) kJ/mol was further tested for robustness against para-                  plored through various high-level electronic structure methods.
+metric assumptions as in the case of TiH. The results from the                     We  find  that,  for  Ti  and  TiH,  the  default  16-determinant  Psi-
+sensitivity test are present in Figure   4 and discussed in detail                 former wavefunction reaches sub-milli-Hartree agreement with
+in section III B 2, which align closely with CCSD(T)/CBS (ours                     CCSD(T)/CBS  by  the  end  of  training.   Zero-variance  and  in-
+and Aoto et al. [22] as well as with ph-AFQMC when combined                        finite  step  extrapolations  lower  the  total  energies  by  a  further
+with coupled cluster CBS corrections [23]. Out of the listed CBS                   1-3 mHa, at which point more than 99.5% of the correlation en-
+extrapolated results in Table I, the icMR corrected CCSD(T) and                    ergy has been recovered when compared with CCSDT(Q)/CBS
+ph-AFQMC/CBS estimates remain at the higher and lower end                          as shown in Figure  5. The two NN-VMC extrapolation schemes
+of the of theoretical estimates.                                                   produce BDE (D  o298),  205.53(1.1) and 202.96(0.42) kJ/mol, re-
+   When considering the comparison between theory and exper-                       spectively, which are2σapart.  These values agree closely with
+iment, there is no clear possibility to identify one most accurate                 the CRC estimate of 204.6(8.8) kJ/mol. While the BDE obtained
+theory to gauge against one most accurate experiment.  We can                      from CCSDT(Q)/CBS, 213.1(2.8) kJ/mol, remains close to the
+instead only assess consistency or inconsistency between theory                    upper bound on the experimental estimate.
+and experiment in broader terms.  If we assume that the experi-                       Assuming  our  very  fine  scale  for  the  correlation  energy  re-
+mental average makes for a reasonable basis of comparison, we                      covery, NiH appears to be significantly different from TiH and
+find the deviation between the experimental average and indi-                      it comes as the most stringent benchmark considered here. With
+vidual theories with a joint uncertainty in the range of 1.0-5.3σ.                 the default 16-determinant ansatz, NN-VMC recovers more cor-
+Given the variability amongst experiments, and the differences                     relation than finite-basis CCSD(T)/5Z, but the extrapolated total
+observed between some high-level theories, it is clear that fur-                   energies leave 1-2% of the correlation energy unaccounted for.
+ther work is warranted to fully resolve the challenge posed by                     We show that substantially expanding the Psiformer ansatz to in-
+NiH.                                                                               clude 10×the number of determinants systematically improves
+                                                                                   the wavefunction to capture all but∼0.5% of the correlation en-
+                             IV.   Conclusions                                     ergy even for this challenging highly multireference system (see
+                                                                                   Figure   6 and supplementary Table S7).  We provide a detailed
+                                                                                   comparison of NiH bond dissociation between the still nascent
+   In  this  work,  we  assessed  the  accuracy  and  limitations  of              NN-VMC approach and other high level theories previously ap-
+neural-network variational Monte Carlo (NN-VMC) for hydride                        plied  to  this  challenging  system.    The  prior  theories  present
+bond dissociation energies across a sequence of systems ranging                    an unusual spread among the estimated BDEs.  While coupled
+                                                                                                                                                                          11
+
+cluster calculations with complete basis set extrapolation show                          opment Program of Oak Ridge National Laboratory,  managed
+relatively tight agreement between 275-280 kJ/mol, methodolo-                            by UT-Battelle,  LLC, for the US Department of Energy.   The
+gies aiming to better account for multireference effects produce                         authors thank Paul R. C. Kent for reading the manuscript and
+substantially  higher  and  lower  estimates.   At  these  extremes,                     providing helpful suggestions.
+pure  ph-AFQMC/CBS  estimates  a  BDE  of  248.2(7.4)  kJ/mol                               This research used resources of the National Energy Research
+while  CCSD(T)(CV)/CBS+∆                                     MR  predicts  dissociation  to  oc-Scientific  Computing  Center  (NERSC),  a  U.S.  Department  of
+cur at 290.7 kJ/mol.   Careful application of the expanded Psi-                          Energy Office of Science User Facility operated under Contract
+former  ansatz  along  with  infinite-step  extrapolation  yields  re-                   No.   DE-AC02-05CH11231.   An award of computer time was
+sults closely in line with coupled cluster, finding aD  o298(NiH)                        provided  by  the  Innovative  and  Novel  Computational  Impact
+of 271.9(1.3) kJ/mol.                                                                    on Theory and Experiment (INCITE) program.   This research
+   While existing experimental data are insufficient to discrim-                         used resources of the Oak Ridge Leadership Computing Facil-
+inate  among  the  theoretical  predictions  due  to  lack  of  agree-                   ity, which is a DOE Office of Science User Facility supported
+ment and high uncertainties, our results establish NN-VMC, in                            under Contract No. DE-AC05-00OR22725.
+combination with correlation-consistent effective core potentials
+(ccECP),  as  quantitatively  competitive  with  the  best  coupled-
+cluster and QMC methods for main-group and early transition-                                                           Conflict of Interest
+metal hydrides. We also note that NN-VMC approaches provide
+samples of explicitly constructed variational wavefunctions and                             The authors have no conflicts to disclose.
+therefore this allows for direct variational calculations of arbi-
+trary expectations without any further bias.   However,  this re-
+search angle is beyond the scope of the present study and it is                                                      Author Contributions
+left for future explorations.
+                                                                                            A. Shaikh:NN-VMC and coupled cluster calculations (lead),
+                              Acknowledgments                                            technical  development  of  extrapolation  methods  (equal),  data
+                                                                                         analysis  (equal),  writing  (equal).L.  Mitas:data  analysis
+   This research (A.S., L.M., J.T.K.) was supported by the U.S.                          (equal), writing (equal), mentorship (equal).P. Ganesh:writ-
+Department  of  Energy,  Office  of  Science,  Basic  Energy  Sci-                       ing (equal), conceptualization (supporting).J.T. Krogel:techni-
+ences, Materials Sciences and Engineering Division, as part of                           cal development of extrapolation methods (equal), data analysis
+the Computational Materials Sciences Program and Center for                              (equal),  writing (equal),  mentorship (equal),  conceptualization
+Predictive Simulation of Functional Materials.  A portion (P. G.                         (lead).
+– early conceptualization,  discussion,  writing) of this research                                                       REFERENCES
+was sponsored by the Laboratory Directed Research and Devel-
+
+
+
+
+ [1]G. Carleo and M. Troyer, Science355, 602 (2017).                                     [17]D. M. Ceperley, G. V. Chester, and M. H. Kalos, Physical Review
+ [2]D.  Pfau,  J.  S.  Spencer,  A.  G.  D.  G.  Matthews,  and  W.  M.  C.                    B16, 3081 (1977).
+      Foulkes, Phys. Rev. Res.2, 033429 (2020).                                          [18]D. M. Ceperley and B. J. Alder, Physical Review Letters45, 566
+ [3]J. Hermann, Z. Sch     ¨atzle, and F. No´e, Nature Chemistry12, 891                        (1980).
+      (2020).                                                                            [19]C. J. Umrigar, K. G. Wilson, and J. W. Wilkins, Physical Review
+ [4]I. von Glehn, J. S. Spencer, and D. Pfau, inThe Eleventh Interna-                          Letters60, 1719 (1988).
+      tional Conference on Learning Representations(2023).                               [20]W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal, Re-
+ [5]K. Choo, A. Mezzacapo, and G. Carleo, Nature Communications                                views of Modern Physics73, 33 (2001).
+      11, 2368 (2020).                                                                   [21]R. J. Needs, M. D. Towler, N. D. Drummond, P. L. R       ´ıos, and J. R.
+ [6]M.  Scherbela,  R.  Reisenhofer,  L.  Gerard,  P.  Marquetand,  and                        Trail, The Journal of Chemical Physics152, 154106 (2020).
+      P. Grohs, Nature Computational Science2, 331 (2022).                               [22]Y.  A.  Aoto,  A.  P.  de  Lima  Batista,  A.  K       ¨ohn,  and  A.  G.  S.
+ [7]X.  Li,  Z.  Li,  and  J.  Chen,  Nature  Communications13,  7895                          de Oliveira-Filho, Journal of Chemical Theory and Computation
+      (2022).                                                                                  13, 5291 (2017).
+ [8]L.  Gerard,  M.  Scherbela,  P.  Marquetand,  and  P.  Grohs,  inAd-                 [23]J. Shee, B. Rudshteyn, E. J. Arthur, S. Zhang, D. R. Reichman,
+      vances in Neural Information Processing Systems, edited by A. H.                         and R. A. Friesner, Journal of Chemical Theory and Computation
+      Oh, A. Agarwal, D. Belgrave, and K. Cho (2022).                                          15, 2346–2358 (2019).
+ [9]X. Li, C. Fan, W. Ren, and J. Chen, Physical Review Research4,                       [24]K. A. Moltved and K. P. Kepp, The Journal of Physical Chemistry
+      013021 (2022).                                                                           A123, 2888 (2019).
+[10]D. Pfau, S. Axelrod, H. Sutterud, I. von Glehn, and J. S. Spencer,                   [25]W. Fu, W. Ren, and J. Chen, Machine Learning: Science and Tech-
+      Science385, eadn0137 (2024).                                                             nology5, 015016 (2024).
+[11]M. Scherbela, L. Gerard, and P. Grohs, Nature Communications                         [26]M.  Scherbela,  N.  Gao,  P.  Grohs,  and  S.  G       ¨unnemann,  arXiv
+      15, 120 (2024).                                                                          preprint  (2025), arXiv:2504.06087.
+[12]P.  B.  Szab       ´o,  Z.  Sch¨atzle,  M.  Entwistle,  and  F.  No´e,  Journal  of  [27]Pseudopotential  library,  a  community  website  for  pseudopoten-
+      Chemical Theory and Computation20, 8128 (2024).                                          tials/effective  core  potentials  developed  for  high  accuracy  cor-
+[13]M.  Scherbela,  L.  Gerard,  H.  Sutterud,  W.  M.  C.  Foulkes,  and                      related  many-body  methods  such  as  quantum  Monte  Carlo  and
+      P. Grohs, Nature Computational Science5, 1147 (2025).                                    quantum chemistry (last accessed Aug. 03, 2026).
+[14]G.  Cassella,  H.  Sutterud,  S.  Azadi,  N.  Drummond,  D.  Pfau,                   [28]J.        ˇC´ıˇzek, The Journal of Chemical Physics45, 4256 (1966).
+      J. S. Spencer, and W. M. C. Foulkes, Physical review letters130,                   [29]R. Jastrow, Physical Review98, 1479 (1955).
+      036401 (2023).                                                                     [30]T. Kato, Communications on Pure and Applied Mathematics10,
+[15]W. Ren, W. Fu, X. Wu, and J. Chen, Nature Communications14,                                151 (1957).
+      1860 (2023).                                                                       [31]K. K. Irikura, Journal of Physical and Chemical Reference Data
+[16]J. Kessler, F. Calcavecchia, and T. D. K       ¨uhne, Advanced Theory                      36, 389 (2007).
+      and Simulations4, 2000269 (2021).
+                                                                                                                                                                                     12
+
+[32]L.  R.  McEwen,  ed.,CRC  Handbook  of  Chemistry  and  Physics,                           [46]J.    Bradbury,    R.    Frostig,    P.    Hawkins,    M.    J.    Johnson,
+      107th ed. (CRC Press, Boca Raton, FL, 2026).                                                   C.  Leary,   D.  Maclaurin,   G.  Necula,   A.  Paszke,   J.  Vander-
+[33]B. Ruscic, A. F. Wagner, L. B. Harding, R. L. Asher, D. Feller,                                  Plas,  S.  Wanderman-Milne,  and  Q.  Zhang,  GitHub  repository
+      D. A. Dixon, K. A. Peterson, Y. Song, X. Qian, C. Y. Ng, J. Liu,                               (2018),https://github.com/jax-ml/jax.
+      and  W.  Chen,  The  Journal  of  Physical  Chemistry  A106,  2727                       [47]J. Martens and R. Grosse, inProceedings of the 32nd International
+      (2002).                                                                                        Conference on Machine Learning, Proceedings of Machine Learn-
+[34]A.  Kramida,  Y.  Ralchenko,  J.  Reader,  and  N.  A.  Team,  Nist                              ing Research, Vol. 37, edited by F. Bach and D. Blei (PMLR, Lille,
+      atomic  spectra  database  (ver.  5.12),  National  Institute  of  Stan-                       France, 2015) pp. 2408–2417.
+      dards and Technology, Gaithersburg, MD (2024), available online:                         [48]QMCPACK user’s guide and developer’s manual, section “Judg-
+      https://physics.nist.gov/asd (last accessed Aug 03, 2026).                                     ing wavefunction optimization,” (last accessed Aug. 15, 2026.
+[35]M. C. Bennett, C. A. Melton, A. Annaberdiyev, G. Wang, L. Shu-                             [49]A. Ghaffar, S. Zhang, L. F. Wan, K. Saritas, F. A. Reboredo, and
+      lenburger,  and  L.  Mitas,  The  Journal  of  Chemical  Physics147,                           J.  T.  Krogel,  Journal  of  Chemical  Theory  and  Computation22,
+      224106 (2017).                                                                                 4346 (2026).
+[36]A. Annaberdiyev, G. Wang, C. A. Melton, M. C. Bennett, L. Shu-                             [50]L. Mit       ´aˇs, E. L. Shirley, and D. M. Ceperley, The Journal of Chem-
+      lenburger,  and  L.  Mitas,  The  Journal  of  Chemical  Physics149,                           ical Physics95, 3467 (1991).
+      134108 (2018).                                                                           [51]Y. Kwon, D. M. Ceperley, and R. M. Martin, Physical Review B
+[37]G. Wang, A. Annaberdiyev, C. A. Melton, M. C. Bennett, L. Shu-                                   48, 12037 (1993).
+      lenburger,  and  L.  Mitas,  The  Journal  of  Chemical  Physics151,                     [52]L.  Mit       ´aˇs,  inComputer  Simulation  Studies  in  Condensed-Matter
+      144110 (2019).                                                                                 Physics V, edited by D. P. Landau, K. K. Mon, and H.-B. Sch   ¨uttler
+[38]J.  A.  Dean,  ed.,Lange’s  Handbook  of  Chemistry,  15th  ed.                                  (Springer  Berlin  Heidelberg,  Berlin,  Heidelberg,  1993)  pp.  94–
+      (McGraw-Hill, New York, 1999).                                                                 105.
+[39]K. P. Huber and G. Herzberg,Molecular Spectra and Molecular                                [53]H. Theil, Proceedings of the Koninklijke Nederlandse Akademie
+      Structure.  IV.  Constants  of  Diatomic  Molecules(Springer,  New                             van Wetenschappen53, 386 (1950).
+      York, 1979).                                                                             [54]P. K. Sen, Journal of the American Statistical Association63, 1379
+[40]A. Annaberdiyev, G. Wang, C. A. Melton, M. C. Bennett, L. Shu-                                   (1968).
+      lenburger,  and  L.  Mitas,  The  Journal  of  Chemical  Physics149,                     [55]M. A. Fischler and R. C. Bolles, Communications of the ACM24,
+      134108 (2018).                                                                                 381 (1981).
+[41]H.  J.  Werner,   P.  J.  Knowles,   G.  Knizia,   F.  R.  Manby,  and                     [56]P. B. Armentrout and B. L. Kickel, Gas-phase thermochemistry of
+      M. Schutz, Molpro,  version 2019.1,  a package of ab initio pro-                               transition metal ligand systems:  reassessment of values and pe-
+      grams (2019), (last accessed Aug. 03, 2026).                                                   riodic trends, inOrganometallic Ion Chemistry, edited by B. S.
+[42]M. Kallay, P. R. Nagy, Z. Rolik, D. Mester, G. Samu, J. Csontos,                                 Freiser (Springer Netherlands, Dordrecht, 1996) pp. 1–45.
+      J. Csoka, B. P. Szabo, L. Gyevi-Nagy, I. Ladjanszki, L. Szegedy,                         [57]M.  A.  Tolbert  and  J.  L.  Beauchamp,  The  Journal  of  Physical
+      B. Ladoczki, K. Petrov, M. Farkas, P. D. Mezei, , and B. Hegely,                               Chemistry90, 5015 (2002).
+      Mrcc, a quantum chemical program suite.                                                  [58]W. Jiang, N. J. DeYonker, and A. K. Wilson, Journal of Chemical
+[43]A. J. C. Varandas, Phys. Scr.76, C28 (2007).                                                     Theory and Computation8, 460 (2012).
+[44]A. Shaikh, O. Madany, B. Kincaid, and L. Mitas, Journal of Chem-
+      ical Theory and Computation22, 4716 (2026).
+[45]Z. Sch       ¨atzle, P. B. Szab´o, M. Mezera, J. Hermann, and F. No´e, The
+      Journal of Chemical Physics159, 094108 (2023).

@@ -1,0 +1,1158 @@
+                                 λ-Jellium Model for the Anomalous Hall Crystal
+
+      Tomohiro Soejima (副島智大),                   1,∗  Junkai Dong (董焌锴),               1, 2,∗  Ashvin Vishwanath,1 and Daniel E. Parker3
+                             1Department  of  Physics,  Harvard  University,  Cambridge,  MA  02138,  USA
+            2Kavli Institute for Theoretical Physics,  University of California,  Santa Barbara,  California 93106,  USA
+                3Department  of  Physics,  University  of  California  at  San  Diego,  La  Jolla,  California  92093,  USA
+
+                   The jellium model is a paradigmatic problem in condensed matter physics,  exhibiting a phase
+                transition  between  metallic  and  Wigner  crystal  phases.   However,  its  vanishing  Berry  curvature
+                makes it ill-suited for studying recent experimental platforms that combine strong interactions with
+                nontrivial quantum geometry.  These experiments inspired the anomalous Hall crystal (AHC) — a
+                topological variant of the Wigner crystal.  The AHC spontaneously breaks continuous translation
+                symmetry but has a nonzero Chern number. In this work, we introduceλ−jellium, a minimal exten-
+                sion of the two-dimensional jellium model.  Its Berry curvature distribution is controlled by a single
+                parameter,λ, whereλ= 0 corresponds to the standard jellium model.  This setup facilitates the
+                systematic exploration of Berry curvature’s impact on electron crystallization.  The phase diagram
+                of this model, established using self-consistent Hartree Fock calculations, reveals several interesting
+                features: (i) The AHC phase occupies a large region of the phase diagram.  (ii) Two distinct Wigner
+                crystal phases, the latter enabled by quantum geometry, and two distinct Fermi liquid phases are
+                present.  (iii) A continuous phase transition separates the AHC and one of the WC phases.  (iv) In
+                some parts of the AHC phase, the lattice geometry is non-triangular, unlike in the classical Wigner
+                crystal.  In addition to elucidating the physics of correlated electrons with nonzero Berry curvature,
+                we expect that the simplicity of the model makes it an excellent starting point for more advanced
+                numerical methods.
+
+  In the classic problem considered by Wigner [1], elec-                      precluding the possibility of beyond mean-field numerics.
+tron  crystallization  driven  by  strong  Coulomb  interac-                  Indeed, determining the fate of the AHC in the presence
+tions was examined within the jellium model, in which an                      of beyond-mean-field quantum fluctuations is an urgent
+electron fluid embedded in a uniform neutralizing back-                       challenge.
+ground spontaneously breaks translation symmetry upon                            To  understand  the  universal  physics  of  topological
+decreasing the density.  The two-dimensional incarnation                      band minima, eventually including quantum fluctuations,
+of  the  jellium  model,  the  two-dimensional  electron  gas                 one should consider the simplest possible model.  To this
+(2DEG),  has  since  been  studied  extensively  using  ad-                   end, we proposeλ-jellium.  This two-band model endows
+vanced numerical techniques [2–13],  which revealed the                       the quadratic dispersion of the jellium model with a non-
+importance  of  beyond-mean-field  effects  for  the  energy                  trivial skyrmionic texture in momentum space, which is
+competition of the Wigner crystal (WC) phase with the                         responsible for its non-zero Berry curvature.  The model
+Fermi liquid.                                                                 contains two tuning parameters:r                      s  andλ.   The famil-
+  Recent  experiments  [14–18]  in  rhombohedral  multi-                      iarr     s is the ratio between the quadratic dispersion and
+layer graphene (RMG), where new phases including in-                          Coulomb interaction terms, whereas 1/λcontrols the ex-
+teger and fractional quantum Hall phases emerge at low                        tent of the skyrmionic texture.  In theλ→0 limit, the
+electronic densities and zero magnetic field, have inspired                   model  reduces  to  the  standard  two-dimensional  jellium
+an  explosion  of  theoretical  interest  in  topological  crys-              model, thus allowing us to systematically understand the
+talline phases of matter.  We, along with our collabora-                      effect of Berry curvature. Our model, given its simplicity,
+tors  and  another  simultaneous  work,  proposed  [19, 20]                   limited spinor dimensions, and connection to the jellium
+the  possibility  of  an  interaction-driven  Chern  insulator                model, can be studied with beyond mean-field techniques
+that  spontaneously  breaks  continuous  translation  sym-                    employed such as variational and diffusion Monte-Carlo
+metry,  which  we  dubbed  the  anomalous  Hall  crystal                      methods developed over many decades [3–12].
+(AHC).
+  The complexity of the microscopic RMG Hamiltonian,                             To pave the way for these advanced methods, we per-
+consisting of ten orbitals and a morass of single particle                    form  extensive  self-consistent  Hartree-Fock  calculations
+hopping  parameters,  makes  it  difficult  to  distill  simple               of the phase diagram of theλ-jellium model. We find that
+physics,  preventing  a  unified  understanding  despite  in-                 the AHC phase occupies a significant region of the phase
+tensive efforts [21–29].  This has led to a flurry of interest                diagram.  In addition, we also find two distinct Wigner
+in simplified models for AHCs [30–32].  However,  these                       crystal phases: a conventional Wigner crystal and a “halo
+models  are  either  phenomenological  mean-field  models,                    Wigner crystal” with distinct symmetry properties. Two
+or  contain  a  large  number  of  spinor  components,  thus                  Fermi liquids, whose Fermi surfaces are circular and an-
+                                                                              nular, also appear in the phase diagram. We find that the
+                                                                              halo Wigner crystal and the annular Fermi liquid arises
+                                                                              due to the interplay between interactions and non-trivial
+∗ These authors contributed equally.
+                                                                              quantum geometry.  We further find a quantum critical
+                                                                                                                                                            2
+
+                                                                                 multiple electrons [17,27] or non-triangular unit cells [33]
+                                                                                 can be stabilized.
+                                                                                     Theλ-jellium  model—We now introduce the Hamil-
+                                                                                 tonian forλ-jellium, a two-band generalization of jellium
+                                                                                 with a skyrmionic texture in momentum space that pro-
+                                                                                 vides a tunable amount of Berry curvature.
+                                                                                     Recall the Hamiltonian for the (spinless) 2DEG is [4]
+
+                                                                                                                 N∑               N∑       1
+                                                                                             ˆH2DEG =−    1r2s       ∇2i +  2rs       |r i −r   j|,       (1)
+
+                                                                                                                i=1              i<j
+                                                                                 where length is measured in units of the typical interpar-
+                                                                                 ticle distancea(defined below), and energy has units of
+                                                                                 Rydbergs Ry [34]. These are related to microscopic units
+                                                                                 byr  s  =   aa0 ,    a=        1√πρ,    a0  =    ℏ2me2 ,   Ry  =    me42ℏ  2   [4].
+                                                                                 Hereρis the number density of electrons, a circle of ra-
+                                                                                 diusaencloses one particle on average, andr                 s is the di-
+                                                                                 mensionless potential/kinetic ratio.  This choice sets the
+                                                                                 Fermi momentum to be  2a, which meansk            F  = 2 in the
+                                                                                 unit system used in Eq. (1).
+                                                                                     We now present alocaltwo-band generalization of this
+                                                                                 model whose lower band has identical dispersion and in-
+                                                                                 teraction  to  Eq. (1),  but  includes  a tunable  amount  of
+                                                                                 Berry curvature concentrated at the band minimum.  To
+                                                                                 maintain locality, we use a kinetic energy that is a simple
+FIG. 1.   (a) Quadratic dispersion and (b) Berry curvature of                    polynomial in the derivative operators:
+the lower single-particle band of the topological electron gas                                                    [−λ   2∇2  iλ∂]
+model,  Eq.  (4).   (c)  Mean-field  phase  diagram.   The  limit                                        ˆh= ∆        iλ¯∂     1      ,                     (2)
+λ=  0  is  identical  to  the  spinless  2DEG.  Two  significant
+Fermi liquid (FL) regions are present:  one at low interaction                   where∂=∂                x −i∂   y,∇ 2 =∂    2x +∂    2y  and ∆ is a large and
+strengths,  and  one  at  large  interaction  strength  and  Berry               positive constant.
+curvature concentration. Under strong interactions, a Wigner
+crystal (WC) appears that undergoes a first-order transition                         One  can  think  of  this  as  a  Dirac  equation  with  a
+to  an  anomalous  Hall  crystal  (AHC)  atλ≈           12.   A  puta-           momentum-dependent  mass  (see  SI  [35]).    The  lower
+tive second order transition back to a WC appears at larger                      band  of  ˆhis  exactly  flat:ϵ      q  =  0.   Its  wavefunction  is∫ d2qϕ  q eiq·r     with spinor
+λ.  A significant region of AHC is present, with the compe-                      ϕ(r) =          1√
+tition  between  triangular  and  square  AHCs  shown  by  light                              A
+pink (AHC(△)) when the triangular AHC has lower energy                                                                     [        1       ]
+than the square, and dark pink (AHC(□)) when the reverse                                            ϕq =         1√          λ(q    x +iq   y),            (3)
+is true.  Within the AHC phase, a square unit cell is preferred                                                1 +λ   2q2
+to a triangular unit cell in a region nearλ= 2/3.
+                                                                                 whereq=|q|.   The upper band is separated by a gap
+                                                                                 with minimum size ∆.  Henceforth we take ∆→ ∞and
+point between the AHC phase and the halo Wigner crys-                            focus on the lower band.
+tal, which is described by an emergent Dirac cone.                                   We now study interacting electrons in the non-trivial
+   Finally, we find that in some parts of the AHC phase,                         lower band Eq. (3).  To do so, we combine Eqs. (1,2) to
+spontaneous  crystallization  picks  a  non-triangular  lat-                     form the full model, which we callλ-jellium:
+tice  geometry.    This  subtlety  in  the  choice  of  lattice                              N∑ [−λ   2∇2i   iλ∂i]       N∑                  N∑       1
+geometry already exists in the case of Wigner crystals,                           ˆH= ∆             iλ¯∂i       1    −       ˆI2∇2i
+where  the  larger         s  classical  electrostatic  limit  selects                      i=1                         i=1      r2s  +  2rsi<j  |r i −r   j|,
+the  triangular  lattice.   However,  deep  in  the  quantum                                                                                              (4)
+regime,  the  preferred  lattice  geometry  is  nota  priori                     where  ˆI2 is the identity in spinor space and the interac-
+clear.   For  instance,  with  spinful  electrons  at  small  in-                tion  is  spinor  isotropic.   We  fix  the  number  density  to
+teraction strengths, a square antiferromagnet wins over                          beρ,  using  the  same  parameterization  as  in  the  stan-
+the  triangular  lattice  within  HF  [13].   Similarly,  inλ-                   dard  2DEG.  This  Hamiltonian  is  controlled  by  two  di-
+jellium  we  find  that  non-triangular  AHC  states  can  be                    mensionless  parameters:   the  familiar  potential/kinetic
+energetically preferred over triangular AHC states.  This                        ratior         s and a new parameterλthat controls the concen-
+echoes earlier works on RMG, which found unit cells with                         tration of Berry curvature in the lower band.  We note
+                                                                                                                                                          3
+
+that  the  single-particle  part  of  this  model  can  be  ob-
+tained as a particular parameter choice of the two-band
+model discussed in Refs. [36]. The same Hamiltonian, up
+to  a  choice  of  the  diagonal  term,  was  written  down  in
+Ref. [31,37].
+   Single  Particle  Properties—Let us set out the single-
+particle properties ofλ-jellium.  In addition to continu-
+ous translation symmetry, the Hamiltonian hasU(1) ro-
+tation  symmetry  ˆRθϕ(r)  =  diag[1, e          iθ]ϕ(R    −θ  r),  where
+the  diagonal  matrix  acts  in  spinor  space.    Its  single-
+particle  energy  isϵ  q  =   q2r2s  in  the  lower  band,  match-
+ing the 2DEG. The non-trivial spinorϕ          q gives the lower
+band a skyrmionic texture in momentum space, with a
+spin up “skyrmion core” nearq= 0 and spin down at
+infinity.   It  wraps  the  Bloch  sphere  exactly  once  asq(          )2      FIG. 2.   Fermi liquid phases  ofλ−jellium  assuming  contin-
+varies, producing Berry curvature Ω(q) = 2                        λ             uous  translation  symmetry.   (a)  Self-consistent  inner  radius
+                                                             λ2|q|    2+1       k∗m  of  the  Fermi  surface.   (b)  The  Fermi  liquid  develops  a
+(Fig.1b) [38].   Within a disk of radiusκ,  the enclosed                        strong peak atk= 0 at largeλ, r                  s  due to exchange (Fock)
+Berry curvature is a LorentzianI(κ) = 2π                    λ2κ21+λ      2κ2 , withinteractions, leading to annular Fermi surfaces.  Arrows show
+full-width half-max  1                                                          the  pseudospin  on  the  Bloch  sphere,  (⟨σ    x⟩,⟨σ     z⟩)  along  the
+                           λ.  Asλgrows, the total Berry cur-                   kx-axis.  A localized “skyrmion core” is present atλ= 3.
+vature is always 2π, but becomes concentrated atq= 0,
+reachingI(k            F  =  2)  =πatλ=               12.   The  Berry  curva-
+ture  vanishes  whenλ=  0,  whereupon  the  lower  band                         λdrives  a  transition  to  an  annular  Fermi  liquid.   This
+of  ˆHreduces to the spinless 2DEG.λ-jellium therefore                          phase has two concentric circular Fermi surfaces, so that
+provides a minimal modification to the standard 2DEG                            n(k) = 1 whenk                 m ≤ |k| ≤k       M  and otherwise vanishes.
+whose  interaction  strength  and  band  topology  can  be                      The competition between the circular and annular Fermi
+tuned  continuously  and  independently.   The  unnormal-                       liquids, which we call FL(C) and FL(A) respectively, is
+ized spinors √1 +λ   2q2ϕq  are holomorphic with respect                        shown in Fig.2(a).
+toq, giving the lower band ofλ-jellium “ideal quantum                              Interactions drive the formation of the annular Fermi
+geometry” [39,40].                                                              liquid via a mechanism that can be understood qualita-
+   Mean-Field Phase Diagram—We now study the phase                              tively  from  the  skyrmionic  spinor  texture.   This  arises
+diagram  ofλ-jellium  where  we  find  a  Berry-curvature                       from the Hartree-Fock band structure [35]
+induced  anomalous  Hall  crystal  competing  with  other                                                          ∑
+crystalline  phases  and  liquids.   We  work  at  mean-field                           EHF(k) =    |k|    2            Vq |Λ q(k)|      2 n(k+q)     (5)
+level,  employing  self-consistent  Hartree  Fock  (SCHF)                                               r2s  −  1A   q
+with  three  possible  translation  patterns  imposed:   (I)
+continuous translation symmetry (CTS), (II) a discrete                          where  the  sum  runs  over  unrestricted  momenta,V    q  =
+translation  symmetry  (DTS)  with  a  triangular  lattice                      2π/q, and Λ     q(k) =ϕ      †k+q    ϕk is the form factor. A nontriv-
+with one electron per unit cell, (III) discrete translation                     ial form factor|Λ|<1 reduces the exchange energy gain
+symmetry (DTS) with asquarelattice with on electron                             from  the  Fock  term,  which  favors  ferromagnetic  spinor
+per unit cell.  The calculation with CTS is performed in                        configuration.  How does this work with the skyrmionic
+the thermodynamic limit,  while the DTS calculation is                          spinor texture Eq. (3)?  For smallλ, the “skyrmion core”
+done onN     k ×N   k unit cells, withN        k going up to 36.  See           region where spins point up is large compared tok    F . The
+Appendices  for  numerical  details.   The  resulting  phase                    form factors are therefore close to unity,  giving a large
+diagram  is  shown  in  Fig.1(c).   We  now  embark  on  a                      negative exchange energy (Fig2b).  Conversely, largeλ
+tour of the phase diagram.                                                      spinors have a small “skyrmion core” compared tok    F ,
+   Circular  and  Annular  Fermi  Liquids—The  phase  di-                       with  most  states  inside  the  non-interacting  Fermi  sur-
+agram  (Fig.1(c))  supports  two  regions  with  distinct                       face pointing down.  Occupying the mis-aligned spinors
+Fermi  liquid  ground  states,  whose  energy  competition                      near  the  core  incurs  a  significant  energy  penalty.   This
+is  driven  by  non-uniform  quantum  geometry.   To  un-                       drives the state to deplete the skyrmion core, resulting
+derstand the competition between the Fermi liquids, we                          in an annular Fermi surface, Fig.2(a).  The depletion of
+analyze  the  phase  diagram  while  imposing  continuous                       k= 0 will be a recurring feature throughout the phase
+translation  symmetry.    The  mean  field  states  are  en-                    diagram.
+tirely  characterized  by  their  momentum  space  occupa-                         Halo   Wigner   Crystals—Wigner  crystal  phases  are
+tionsn(k) =⟨c                 †kck⟩withunboundedmomentumk.  At                  characterized  by  spontaneous  breaking  of  continuous
+smallλ, we find the textbook circular Fermi liquid, with                        symmetry  that  produces  an  insulator  with  zero  Chern
+n(k) =θ(|k| −k                     F ).  At moderate interaction strengths,     number.  The 2DEG is known to host triangular Wigner
+                                                                                                                                                           4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.  Occupations of plane wave states in the lower band
+for  different  Wigner  crystals.    (a)  Normal  Wigner  crystal
+at  (r  s, λ)  =  (20,0).   (b)  Halo  Wigner  crystal  at  (r             s, λ)  =
+(20,2.5).  Thek= 0 region is depleted due to the Fock inter-
+actions at largeλ.
+
+
+crystalline states at larger         s [41–43].  Mean-field calcula-
+tions underestimate the value of criticalr             s between ferro-
+magnetic FL and WC to be around 2 [13].  Theλ-jellium
+model phase diagram, which is continuously connected to
+2DEG in theλ→0 limit, also hosts Wigner crystalline                              FIG.  4.   Continuous  phase  transition  driven  byr   s  atλ=
+phases, shown in Fig.1(c).                                                       4/3.  (a) Direct charge gap near the phase boundary between
+   At larger         s  andλ,  there is a distinct Wigner crystal                AHC and the halo WC. (b) The Berry curvature of an AHC
+phase — also with a triangular lattice — which we call                           (r  s  = 19.25) and WC (r      s  = 19.5) near the transition.  It is
+a halo Wigner crystal.  A similar crystalline phase was                          strongly peaked around the Γ point, saturating the color scale.
+recently studied in Bernal bilayer graphene [44].  To see                        (c,d) self-consistent Hartree-Fock band structures before and
+this,  we  plot  the  momentum  space  occupation  number                        after the transitions.  Coloring corresponds toz    a(p), with red
+                                                                                 corresponding to occupying the first component.  Clearly, the
+n(k)  =⟨c          †kck⟩for a normal Wigner crystal and a halo                   rs tuned transition corresponds to a band inversion transition.
+Wigner crystal in Fig.3(a) and (b). We see thatn(k= 0)
+takes the maximal value for the normal Wigner crystal,
+whilen(k= 0) = 0 for the halo Wigner crystal.                                    Ref. [25].  At larger              s, the interaction mixes the single-
+   The vanishing ofn(k= 0) is in fact enforced by how                            particles  bands  strongly,  and  the  AHC  is  overtaken  by
+the  crystal  transforms  underC           3  symmetry.   Thus,  the             the halo WC.
+orbitals occupied at the high symmetry points must be                               At even largerλ≳2.5, the AHC undergoes a transi-
+eigenstates of theC      3  symmetry with a definite angular                     tion to the annular Fermi liquid.  Finite size effects are
+momentum.  Concretely, theC      3 angular momentum is                           particularly acute in the largeλregime due to the tiny
+    ˆC3ΨWC                                                                       skyrmion core in momentum space.
+         Γ    = ΨWCΓ   ,     ˆC3ΨhaloWCΓ         =e   i2π/3    ΨhaloWCΓ        ,   (6)Second-order   topological   phase   transition—We  now
+where  ΨΓ  is  the  single-particle  orbital  at  the  Γ  point.                 examine  the  crystal-to-crystal  phase  transitions  inλ-
+Since the angular momentum at Γ does not depend on                               jellium, shown in Fig.1(c). The transitions between AHC
+the choice ofC    3 centers, the halo Wigner crystal and the                     to WC, and WC to halo-WC are first-order, as the charge
+normal Wigner crystal are distinct crystalline insulators                        gap remains finite across the transitions.  The transition
+with different symmetry properties [45].  This transition                        between halo WC and AHC, on the other hand, appears
+can in fact be undersood from a simple semiclassical anal-                       to be continuous, as the charge gap closes at the transi-
+ysis [44], as we review in [35].                                                 tion(Fig.4(a)).
+   Anomalous  Hall  Crystal—Due  to  the  coexistence  of                           The   origin   of   this   continuous   transition   can   be
+single-particle Berry curvature and a trend towards crys-                        understood  from  the  Hartree-Fock  band  structure  in
+tallization at large interactions, we expect the anomalous                       Fig.4(c,d).   There  the  bands  are  colored  according  to
+Hall crystal (AHC) — a crystalline phase that becomes                            their spinor polarizationz                    a(k) =⟨ψ         ap |σ z|ψ ap ⟩, whereσ             z
+a Chern insulator when pinned — to appear [24,25,30–                             acts in spinor space and|ψ        ap ⟩is the Bloch state atpfor
+32].  At moderater                s, we indeed observe an AHC phase.             banda= 1,2, counting from below.  The spinor polar-
+The  phase  boundary  from  WC  to  AHC  occurs  around                          ization flips at the transition, signaling change in angu-
+λ=  1/2  where  the  Berry  curvature  within  the  Fermi                        lar momentum.  This is accompanied by a change in the
+surface  reachesπ—  consistent  with  the  prediction  of                        sign of Berry curvature around the Γ point (Fig.4(b)).
+                                                                                                                                                       5
+
+The vicinity of Γ is therefore well-described by a massive                     ety of many-body numerical techniques,  including vari-
+Dirac model with mass inversion.                                               ational  monte  carlo  and  neural  network  wavefunction
+  AHC Lattice Geometry—In theclassicalWigner crys-                             methods.λ-jellium  may  therefore  be  a  good  model  to
+talr     s → ∞, the triangular lattice is preferred over the                   establish  crystallization  with  non-trivial  Chern  number
+square lattice by about 0.5% [41].  A square lattice, how-                     at the many-body level.
+ever, can be stabilized at smallr          s  [13].  The preference
+for a triangular lattice therefore depends on the specific
+details of the Wigner crystal phase.
+  Does the AHC prefer a triangular lattice?  To under-                                            ACKNOWLEDGMENTS
+stand this, we examine the energetic competition within
+the  AHC  phase  between  the  triangular  lattice  and  the
+square  lattice.   Our  result,  shown  in  Fig.1(c),  is  that                   We  thank  Ophelia  Evelyn  Sommer,   Taige  Wang,
+while the triangular lattice is preferred over the square                      Tianle  Wang,  Mike  Zaletel,  Patrick  Ledwith  and  Es-
+in most of the AHC phase diagram, the reverse is true                          lam  Khalaf  for  related  collaborations  and  useful  in-
+near the phase boundary between normal WC and AHC.                             sights.  We acknowledge Erez Berg, Yaar Vituri, Agnes
+The energetic competition remains close, with the square                       Valenti, Miguel Morales, Paul Yang, Shiwei Zhang, F´elix
+lattice favored by<0.5% at most forλ= 2/3.  In con-                            Desrochers, Yong Baek Kim, Adrian Po and Trithep De-
+trast, the triangular lattice is more stable at largerλand                     vakul  for  fruitful  discussions.   This  research  was  sup-
+rs.   We  caution that  another unit  cell shape may have                      ported in part by grant NSF PHY-2309135 to the Kavli
+yet-lower energy in this region; future work will examine                      Institute for Theoretical Physics (KITP). This research is
+the full landscape of possible unit cells [46].                                funded in part by the Gordon and Betty Moore Founda-
+  Discussion—This  work  studiedλ-jellium,  a  minimal                         tion’s EPiQS Initiative, Grant GBMF8683 to T.S. A.V.
+extension  of  jellium  with  topological  crystalline  phases                 and J.D. were funded by NSF DMR-2220703.  DEP ac-
+including an anomalous Hall crystal.  Its phase diagram                        knowledges  startup  funds  from  UC  San  Diego.    This
+captures  the  key  features  of  more  complex  microscopic                   work  used  the  Expanse  cluster  at  the  San  Diego  Su-
+models [19–23,31] at mean field level, suggesting univer-                      percomputer Center through allocation PHY240272 from
+sality in topological band minima.                                             the Advanced Cyberinfrastructure Coordination Ecosys-
+  A crucial next step is to move beyond mean-field tech-                       tem:  Services & Support (ACCESS) program, which is
+niques.  As mentioned above, the two-component nature                          supported  by  U.S.  National  Science  Foundation  grants
+of our model together with the fact that only first and                        No.2138259,  No.2138286,  No.2138307,  No.2137603,  and
+second derivatives appear make it well-suited for a vari-                      No.2138296.
+
+
+
+
+
+ [1]E.  Wigner.    On  the  Interaction  of  Electrons  in  Met-                    polarization  in  the  2d  electron  gas.Phys.  Rev.  Lett.,
+     als.Phys. Rev., 46(11):1002–1011, December 1934. Pub-                          88:256601, Jun 2002.
+     lisher:  American Physical Society.                                        [9]Francesco  Rapisarda  and  Gaetano  Senatore.   Diffusion
+ [2]Gabriele Giuliani and Giovanni Vignale.Quantum The-                             Monte Carlo study of electrons in two-dimensional layers.
+     ory of the Electron Liquid.  Cambridge University Press,                       Australian Journal of Physics, 49:161, January 1996.
+     2005.                                                                     [10]N. D. Drummond and R. J. Needs. Phase diagram of the
+ [3]D. Ceperley. Ground state of the fermion one-component                          low-density  two-dimensional  homogeneous  electron  gas.
+     plasma:  A monte carlo study  in two and three  dimen-                         Phys. Rev. Lett., 102:126402, Mar 2009.
+     sions.Phys. Rev. B, 18:3126–3138, Oct 1978.                               [11]N. D. Drummond and R. J. Needs. Quantum monte carlo
+ [4]B  Tanatar  and  David  M  Ceperley.    Ground  state  of                       study of the ground state of the two-dimensional fermi
+     the  two-dimensional  electron  gas.Physical  Review  B,                       fluid.Phys. Rev. B, 79:085414, Feb 2009.
+     39(8):5005, 1989.                                                         [12]Sam Azadi, N. D. Drummond, and S. M. Vinko.  Quan-
+ [5]Paola  Gori-Giorgi,  Saverio  Moroni,  and  Giovanni  B.                        tum monte carlo study of the phase diagram of the two-
+     Bachelet.       Pair-distribution   functions   of   the   two-                dimensional uniform electron liquid, 2024.
+     dimensional electron gas.Phys. Rev. B, 70:115102, Sep                     [13]J. R. Trail, M. D. Towler, and R. J. Needs. Unrestricted
+     2004.                                                                          hartree-fock  theory  of  wigner  crystals.Phys.  Rev.  B,
+ [6]S. De Palo, M. Botti, S. Moroni, and Gaetano Senatore.                          68:045107, Jul 2003.
+     Effects of thickness on the spin susceptibility of the two                [14]Zhengguang Lu, Tonghang Han, Yuxuan Yao, Aidan P
+     dimensional  electron  gas.Phys.  Rev.  Lett.,  94:226405,                     Reddy,  Jixiang  Yang,  Junseok  Seo,  Kenji  Watanabe,
+     Jun 2005.                                                                      Takashi Taniguchi,  Liang Fu,  and Long Ju.  Fractional
+ [7]D.   Varsano,   S.   Moroni,   and   G.   Senatore.      Spin-                  quantum  anomalous  hall  effect  in  multilayer  graphene.
+     polarization  transition  in  the  two-dimensional  electron                   Nature, 626(8000):759–764, 2024.
+     gas.Europhysics Letters, 53(3):348, feb 2001.                             [15]Jian Xie, Zihao Huo, Xin Lu, Zuo Feng, Zaizhe Zhang,
+ [8]Claudio Attaccalite, Saverio Moroni, Paola Gori-Giorgi,                         Wenxuan  Wang,  Qiu  Yang,  Kenji  Watanabe,  Takashi
+     and Giovanni B. Bachelet.  Correlation energy and spin                         Taniguchi, Kaihui Liu, Zhida Song, X. C. Xie, Jianpeng
+                                                                                                                                                               6
+
+     Liu, and Xiaobo Lu.  Tunable fractional chern insulators                            model of interacting electrons in rhombohedral graphene,
+     in rhombohedral graphene superlattices, 2025.                                       2025.
+[16]Youngjoon Choi, Ysun Choi, Marco Valentini, Caitlin L.                         [30]Yongxin  Zeng,  Daniele  Guerci,  Valentin  Cr´epel,  An-
+     Patterson,   Ludwig  F.  W.  Holleis,   Owen  I.  Sheekey,                          drew  J.  Millis,  and  Jennifer  Cano.    Sublattice  struc-
+     Hari Stoyanov,  Xiang Cheng,  Takashi Taniguchi,  Kenji                             ture and topology in spontaneously crystallized electronic
+     Watanabe, and Andrea F. Young. Electric field control of                            states.Phys. Rev. Lett., 132:236601, Jun 2024.
+     superconductivity and quantized anomalous hall effects                        [31]Tixuan Tan and Trithep Devakul.  Parent berry curva-
+     in rhombohedral tetralayer graphene, 2024.                                          ture and the ideal anomalous hall crystal.Phys. Rev. X,
+[17]Dacen  Waters,  Anna  Okounkova,  Ruiheng  Su,  Boran                                14:041040, Nov 2024.
+     Zhou,  Jiang  Yao,  Kenji  Watanabe,  Takashi  Taniguchi,                     [32]Tixuan  Tan,  Julian  May-Mann,  and  Trithep  Devakul.
+     Xiaodong Xu, Ya-Hui Zhang, Joshua Folk, et al.  Chern                               Wavefunction approach to the fractional anomalous hall
+     insulators at integer and fractional filling in moir´e penta-                       crystal, 2024.
+     layer graphene.Physical Review X, 15(1):011045, 2025.                         [33]F´elix  Desrochers,  Mark  R.  Hirsbrunner,  Joe  Huxford,
+[18]Zhengguang Lu, Tonghang Han, Yuxuan Yao, Zach Had-                                   Adarsh S. Patri, T. Senthil, and Yong Baek Kim.  Elas-
+     jri, Jixiang Yang, Junseok Seo, Lihan Shi, Shenyong Ye,                             tic response and instabilities of anomalous hall crystals,
+     Kenji Watanabe, Takashi Taniguchi, and Long Ju.  Ex-                                2025.
+     tended quantum anomalous hall states in graphene/hbn                          [34]Note that 1 Ry differs from the other standard measure
+     moir´e superlattices.Nature, 637(8048):1090–1095, Jan-                              of energy, a Hartree, by a factor of two.
+     uary 2025.                                                                    [35]See Supplemental Materials for the construction of the
+[19]Junkai  Dong,   Taige  Wang,   Tianle  Wang,   Tomohiro                              model,  modeling  details,  review  of  Ewald  summation
+     Soejima,  Michael  P.  Zaletel,  Ashvin  Vishwanath,  and                           and  Madelung  energy,  Hartree-Fock  procedure,  Berry
+     Daniel  E.  Parker.   Anomalous  hall  crystals  in  rhombo-                        curvature  and  band  structure  of  the  crystalline  states,
+     hedral  multilayer  graphene.  i.  interaction-driven  chern                        finite-size scaling of the energy, and semiclassical analy-
+     bands  and  fractional  quantum  hall  states  at  zero  mag-                       sis for the Wigner crystal phase transition, which includes
+     netic field.Phys. Rev. Lett., 133:206503, Nov 2024.                                 Refs. [44,47–50].
+[20]Boran Zhou,  Hui Yang,  and Ya-Hui Zhang.  Fractional                          [36]B   Andrei   Bernevig,   Taylor   L   Hughes,   and   Shou-
+     quantum  anomalous  hall  effect  in  rhombohedral  multi-                          Cheng  Zhang.   Quantum  spin  hall  effect  and  topolog-
+     layer graphene in the moir´eless limit.Phys.  Rev.  Lett.,                          ical  phase  transition  in  hgte  quantum  wells.science,
+     133:206504, Nov 2024.                                                               314(5806):1757–1761, 2006.
+[21]Zhihuan Dong, Adarsh S. Patri, and T. Senthil.  Theory                         [37]Yichen  Hu,  J¨orn  WF  Venderbos,  and  CL  Kane.   Frac-
+     of quantum anomalous hall phases in pentalayer rhom-                                tional   excitonic   insulator.Physical   review   letters,
+     bohedral  graphene  moir´e  structures. Phys.  Rev.  Lett.,                         121(12):126601, 2018.
+     133:206502, Nov 2024.                                                         [38]This  non-uniform  Berry  curvature  is  in  contrast  to
+[22]Zhongqing Guo, Xin Lu, Bo Xie, and Jianpeng Liu. Frac-                               the  uniform  Berry  curvature  of  the  model  studied  in
+     tional chern insulator states in multilayer graphene moir´e                         Ref. [31]. In contrast, theλ-jellium model always has two-
+     superlattices.Physical Review B, 110(7):075109, 2024.                               component  spinors  with  Berry  curvature  concentrated
+[23]Yves  H  Kwan,  Jiabin  Yu,  Jonah  Herzog-Arbeitman,                                aroundk= 0.
+     Dmitri  K  Efetov,   Nicolas  Regnault,   and  B  Andrei                      [39]Jie Wang, Jennifer Cano, Andrew J. Millis, Zhao Liu, and
+     Bernevig. Moir\’e fractional chern insulators iii: Hartree-                         Bo Yang. Exact landau level description of geometry and
+     fock phase diagram, magic angle regime for chern insula-                            interaction in a flatband.Phys.  Rev.  Lett., 127:246403,
+     tor states, the role of the moir\’e potential and goldstone                         Dec 2021.
+     gaps  in  rhombohedral  graphene  superlattices.arXiv                         [40]Patrick J. Ledwith,  Ashvin Vishwanath,  and Daniel E.
+     preprint arXiv:2312.11617, 2023.                                                    Parker. Vortexability: A unifying criterion for ideal frac-
+[24]Tomohiro  Soejima,  Junkai  Dong,  Taige  Wang,  Tianle                              tional chern insulators.Phys.  Rev.  B, 108:205144, Nov
+     Wang,   Michael  P.  Zaletel,   Ashvin  Vishwanath,   and                           2023.
+     Daniel  E.  Parker.   Anomalous  hall  crystals  in  rhombo-                  [41]Lynn Bonsall and A. A. Maradudin. Some static and dy-
+     hedral multilayer graphene. ii. general mechanism and a                             namical properties of a two-dimensional wigner crystal.
+     minimal model.Phys. Rev. B, 110:205124, Nov 2024.                                   Phys. Rev. B, 15:1959–1973, Feb 1977.
+[25]Zhihuan Dong, Adarsh S. Patri, and T. Senthil. Stability                       [42]G.  Meissner,  H.  Namaizawa,  and  M.  Voss.    Stability
+     of  anomalous  hall  crystals  in  multilayer  rhombohedral                         and image-potential-induced screening of electron vibra-
+     graphene.Phys. Rev. B, 110:205130, Nov 2024.                                        tional excitations in a three-layer structure.Phys. Rev.
+[26]Jiabin  Yu,  Jonah  Herzog-Arbeitman,  Yves  H  Kwan,                                B, 13:1370–1376, Feb 1976.
+     Nicolas  Regnault,  and  B  Andrei  Bernevig.     Moir\’e                     [43]Tsuneya Ando, Alan B. Fowler, and Frank Stern.  Elec-
+     fractional  chern  insulators  iv:   Fluctuation-driven  col-                       tronic properties of two-dimensional systems.Rev. Mod.
+     lapse  of  fcis  in  multi-band  exact  diagonalization  cal-                       Phys., 54:437–672, Apr 1982.
+     culations  on  rhombohedral  graphene.arXiv  preprint                         [44]Sandeep Joy and Brian Skinner.  Wigner crystallization
+     arXiv:2407.13770, 2024.                                                             in bernal bilayer graphene, 2023.
+[27]Boran Zhou and Ya-Hui Zhang. New classes of quantum                            [45]Hoi  Chun  Po.   Symmetry  indicators  of  band  topology.
+     anomalous hall crystals in multilayer graphene, 2024.                               Journal  of  Physics:   Condensed  Matter,  32(26):263001,
+[28]Valentin Cr´epel and Jennifer Cano.  Efficient prediction                            2020.
+     of superlattice and anomalous miniband topology from                          [46]Junkai  Dong,  Ophelia  Evelyn  Sommer,  Tomohiro  Soe-
+     quantum  geometry.   Physical  Review  X,  15(1):011004,                            jima, Daniel E. Parker, and Ashvin Vishwanath. Phonons
+     2025.                                                                               in electron crystals with berry curvature, 2025.
+[29]B. Andrei Bernevig and Yves H. Kwan. ”berry trashcan”                          [47]Masaaki  Kawata  and  Masuhiro  Mikami.   Rapid  calcu-
+                                                                                                                                                              7
+
+     lation  of  two-dimensional  ewald  summation.Chemical                             Iacopo Carusotto.  Artificial magnetic fields in momen-
+     physics letters, 340(1-2):157–164, 2001.                                           tum space in spin-orbit-coupled systems.Phys. Rev. A,
+[48]DE Parry.  The electrostatic potential in the surface re-                           91:033606, Mar 2015.
+     gion of an ionic crystal.Surface Science, 49(2):433–440,                     [51]We could have gotten this result by noticing the charge
+     1975.                                                                              distribution  corresponding  to  this  potential  is  nothing
+[49]R. J. Hunt, M. Szyniszewski, G. I. Prayogo, R. Maezono,                             but a Gaussian.
+     and  N.  D.  Drummond.   Quantum  monte  carlo  calcula-                     [52]We sincerely thank Ophelia Evelyn Sommer for pointing
+     tions of energy gaps from first principles.Phys. Rev. B,                           out the quantum metric contribution to us.
+     98:075122, Aug 2018.
+[50]Hannah M. Price, Tomoki Ozawa, Nigel R. Cooper, and
+                                                                                                                                                                                        8
+
+                                                                                  Appendix
+
+
+
+                                                                                  CONTENTS
+
+     Acknowledgments                                                                                                                                                5
+
+     References                                                                                                                                                           5
+
+A.  Construction ofλ-Jellium                                                                                                                                         8
+
+B.  Modeling Details                                                                                                                                                 9
+     1.  Geometry                                                                                                                                                        9
+          a.  Triangular lattice                                                                                                                                        9
+          b.  Square lattice                                                                                                                                             9
+          c.  Brillouin Zone & Momentum Grid                                                                                                         10
+          d.  Momentum Shell Structure                                                                                                                       10
+     2.  First-Quantized Wavefunctions                                                                                                                      10
+          a.  Microscopic Basis                                                                                                                                      10
+          b.  Bloch Theorem Conventions                                                                                                                      10
+          c.  Computational Basis                                                                                                                                 11
+     3.  Interactions                                                                                                                                                   11
+     4.  Second quantization and band projection                                                                                            12
+
+C.  Review of Ewald summation and Madelung energy                                                                                  12
+     1.  Error function for the Ewald trick                                                                                                               14
+     2.  3D Ewald                                                                                                                                                      15
+     3.  2D Ewald                                                                                                                                                      15
+
+D.  Hartree-Fock procedure                                                                                                                                     16
+     1.  Continuous translation symmetry                                                                                                   16
+     2.  Discrete translation symmetry                                                                                                                       17
+
+E.  Berry curvature and band structure of the crystalline states                                                                     17
+
+F.  Finite-size scaling of the energy                                                                                                                         17
+
+G.  Semiclassical analysis for the Wigner crystal phase transition                                                             18
+
+
+                                                           Appendix A: Construction ofλ-Jellium
+
+   This Appendix constructs and physically motivates the kinetic term ofλ-jellium in Eq. (2).  We start with a Dirac
+Hamiltonian with velocityλ(Fig5a).  To create Berry curvature, we must gap out the Dirac point.  Ordinarily this
+would create a concave down dispersion, unlike jellium, which we eliminate using an momentum dependent mass.  We
+thus choose                                                             [    0   −iλ     s∂]              [−λ   2s∇2  0]
+
+                                                           ˆh0 = ∆       −iλ   s ¯∂    0          + ∆           0       1    ,                                                 (A1)
+
+so that the lowest band dispersion becomesϵ   q = 0, i.e.  it is exactly flat (Fig5b).  The constant ∆ sets the minimum
+gap to the upper band. The spinor of the lower band wavefunction is given by Eq. (3) in the main text, andλcontrols
+its Berry curvature distribution.  As the wavefunction of the lower band is independent of ∆, we may take ∆→ ∞
+and restrict our attention to the lower band.  Finally, we add the kinetic term of normal jellium:
+                                                                                                  [1  0]
+                                                                             ˆh=   ˆh0 − ∇2r2s      0  1    .                                                                 (A2)
+
+
+This  modifies  the  dispersion  of  the  lower  band  toϵ   q  =|q|       2 /r2s,  matching  normal  jellium,  while  leaving  its  single
+particle wavefunction Eq. (3) unchanged.  (Fig5c).
+                                                                                                                                                               9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.  Construction of theλ-jellium dispersion.  (a) Dirac Hamiltonian.  (b) Adding a momentum-dependent mass makes the
+lower band exactly flat with Berry curvature.  (c) Adding an spinor-isotropic kinetic term gives a quadratic dispersion with an
+independently adjustable Berry curvature distribution.
+
+
+                                                          Appendix B: Modeling Details
+
+   This appendix describes modeling details of the two-dimensional topological electron gas.
+
+
+
+                                                                      1.    Geometry
+
+   We consider electrons in the infinite plane subject to the Hamiltonian in Eq. (4) with a compensating background
+charge.  To make the computation tractable, we impose a periodic boundary condition, and consider a Hilbert space
+defined by a finite torusMwith areaA=Nρ, whereNis the number of particles. When imposing discrete translation
+symmetry, we chooseMto be compatible with the choice of the Bravais lattice.
+
+
+
+                                                                  a.    Triangular lattice
+
+   Consider a direct latticeLwith lattice vectors
+                                                               (         √  )                 (      √  )
+                                                     a1 =L       1         3   ,  a 2 =L        1      3   .                                                   (B1)
+                                                                 2, −     2                     2,    2
+             √
+HereL=           √2π                                                                                             3
+                   3aensures the densityρ=           1πa2  matches the unit cell sizeA       uc =L   2 √2  .  The reciprocal lattice isL  ∗ with
+reciprocal basis vectors
+                                                               (            )                  (          )
+                                                   g1 = 2πL      1, −     1√3  ,  g 2 = 2πL      1,       1√3.                                                 (B2)
+
+The full torus is a parallelogram withN=N                1 ×N   2 unit cells and total areaA=NA               uc withA         uc =πa   2.
+
+
+
+                                                                     b.    Square lattice
+
+   The direct lattice is given by
+
+                                                          a1 =L  (1, 0  ) ,  a 2 =L  (0, 1  ) .                                                        (B3)
+
+Here we takeL=    √πa.  The reciprocal lattice isL    ∗ with reciprocal basis vectors
+                                                        g1 = 2π     (1, 0  ) ,  g 2 = 2π      (0, 1  ) .                                                      (B4)
+                                                                L                          L
+
+The full torus is a parallelogram withN=N                1 ×N   2 unit cells and total areaA=NA               uc withA         uc =πa   2.
+                                                                                                                                                                      10
+
+                                                          c.    Brillouin Zone & Momentum Grid
+
+   We consider a parallelogram Brillouin zone
+                                                                {                                             }
+                                                       BZ =       k1g1 +k   2g2  : − 12 ≤k   1,2   < 12          .                                                  (B5)
+
+We denote elements of the Brillouin zone byk∈BZ, and unrestricted momenta byq.  Such momenta can always be
+split as
+
+                                                                    q={q}+ [q] =k+g,                                                                (B6)
+
+wherekis in the first Brillouin zone andg=n                           1g1 +n   2g2 is a reciprocal lattice vector.
+   We take a Monkhorst-Pack discretization of the Brillouin zone
+
+                                                      kn1,n2 = n1 + Φ1/2πN1      g1 + n2 + Φ2/2πN2      g2,                                                  (B7)
+
+where 0≤Φ      1,2   ≤2πare the two fluxes through the torus and
+                                                      {
+                                              ni =       − Ni2 ,−  Ni2  + 1, . . . ,   Ni2  −1            forN        i even
+                                                         − Ni2  +  12,−  Ni2  +  32, . . . , Ni2  −  12     forN     i odd.                                           (B8)
+
+This choice ensures that the lattice goes through Γ for Φ1,2   = 0.
+
+
+                                                               d.    Momentum Shell Structure
+
+   To describe continuous functions within the unit cell (such as wavefunctions), we consider a “shell structure” of
+reciprocal momenta
+
+                                              S={g=m              1g1 +m   2g2  : |g|< N      s max(|g           1|,|g    2|)}.                                         (B9)
+
+In practice we usually takeN  s = 5−7, giving|S| ≈100−200.
+
+
+                                                         2.    First-Quantized Wavefunctions
+
+   We now set out basis conventions for first-quantized wavefunctions.
+
+
+                                                                     a.    Microscopic Basis
+
+   Consider a microscopic basis|r, I⟩whereI= 1,2 is a spinor index with corresponding basis vectors ˇe                           I.  Wavefunc-
+tions are then written as
+
+                                                                        ψI(r) =⟨r, I|ψ⟩.                                                                  (B10)
+
+Spinor indices are usually left implicit for concision.
+
+
+                                                               b.    Bloch Theorem Conventions
+
+   Suppose  ˆhhas discrete translation symmetry:  [  ˆh, ˆTR] = 0 where  ˆTRf(r) =f(r+R) is translation by a direct
+lattice vector.  We then consider Bloch wavefunctions
+                                                                      ˆh|ψ   kn  ⟩=ε    kn  |ψ kn  ⟩
+                                                                     ˆTR |ψ kn  ⟩=e     ik·r    |ψ kn  ⟩
+                                                                       ϕIkn  (r) =⟨r, I|ψ            kn  ⟩.
+                                                                                                                                                                                 11
+
+Herenlabels bands.  The periodic part of the Bloch waves are defined as
+
+
+                                                                                        1
+                                                                     uIkn  (r) =N       2 e−ik·r      ϕIkn  (r),                                                           (B11)
+
+normalized  on  the  unit  cell.   These  are  eigenstates  of  ˆh[k]  =e        −ik·      ˆrˆheik·   ˆr.   The  Bloch  states  comprise  a  unitary
+transform:
+                                                                             ∫
+                                                ⟨ψ kn  |ψ k′n′⟩=  ∑                      ϕIkn  (r)ϕ      Ik′n′(r) =δ      kk′δnn′,                                        (B12)
+                                                                         I     M d2r
+                                                                              ∑
+                                                  ⟨r, I|r      ′, I′⟩=  ∑            ϕIkn  (r)ϕ      I′kn  (r ′) =δ   II′δ(r−r        ′).                                      (B13)
+                                                                         n   k∈BZ
+Note that theksum is discrete due to the finite areaA.
+   We adopt a periodic gauge so that
+
+                                                                            |ψ k+g,n    ⟩=|ψ     k,n  ⟩.                                                                 (B14)
+
+
+                                                                        c.    Computational Basis
+
+   The  computational  basis  is  in  momentum  space,  with  unbounded  momentumqpartitioned  ask+gas  above.
+Explicitly, we use
+
+                                                                  ⟨r, I|k,g, I           ′⟩=     1√Aei(k+g)·r         δII′                                                         (B15)
+
+whereg=m                 1g1 +m   2g2 andk∈BZ.  The discretization ofkis given above, as is the cutoff ong.
+   We use the following Fourier conventions:
+
+                                               ϕIkn  (r) =    ∑        ⟨r, I|k      ′,g, I   ′⟩⟨k ′,g, I   ′|ψ k,n  ⟩                                                       (B16)
+                                                              k′,g,I   ′
+                                                           =   1√    ∑      ei(k+g)·r         ϕgI
+                                                                  A                        kn  ,                                                                          (B17)
+                                                                       g
+                                                                                             ∫
+                                                   ϕg,Ik,n   =⟨k,g, I|ψ            k,n  ⟩=  ∑                 √A     ϕIk,n  (r).                                     (B18)
+                                                                                         I     M d2r e−i(k+g)·r
+
+The computational eigenvectors are thus normalized as
+                                                                          ∑
+                                                                               ϕg,Ik,n  ϕg,Ik′,n′ =δ   nn′.                                                               (B19)
+                                                                          g,I
+
+
+                                                                             3.    Interactions
+
+   We consider Coulomb interactions between electrons
+                                                                                              ∑
+                                                                 V(r) =          2rs |r|    =  1A   V(q)e        iq·r    ,                                                      (B20)
+                                                                                                q
+
+                                                                 V(q) =       4πrsq .                                                                                      (B21)
+
+This Hamiltonian suffers from IR divergence due to the long-range Coulomb interaction, and thus needs to be ac-
+companied by a neutralizing background charge.  We review the procedure for correcting for neutralizing background
+charge in App.C. The resulting interaction on the torus takes the form
+
+                                                                                ∑
+                                                               Hint =   12A           V(q) : ˆρ       q ˆρ  −q   : +∆ϵ,                                                   (B22)
+                                                                                q̸=0
+                                                                                                                                                             12
+
+where  : ··· :  is  the  normal  ordering  operator  with  respect  to  the  vacuum.   We  removeq=  0  from  the  sum  due
+to cancellation with the background charge, and ∆ϵencodes the energy correction from self-images.  Formally, it is
+written as
+
+                                                                                                      
+                                                     ∆ϵ=      1N −ρ2Vq=0  + 12N ∑             V(R)     ,                                                  (B23)
+
+                                                                                         R̸=0
+
+whereRis the set of vectors that define the periodic boundary condition of the torusM.   Although both of the
+terms are formally divergent, the divergences cancel each other.  In practice, we need to perform an Ewald summation
+to  compute  this  summation.   Including  the  correction  ∆ϵhandles  the  dominant  contribution  to  finite-size  energy
+correction of the system (see Fig.8below from the last Appendix).
+
+
+                                               4.    Second quantization and band projection
+
+   We now perform second quantization and band projection of the Hamiltonian.  Let us denote byc  †k  the creation
+operator for the lower band.  The kinetic part of the Hamiltonian is simply given by
+
+
+                                                                  Hkin = ∑        |k|    2
+                                                                                   r2s  c†kck                                                                 (B24)
+                                                                              k
+
+   The non-constant part of the interaction is given by
+
+                                                                  1   ∑
+                                                                 2A        V(q) : ˆρ       q ˆρ  −q   :                                                                (B25)
+                                                                      q̸=0
+
+   We can write the band projected interaction as
+
+                                                                 ˜ρ  q = ∑Λq(k)c     †kck+q                                                                    (B26)
+                                                                          k
+
+where Λq(k) =⟨u        k|u k+q   ⟩.  The projected interaction is therefore written as
+
+                                         Hint =   1     ∑    ∑
+                                                   2A                                           kck+q    c†k′ck′−q   :.                                    (B27)
+                                                        q̸=0 k,k   ′ V(q)Λ     q(k)Λ    −q  (k ′) :c †
+
+
+                                Appendix C: Review of Ewald summation and Madelung energy
+
+   We now review the method of Ewald summation and computation of the Madelung energy.  Some useful references
+are found in Ref. [47,48].
+   We consider a system of electrons in the infinite plane. We denote their interaction byV(r). The interaction energy
+is given by a formal sum
+
+
+                                                                           ∞∑
+                                                                 Eint =        V(r    i −r   j).                                                                (C1)
+                                                                           i<j
+
+   Our goal is to evaluate the energy density of this system by imposing periodic boundary condition.  We consider
+a parallelogramP=R                                1 ∧R   2  spanned byR  1  andR       2.  This defines the lattice Λ ={mR          1 +nR      2|m, n∈Z}.  It
+is convenient to writeR          j  =L   jrj  withL        i ∈Z.  We take|ˆz·r               1 ×r    2|= 1/ρ, whereρis the electron density.  The
+parallelogram therefore containsN=L                1L2 electrons.
+   We can now truncate the formal sum to define energy density.  To do so, let us rewrite the formal sum as follows:
+                                                                                                                                                                       13
+
+
+
+
+                                            ∞∑
+                                 Eint =         V(r    i −r   j)                                                                                                        (C2)
+                                           i<j
+                                               ∞∑
+                                       = 12        V(r    i −r   j)                                                                                                     (C3)
+                                              i̸=j
+                                               N∑      ∑                                                 N∑    ∑
+                                       = 12                     V(r    i −R   a −r   j −R   b) + 12                    V(R    a −R   b)                            (C4)
+                                              i̸=j Ra,R b∈Λ                                              i   Ra̸=R   b
+                                                   1   N∑   ∑                                         1   N∑   ∑
+                                       =  ∑        2               V(r    i −r   j −R   b|) + ∑       2              V(R    b)                                      (C5)
+                                           Ra∈Λ       i̸=j Rb∈Λ                                  Ra       i   Rb̸=0
+                                                                                                                       
+                                                     N∑   ∑                                       N∑   ∑
+                                       = ∑                     V(r    i −r   j −R   b|) +  12               V(R    b).                                            (C6)
+                                            Ra      i<j  Rb∈Λ                                     i   Rb̸=0
+
+In going from the second line to the third line, we introduced the sum over positions within the unit cell i.e. ∑∞i   f(r    i)
+is the sum over all particle positions, and ∑Ni  f(r    i) is a sum over particle positions within the unit cell.  We can split
+the sum to the parti̸=j, in which case there is no restriction on values ofR                  a andR       b, andi=j, in which case we
+requireR             a ̸=R   b.  The energy par particle is then given by
+
+                                                                                                                         
+                                                             N∑   ∑                                    N∑   ∑
+                                           ϵint =  1N                  V(r    i −r   j −R) +       12           V(R)      ,                                      (C7)
+
+                                                            i<j  R∈Λ                                    i  R̸=0
+
+wherer           i’s label the location ofNelectrons within the parallelogram.
+   IfV(r) is the Coulomb interaction, this sum is infrared divergent.  We can regularize this divergence by adding a
+neutralizing background:
+
+                                            (      N∑  ∫                              ∫         ∫                                         )
+                             ϵbkg =  1N        −           ρb(r)V(r)d              2r+   12                                                                        (C8)
+                                                    i                                  P d2r      R2 d2r′ρb(r)ρ      b(r ′)V(r−r          ′)
+                                            (         ∫                      N                       )
+                                    =  1N     −Nρ         V(r)d        2r+   12ρ ρ2 ∫    d2rV(r)                                                                   (C9)
+                                            ∫                       ∫                         ∫
+                                    =−ρ         V(r)d        2r+   12   d2rV(r) =−          ρ2    d2rV(r)                                                      (C10)
+
+where we have chosen the neutralizing background to be uniform and exactly cancel the charges of the electrons:
+ρb(r) =ρ.  In the sum, the first term is the electron-background interaction, and the second term is the background-
+background interaction.
+   We now wish to evaluate this expression in momentum space. To do so, we first assumeV(r) is properly regularized
+such thatV(k= 0) =         ∫ d2rV(r) is finite.  The precise regularization scheme does not matter.  The interaction term
+can then be rearranged as
+
+                                                                                                          
+                                               N∑   ∑                                    N∑  ∑
+                             ϵint =  1N                  V(r    i −r   j −R) +       12           V(R)                                                          (C11)
+
+                                              i<j  R∈Λ                                   i   R̸=0
+                                                                                                                  
+                                                     N∑   ∑                                      N∑  ∑
+                                   =  1      1                  ˜V(G)e          iG·(r       i−r   j) + 1  V(R)                                                 (C12)
+                                       N      |P|   i<j  G∈Λ     ∗                           2   i   R̸=0
+                                                                                                                                        
+                                                                            N∑   ∑                                     N∑  ∑
+                                   =  1N   (N−1)ρ  2       ˜V(0) +    ρN              ˜V(G)e          iG·(r       i−r   j) + 12 V(R)                          (C13)
+
+                                                                           i<j  G̸=0                                    i  R̸=0
+                                                                                                                                                                     14
+where we used Poisson summation: ∑                                             ∑
+                                                        R∈Λ     f(R) =           1|P|G∈Λ     ∗  ˜f(G),|P|=N/ρ.  From now on, we will switch to the
+notation where  ˜fis the Fourier transform off.  The neutralizing background, on the other hand, gives
+
+                                                                          ∫
+                                                           ϵbkg =−   ρ2       d2rV(r) =−          12ρ ˜V(0).                                                     (C14)
+
+   Combining these together, we get
+
+                                                                                                                                        
+                                                                            N∑   ∑                                    N∑   ∑
+                            ϵint +ϵ   bkg =  1      −ρ                                ˜V(G)e          iG·(r       i−r   j) + 1  V(R)                          (C15)
+                                                N         2 ˜V(0) +    ρN  i<j  G̸=0                               2   i   R̸=0
+
+   The first term and the last term (Madelung term) do not scale with the number of particlesN, so they can be
+dropped to give us
+
+                                                                       N∑   ∑                                    ( 1   )
+                                             ϵint +ϵ   bkg =   ρN2                 ˜V(G)e          iG·(r       i−r   j) +ON.                                       (C16)
+
+                                                                       i<j  G<0
+   We now treat theO(1/N) term carefully to tame the finite-size effect.  The correction term is
+
+                                                                                                           
+                                                        ∆ϵ=      1N  −ρ2 ˜V(0) +   12N ∑           V(R)     .                                                  (C17)
+
+                                                                                              R̸=0
+
+   We  will  now  use  the  Ewald  summation  trick  and  split  the  interaction  asV(r)  =V              ℓ(r) +V        s(r).   We  demand
+V ℓ(0)<∞(UV convergent, IR divergent) and            ˜V s(k= 0)<∞(UV divergent, IR convergent).  We can now rewrite
+the sum as
+
+                                                                                                                          
+                           ∆ϵ=      1N  −ρ2 ˜V ℓ(0) + 12N ∑             V ℓ(R)−       ρ2 ˜V s(0) + 12N ∑        V s(R)                                         (C18)
+
+                                                                  R̸=0                                     R̸=0
+                                                                                                                                         
+                                =  1N   −ρ2 ˜V ℓ(0) + 12N ∑            V ℓ(R)−       N2 V ℓ(0)−      ρ2 ˜V s(0) + 12N ∑         V s(R)                        (C19)
+
+                                                                    R                                                     R̸=0
+                                                                                                                                      
+                                =  1    −ρ                     ∑    ˜V ℓ(G)−       N                                         V s(R)                           (C20)
+                                    N         2 ˜V ℓ(0) + ρ2     G                 2 V ℓ(0)−      ρ2 ˜V s(0) + 12N ∑R̸=0
+                                                                                                                      
+                                        ρ     ∑     ˜V ℓ(G)−       N                                                                                           (C21)
+                                =  1N       2                      2 V ℓ(0)−      ρ2 ˜V s(0) + 12N ∑         V s(R)
+                                              G̸=0                                                     R̸=0
+
+   All terms in this expression are manifestly finite, and we can evaluate them directly.
+
+
+                                                       1.    Error function for the Ewald trick
+
+   We now make a choice for decompositionV(r) =V(|r|) =V                                   ℓ(|r|) +V           s(|r|).  The standard method is to take the
+following:
+
+                                                         V s(r) =    erfc(αr)
+                                                                           r      ,    V ℓ(r) =    erf(αr)r     ,                                                   (C22)
+                            ∫ r
+where erf(r) =        2√π     0 e−t    2dt,erfc(r) = 1−erf(r).  There is a simple physical picture for this choice.V                                    ℓ(r) is the
+potential coming from a gaussian cloud of electron with charge densitye  −αr    2, as can be checked from the Gauss law.
+                                                                                                                                                                                     15
+
+                                                                                 2.    3D Ewald
+
+   Even though we are interested in 2D, it is convenient to start from evaluating the 3D integral first.  The 3D Fourier
+transform ofV    ℓ(r) is
+
+
+
+
+
+                                                                                                     4α  2
+                                                                               ˜V ℓ(k) = 4π     e−  k2k2                                                                      (C23)
+
+   We check this by performing a Fourier transform:
+
+                                                                            ∫    d3k
+                                                     F[   ˜V ℓ](r) = 4π                   e−  k24α  2
+                                                                           ∫  ∞(2π)      3   k2   eik·r                                                                      (C24)∫
+
+                                                                    =  1π                  4α  2     sinθdθe     ik|r|cosθ                                                          (C25)
+                                                                             0    dke−  k2∫  ∞
+                                                                    = 4π  1π               ik|r|      [e ik|r|     −e   −ik|r|       ]e −  k24α  2                                           (C26)
+                                                                               ∫  ∞0    dk   1
+                                                                    =   1π|r|              ik eik|r|     e−  k24α  2                                                              (C27)
+                                                                                 −∞ dk 1
+
+   LetI(r) =        ∫ ∞−∞ dk 1ikeik|r|     e− k24α  .  Then
+
+                          dI(r)        ∫  ∞                                                                                ∫  αr
+
+                                                               4α  2  = 2α √πe−α    2|r|    2  =⇒I(r) = 2         √π
+                            dr    =      −∞ dkeik|r|     e−  k2                                                              0    e−t    2dt=πerf(αr)                (C28)
+
+   So we haveF[     ˜V ℓ](r) =I(r)/πr=V                     ℓ(r) [51].
+
+
+                                                                                 3.    2D Ewald
+
+   We will now perform 2D Ewald transform.  We start from the 3D Fourier transform of the long range potential.
+
+
+
+
+
+                                                                                                     4α  2
+                                                                               ˜V ℓ(k) = 4π     e−  k2
+                                                                                                   k2                                                                      (C29)
+   We can now integrate this in thezdirection to get 2D Fourier component:
+
+                                                                                       ∫  ∞     dkz
+                                                              ˜V ℓ2D  (k) =e      −|k|    24α  22π   e−  k2z4α  2     4πk2 +k    2z                                                   (C30)
+                                                                                         −∞
+   We use the following standard integral equality:
+
+                                                                      ∫  ∞                        t)
+
+
+                                                                        0    dk  e−k    2k2 +t   2  = πerfc(2t      et2                                                           (C31)
+
+   Using this, we get
+
+
+                                                                           ˜V ℓ2D  (k) =     2πerfc(      k2α  )
+                                                                                                   k        .                                                               (C32)
+   Rather interestingly, the error function shows up in momentum space instead of real space in this case.  We can
+also evaluate the integral of the short-range part of the interaction:
+                                                                                                                                                                16
+
+
+
+                                                   ∫       αr)                 ∫  ∞                          π
+                                                      d2r erfc(r       = 2π           αr) =             2√α                                                  (C33)
+                                                                                 0    drerfc(
+
+   The spatial limit of the interaction is easy to see.  As erf(r) = 2r/    √π+O(r           3), we have
+
+                                                                        V ℓ(0) =  2α√π .                                                                     (C34)
+
+
+   Combining these results together, the energy correction using Ewald summation is given by
+                                                                                                                              
+                                             ρ    ∑     2πerfc(      k2α  )     2α         2√π                    erfc(αR)     .                        (C35)
+                               ∆ϵ    C =  1N    2               k       − N2     √π − ρ2      α   + 12N ∑               R
+                                                   G̸=0                                                      R̸=0
+
+   For 2D electron gas in particular, in which the interaction is given by   2rs , we have
+
+                                                                                                                                   
+                           ∆ϵ    2DEG   =    2   ρ     ∑     2πerfc(      k2α  )    √2α        2√π                    erfc(αR)      ,                    (C36)
+                                           Nrs       2 G̸=0         k       − N2       π − ρ2     α   + 12N ∑R̸=0           R
+
+where  ther      j  must  be  chosen  to  have  areaπ.   These  summations  can  then  be  performed  easily  by  choosing  an
+appropriateαand truncating the summation at finite|G|and|R|, which only leaves an exponentially small error.
+
+
+
+                                                     Appendix D: Hartree-Fock procedure
+
+   We use standard self-consistent Hartree-Fock calculations to obtain the SCHF ground state of the electronic system.
+
+
+
+                                                     1.    Continuous translation symmetry
+
+   In the presence of continuous symmetry, the mean-field states are fully characterized byn(k), and its energies are
+given by
+
+
+                                                        Ekin = ∑        n(k)     |k|    2r2s  ,                                                                             (D1)
+                                                                    k
+                                                         Eint =−    1      ∑    ˜V(k,k       ′)n(k)n(k            ′).                                                      (D2)
+                                                                      2A   k,k   ′
+
+   This simple formula allows us to evaluate the energy of Fermi liquid candidate states efficiently. As our Fermi liquid
+ansatz, we take the followingn(k):
+
+                                                                      0  k < k  min
+
+                                                            n(k) =    1  k  min ≤k≤k         max    .                                                          (D3)
+                                                                         0  k > k  max
+
+Herek         2max −k    2min = 4/a  2 to ensure the same electron density.  Settingk              min = 0 recovers the circular Fermi surface.  By
+minimizing the sum of kinetic and interaction energy with respect tok    min, we can evaluate the energy of the Fermi
+liquid.  This reduces to evaluating numerical integrals, which allows us to achieve the thermodynamic limit at a small
+energy cost.
+                                                                                                                                                          17
+
+                                                     2.    Discrete translation symmetry
+
+   We now consider performing the self-consistent Hartree Fock while only imposing discrete translation symmetry.
+As usual, we consider single-particle density matricesP(k)                       βα  =⟨c    †kα  ckβ  ⟩, whereαandβare collective indices for
+valley, spin, and band.  These density matrices are in one-to-one correspondence with Slater determinant states.  We
+define the Hartree and Fock Hamiltonians as
+
+                                                               ∑                   (∑                           )
+                                           hH[P](k) =         1A    V(g)Λ     g(k)         Tr[P(k)Λ        g(k)    †]                                 (D4a)
+                                                                 g                     k
+                                                                 ∑
+                                           hF [P](k) =−           1A  V(q)Λ     q(k)P([k+q])Λ                 q(k)    †                                              (D4b)
+                                                                   q
+
+where [Λq(k)]    αβ =⟨ψ    kα  |e −iq·r     |ψ k+qβ     ⟩are form factors, and are treated as matrices whose labels are identical to the
+single-particle ones.  The sum overgruns over reciprocal vectors whileqruns over all momentum transfers.  Via
+Wick’s theorem, the energy of the Slater-determinant state is
+
+                                                   E[P] =       12 Tr[P(2h          kin +h   H[P] +h       F [P])]                                                    (D5)
+
+where the trace is over momentum and all other band labels.
+   We use the optimal-damping algorithm (ODA) to converge to states satisfying the self-consistency condition
+
+                                                          [P, h kin +h   H[P] +h       F [P]] = 0                                                           (D6)
+
+to tolerances approaching the square root of machine precision (i.e.  machine precision inE[P]).  We use Monkhorst-
+Pack grids with 12×12 up to 36×36 unit cells, and ensure that the range of momentum transfersqconsidered is
+sufficiently large to converge the energy of the state, out to several Brillouin zone sizes.  The choices of system sizes
+Nk are always multiples of 6 to ensure that the high-symmetry points, such as theMandKpoints when the lattice
+is triangular, are properly sampled.  We further truncate the single-particle Hilbert spaces toN  b = 7,13,19,37 bands,
+until energy convergence is reached.  To avoid non-global minima, we initialize SCHF in a variety of states for each
+parameter point using a mix of physical ans¨atze as well as random initial states.
+
+
+                         Appendix E: Berry curvature and band structure of the crystalline states
+
+   In this section, we show the band structure and the Berry curvature of the crystalline states at some select values
+ofr   s  andλ.   In  Fig.6,  we  show  the  Hartree-Fock  band  structure  of  the  crystalline  states.   The  color  of  the  plot
+corresponds to the polarization of the pseudospin.  We can clearly see a peak at Γ point induced by nonzeroλ.  In
+Fig.7, we show the Berry curvature of various crystalline states.  We see that near the phase transition discussed in
+the main text, the Berry curvature becomes very non-uniform.
+
+
+                                              Appendix F: Finite-size scaling of the energy
+
+   In this section, we detail how we perform finite-size scaling.
+   As discussed in App.D 1,  our energy evaluation is already in the thermodynamic limit,  and therefore does not
+require finite-size scaling.
+   As for the Hartree-Fock ground states found for discrete translation symmetry, we take into account the finite-size
+corrections detailed in App.C:
+
+
+                                                          Ecorrected[P] =E[P] +              2rs ∆ϵ    C,                                                          (F1)
+
+where ∆ϵ    C is given by Eq. (C35). This improves the convergence of energies greatly, from a 1/Lasymptotic to a 1/L                   3
+asymptotic [49].  In Fig.8a,8b, we show the result of such finite-size scaling.  The inclusion of the Madelung energy
+correction indeed reduces the finite-size effect considerably.
+                                                                                                                                                           18
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                 FIG. 6.  The band structure of the crystalline states.  Colors indicate the spinor polarization⟨σ                         z⟩.
+
+
+                        Appendix G: Semiclassical analysis for the Wigner crystal phase transition
+
+   Here, we review the semiclassical analysis for the normal WC-halo WC transition following Ref. [44]. Each individual
+semiclassical electron can be treated as a particle with dispersion and Berry curvature specified by Eq. (4).  On top of
+that, it is subjected to a harmonic potential generated by the Coulomb interactions due to all other electrons present.
+The electron must follow the single-particle Schrodinger’s equation in momentum space [44,50]:
+
+                                          (                                               )
+                                            ϵk + α2 |i∇  k −A   k|2 +α   Trg  µν(k)2        ψℓ(k) =E        ℓψℓ(k).                                       (G1)
+
+Here, we approximated the confining potential byV(r) =α|r|                   2/2,A     k is the Berry connection of the band, andg       µν(k)
+is the quantum metric of the band.  Whenλ= 0, it reduces to the standard harmonic oscillator, whose ground state
+has angular momentumℓ= 0.  Whenλ→ ∞, the Berry curvature is Ω(k) = 2πδ(k), corresponding to threading
+                                                                                                                                                               19
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                               FIG. 7.  The Berry curvature of the crystalline states
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    (a) Finite-size scaling for ground state atλ= 2/3, r             s = 11.            (b) Finite-size scaling for ground state atλ= 4/3, r             s = 11.
+
+FIG. 8.  Finite-size scaling plots for the square and triangular AHC states, with and without the Madelung correction.  The
+Madelung correction significantly reduces the finite-size effect.
+
+
+2πflux at the origin.  Furthermore, Trg      µν(k) becomes a delta function at the origin.  These two effects collaborate
+to suppress the occupation of thek= 0 region and change the angular momentum of the ground state toℓ= 1.
+reproducing the numerical observation [52].

@@ -1,0 +1,355 @@
+    Quasiparticle Eﬀective Mass of the Three-Dimensional Fermi Liquid by Quantum
+                                                                Monte Carlo
+
+                                                                   Sam  Azadi∗
+                 Department  of  Physics  and  the  Thomas  Young  Centre  for  Theory  and  Simulation  of  Materials,
+                    South  Kensington  Campus,  Imperial  College  London,  London  SW7  2AZ,  United  Kingdom.
+
+                                                               N.  D.  Drummond
+                        Department  of  Physics,  Lancaster  University,  Lancaster  LA1  4YB,  United  Kingdom
+
+                                                              W.  M.  C.  Foulkes
+                 Department  of  Physics  and  the  Thomas  Young  Centre  for  Theory  and  Simulation  of  Materials,
+                    South  Kensington  Campus,  Imperial  College  London,  London  SW7  2AZ,  United  Kingdom.
+                                                             (Dated:  July 28, 2021)
+
+                   According to Landau’s Fermi liquid theory, the main properties of the quasiparticle excitations
+                of an electron gas are embodied in the eﬀective mass m∗, which determines the energy of a single
+                quasiparticle, and the Landau interaction function, which indicates how the energy of a quasiparticle
+                is  modiﬁed  by  the  presence  of  other  quasiparticles.   This  simple  paradigm  underlies  most  of  our
+                current understanding of the physical and chemical behavior of metallic systems.  The quasiparticle
+                eﬀective mass of the three-dimensional homogeneous electron gas has been the subject of theoretical
+                controversy and there is a lack of experimental data.  In this work, we deploy diﬀusion Monte Carlo
+                (DMC) methods to calculate m∗ as a function of density for paramagnetic and ferromagnetic three-
+                dimensional homogeneous electron gases.  The DMC results indicate that m∗  decreases when the
+                density  is  reduced,  especially  in  the  ferromagnetic  case.   The  DMC  quasiparticle  energy  bands
+                exclude the possibility of a reduction in the occupied bandwidth relative to that of the free-electron
+                model at density parameter rs = 4, which corresponds to Na metal.
+
+  The  fermionic  many-body  problem  has  been  a  ma-                       ˆH = ∑i−(1/2)∇2i +∑i>jr−1ij  , which nevertheless leads
+jor  subject  in  physics  since  the  early  days  of  quantum               to  rich  and  challenging  physical  behavior  [16–28].   The
+mechanics.   Its  applications  range  from  the  microscale                  density parameter rs  plays a crucial role in the physics
+in  nuclei,  atoms,  and  molecules  to  the  macroscale  in                  of the electron liquid and is given by rs = (   34nπ )1/3a−1B  ,
+condensed matter physics and even to the astrophysical                        where n is the electron number density and aB = 1 a.u.
+scale,  as  in  the  physics  of  neutron  stars  [1–4].   During             is the Bohr radius.
+the  past  few  decades  the  ﬁeld  of  quantum  electron  liq-                  According to Landau’s theory [5], the main properties
+uids [5–8] has seen many important developments.  Ad-                         of a quasiparticle excitation in a Fermi liquid are embod-
+vances  in  semiconductor  technology  have  enabled  the                     ied  in  its  eﬀective  mass m∗,  which  determines  the  en-
+realization  of  ultra-pure  two-dimensional  (2D)  electron                  ergy of a single quasiparticle, and its Landau interaction
+liquids,  the  densities  of  which  can  be  tuned  by  elec-                functionfk,k′,σ, which tells us how the energy of a quasi-
+trical  techniques,  allowing  a  systematic  exploration  of                 particle is modiﬁed by the presence of other quasiparti-
+both  strongly  and  weakly  correlated  regimes  [9].   Ex-                  cles.   The  quasiparticle  eﬀective  mass  diﬀers  in  general
+perimental methods have been developed to probe with                          from the bare particle mass me  = 1 a.u. and is related
+high  precision  the  thermodynamics  of  locally  homoge-                    to the interaction function.  The quasiparticle picture of
+neous ultracold Bose and Fermi gases, allowing stringent                      excitations  applies  not  only  to  electrons  in  metals  and
+tests of many-body theories [10–12].  On the theoretical                      doped semiconductors (where the renormalized mass m∗
+front, advanced computational methods such as quantum                         remains close to the free electron mass me), but also to
+Monte Carlo (QMC) simulations have complemented ap-                           3He atoms in the liquid phase, where interactions renor-
+proaches based on many-body perturbation theory, and                          malize the mass by a factor of around three, and to highly
+have helped to place our understanding of electron liquids                    correlated heavy fermion systems, wherem∗/me can run
+on a quantitative footing [13–15].                                            into the hundreds [29].
+  The  simplest  possible  electron  liquid  is  the  homoge-                    In this work we have used the continuum variational
+neous electron gas (HEG), in which interacting electrons                      Monte Carlo (VMC) [14, 30] and diﬀusion Monte Carlo
+move in a uniform, inert, neutralizing background.  The                       (DMC) [13] methods in real space to obtain accurate val-
+HEG  is  characterized  by  a  very  simple  Hamiltonian,1                    ues of the 3D-HEG quasiparticle eﬀective massm∗ in the
+
+
+
+                                                                                |e| = 1.  The Coulomb sum in the deﬁnition of the Hamiltonian is
+1 We use Hartree atomic units (a.u.), in which ℏ = 4πϵ0 =me =                   shorthand for a convergent sum of periodic Ewald interactions.
+                                                                                                                                                    2
+
+thermodynamic limit of inﬁnite system size at diﬀerent                       tal energy, E+(k) is the total energy of the system with
+densities and for diﬀerent spin polarizations.  This pro-                    an extra electron placed in orbital exp(ik·r), andE−(k)
+vides  us  with  the  most  important  contribution  to  the                 is the total energy with an electron removed from orbital
+Landau energy functional [5, 7].                                             exp(ik· r).   In  a  ﬁnite  simulation  cell  subject  to  peri-
+  In the VMC method, parameters in a trial wave func-                        odic boundary conditions, the available states k fall on
+tion  (WF)  are  optimized  according  to  the  variational                  the  grid  of  reciprocal  lattice  points  oﬀset  by  the  simu-
+principle,  with  energy  expectation  values  calculated  by                lation cell Bloch vector ks  [35–38].  The simulation cell
+Monte  Carlo  integration  in  the  3N-dimensional  space                    volume  was  left  unchanged  when  electrons  were  added
+of  position  vectors  of  the N  electrons.    In  the  DMC                 or  removed.    For  noninteracting  electron  systems  this
+method, the imaginary-time Schr¨odinger equation is used                     gives  the  energy  band  (k2/2)  without  ﬁnite-size  (FS)
+to  evolve  a  statistical  ensemble  of  electronic  conﬁgura-              error.   Using  a  ﬁxed  volume  is  thermodynamically  cor-
+tions  towards  the  ground  state.   Fermionic  antisymme-                  rect,  as  the  energy  band  is  deﬁned  via  a  diﬀerence  of
+try  is  maintained  by  the  ﬁxed-node  approximation,  in                  Helmholtz free energies.  Systematic FS eﬀects arise due
+which the nodal surface of the WF is constrained to equal                    to image interactions and because Friedel oscillations [39]
+that  of  an  approximate  WF  optimized  within  VMC.                       are forced to be commensurate with the simulation cell.
+The ﬁxed-node DMC energy provides a variational up-                          We  evaluated  the  FS  biases  by  performing  simulations
+per bound on the ground state energy, with an error that                     for  diﬀerent  cell  sizes  with  up  to  274  electrons.    Af-
+is second order in the error in the nodal surface.2   The                    ter  determining  the  energy  band  at  a  series  of k  val-
+energy bandE(k) is calculated by evaluating the diﬀer-                       ues, we performed a least-squares ﬁt of a Pad´e function
+ence in the total DMC energy when an electron is added                       E(k) = (A0 +A1k+A2k2 +A23k3)/(1+2A23k) to the band
+to  or  removed  from  a  state  with  momentum k.   Elec-                   values [40].
+tronic excitations close to the Fermi surface correspond                        The  DMC  energy  band  is  deﬁned  via  diﬀerences  in
+to quasiparticle excitations.  The electronic and quasipar-                  total-energy eigenvalues;  these diﬀerences coincide with
+ticle  bands  therefore  agree  near  the  Fermi  surface  and               the quasiparticle band near the Fermi surface and hence
+have  the  same  derivative  at kF.   The  eﬀective  mass  of                give a correct description of the eﬀective mass.  The num-
+the 3D HEG can be written as m∗ = kF/(dE/dk)kF, so                           ber  of  electrons N  in  each  of  our  ground-state  calcula-
+it is straightforward to compute the eﬀective mass once                      tions was chosen to be a “magic number” corresponding
+the  energy  band  has  been  determined.   We  have  stud-                  to a closed-shell conﬁguration when ks = 0.  It is there-
+ied both paramagnetic and ferromagnetic HEGs in order                        fore appropriate to use real, single-determinant, WFs for
+to investigate the diﬀerence between their behavior as a                     the ground-state calculations. In the (N+1)- and (N−1)-
+function of density.  The eﬀective mass depends on the                       electron open-shell excited-state calculations, we used the
+spin polarization, and the diﬀerences in the quasiparticle                   Jastrow factor and BF function that were optimized for
+eﬀective  masses  of  ferromagnetic  and  paramagnetic  3D                   the N-electron ground state in a complex trial WF.
+HEGs produce diﬀerent transport properties [31].                                We  studied  the  3D-HEG  at  six  diﬀerent  densities,
+  Our trial WFs consist of Slater determinants of plane-                     rs  =  1,  2,  3,  4,  5,  and  10.   For  each  density,  we  per-
+wave orbitals multiplied by a Jastrow correlation factor.                    formed QMC calculations for simulation cells containing
+The Jastrow factor contains polynomial and plane-wave                        N  = 54, 130,  178,  226, and 274 electrons for paramag-
+expansions in electron-electron separation.  The orbitals                    netic  HEGs  and N  =  137,  181,  and  229  electrons  for
+in the Slater WF are evaluated at quasiparticle coordi-                      ferromagnetic  HEGs.   To  obtain  the  full  energy  band,
+nates related to the actual electron positions by backﬂow                    we calculated the quasiparticle energies at up to twenty
+(BF) [32] functions consisting of polynomial and plane-                      momenta  within  the  range  0≤ k <  2kF.   In  the  ther-
+wave expansions in electron-electron separation.  Full de-                   modynamic  inﬁnite-system-size  limit,  the  exact  energy
+tails  are  given  in  the  Supplemental  Material  [40].   The              band is smooth and well-behaved at the Fermi surface.
+WFs  were  optimized  by  variance  minimization  [33]  fol-                 However,  the  HF  band  is  pathological  (see  Fig.  1)  and
+lowed by energy minimization [34].                                           has a logarithmic divergence at the Fermi surface in the
+  The  single-particle  energy  for  an  occupied  state  at                 thermodynamic limit [7].  In ﬁnite systems, the HF band
+wavevector k  is  deﬁned  asE(k)  = E0−E−(k),  while                         oscillates wildly at wavevectors near the Fermi surface,
+the  single-particle  energy  for  an  unoccupied  state  is                 and although DMC retrieves a large fraction of the cor-
+E(k)  = E+(k)−E0,  where E0  is  the  ground-state  to-                      relation energy, it does not entirely eliminate the patho-
+                                                                             logical behavior inherited from HF theory [28].  Hence, it
+                                                                             is necessary to consider excitations away from the Fermi
+
+2 In  fact,  the  DMC  energy  is  an  upper  bound  on  the  energy  of     surface to obtain the gradient of the energy band at kF.
+  the  lowest-energy  state  that  transforms  as  the  same  1D  irre-         The HF nodal surface of an electron system is in gen-
+  ducible representation of the symmetry group of the Hamiltonian            eral both quantitatively and qualitatively (topologically)
+  as the trial WF; hence our excited state DMC energies are upper            incorrect.   Backﬂow  functions  do  not  change  the  nodal
+  bounds on the corresponding excited states.                                topology, and the comparison of DMC results with and
+                                                                                                                                                3
+
+without  backﬂow  (see  the  Supplemental  Material  [40])                 system size N  = 178 and density parameters of rs  = 1
+suggests that quantitative nodal errors in our DMC ef-                     and 10 and we found that both SJ and Slater-Jastrow-
+fective masses are small.  The issue of qualitative errors                 backﬂow (SJB) WFs yield similar eﬀective masses [40].
+in the nodal surface is closely related to the question of                 In the case ofrs = 1 the values ofm∗ obtained by SJ and
+whether or not Landau’s Fermi liquid theory is valid.  If                  SJB WFs are 0.915(1) and 0.921(1), respectively, and for
+Fermi liquid theory is valid then the topology of at least                 density parameter ofrs = 10 the values ofm∗ calculated
+those  sections  of  the  nodal  surface  that  are  relevant  to          by SJ and SJB WFs are 0.75(1) and 0.78(1), respectively
+low-lying excitations must be the same as the topology                     [40].  Because of a systematic trend in the eﬀective mass
+of the HF wave function (a Slater determinant of plane                     as a function of system size, we extrapolated m∗  to the
+waves), because of the assumed adiabatic connection be-                    thermodynamic limit for each density and spin polariza-
+tween interacting and noninteracting electron gases.  We                   tion.  For paramagnetic HEGs, the extrapolation reduces
+therefore believe ﬁxed-node errors in our eﬀective masses                  m∗ more when rs = 5 and 10 than at higher densities.
+to be small.                                                                  The DMC eﬀective masses of paramagnetic and ferro-
+  The casino package was used for all our QMC calcula-                     magnetic 3D-HEGs in the thermodynamic limit are plot-
+tions; this software has previously been used in numerous                  ted  against  density  in  Fig.  4.   The  diﬀerence  between
+studies of HEGs [41].  For the calculation of the eﬀective                 the paramagnetic and ferromagnetic eﬀective masses in-
+mass  of  the  3D-HEG  the  WF  includes  the  polynomial                  creases at low density, as is also the case in 2D [28].  Our
+two-body Jastrow term u, the polynomial two-body BF                        results indicate that the eﬀective masses of both param-
+termη, the plane-wave two-body Jastrow termp, and the                      agnetic and ferromagnetic 3D-HEGs decrease when the
+plane-wave two-body BF term π.  The VMC and DMC                            density  is  reduced.   The  ferromagnetic m∗  drops  faster
+energies and VMC variances of 3D paramagnetic HEGs                         and is smaller than the paramagnetic m∗ at all densities
+obtained using diﬀerent WFs are presented and discussed                    studied here.  By contrast, in the 2D-HEG, m∗ decreases
+in the Supplemental Material [40].                                         when  the  density  is  lowered  in  the  ferromagnetic  state
+  The  DMC  energy  bands  of  paramagnetic  and  ferro-                   but increases in the paramagnetic state [28].
+magnetic  3D-HEGs  with  density  parameters  of rs  =  1,                    The contradictory results of many-body perturbation
+5,  and  10  are  illustrated  in  Fig.  1.   The  DMC  energy             theory calculations of the behavior ofm∗ as a function of
+bands  for  densities  of rs  =  2,  3,  and  4  are  reported  in         density have given rise to a controversy.  On one side, a
+the  Supplemental  Material  [40].   The  free-electron  and               number  of  many-body  perturbation  theory  calculations
+HF  bands  are  also  shown  in  Fig.  1.   The  noninteract-              using diﬀerent Green’s function ﬂavors and a variety of
+ing  free-electron  band  is  much  more  accurate  than  the              approximations  indicate  that  the  eﬀective  mass  of  the
+HF  band,  particularly  in  the  low  density  regime.   The              3D-HEG increases at low density [42].  On the other side,
+pathological  behavior  of  the  HF  band  is  driven  by  the             the  use  of  the GW  approximation  with  the  Sj¨olander-
+long range of the exchange hole producing an incomplete                    Stott (SS) theory of the two-component plasma [44], and
+screening of the Coulomb interaction [7];  the exchange-                   GW  calculations  with  a  random-phase-approximation-
+correlation hole, by contrast, falls oﬀ much more rapidly                  screened  free-electron  model  (SRPA)  [45],  suggest  that
+[47].  The occupied bandwidths of paramagnetic and fer-                    the eﬀective mass decreases at low density.  The fully self-
+romagnetic 3D-HEGs at diﬀerent density parameters rs                       consistentGW  results for the paramagnetic 3D-HEG are
+obtained using the DMC, free-electron, and HF methods                      signiﬁcantly improved by enforcing the particle-number
+are  illustrated  in  Fig.  2.   The  DMC  bandwidth  values               conservation law in the polarization function [54].  The
+are  also  listed  in  the  Supplemental  Material  [40].   The            eﬀective masses predicted by this “modiﬁed GW ” tech-
+DMC  bandwidths  of  paramagnetic  and  ferromagnetic                      nique  agree  well  with  our  DMC  results  for  the  whole
+3D-HEGs are larger than the corresponding free-electron                    range  of  densities  studied.   The GW  approximation  is
+bandwidths but smaller than the HF bandwidths at each                      expected to be accurate at high density (rs≤ 1), which
+density studied.  The paramagnetic DMC bandwidth at                        is  consistent  with  the  behavior  shown  in  Fig.  4,  where
+rs = 4 (the appropriate density parameter for Na metal)                    the  diﬀerences  between  the  various GW  results  reduce
+agrees  with  the  bandwidth  of  Na  obtained  using  QMC                 as the density increases.  Indeed, the diﬀerence between
+and many-body GW  calculations [48–50].                                    the  DMC  and GW  eﬀective  masses  is  quite  small  at
+  The quasiparticle eﬀective masses of paramagnetic and                    rs  =  1.   Recently,  the  single-particle  excitation  spectra
+ferromagnetic 3D-HEGs, obtained from the Pad´e ﬁts of                      and quasiparticle eﬀective masses of 3D-HEGs have been
+the energy bands using the equationm∗ =kF/(dE/dk)kF,                       calculated  using  variational  diagrammatic  Monte  Carlo
+are plotted against system size in Fig. 3.  Similar results                (VDMC) [43], in which high-order Feynman diagrams are
+obtained  using  quartic  ﬁtting  functions  are  reported  in             sampled using Monte Carlo methods [46].  The behavior
+the Supplemental Material [40].  The eﬀect of using dif-                   of the VDMC eﬀective mass as a function of density is
+ferent ﬁtting functions on m∗ is negligible, especially for                close to some of theGW  results, as can be observed from
+ferromagnetic  systems.   We  also  used  a  Slater-Jastrow                Fig. 4.  To the best of our knowledge, there are no reli-
+(SJ) WF to calculatem∗ for the paramagnetic case with                      able  experimental  results  for  the  eﬀective  mass  of  the
+                                                                                                                                                  4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  1.     (First  row)  DMC  energy  bands  for  paramagnetic  3D-HEGs  at rs  =  1,  5,  and  10  obtained  using  system  sizes  of
+N  = 54, 130, 178, 226, and 274 electrons.  Pad´e functions are ﬁtted to the DMC data.  (Second row) DMC energy bands for
+ferromagnetic 3D HEGs at rs = 1, 5, and 10, obtained using system sizes of N = 137, 181, and 229 electrons.  Pad´e functions
+are ﬁtted to the DMC data.  DMC energy bands for paramagnetic and ferromagnetic 3D-HEGs at rs = 2, 3, and 4 are plotted
+in the Supplemental Material [40].
+
+
+                                                                            25% bandwidth narrowing relative to self-consistent band
+                                                                            theoretical calculations [51, 52].
+
+                                                                               In summary, we have calculated the single-particle en-
+                                                                            ergy  bands  and  quasiparticle  eﬀective  masses  of  para-
+                                                                            magnetic  and  ferromagnetic  3D-HEGs  using  the  DMC
+                                                                            method.  Two ﬁtting functions, of Pad´e and quartic form,
+                                                                            have been used to obtain the gradient of the energy band
+                                                                            at the Fermi wavevector and hence the eﬀective mass at
+                                                                            each ﬁnite system size studied.  We found that the eﬀec-
+                                                                            tive masses of paramagnetic and ferromagnetic systems
+                                                                            of  any  given  ﬁnite  size  are  almost  independent  of  the
+                                                                            choice  of  trial  WF  and  the  ﬁtting  function  used.   The
+                                                                            DMC  bandwidths  of  paramagnetic  and  ferromagnetic
+FIG.  2.     Occupied  bandwidths  of  paramagnetic  and  ferro-            3D-HEGs are larger than that of the free-electron model
+magnetic 3D-HEGs as a function of the density parameter rs                  but smaller than the HF bandwidth at all densities con-
+calculated using the HF and DMC methods.  All bandwidths                    sidered.  The DMC bandwidth for a 3D-HEG with den-
+are given relative to the corresponding free-electron value.                sity parameter rs = 4 agrees with previous QMC results
+                                                                            for the bandwidth of Na.  A suﬃciently high precision is
+                                                                            achieved in our simulations that the systematic ﬁnite-size
+                                                                            errors in the eﬀective masses can be eliminated by extrap-
+3D-HEG.  However,  the bandwidth of Na metal,  which                        olation to the thermodynamic limit.  Our DMC results
+has  a  band  eﬀective  mass  (incorporating  crystal  lattice              predict that the eﬀective mass of the 3D-HEG decreases
+eﬀects) of 1.23,  has been measured [51, 52] and can be                     as  the  density  decreases  from r1  = 1  to rs  = 10.   This
+compared with that of the 3D-HEG at density parameter                       reduction is more pronounced in the ferromagnetic sys-
+rs = 4.  Neither our DMC results nor the existing VDMC                      tem than the paramagnetic system.  The good agreement
+andGW results explain the experimentally estimated 18–                      between DMC results for Na and the 3D-HEG indicates
+                                                                                                                                                          5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                FIG. 4.    Quasiparticle eﬀective masses m∗  of paramagnetic
+                                                                                (Para)  and  ferromagnetic  (Ferro)  3D-HEGs  at  the  inﬁnite-
+                                                                                system-size limit as functions of density parameter rs.  Pad´e
+                                                                                functions were ﬁtted to the DMC quasiparticle energy bands
+                                                                                to determine the eﬀective mass.  The many-body GWx  and
+                                                                                variational  diagrammatic  Monte  Carlo  (VDMC)  results  are
+                                                                                from Refs. [42] and [43], respectively.  The GW -SS and GW -
+                                                                                SRPA results are from Refs. [44] and [45], respectively.  The
+                                                                                “standard GW ” data and “modiﬁed GW ” data are taken from
+FIG. 3.    Quasiparticle eﬀective masses m∗  of paramagnetic                    Ref. [54].  All the GW  results are for paramagnetic 3D-HEGs.
+and ferromagnetic 3D-HEGs as functions of 1/N, where N  is
+the system size.  The Monte Carlo statistical error bars are
+included,  but  they are smaller than  the symbols.  It should                    [3]C. Chin, R. Grimm, P. Julienne, and E. Tiesinga, Rev.
+be noted that these error bars only quantify the noise in our                         Mod. Phys. 82, 1225 (2010).
+data  due  to  the  Monte  Carlo  process.   Unquantiﬁed  noise                   [4]A.  Mazurenko,  C.S.  Chiu,  G.  Ji,  M.F.  Parsons,  M.
+includes:  (i) the eﬀects of stochastically optimized backﬂow                         Kan´asz-Nagy,  R.  Schmidt,  F.  Grusdt,  E.  Demler,  D.
+functions on the ﬁxed-node DMC energy;  and (ii) quasiran-                            Greif, and M. Greiner, Nature 545, 462 (2017).
+dom ﬁnite-size eﬀects, such as Friedel oscillations being forced                  [5]L.D. Landau, Sov. Phys. JETP     8, 70 (1959).
+to be commensurate with the simulation cell.                                      [6]D. Pines and P. Nozi´eres, “The Theory of Quantum Liq-
+                                                                                      uids,” W.A. Benjamin, Inc., New York, (1966).
+                                                                                  [7]G.   Giuliani   and   G.   Vignale,   “Quantum   Theory   of
+that the 3D-HEG provides a good model.  Therefore, the                                the   Electron   Liquid,”   Cambridge   University   Press,
+considerable decrease of Na bandwidth suggested by ex-                                ISBN:9780511619915 (2005).
+                                                                                  [8]E.P. Wigner, Phys. Rev.     46, 1002 (1934).
+periment could be due to surface or lattice eﬀects [53].                          [9]T.B. Arp, D. Pleskot, V. Aji and N.M. Gabor, Nat. Pho-
+   We  acknowledge  support  from  the  Thomas  Young                                 tonics 13, 245 (2019).
+Centre  under  Grant  number  TYC-101.    S.  Azadi  ac-                        [10]S.  Nascimb´ene,  N.  Navon,  K.  Jiang,  F.  Chevy,  and  C.
+knowledges PRACE for awarding us access to the High-                                  Salomon, Nature 463, 1057 (2010).
+Performance  Computing  Center  Stuttgart,   Germany,                           [11]N.  Navon,  S.  Nascimb´ene,  F.  Chevy,  and  C.  Salomon,
+through the project 2020235573.                                                       Science 328, 729 (2010).
+                                                                                [12]S. Nascimb´ene, N. Navon, S. Pilati, F. Chevy, S. Giorgini,
+                                                                                      A.  Georges,  and  C.  Salomon,  Phys.  Rev.  Lett.  106,
+                                                                                      215303 (2011).
+                                                                                [13]D.M. Ceperley and B.J. Alder, Phys. Rev. Lett.       45, 566
+                                                                                      (1980).
+   ∗  s.azadi@imperial.ac.uk                                                    [14]D. Ceperley, G.V. Chester, and M.H. Kalos, Phys. Rev.
+ [1]J. Carlson, S. Gandolﬁ, F. Pederiva, S.C. Pieper, R. Schi-                        B 16, 3081 (1977).
+     avilla, K.E. Schmidt, and R.B. Wiringa, Rev. Mod. Phys.                    [15]D.M. Ceperley, Rev. Mod. Phys.       67, 279 (2015).
+     87, 1067 (2015).                                                           [16]D.  Ceperley  and  B.  Alder,  Science        231  (4738),  555
+ [2]P. van Wyk, H. Tajima, D. Inotani, A. Ohnishi, and Y.                             (1986).
+     Ohashi, Phys. Rev. A 97, 013601 (2018).                                    [17]W.M.C. Foulkes, L. Mitas, R.J. Needs, and G. Rajagopal,
+                                                                                                                                                              6
+
+     Rev. Mod. Phys. 73, 33 (2001).                                               [36]G.  Rajagopal,  R.J.  Needs,  A.  James,  S.D.  Kenny,  and
+[18]F.  Becca,  and  S.  Sorella,  “Quantum  Monte  Carlo  ap-                          W.M.C. Foulkes, Phys. Rev. B 51, 10591 (1995).
+     proaches for correlated systems,” Cambridge University                       [37]G.  Rajagopal,  R.J.  Needs,  S.  Kenny,  W.M.C.  Foulkes,
+     Press, ISBN:9781107129931 (2017).                                                  and A. James, Phys. Rev. Lett. 73, 1959 (1994).
+[19]Y. Kwon, D.M. Ceperley, and R.M. Martin, Phys. Rev.                           [38]S. Azadi, and W.M.C. Foulkes, Phys. Rev. B      100, 245142
+     B 58, 6800 (1998); Phys. Rev. B 50, 1684 (1994); Phys.                             (2019).
+     Rev. B 48, 12037 (1993).                                                     [39]Dobson  J.F.  (1995)  “Friedel  Oscillations  in  Condensed
+[20]M. Holzmann, B. Bernu, C. Pierleoni, J. McMinis, D.M.                               Matter  Calculations.”  In:   Neilson  D.,  Das  M.P.  (eds)
+     Ceperley, V. Olevano, and L. Delle Site, Phys. Rev. Lett.                          Computational Approaches to Novel Condensed Matter
+     107, 110402 (2011).                                                                Systems.  Springer,  Boston,  MA.  https://doi.org/10.
+[21]G.G.  Spink,  N.D.  Drummond,  and  R.J.  Needs,  Phys.                             1007/978-1-4757-9791-6_7.
+     Rev. B 88, 085121 (2013).                                                    [40]More results and details of calculations are provided in
+[22]G.H. Booth, A.J.W. Thom, and A. Alavi, J. Chem. Phys.                               the Supplemental Material.
+     131, 054106 (2009).                                                          [41]R.J.  Needs,  M.D.  Towler,  N.D.  Drummond,  P.  L´opez
+[23]M. Ruggeri, P. L´opez R´ıos, and A. Alavi, Phys. Rev. B                             R´ıos, and J.R. Trail, J. Chem. Phys. 152, 154106 (2020).
+     98, 161105(R) (2018).                                                        [42]G.E. Simion and G.F. Giuliani, Phys. Rev. B      77, 035131
+[24]J.J. Shepherd, G. Booth, A. Gr¨uneis, and A. Alavi, Phys.                           (2008).
+     Rev. B 85, 081103(R) (2012).                                                 [43]K. Haule and K. Chen, arXiv:2012.03146 (2020).
+[25]N. Prokof´ev and B. Svistunov, Phys. Rev. B       77, 020408                  [44]A. Krakovsky, and J.K. Percus, Phys. Rev. B       53, 7352
+     (2008).                                                                            (1996).
+[26]B. Tanatar and D.M. Ceperley,  Phys. Rev. B       39,  5005                   [45]H.  Rietschel,  and  L.J.  Sham,  Phys.  Rev.  B       28,  5100
+     (1989).                                                                            (1983).
+[27]S. Moroni, D.M. Ceperley, and G. Senatore, Phys. Rev.                         [46]K. Chen and K. Haule, Nat. Commun.       10, 3725 (2019).
+     Lett. 75, 689 (1995).                                                        [47]P. Gori-Giorgi and J. P. Perdew, Phys. Rev. B      66, 165118
+[28]N.D.  Drummond  and  R.J.  Needs,  Phys.  Rev.  B       87,                         (2002).
+     045131 (2013).                                                               [48]R. Maezono, M.D. Towler, Y. Lee, and R.J. Needs, Phys.
+[29]G.R. Stewart, Rev. Mod. Phys.       56, 755 (1984).                                 Rev. B 68, 165103 (2003).
+[30]C.J.  Umrigar,  J.  Toulouse,  C.  Filippi,  S.  Sorella,  and                [49]H. Yasuhara, S. Yoshinaga, and M. Higuchi, Phys. Rev.
+     R.G. Hennig, Phys. Rev. Lett. 98, 110201 (2007).                                   Lett. 83, 3250 (1999).
+[31]C.P.  Weber,  N.  Gedik,  J.E.  Moore,  J.  Orenstein,  J.                    [50]Y. Takada, Phys. Rev. Lett.       87, 226402 (2001).
+     Stephens, and D.D. Awschalom, Nature (London) 437,                           [51]E. Jensen and E.W. Plummer, Phys. Rev. Lett.      55, 1912
+     1330 (2005).                                                                       (1985).
+[32]P.  L´opez  R´ıos,  A.  Ma,  N.D.  Drummond,  M.D.  Towler,                   [52]I.W. Lyo and E.W. Plummer, Phys. Rev. Lett.       60, 1558
+     and R.J. Needs, Phys. Rev. E 74, 066701 (2006).                                    (1988).
+[33]N.D.  Drummond  and  R.J.  Needs,  Phys.  Rev.  B       72,                   [53]K.W.K. Shung, B.E. Sernelius, and G.D. Mahan, Phys.
+     085124 (2005).                                                                     Rev. B 36, 4499 (1987).
+[34]J.  Toulouse  and  C.J.  Umrigar,  J.  Chem.  Phys.       126,                [54]K.  Van  Houcke,  I.S.  Tupitsyn,  A.S.  Mishchenko,  and
+     084102 (2007).                                                                     N.V. Prokofev, Phys. Rev. B 95, 195131 (2017).
+[35]N.D. Drummond, R.J. Needs, and A. Sorouri, Phys. Rev.
+     B 78, 125106 (2008).

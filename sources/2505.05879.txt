@@ -1,0 +1,552 @@
+              Quantum Monte Carlo study of the quasiparticle effective mass of the
+                                        two-dimensional uniform electron liquid
+
+                  S. Azadi,1, ∗  N. D. Drummond,2  A. Principi,1  R. V. Belosludov,3  and M. S. Bahramy1
+                                 1Department  of  Physics  and  Astronomy,  University  of  Manchester,
+                                         Oxford  Road,  Manchester  M13  9PL,  United  Kingdom
+                       2Department  of  Physics,  Lancaster  University,  Lancaster  LA1  4YB,  United  Kingdom
+                          3Institute  for  Materials  Research,  Tohoku  University,  Sendai  980-08577,  Japan
+                                                           (Dated:  August 13, 2025)
+                  The  real-space  variation  quantum  Monte  Carlo  (VMC)  and  diffusion  quantum  Monte  Carlo
+                (DMC)  are  used  to  calculate  the  quasiparticle  energy  bands  and  the  quasiparticle  effective  mass
+                of  the  paramagnetic  and  ferromagnetic  two-dimensional  uniform  electron  liquid  (2D-UEL).   The
+                many-body finite-size errors are minimized by performing simulations for three system sizes with
+                the number of electrons N  = 146, 218, and 302 for paramagnetic and N  = 151 for ferromagnetic
+                systems.  We consider 2D-UEL to be within the metallic density range 1 ≤ rs ≤ 5.  The VMC and
+                DMC results predict that the quasiparticle effective mass m∗ of the paramagnetic 2D-UEL at high
+                density rs  = 1 is very close to 1,  suggesting that effective mass renormalization due to electron-
+                electron interaction is negligible.  We find that m∗  of the paramagnetic 2D-UEL obtained by the
+                VMC and DMC methods increases by rs but with different slopes.  Our VMC and DMC results for
+                ferromagnetic 2D-UEL indicate that m∗ decreases rapidly by reducing the density due to the strong
+                suppression of the electron-electron interaction.
+
+
+                    I.    INTRODUCTION                                       subjected  to  periodic  boundary  conditions  (PBC)  con-
+                                                                             tains  only  one-body  term  H0  = ∑Ni=1 p2i /2m  where  pi
+  The  two-dimensional  uniform  electron  liquid  (2D-                      and m are the momentum operator of the electron i, and
+UEL) is one of the most fundamental models in physics                        bare electron mass, respectively.  Within this simplistic
+because  it  captures  the  essential  physics  of  interacting              description of a Fermi liquid, H0  can be written as the
+electrons  in  two  dimensions,  which  is  a  regime  where                 product of single-particle wave functions, each of which
+quantum mechanics, statistics, and Coulomb interactions                      satisfies  the  Schr¨odinger  equation  (−∇2/2m)ψk(r)  =
+all play equally critical roles [1–28].  Although it is sim-                 εkψk(r),  where  for  simplicity  we  ignored  electron  spin
+ple, it is nontrivial as strong interactions and quantum                     and used atomic units ℏ = 1. k and r represent the set of
+effects cannot be treated exactly except in special limits.                  quantum numbers characterizing the one-particle quan-
+This combination makes it a benchmark for developing,                        tum state and the electron vector position, respectively.
+testing, and understanding many-body theories.  In fact,                     The eigenfunction of H0 with eigenvalue E is a fully an-
+it is a playground to test our understanding of quantum                      tisymmetric wave function under exchange of the coordi-
+many-body physics.                                                           nates of two particles with combinations Ψ(r1, . . . , rN) =∑
+  In a 2D-UEL the strong electron-electron correlations                      √1
+                                                                               N!     P (−1)P PΠNi=1ψki(ri).   This  wave  function  satis-
+modify  the  behavior  of  individual  electrons,  leading  to               fies the Pauli exclusion principle, namely the occupation
+the emergence of quasiparticles with renormalized prop-                      number  of  the  single-particle  state  ψki  is  0  or  1.   This
+erties such as energy dispersion, effective mass m∗, and                     can be seen by writing the wave function in determinant
+lifetime.  These properties can be understood within the                     form, called a Slater determinant:
+framework of Fermi-liquid theory [6].  There is much ex-                                                ⏐⏐⏐⏐⏐⏐⏐⏐⏐                                 ⏐⏐⏐⏐⏐⏐⏐⏐⏐
+perimental evidence for the renormalization of electronic                                                ψk1(r1)   ψk1(r2)  . . .   ψk1(rN)
+properties.  For instance, the effective mass renormaliza-                      Ψ({r}) =    1√           ψk2(r1)   ψk2(r2)  . . .   ψk2(rN)
+tion  can  be  measured  using  Shubnikov-de  Haas  (SdH)                                      N! det         ...             ...      ···         ...
+oscillations, cyclotron resonance experiments, and angle-                                                ψkN (r1)  ψkN (r2)  . . .   ψkN (rN)
+resolved photoemission spectroscopy (ARPES), which di-                                                                                            (1)
+rectly  probes  the  renormalized  dispersion  relation  [29–                The determinant is zero if two sets of quantum numbers
+32].  The m∗  governs how electrons respond to external                      are equal (i.e., two rows are the same) and changes sign
+forces and determines the group velocity vF  = kF /m∗,                       under  the  exchange  of  the  coordinates  of  two  fermions
+where kF  is the Fermi momentum. Hence, m∗ affects the                       (i.e.,  exchange  of  two  columns).   As  imposed  by  PBC
+current, conductivity, and collective modes [33].                            the single-particle states are plane waves ψi = eik·r/√A
+  In a simple noninteracting 2D-UEL, the Hamiltonian                         where i ≡ kx, ky, and eikx(x+L) = eikxx, eiky(y+L) = eikyy
+
+                                                                             where  L  and  A  are  the  side  and  surface  of  the  simu-
+                                                                             lation  cell,  respectively.    Hence,  the  electron  momen-
+∗ sam.azadi@manchester.ac.uk
+                                                                             tum  k  is  discretized  and  can  only  have  the  value  of
+                                                                                                                                                  2
+
+kα  =   2πL nα; α  =  x, y  where  nα  is  an  integer  number.             lations is the Dyson equation for the Green’s function:
+The single particle and total energies of the system are
+given by εk =  k22m  and E = ∑Ni=1 εki, respectively.                                      Gσ(k, ω) = [ω − ε0k − Σ(k, ω)]−1              (2)
+
+  In the non-interacting electron model of 2D-UEL, the                      where  ε0k  and  Σ(k, ω)  are  non  interacting  single  parti-
+ground state of the N-electron system is obtained by oc-                    cle  energy  and  the  irreducible  self-energy,  respectively.
+cupying the N lowest energy one-particle state character-                   The effective mass which is a characteristic feature of the
+ized by a set of quantum numbers k1, k2, . . . , kN.  The                   quasiparticle  excitation  dispersion  curve  εk  =  k2/2m∗
+highest occupied energy state defines the Fermi level kF ,                  can be written as [38]
+and  its  energy  defines  the  Fermi  energy  εF  =  k2F /2m.                                                         ⏐⏐⏐k=kF
+Hence,  the  ground  state  is  created  by  filling  a  circle                                          1 −  ∂Σ(k,ω)
+with  radius  kF .   The  value  of  kF is  related  to  the  den-                             m∗                ∂ω      ⏐⏐⏐k=kF               (3)
+sity  ρ  =  N/A  via  ρ  =   k2F                                                                m  =    1 +  m  ∂Σ(k,ω)
+                                2π .   It  can  be  easily  obtained                                          k    ∂k
+that the energy per particle for a noninteracting 2D-UEL
+is  E/N  =  k2F /4m.   Almost  all  properties  of  2D-UEL                  where m is bare electron mass.  Using the Dyson equa-
+can  be  described  as  a  function  of  the  density  parame-              tion, self-energy is given as
+ter rs  and spin-polarization ζ  which play a crucial role                                  ∫     dq   ∫
+in the physics of the electron liquid and are defined as                      Σ(k, ω) = i                  W(q, ω′)Gσ(k − q, ω − ω′)dω′
+rs = (1/ρπ)1/2a−1B  , where ρ is the electron number den-                                       (2π)3                                        2π
+sity and aB = 1 a.u. is the Bohr radius, ζ = (N↑−N↓)/N                                                                                         (4)
+in which N↑, N↓, and N are the number of electrons with                     the many-body effects are included in W function, which
+spin up and down and the total number of electrons in the                   can be approximated by
+system.  It can be easily concluded that the Fermi wave
+vectors of the non-spin polarized ζ  = 0 (paramagnetic)                                         W(q, ω) =     vq
+and fully spin polarized ζ  = 1 (ferromagnetic) 2D-UEL                                                        ϵ(q, ω)Γ(q, ω)                    (5)
+are kζ=0F     = √2/rs  and kζ=1F     = 2/rs,  respectively.   The
+ferromagnetic system has a larger kF , since all electrons                  where vq = 4π/q2 is the bare Coulomb interaction, ϵ(q, ω)
+occupy a single spin band, increasing the required area                     is the exact dielectric function, and Γ(q, ω) is the vertex
+in the k-space.                                                             correction [38].  Hedin used the random phase approxi-
+  When  Coulomb  electron-electron  interactions  are  in-                  mation (RPA) in his work by choosing Γ = 1 and using
+cluded,  the  energy  dispersion  deviates  from  the  free-                the RPA dielectric response in Eq. (5). Therefore, W was
+electron  form.   The  many-body  effects  modify  the  en-                 an effective RPA screened interaction
+
+ergy  dispersion  as:   E(k)  =  ℏ2k2/2m + Σ(k, ω)  where                                      W RPA(q, ω) =        vqϵRPA(q, ω)                   (6)
+Σ(k, ω) is the self-energy correction due to interactions
+including exchange and correlation causing the renormal-                    The  self-energy  Σ(k, ω)  was  calculated  by  substituting
+ization of the bare electron mass.  In real materials, the                  the W  function from Eq. (6) into Eq. (4) and using the
+renormalized mass of electrons, called effective mass m∗,                   non-interacting Green’s function G0  in the right-side of
+differs  from  the  bare  mass  due  to  electron-electron  in-             Eq. (4). Within this G0W0 approximation, as was named
+teractions,  electron-phonon interactions,  and plasmonic                   in Hedin’s work, m∗/m of 3D-UEL increases within the
+effects.  Although scattering with lattice vibrations and                   metallic  regime  and  becomes  larger  than  1  for  rs  >  3.
+coupling with collective excitations modify m∗,  at very                    A similar behavior for m∗/m of 3D-UEL was observed
+low temperature, electron-electron Coulomb interactions                     in a recent work in which static self-energy Σ(k, 0) was
+are the dominant scattering mechanism, leading to a fi-                     obtained using variational Monte Carlo (VMC) [36],  in
+nite  lifetime  τ−1ee   ∼  E2  indicating  Fermi-liquid  behav-             agreement  with  variational  diagrammatic  Monte  Carlo
+ior.    According  to  Fermi-Liquid  theory  [6]  quasiparti-               simulations  [37,  39].   However,  if  Eqs  (2)  and  (4)  are
+cle excitations can be characterized by the renormaliza-                    solved self-consistently, even within the RPA approxima-
+tion constant Z(kF ),  which is related to the residue of                   tion, m∗/m of 3D-UEL monotonically decreases with rs
+Green’s function at k = kF  and m∗.  In a simple picture,                   as reported in previous works [40–44], as we also observed
+1−Z(kF ) and 1−m∗/m both provide information about                          in our quantum Monte Carlo (QMC) simulations of the
+the amount of many-body effects in the Fermi liquid.                        quasiparticle  energy  bands  of  3D-UEL  [35].   Hence,  in
+  A common way to estimate the renormalized mass is                         this work we use a methodology similar to our previous
+using  the  many-body  perturbation  theory  to  calculate                  work in which the DMC method is used to calculate the
+the self-energy function Σ(k, ω),  which was initially in-                  energy dispersion curve and the m∗ of 3D-UEL [35].  In
+troduced by Hedin (GW  approximation) [34].  We sum-                        this  work  both  the  VMC  and  DMC  methods  are  em-
+marize the formalism here to clarify the reason behind                      ployed to obtain the energy bands and m∗  of the para-
+the recent contradiction between the m∗  results for 3D                     magnetic and ferromagnetic 2D-UEL within the metallic
+UEL [35–37].  The standard staring point of GW  calcu-                      density range 1 ≤ rs ≤ 5.
+                                                                                                                                                 3
+
+  II.    DETAILS OF THE QMC CALCULATIONS                                   146,  218,  and  302  electrons  for  the  paramagnetic  sys-
+                                                                           tem  and  N  =  151  for  the  ferromagnetic  system.   We
+  We  used  the  Slater-Jastrow  (SJ)  and  SJ-backflow                    calculated the VMC and DMC quasiparticle energies at
+(SJB)  trial  wave  functions.   The  SJ  wave  function  has              more than twenty momentum vectors within the range
+the  form  Ψ(R↑, R↓)  =  eJ(R↑,R↓)D↑(R↑)D↓(R↓)  where                      0  <  k  <  1.7kF .   In  the  thermodynamic  limit,  the  ex-
+D↑ and D↓ are Slater determinants of up- and down-spin                     act  energy  band  is  smooth  and  well  behaved  near  the
+single-particle plane wave orbitals defined in Eq. (1). R↑,                Fermi  level.   However,  the  Hartree-Fock  (HF)  band  is
+R↓,  and  eJ  are  the  vector  coordinates  of  the  up-  and             pathological, as discussed in the next section.  In a finite
+dow-spin  electrons,  and  the  Jastrow  correlation  factor,              system size, the HF band oscillates at momentum vectors
+respectively.  In the SJB wave function the electron co-                   near the kF ,  and although QMC retrieves a large frac-
+ordinates in the Slater determinant were replaced by the                   tion of the correlation energy, it does not fully eliminate
+coordinates  obtained  by  backflow  (BF)  transformation                  the pathological behavior of HF theory.  Therefore, it is
+represented by a plolynomial in the electron-electron dis-                 important to consider excitations away from the Fermi
+tance [45, 46]. The Jastrow term consisted of polynomial                   surface to obtain the gradient of the quasiparticle energy
+and  plane  wave  expansions  in  electron-electron  separa-               band at kF .
+tion [16, 17, 47].  The variational parameters in the trial
+wave function were optimized using variance minimiza-                                 III.    RESULTS AND DISCUSSION
+tion [48, 49] followed by linear least square energy min-
+imization [50] as implemented in the CASINO package
+[51].  The quality of our optimized wave function is such                     In the following sections, we systematically analyze dif-
+that the VMC and DMC results for m∗ are equal within                       ferent factors that can affect the QP energy bands ob-
+the error bar.                                                             tained  by  VMC  and  DMC.   The  single  particle  energy
+  The  VMC  and  DMC  energy  bands  ε(k)  are  calcu-                     of occupied and unoccupied states is obtained using sub-
+lated by evaluating the difference in QMC energy when                      traction of two energies, and hence any source of error or
+an  electron  is  added  to  or  removed  from  a  state  with             improvement in calculations may cancel out due to sub-
+momentum  k.   The  single-particle  energy  for  an  occu-                traction.  In the following, we discuss when this can or
+pied and unoccupied state at momentum k is defined as                      cannot be true.
+ε−(k) = E0 − E−(k) and ε+(k) = E+(k) − E0, respec-
+tively, where E0 is the ground state total energy, E−(k)                                  A.    Hartree-Fock energy band
+(E+(k)) is total energy of the system with an electron re-
+moved from (added to) the single particle orbital eik·r in
+the Slater determinant defined in Eq. (1).  Electronic ex-                    According to HF theory, the energy of a single electron
+citations near the Fermi level correspond to quasiparticle                 with spin σ  is given by εσ(k) = ε0(k) + ε(x)σ  (k), where
+excitations. The electronic and quasiparticle bands agree                  the  first  and  second  terms  are  the  free-electron  energy
+vicinity of the Fermi surface and therefore have the same                  and the exchange contribution, respectively.  Within HF
+derivative at kF .  The effective mass is calculated using                 theory, the two components of spin are not mixed, and
+the derivative of the energy bands m∗ = kF .(dε/dk)−1kF .                  therefore the ground state of HF is given by the product
+We minimized FS errors by performing calculations for                      of two independent full Fermi circles with radii kF↑  and
+different  simulation  cell  sizes  with  up  to  302  electrons.          kF↓.  The exchange term for 2D-UEL can be written as
+We  determined  the  energy  band  at  a  series  of  k  val-              [33]
+ues and carried out a least-square fit of a Pad´e function                                     ∫       1
+ε(k) = (a0 + a1k + a2k2 + a3k3)/(1 + 2a3k) and a quar-                          ε(x)σ  (k) = −              d2q
+tic function ε(k) = a0 + a2k2 + a4k4 to the band values.                                           |k − q|   2π  = −2kF,σπ   f(k/kF,σ)     (7)
+We discussed how the final results for m∗ depend on the                    where the function f  is given by
+fitting function.
+  The  QMC  simulations  were  performed  using  a  fi-                                       {
+nite simulation cell with hexagonal symmetry subject to                             f(x) =      E(x)                                x ≤ 1,
+PBC.  Hence,  the available momentum states k are lo-                                           x[E( 1x) − (1 −  1x2 )K( 1x)]   x ≥ 1.       (8)
+cated on the grid of reciprocal lattice points offset by the
+Bloch vector of the simulation cell ks, which we set zero√                 where K(x) and E(x) are the complete elliptic integrals
+in  our  calculations.   We  used  r′s  =  rs0       N0/N′  where          respectively  of  the  first  and  second  kind.   The  HF  en-
+N′  =  N − 1  and N′  =  N + 1  to  calculate  ε−(k),  and                 ergy band of 2D-UEL at density parameters rs = 1, 5 is
+ε+(k),  respectively.   Hence,  the  simulation  cell  volume              shown in Fig.1.  It can be observed that the HF bands of
+was fixed when an electron was removed from or added                       finite systems and the system in the thermodynamic limit
+to the simulation cell.                                                    (N→ ∞) exhibit pathological behavior close to k = kF .
+  We studied paramagnetic and ferromagnetic 2D-UEL                         Hence,  the derivatives of bands near the Fermi surface
+at  densities  rs  =  1, 2, 3, 4, 5  and  performed  VMC  and              become extremely large and fluctuate.  This pathological
+DMC  calculations  for  simulation  cells  containing  N  =                behavior  at  the  Fermi  surface  affects  the  DMC  energy
+                                                                                                                                                4
+
+bands because not all the correlation energy is retrieved
+by the DMC even when a BF is used.  Furthermore, be-
+cause of the logarithmic divergence of dϵ(x)(k)/dk|k=kF ,
+the  density  of  the  one-electron  state  goes  to  zero  near
+k = kF .
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  HF energy bands in (a.u.) for N-electron (N  = 146,
+218,  and  302)  paramagnetic  (ζ  =  0)  2D-UEL  with  density
+parameter rs  = 1, 5.  HF energy band in the infinite system
+size limit (N→ ∞) defined in Eq. (8) is also plotted.  Legend
+for plot rs = 5 is the same as rs = 1.                                     FIG. 2.  DMC and VMC energy bands (in a.u.) for param-
+                                                                           agnetic and ferromagnetic 2D-UEL at rs = 1 and 5 obtained
+  Figure1 exhibits a large increase in bandwidth  εB  =                    using system sizes N  = 146, 218, and 302 and N  = 151 for
+εkF − ε0  in the HF band compared to the free-electron                     ζ  =  0  and  ζ  =  1,  respectively,  and  SJB  wave  function.   A
+system.  Considering that the bandwidth of the free elec-                  Pad´e function is fitted to the VMC and DMC data.  The free-
+tron 2D-UEL is equal to the Fermi energy εF , one can                      electron and HF bands are offset to coincide with the fitted
+                                                                           VMC bands at k = kF .
+define the HF bandwidth as εB = εF + ε(x)kF − ε(x)0   .  Since
+ε(x)k    is a negative function which monotonically increases
+by k the HF energy of the system at the bottom of the                                  C.    Effect of nodal topology on m∗
+band k = 0 decreases by a larger amount than the energy
+of the system at k = kF .  Therefore, the HF prediction                       In SJ wave function with bare Slater determinant de-
+of εB  is larger than in the case of free electrons.  As we                fined in Eq. (1) the nodes are fixed and determined solely
+show below, VMC and DMC reduce εB by capturing the                         by the plane waves.  BF modifies the particle coordinates
+correlation energy.                                                        to  Xi  =  ri + ξi(rj),  where  ξi  is  the  BF  displacement,
+
+                                                                           which is a function of the relative electron coordinates.
+                                                                           So, in the SJB wave function the determinant becomes
+           B.    Comparing VMC and DMC m∗                                  det|ϕi(Xj)| = det|ϕi(rj + ξj)| that effectively makes the
+                                                                           nodal surface depend on the interelectronic correlation,
+  The VMC and DMC energy bands of N-electron para-                         not just the mean-field single-particle orbitals.  In fact,
+magnetic  and  ferromagnetic  2D-UEL  with  density  pa-                   the BF transformation includes an electron-electron cor-
+rameters rs = 1 and 5 are shown in Fig. 2.  The energy                     relation  directly  into  the  Slater  determinant,  which  is
+bands for paramagnetic 2D-UEL with density parameters                      absent in the HF Slater determinant.  The FN approxi-
+rs = 2, 3, 4 are presented in the Supplementary Materials                  mation restricts the projected WF to have the same nodal
+[52]. We also show the free-electron and HF energy bands                   surface as the trial WF, and therefore the quality of the
+in the thermodynamic limit in Fig. 2.  The free-electron                   nodal topology is crucial in the FN-DMC.  Errors in the
+band is more accurate than the HF band, especially in                      nodal  surface  lead  to  a  variational  bias.   These  errors
+lower density. The values of m∗ obtained using the VMC                     significantly affect the QP energy band of 2D-UEL and
+and DMC methods in exch N  are tabulated in the Sup-                       can be substantially minimized by using the BF which is
+plementary Materials [52].  Our results indicate that m∗                   vital, especially at large rs.
+obtained by the VMC and DMC methods agree with the                            We  compared  the  VMC  and  DMC  energy  bands  of
+error bars. All the main factors that can affect the results               paramagnetic  2D-UEL  obtained  using  the  SJ  and  SJB
+of the VMC and DMC for m∗ such as the nodal topology                       wave functions for the system size N = 146 and the den-
+of the trial wave function, the optimization of the wave                   sity parameters rs = 1 and 5 (Fig. 3). Our results suggest
+function, the fitting function and the DMC time step are                   that including the correlation within the Slater determi-
+discussed in the following sections.                                       nant using the BF transformation plays a crucial role in
+                                                                                                                                                 5
+
+the effective mass of 2D-UEL.  The pathological behav-                      the  Pad´e  function  fitting  and  compared  the  results  for
+ior in the VMC and DMC energy bands, which is caused                        rs  = 1, 2, 5.  Figure 4 shows the energy bands that are
+by  the  divergence  of  the  derivative  of  the  HF  band  at             obtained using two approaches for rs = 1, 5.  The same
+k = kF , dramatically affects the calculation of m∗.  De-                   results  for  rs  =  2  are  presented  in  the  supplementary
+creasing this effect depends on the correlation energy re-                  materials [52].  We found that m∗  obtained using VMC
+trieved in the QMC calculations, which can be achieved                      is  more  dependent  on  wave  function  optimization  than
+by using the BF transformation.  Comparison of m∗ for                       DMC. The effect of wave function optimization in each k-
+rs = 1, 5 obtained using the SJ and SJB wave functions                      vector on DMC effective mass is negligible. However, the
+shows that the correlation energy is more important at                      energy  minimization  in  each  k-vector  slightly  increases
+low density.  The BF substantially improves the ground-                     the VMC effective mass.
+state  energy  for  both  ground-  and  excited-state  states.
+This improvement may cancel out when the QP energies
+are calculated.  However, BF also changes the topology
+of the nodal surface of the wave function, which is vital
+to obtain the correct m∗.  This can be observed by com-
+paring the m∗ obtained by the VMC and DMC methods
+using the SJ and SJB wave functions.
+
+
+
+
+
+
+
+                                                                            FIG. 4.  VMC and DMC energy bands of paramagnetic 2D-
+                                                                            UEL obtained using the same WF for all k vectors (0 index)
+                                                                            and the optimized WF at each k vector (1 index).  The energy
+                                                                            bands are calculated for rs = 1, 5 with N  = 146 electrons in
+                                                                            the simulation cell and SJB wave function.  Quartic function
+                                                                            fitting is used to calculate the effective mass m∗.  The free-
+                                                                            electron and HF bands are offset to coincide with the fitted
+FIG. 3.  VMC and DMC energy bands of N-electron (N=146)                     DMC bands at k = kF .
+paramagnetic  2D-UEL  obtained  by  SJ  and  SJB  wave  func-
+tions with density parameters rs  = 1, 5.  The effective mass
+m∗ is obtained using a quartic function fit.
+                                                                                       E.    Effect of fitting function on m∗
+  The  SJ-VMC  and  DMC  results  for  m∗  of  2D-UEL
+with rs  =  5  are  smaller  than  1,  suggesting  that  m∗  of               We carried out a least-square fit of a quartic function
+paramagnetic  2D-UEL  decreases  with  the  reduction  in                   to VMC and DMC bands and compared the results with
+density.  However, the static correlation included in the                   the ones which were obtained using Pad´e function.  The
+Slater determinate through BF changes the results and                       energy bands and effective masses obtained by fitting the
+predicts  that  m∗  of  2D-UEL  with  rs  =  5  obtained  by                quartic function are displayed in the supplementary ma-
+SJB-VMC  and  DMC  are  greater  than  one,  predicting                     terials [52].  We found that the quartic function provides
+that  m∗  of  paramagnetic  2D-UEL  increases  when  den-                   a better fit than Pad´e function.  The fitting of the quar-
+sity decreases.  Static correlation can be improved by us-                  tic function produces a slightly larger m∗ for all densities
+ing the full configuration interaction (FCI) method [53].                   and system sizes.
+Then one would expect that the m∗ of paramagnetic 2D-
+UEL at low density calculated by FCI would be larger
+than the SJB-VMC and DMC results.                                                      F.    Effect of DMC time step on m∗
+
+                                                                              The  DMC  time  step  dτ  controls  the  imaginary-time
+   D.    Effect of wave function optimization on m∗                         propagation of walkers.  Although the smaller dτ reduces
+                                                                            the  Trotter  error  (systematic  errors  due  to  discretiza-
+  We  compared  the  VMC  and  DMC  energy  bands  of                       tions), it requires more steps and consequently a longer
+paramagnetic  2D-UEL  obtained  using  two  approaches.                     simulation  time  to  converge.   Walkers  represent  config-
+In the first approach, we optimized the real wave function                  urations in an ensemble,  and increasing them improves
+for the system size N = 146 and used it for all k-vectors                   statistical averaging and reduces population control bias.
+in occupied and unoccupied energy bands.  In the second                     When dτ  is small, the walkers drift only slightly in each
+approach, we used energy minimization to reoptimize the                     step  and  therefore  the  variance  of  the  walker  popula-
+wave function in each k-vector.  We calculated m∗ using                     tion increases slowly and the population control error is
+                                                                                                                                               6
+
+smaller. However, to keep the statistical fluctuations low,                In addition, FS errors increase as density is reduced.
+especially when branching is more frequent in small dτ,
+a larger number of walkers Nw  is needed.  The popula-
+tion control error scales roughly as ∼ (Nwdτ)−1, mean-
+ing that decreasing dτ implies increasing Nw to keep the
+bias small.  In practice, the ground-state DMC energy of
+a system is obtained using the extrapolation of the DMC
+energy as a function of dτ to dτ → 0. This procedure be-
+comes very expensive for QP band simulations.  Hence,
+it is important to systematically study the effect of dτ on
+the QP energy band and m∗.
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                           FIG. 6.  Quasiparticle effective mass m∗ of paramagnetic 2D-
+                                                                           UEL  obtained  by  VMC  and  DMC  as  a  function  of  N−1.5,
+                                                                           where N  is the number of electrons in the simulation cell.
+
+                                                                              The  quasiparticle  effective  mass  m∗  against  density
+                                                                           parameter  rs  for  paramagnetic  2D-UEL,  which  is  ob-
+FIG. 5.  VMC and DMC energy bands of N-electron param-                     tained by experiments and theoretical methods, is shown
+agnetic 2D-UEL (N  = 302) with density parameter rs  = 5.                  in  Fig.  7.   GW  results  were  calculated  using  the  RPA
+The DMC energies are calculated using two time steps of 0.005              effective interaction [33], and the Kukkonen-Overhauser
+and 0.2 a.u.  The effective mass is obtained using a quartic               effective interaction by solving the Dyson equation self-
+fitting.                                                                   consistently  or  within  the  on-shell  approximation  [22].
+                                                                           We  compare  our  VMC  and  DMC  results  (pres.  work)
+  We  found  that  the  DMC  time  step  dτ  has  a  crucial               with previous VMC and DMC results [24, 26, 54], and ex-
+effect on m∗.  We compared the DMC energy bands for                        periments [31, 32]. GW calculations [22, 33] show a steep
+system size N = 302 and rs = 5 which are obtained with                     increase  in  m∗  of  paramagnetic  2D-UEL  by  decreasing
+two different DMC time steps of 0.005 and 0.2 a.u. and                     the  density,  which  is  consistent  with  the  initial  experi-
+the  same  number  of  walkers  Nw  =  2560  and  25 × 103                 ment [32].  However, the GW  results can strongly be af-
+number of steps.  Figure 5 displays the VMC and DMC                        fected by the choice of effective interaction and whether
+energy bands of paramagnetic 2D-UEL with density pa-                       or not the calculations are carried out self-consistently.
+rameter rs = 5 and N = 302 electrons in the simulation                        Our VMC and DMC results for m∗ at high density rs =
+cell.  The fitting error for the DMC band obtained with                    1  suggest  that  the  effective  mass  of  paramagnetic  2D-
+dτ  = 0.005 a.u. is much larger than that obtained with                    UEL is close to 1, which means that the renormalization
+dτ = 0.2 a.u., resulting in a smaller m∗ with a large error                of the electron mass introduced by the electron-electron
+bar.  Our results show that the DMC time-step error is                     interaction is negligible.  The VMC and DMC values of
+not canceled when the excitation energy is calculated for                  m∗  of the paramagnetic 2D-UEL in rs  = 1 are 0.98(1)
+each vector k.                                                             and 0.95(1) a.u., respectively.  We have previously found
+                                                                           that the DMC value of m∗ of the paramagnetic 3D-UEL
+                                                                           in rs = 1 is 0.921(1) a.u. [35].  It can then be concluded
+      G.    m∗ of 2D-UEL as a function of density                          that the electron-electron interaction in 3D-UEL and its
+                                                                           effect on the quasiparticle effective mass renormalization
+  The m∗ of the paramagnetic 2D-UEL obtained by the                        are stronger than in 2D-UEL.  In addition, the m∗ of the
+VMC and DMC methods is plotted against the system                          paramagnetic 3D-UEL decreases as the density decreases
+size, the number of electrons in the simulation cell N, in                 [35],  while  the  m∗  of  the  2D-UEL  increases  when  the
+Fig. 6.  The systematic behavior of m∗ as a function of                    density is reduced.
+N−3/2 suggests that we can extrapolate m∗ to the infinite                     Figure 8 shows the m∗ of ferromagnetic 2D-UEL as a
+system size limit to reduce FS errors.  We found that the                  function of density parameter rs obtained by the VMC,
+FS errors in the VMC results for m∗ are less than DMC.                     DMC, and GW  methods and compared to experiment.
+                                                                                                                                                7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                           FIG. 8.  Quasiparticle effective mass m∗ as a function of den-
+                                                                           sity parameter rs for ferromagnetic 2D-UEL. The GW results
+                                                                           were obtained using different approximations as discussed in
+                                                                           the text.
+FIG. 7.  Quasiparticle effective mass m∗ as a function of den-
+sity parameter rs for paramagnetic 2D-UEL.  The GW results
+were obtained using different approximations as discussed in               relation effects become stronger in 2D-UEL by increasing
+the text.                                                                  rs enhancing m∗.  The evidence is the difference between
+                                                                           m∗ of 2D- and 3D-UEL which are obtained using SJ and
+Our VMC and DMC data agree relatively well with the                        SJB wave functions, where the correlation energy is sig-
+experimental data reported in Ref. 29. It should be clari-                 nificantly improved by including the BF. This difference
+fied that the 2D electron-liquid systems studied in the ex-                is negligible for 3D-UEL [35], while it is huge for 2D-UEL
+periments are different from the ideal 2D UEL considered                   as can be observed in Fig. 3.  Therefore, we argue that
+in this work.  This is because the experimental samples                    the competition between correlation and screening is the
+have  finite  widths  and  are  subject  to  disorder.   There-            main reason for the difference between the behavior m∗
+fore, a precise quantitative comparison of our numerical                   of 2D and 3D paramagnetic UEL as a function of rs at
+data with available experimental data would be inappro-                    low densities.
+priate.  Nevertheless, a qualitative behavior can provide                     Another evidence is spin-polarization effects that sup-
+useful information.  Our QMC data and GW  results sug-                     press correlation in both 2D and 3D UEL, causing a re-
+gest a suppression of m∗ of ferromagnetic 2D-UEL within                    duction of m∗ as density decreases.  The reason that cor-
+the  range  of  density  parameters  of  1 ≤  rs ≤  5.   How-              relation is suppressed in the spin-polarized case in com-
+ever,  the  difference  between  the  GW  results  obtained                parison with the paramagnetic system is Pauli exclusion
+self-consistently and in the on-shell approximation is sig-                which prevents electrons from coming close.  Hence, we
+nificant [23].  The behavior of m∗  of ferromagnetic 2D-                   can summarize that the electron-electron correlation en-
+UEL as a function of density is similar to that of 3D-UEL                  hances m∗ while the screening and spin-polarization de-
+[35], as in both cases m∗ decreases with the reduction in                  crease it.
+density.
+  We  discuss  our  QMC  results  for  m∗  of  2D-  (persent                                   IV.    CONCLUSIONS
+work)  and  3D-UEL  [35].   From  a  perturbation  theory
+point of view, effective mass renormalization comes from
+the real part of self-energy Σ.  The parameters that can                      We used the VMC and DMC methods to calculate m∗
+affect m∗ include exchange effects (dominate in high den-                  of paramagnetic and ferromagnetic 2D-UEL within the
+sity, small rs), correlation effects (increasingly important               metallic density range 1 ≤ rs ≤ 5.  We found that the
+at low density, large rs), dimensionality, polarization and                VMC and DMC effective masses agree within the error
+screening.  In paramagnetic systems, the Coulomb inter-                    bar. The m∗ of the paramagnetic 2D-UEL at the thermo-
+action is screened more efficiently in 3D, while the screen-               dynamic limit increases when the density decreases, op-
+ing is weaker and less effective in 2D, especially at low                  posite to the ferromagnetic system where m∗ suppresses
+density (large rs). This screening in 3D-UEL improves at                   by reducing density.  We systematically investigated all
+lower densities causing the reduction of m∗, while the cor-                the parameters that may affect the VMC and DMC re-
+                                                                                                                                                         8
+
+sults.  We found that choosing a correct DMC time step                          wave function is well optimized.  Especially in the case of
+is crucial in DMC calculation of the quasiparticle energy                       large system sizes where the cost of DMC simulation is
+band of 2D-UEL.  Optimization of the wave function in                           much more than VMC.
+each wave vector k has a negligible effect on the DMC re-
+sults, but slightly increases m∗ obtained with VMC. The
+m∗ of the paramagnetic 2D-UEL at high density rs = 1
+and  N  =  146  electrons  in  the  simulation  cell  which  is                                    ACKNOWLEDGMENTS
+obtained using VMC and the optimized wave function in
+each wave vector k is equal to the free electron m∗. Com-
+parison of the results of VMC and DMC obtained by the                              S. A., A. P., and M. S. B. acknowledge the support of
+SJ and SJB wave function indicates that the correlation                         the Leverhulme Trust under the grant agreement RPG-
+between electrons plays a crucial role in the behavior of                       2023-253.   S.  A.,  M.  S.  B.  and  R.  V.  B.  gratefully  ac-
+m∗  as  a  function  of  density.   The  m∗  of  the  paramag-                  knowledge the Research Infrastructures at the Center for
+netic 2D-UEL obtained by the SJ wave function is smaller                        Computational Materials Science at the Institute for Ma-
+than one, while including the electron correlation in the                       terials Research for allocations on the MASAMUNE-IMR
+Slater determinant by using the BF transformation gives                         supercomputer  system  (Project  No.    202112-SCKXX-
+a larger value than one for m∗.  Comparison of all VMC                          0510).   M.  S.  B.  and  R.  V.  B.  are  grateful  to  E-IMR
+and DMC results suggests that VMC is a reliable alterna-                        center  at  the  Institute  for  Materials  Research,  Tohoku
+tive to DMC for studying excite states as long as the trial                     University, for continuous support.
+
+
+
+
+
+ [1]D. Pines and P. Nozi´eres,     The Theory of Quantum Liq-                        Phys. Rev. Lett. 124, 206404 (2020).
+     uids (W.A. Benjamin, Inc., New York, 1966).                                [15]M. Holzmann, R. C. Clay, III, M. A. Morales, N. M. Tub-
+ [2]P.-F. Loos and P. M. W. Gill, The uniform electron gas,                          man, D. M. Ceperley, and C. Pierleoni, Theory of finite
+     Wiley Interdiscip. Rev.: Comput. Mol. Sci. 6, 410 (2016).                       size  effects  for  electronic  quantum  Monte  Carlo  calcu-
+ [3]R. M. Dreizler and E. K. U. Gross,     Density  Functional                       lations  of  liquids  and  solids,  Phys.  Rev.  B  94,  035126
+     Theory  (Springer-Verlag:  Berlin, 1990).                                       (2016).
+ [4]P. Hohenberg and W. Kohn, Inhomogeneous electron gas,                       [16]N. D. Drummond and R. J. Needs, Quantum monte carlo
+     Phys. Rev. 136, B864 (1964).                                                    calculation of the energy band and quasiparticle effective
+ [5]W.  Kohn  and  L.  J.  Sham,  Self-consistent  equations  in-                    mass  of  the  two-dimensional  fermi  fluid,  Phys.  Rev.  B
+     cluding exchange and correlation effects, Phys. Rev. 140,                       80, 245104 (2009).
+     A1133 (1965).                                                              [17]N. D. Drummond, R. J. Needs, A. Sorouri, and W. M. C.
+ [6]L. D. Landau, On the theory of the fermi liquid, J. Expt.                        Foulkes, Finite-size errors in continuum quantum monte
+     Theor. Phys. (USSR) 35, 97 (1958).                                              carlo calculations, Phys. Rev. B 78, 125106 (2008).
+ [7]J.  M.  Luttinger,  Analytic  properties  of  single-particle               [18]B. Tanatar and D. M. Ceperley, Ground state of the two-
+     propagators for many-fermion systems, Phys. Rev. 121,                           dimensional electron gas, Phys. Rev. B 39, 5005 (1989).
+     942 (1961).                                                                [19]S. Azadi, N. Drummond, and S. Vinko, Quantum monte
+ [8]G. Senatore and N. H. March, Recent progress in the field                        carlo study of the phase diagram of the two-dimensional
+     of electron correlation, Rev. Mod. Phys. 66, 445 66, 455                        uniform electron liquid, Phys. Rev. B 110, 245145 (2024).
+     (1994).                                                                    [20]Y. Kwon, D. M. Ceperley, and R. M. Martin, Quantum
+ [9]T.  Dornheim,  S.  Groth,  T.  Sjostrom,  F.  D.  Malone,                        monte carlo calculation of the fermi-liquid parameters in
+     W.  M.  C.  Foulkes,  and  M.  Bonitz,  Ab  initio  quantum                     the two-dimensional electron gas, Phys. Rev. B 50, 1684
+     Monte Carlo simulation of the warm dense electron gas in                        (1994).
+     the thermodynamic limit, Phys. Rev. Lett. 117, 156403                      [21]Y. Kwon, D. M. Ceperley, and R. M. Martin, Transient-
+     (2016).                                                                         estimate monte carlo in the two-dimensional electron gas,
+[10]T. Dornheim, S. Groth, and M. Bonitz, The uniform elec-                          Phys. Rev. B 53, 7376 (1996).
+     tron  gas  at  warm  dense  matter  conditions,  Phys.  Rep.               [22]R. Asgari and B. Tanatar, Many-body effective mass and
+     744, 1 (2018).                                                                  spin  susceptibility  in  a  quasi-two-dimensional  electron
+[11]S.  H.  Vosko,  L.  Wilk,  and  M.  Nusair,  Accurate  spin-                     liquid, Phys. Rev. B 74, 075301 (2006).
+     dependent  electron  liquid  correlation  energies  for  local             [23]R.  Asgari,  T.  Gokmen,  B.  Tanatar,  M.  Padmanabhan,
+     spin  density  calculations:   A  critical  analysis,  Can.  J.                 and M. Shayegan, Effective mass suppression in a ferro-
+     Phys. 58, 1200 (1980).                                                          magnetic two-dimensional electron liquid, Phys. Rev. B
+[12]J.  P.  Perdew  and  Y.  Wang,  Accurate  and  simple  ana-                      79, 235324 (2009).
+     lytic representation of the electron-gas correlation energy,               [24]M.  Holzmann,  B.  Bernu,  V.  Olevano,  R.  M.  Martin,
+     Phys. Rev. B 45, 13244 (1992).                                                  and D. M. Ceperley, Renormalization factor and effective
+[13]P. Bhattarai, A. Patra, C. Shahi, and J. P. Perdew, How                          mass of the two-dimensional electron gas, Phys. Rev. B
+     accurate are the parametrized correlation energies of the                       79, 041308(R) (2009).
+     uniform electron gas?, Phys. Rev. B 97, 195128 (2018).                     [25]N. D. Drummond and R. J. Needs, Phase diagram of the
+[14]M.  Holzmann  and  S.  Moroni,  Itinerant-electron  mag-                         low-density  two-dimensional  homogeneous  electron  gas,
+     netism:    The  importance  of  many-body  correlations,                        Phys. Rev. Lett. 102, 126402 (2009).
+                                                                                                                                                               9
+
+[26]N. Drummond and N. Needs, Diffusion quantum monte                              [39]K. Chen and K. Haule, A combined variational and dia-
+     carlo calculation of the quasiparticle effective mass of the                        grammatic quantum monte carlo approach to the many-
+     two-dimensional homogeneous electron gas, Phys. Rev. B                              electron problem, Nat. Commun. 10, 3725 (2019).
+     87, 045131 (2013).                                                            [40]H.  Rietschel  and  L.  J.  Sham,  Role  of  electron  coulomb
+[27]V. Calvera, A. Valenti, S. D. Huber, E. Berg, and S. A.                              interaction in superconductivity, Phys. Rev. B 28, 5100
+     Kivelson, Theory of coulomb driven nematicity in a mul-                             (1983).
+     tivalley two-dimensional electron gas, Phys. Rev. B 111,                      [41]H.  Yasuhara  and  Y.  Ousaka,  Landau  interaction  func-
+     155135 (2025).                                                                      tion and effective mass of an electron liquid, Solid State
+[28]G.  Cassella,  H.  Sutterud,  S.  Azadi,  N.  D.  Drummond,                          Commun. 64, 673 (1987).
+     D. Pfau,  J. S. Spencer, and W. M. C. Foulkes, Discov-                        [42]A. Nakano and S. Ichimaru, Dynamic correlations in elec-
+     ering  quantum  phase  transitions  with  fermionic  neural                         tron liquids. i. general formalism, Phys. Rev. B 39, 4930
+     networks, Phys. Rev. Lett. 130, 036401 (2023).                                      (1989).
+[29]M.   Padmanabhan,   T.   Gokmen,   N.   C.   Bishop,   and                     [43]A. Nakano and S. Ichimaru, Dynamic correlations in elec-
+     M. Shayegan, Effective mass suppression in dilute, spin-                            tron  liquids.  ii.  single-particle  green’s  functions,  Phys.
+     polarized two-dimensional electron systems, Phys. Rev.                              Rev. B 39, 4938 (1989).
+     Lett. 101, 026402 (2008).                                                     [44]A.  Krakovsky  and  J.  K.  Percus,  Quasiparticle  effective
+[30]T. Gokmen, M. Padmanabhan, K. Vakili, E. Tutuc, and                                  mass  for  the  two-  and  three-dimensional  electron  gas,
+     M. Shayegan, Effective mass suppression upon complete                               Phys. Rev. B 53, 7352 (1995).
+     spin-polarization in an isotropic two-dimensional electron                    [45]P. L´opez R´ıos, A. Ma, N. D. Drummond, M. D. Towler,
+     system, Phys. Rev. B 79, 195311 (2009).                                             and  R.  J.  Needs,  Inhomogeneous  backflow  transforma-
+[31]Y.-W.  Tan,  J.  Zhu,  H.  L.  S.  abd  L.  N.  Pfeiffer,  K.  W.                    tions in quantum Monte Carlo calculations, Phys. Rev.
+     Baldwin, and K. W. West, Measurements of the density-                               E 74, 066701 (2006).
+     dependent many-body electron mass in two dimensional                          [46]P.  L´opez  R´ıos,  P.  Seth,  N.  D.  Drummond,  and  R.  J.
+     GaAs/AlGaAs  heterostructures,  Phys.  Rev.  Lett.  94,                             Needs, Framework for constructing generic Jastrow cor-
+     016405 (2005).                                                                      relation factors, Phys. Rev. E 86, 036703 (2012).
+[32]J. L. Smith and P. J. Stiles, Electron-electron interactions                   [47]N. D. Drummond, M. D. Towler, and R. J. Needs, Jas-
+     continuously variable in the range 2.1 > rs > 2.9, Phys.                            trow correlation factor for atoms, molecules, and solids,
+     Rev. Lett. 29, 102 (1972).                                                          Phys. Rev. B 70 (2004).
+[33]G. Giuliani and G. Vignale,       Quantum Theory of the Elec-                  [48]C. J. Umrigar, K. G. Wilson, and J. W. Wilkins, Opti-
+     tron  Liquid  (Cambridge  University  Press,  Cambridge,                            mized trial wave functions for quantum monte carlo cal-
+     UK, 2005).                                                                          culations, Phys. Rev. Lett. 60, 1719 (1988).
+[34]L.  Hedin,  New  method  for  calculating  the  one-particle                   [49]N.    D.    Drummond    and    R.    J.    Needs,    Variance-
+     green’s  function  with  application  to  the  electron-gas                         minimization   scheme   for   optimizing   jastrow   factors,
+     problem, Phys. Rev. 139, A796 (1965).                                               Phys. Rev. B 72, 085124 (2005).
+[35]S.  Azadi,  N.  D.  Drummond,  and  W.  M.  C.  Foulkes,                       [50]C.  J.  Umrigar,  J.  Toulouse,  C.  Filippi,  S.  Sorella,  and
+     Quasiparticle  effective  mass  of  the  three-dimensional                          R. G. Hennig, Alleviation of the fermion-sign problem by
+     fermi  liquid  by  quantum  monte  carlo,  Phys.  Rev.  Lett.                       optimization  of  many-body  wave  functions,  Phys.  Rev.
+     127, 086401 (2021).                                                                 Lett. 98, 110201 (2007).
+[36]M.  Holzmann,  F.  Calcavecchia,  D.  M.  Ceperley,  and                       [51]R.   J.   Needs,    M.   D.   Towler,    N.   D.   Drummond,
+     V. Olevano, Static self-energy and effective mass of the                            P. L´opez R´ıos, and J. R. Trail, Variational and diffusion
+     homogeneous electron gas from quantum monte carlo cal-                              quantum  Monte  Carlo  calculations  with  the  CASINO
+     culations, Phys. Rev. Lett. 131, 186501 (2023).                                     code, J. Chem. Phys. 152, 154106 (2020).
+[37]K. Haule and K. Chen, Single-particle excitations in the                       [52]See Supplemental Material for more plots and data.
+     uniform electron gas by diagrammatic monte carlo, Sci.                        [53]J.  J.  Shepherd,  G.  Booth,  A.  Gruneis,  and  A.  Alavi,
+     Rep. 12, 2294 (2022).                                                               Full configuration interaction perspective on the homoge-
+[38]S. Ichimaru,       Statistical Plasma Physics (Addison-Wesley,                       neous electron gas, Phys. Rev. B 85, 081103(R) (2012).
+     New York, 1994).                                                              [54]Y.  Kwon,  D.  M.  Ceperley,  and  R.  M.  Martin,  Effects
+                                                                                         of  three-body  and  backflow  correlations  in  the  two-
+                                                                                         dimensional electron gas, Phys. Rev. B 48, 12037 (1993).

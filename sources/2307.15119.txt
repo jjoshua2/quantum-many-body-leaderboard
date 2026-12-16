@@ -1,0 +1,1738 @@
+Nematic metal in a multi-valley electron gas:
+Variational Monte Carlo analysis and application to AlAs
+Agnes Valenti,1 Vladimir Calvera,2 Steven A. Kivelson,2 Erez Berg,3 and Sebastian D. Huber1
+1Institute for Theoretical Physics, ETH Zurich, CH-8093, Switzerland
+2Department of Physics, Stanford University, Stanford, CA 94305, USA
+3Department of Condensed Matter Physics, Weizmann Institute of Science, Rehovot 76001, Israel
+(Dated: July 31, 2023)
+The two-dimensional electron gas is of fundamental importance in quantum many-body physics.
+We study a minimal extension of this model with C4 (as opposed to full rotational) symmetry and
+an electronic dispersion with two valleys with anisotropic effective masses. Using variational Monte
+Carlo simulations, we find a broad intermediate range of densities with a metallic valley-polarized,
+spin-unpolarized ground state. Our results are of direct relevance to the recently discovered “nematic”
+state in AlAs quantum wells. For the effective mass anisotropy relevant to this system, mx/my ≈ 5.2,
+we obtain a transition from an anisotropic metal to a valley-polarized metal at rs ≈ 12 (where rs
+is the dimensionless Wigner-Seitz radius). At still lower densities, we find a (possibly metastable)
+valley and spin-polarized state with a reduced electronic anisotropy.
+The two-dimensional electron gas (2DEG) serves as a
+starting point for the description of a plethora of intrigu-
+ing quantum phases [1]. Among other things, it exhibits
+a transition from a fluid phase (or phases) at high density,
+n, to an insulating Wigner crystal phase at low n where
+the Coulomb repulsion dominates over the kinetic energy.
+In order to describe this transition, methods which faith-
+fully capture fluctuations beyond mean-field approaches
+are required. Quantum Monte Carlo methods such as
+variational and diffusion Monte Carlo have emerged as
+highly successful in the treatment of the 2DEG [2–8].
+Unfortunately, the simplicity of the uniform isotropic elec-
+tron gas is also reflected in its phase diagram: While an
+ongoing debate does not preclude the existence of subtle
+forms of order [9–12], there is no conclusive evidence for
+a metallic, symmetry-broken state stabilized by interac-
+tions according to quantum Monte Carlo calculations so
+far [7, 8, 13]. In the present manuscript we show how a
+minimal extension of the two-dimensional electron gas
+can lead to an intermediate symmetry-broken metallic
+state.
+With the advent of two-dimensional van der Waals
+materials [14–23], the importance of multi-valley physics
+including several anisotropic Fermi-pockets has come into
+renewed focus. However, in most of these systems, such as
+graphene- or transition-metal-dichalcogenide multilayers,
+the complexity of the observed physics poses a challenge
+to accurate theoretical modelling. Recent QMC studies
+[24, 25] on 2D van der Waals materials showcase the
+potential of accurate treatments of the interactions in
+strongly correlated systems. Here, we aim at an in-depth
+study of a simpler model, which however shares a key
+feature with the aforementioned layered materials: the
+existence of a valley degree of freedom. Moreover, to
+account for more intricate effects arising from a non-trivial
+Fermi surface, we consider a model with two anisotropic
+pockets, related by 90◦ rotation.
+Beyond its theoretical appeal, our model provides a
+good description of the 2DEG in ultra clean AlAs quantum
+wells [26]. Recent experiments [27–29] have reported the
+existence of at least three distinct phases that appear in
+this system upon decreasing n: i) The symmetric Fermi
+liquid gives way to a valley-polarized phase appearing
+around the Wigner-Seitz radius rs ∝ 1/√n ≈ 20 [28,
+30]; ii) an insulating phase which is spin unpolarized is
+stabilized for 27 < rs < 35 and iii) An insulating spin-
+and valley-polarized state appears at rs ∼ 35 [27, 29].
+As we shall elaborate below, Hartree-Fock mean-field
+theory cannot explain these findings, even at a qualitative
+level. The experimental observations are further in ap-
+parent disagreement [31] with the quantum Monte Carlo
+results of the 2D isotropic electron gas that do not predict
+any polarized fluid phase, even in its multi-valley variant
+[8]. On the contrary, introducing multi-valley components
+alone has the rather opposite effect of further stabilizing
+the paramagnetic fluid. These observations call for a
+quantum Monte Carlo study taking into account both the
+multi-valley nature of the system and the anisotropy of
+the Fermi surface.
+We study the 2D multi-valley anisotropic electron gas
+beyond mean-field by performing variational Monte Carlo
+(VMC) calculations using a Slater-Jastrow-Backflow trial
+wave-function. We focus on densities larger than the ex-
+pected transition to a Wigner crystal and therefore explore
+different fluid phases. We find that valley-polarization
+emerges as a result of both multi-valley physics and
+anisotropy and thereby resolve the apparent contrast to
+the isotropic 2D electron gas. For the special case of
+AlAs, we are able to approximately match the relevant
+density regime at which valley-polarization is experimen-
+tally observed. We further predict a correlation-induced
+renormalization of the Fermi surface, which results in a
+reduced anisotropy relative to the band value.
+Multi-valley anisotropic electron gas. We consider a
+system with two conduction band minima that lie at
+the X-points of the Brillouin zone. For small electron
+densities, the conduction band electrons near the minima
+can be treated as two separate flavours, or isospins, of a
+arXiv:2307.15119v1  [cond-mat.str-el]  27 Jul 2023
+2
+2D electron gas. We include anisotropy by allowing for
+an elliptic shape of the valleys, with distinct longitudinal
+and transverse effective masses. Concretely, we consider
+the Hamiltonian
+H = −
+∑
+i
+1
+2m∗
+(
+ητi/2∂2 i,x + η−τi/2∂2 i,y ) + ∑
+i<j
+V (|ri − rj|),
+(1)
+where i, j run over all electrons, τi ∈ {+1, −1} denotes the
+valley flavor (i.e. the isospin) of electron i [32], and the
+effective mass is given by m∗. The parameter η controls
+the anisotropy of the system: η ̸= 1 corresponds to an
+elliptical shape of the Fermi surface, as schematically
+depicted in Fig. 1. For computational simplicity, we
+consider a Coulomb interaction that is screened by two
+symmetric metal gates
+V (|ri − rj|) = 1 (2π)2
+∫
+dq eiq·(ri−rj)v(q), (2)
+v(q) = e2
+2ϵ0ϵ
+tanh(d|q|)
+|q| . (3)
+Here, the distance between the gates is 2d and ϵ is the
+dielectric constant of the system. The above dual-gate
+screened interaction decreases exponentially in real-space
+for long distances as V (r) ∼ e−r/2d [33].
+Variational Monte Carlo. We capture correlations be-
+yond mean-field theory by performing VMC calcuations
+utilizing a trial wave function of Slater-Jastrow-Backflow
+[3, 34–36] type
+Ψ(r1, ..., rN) = e−J(r1,...rN )ΨD(r1, ..., rN). (4)
+FIG. 1. The phase diagram of a 2D multi-valley anisotropic
+electron gas as a function of rs and the anisotropy η. The
+simulations were performed on a rs − η grid, indicated by
+markers. The shape of the markers denote the polarization
+of the ground state. The phase boundaries resulting from
+interpolation in rs (η) of the discrete simulated points are
+marked with a horizontal (vertical) error bar, denoting the
+uncertainty in the energy crossing. The error bars result
+from uncertainty in the finite-size scaling as well as rs − η
+interpolation.
+The trial wave-function is separated into the Jastrow pre-
+factor e−J and an antisymmetric determinantal part ΨD.
+Both parts contain parameters that are optimized using
+stochastic reconfiguration [37, 38] to minimize
+Evar = ⟨Ψ|H|Ψ⟩ ⟨Ψ|Ψ⟩ . (5)
+Expectation values of interest can then be computed
+using Monte Carlo sampling of a finite number of electron
+positions ri.
+The determinantal part ΨD is of the form
+ΨD(r1, ..., rN) =
+∏
+α={τ,σ}
+Det
+(
+Mα) , (6)
+(
+Mα) ij = φj(ri) ∝ eikj·ri. (7)
+Given that we consider fluid phases, where translation
+symmetry fixes the form of the orbitals to be plane waves,
+the variational degrees of freedom reduce to the choice of
+which orbitals are filled. We choose the Slater determinant
+to be a filled elliptical Fermi sea [39] whose ratio between
+semi-axes ˜ηFS is treated as a variational parameter. We
+also allow for a symmetry-breaking imbalance of the filling
+of the isospin and spin τ and σ.
+We include correlation effects into our ansatz in two
+ways. First, we choose a Jastrow factor [34] J(r1, . . . , rN)
+which includes two-body correlations. The Jastrow factor
+is real and positive and its role is thus to refine the many-
+body wave-function by effectively keeping electrons apart
+through the creation of a correlation hole. We capitalize
+on the anisotropy of the system in the paramterization of
+J(ri − rj) [40, 41], as detailed in [32].
+A second improvement over a Hartree-Fock type wave-
+function is achieved through the introduction of a backflow
+transformation [3, 35, 36]: Instead of evaluating the de-
+terminantal part of the wave-function ΨD at the bare
+electron coordinates ri, the determinant is evaluated at
+˜ri = ri +
+∑
+j
+ξτi,τj(ri − rj). (8)
+The functional form of ξτi,τj(ri−rj) is another optimizable
+degree of freedom which mostly affects the nodal structure
+of the wave-function. We make use of the short-ranged
+parametrization implemented in [41].
+Our VMC simulations include up to N = 176 electrons,
+and are carried out using the package qmcpack [41] with
+appropriate modifications. There are two main sources of
+finite size errors: First, a discretization of the momenta
+kj leads to discrete steps in the kinetic energy when the
+filling of the orbitals is determined. This can be alleviated
+via the introduction of twisted boundary conditions: We
+make use of the special twist method of Ref [42]. Second,
+finite-size corrections to the potential pertain to how the
+total energy scales with the number of electrons. For
+the present case of screened interactions we resort to a
+phenomenological extrapolation to the thermodynamic
+limit, as detailed in [32].
+3
+FIG. 2. The variational energies for states with different
+isospin polarization as a function of rs at selected anisotropy
+(η = 5.2) (left) and as a function of η at selected rs = 15.4
+(right).
+Phase diagram. The VMC phase diagram of the metal-
+lic phases of Hamiltonian (1) as a function of rs and
+anisotropy η is shown in Fig. 1. We simulate the regime
+rs ≤ 31, but note that the AlAs experiment already ob-
+serves a transition to an insulating phase at rs ≈ 27 [29].
+We find three stable phases of different isospin polariza-
+tion for the considered range of densities and anisotropies.
+The unpolarized symmetric state is stable at large densi-
+ties, whereas at very low denisities, the ground state is
+fully spin and valley polarized (SVP). The key feature,
+however, lies in the emergence of an intermediate, valley-
+polarized and spin-unpolarized (VP) phase for η ≳ 3.5.
+The density range where the VP phase is stable further in-
+creases with the anisotropy of the system: For the largest
+simulated anisotropy (η = 12), the VP state spans the
+whole range of simulated densities.
+Simulations were performed for electron fluids with dif-
+ferent isospin polarization on a discrete grid in the rs − η
+plane and the phase boundaries estimated by fitting the en-
+ergies on horizontal and vertical lines [32]. The difference
+of the variational energies with respect to the symmetric
+state are displayed in Fig. 2 for η ≈ 5.2 and rs ≈ 15.4,
+respectively. We observe that of all the simulated polariza-
+tion patterns, only the VP and the SVP states are ever the
+lowest energy states. Both a 3/4-polarized state (where
+three of the four isospin-combinations are filled, with the
+same density for each of the isospin-combinations) and
+the spin-polarized state (SP) where both valleys are filled
+symmetrically are always higher in energy. We have not
+calculated the energies of partially polarized phases, other
+than the 3/4 state. We shall comment further on the
+stability of the SVP phase below.
+Figure 2 further demonstrates the growth of the en-
+ergy difference between states with and without valley
+polarization as a function of increasing anisotropy. In-
+tuitively, this behaviour can be understood as resulting
+from a correlation effect that penalizes states without full
+FIG. 3. Upper panel: The variational energies are plotted
+using Hartree-Fock (HF), a Slater-Jastrow (SJ) wave-function
+and Slater-Jastrow-Backflow (SJB) for selected density and
+anisotropy. The inset shows only VMC energies, in order to
+resolve the energy differences. We note that the inset is still
+too small to resolve the energy difference between a SJ and SJB
+ansatz for the SVP state. Lower panel: The nodal structures
+for a VP state (left) and SVP state (right) with 28 electrons.
+The nodes of the bare Slater determinant are depicted as
+boundaries between grey and white areas, whereas the black
+solid lines indicate the nodes of the Slater determinant with
+optimized Backflow transformation. The nodal structure is
+obtained by moving one electron through the L×L simulation
+cell while keeping the position of the other electrons fixed.
+The positions of the electrons with the same (opposite) isospin
+as the particle are shown as orange (blue) dots.
+valley-polarization: Electrons from different valleys have
+different dispersions, which may hinder efficiently avoiding
+each other. The non-trivial nature of this effect becomes
+particularly apparent in comparison to mean-field theory.
+Comparison to Hartree-Fock theory. Within mean-field
+theory correlation effects cannot be captured, resulting
+in an accidental degeneracy of spin-and valley polariza-
+tion (see Fig. 3) [32]. Hartree-Fock theory faces a second
+shortcoming in the considered strongly interacting density
+regime. In particular, the phase diagram is determined
+by subtle correlation effects outside of the reach of mean-
+field theory. An exemplary case is illustrated in Fig. 3 for
+η = 5.2, rs = 15.4: While VMC results indicate the preva-
+lence of a VP ground state, Hartree-Fock calculations
+[32] predict a SVP ground state, showing the well-known
+tendency of Hartree-Fock to over-favor symmetry-broken
+states. In addition, the energy differences between the
+states of different isospin polarization are two orders of
+magnitude smaller than within Hartree-Fock, demonstrat-
+ing the relevance of subtle correlation effects.
+Figure 3 further shows that the energy gain resulting
+from introducing a Jastrow factor (correlation hole) is
+strongly isospin-polarization-dependent. In particular,
+the gain is smallest for the SVP state. The same obser-
+4
+vation can be made for the energy gain resulting from
+an optimizable nodal structure by introducing Backflow
+transformations; the gain is smallest for the SVP wave-
+function. We can understand both observations by consid-
+ering the nodal structure of the trial wave-functions, i.e.
+the positions in real space at which ΨT (r1, ..rN) = 0. The
+nodal structure is solely determined by the determinantal
+part. Comparing the nodes of a bare Slater determinant
+(corresponding to a Hartree-Fock ansatz) and a Slater
+determinant with optimized Backflow transformations is
+a useful step to understand the validity of a mean-field
+approach.
+The results are depicted in Fig. 3 for the VP as well
+as the SVP state, showing the nodal structure of a two-
+dimensional “slice”: It is obtained by fixing the position
+of all electrons but one and moving the latter through
+the simulation cell. As illustrated, Backflow transforma-
+tions induce a much larger change in the nodal structure
+between different isospin flavours, as electrons with the
+same isospin are already kept apart by Pauli exclusion
+[7, 8]. A similar reasoning might also be responsible for
+the polarization-dependent effect of the Jastrow factor.
+These considerations are of particular relevance in con-
+nection to the stability of the SVP phase. Concretely,
+one can e.g. obtain a more accurate results by including
+3-body terms into the Jastrow factor [3] or by performing
+diffusion Monte Carlo calculations [7, 43, 44]. Following
+the above reasoning, when employing one of these options
+we expect a more enhanced effect on the energy of states
+with more than one isospin flavour. Consequently, the
+transition to the SVP state is likely to shift to larger rs
+upon using more accurate methods [44]. The results on
+the two-dimensional isotropic electron gas [4, 7, 8] sug-
+gest that the transition may even be shifted to a density
+regime where Wigner crystallization becomes dominant.
+Whether a SVP phase exists for the considered model
+before entering the Wigner crystal is currently unclear.
+Effective anisotropy. The effective Fermi surface
+anisotropy ˜ηFS of the ground state has physical impli-
+cations, e.g. on transport properties. We determine
+the effective anisotropy by scanning through a range
+1 ≤ ˜ηFS ≤ η and picking the solution with lowest en-
+ergy. Here, η is the bare anisotropy of the system. Fig-
+ure 4 depicts the so-obtained variational energies as a
+function of ˜ηFS for different isospin polarizations. The
+position of the minimum can be understood as the effec-
+tive anisotropy of the Fermi surface within VMC. We can
+compare this result with the renormalized anisotropy ˜ηHF
+obtained in Hartree-Fock calculations, also shown in Fig. 4.
+We observe that Hartree-Fock strongly underestimates
+the effective anisotropy for all polarizations except the
+SVP state: As detailed above, correlation effects beyond
+Hartree-Fock are expected to play a more dominant role
+for states with different isospin flavours, which explains
+the polarization-dependent discrepancy on the effective
+anisotropy obtained via Hartree-Fock and VMC.
+In order to explore the interplay between anisotropy and
+correlation effects, we turn to a more concrete study of the
+FIG. 4. Upper panel: Slater-Jastrow variational energies
+at rs ≈ 21.7, η = 5.2 as a function of effective Fermi surface
+anisotropy ˜ηFS. Backflow transformations are applied in the
+next step of the simulations only for the wave-functions with
+˜ηFS in the vicinity of the minimum. The effective Hartree-
+Fock anisotropy ˜ηHF and the bare anisotropy η are indicated
+via grey dotted lines. Lower panel: the anisotropy of the
+inter-isospin correlation hole for the VP state (blue) and the
+SP state (green) as a function of bare anisotropy. On the
+right hand side of the plot, the Jastrow factor is plotted as an
+exemplary illustration for η = 9 and 114 electrons.
+correlation hole and the effective anisotropy ˜ηC thereof.
+Our objective here is to compare the correlation hole
+between two electrons of different (iso)spin flavour. The
+underlying motivation lies in acquiring intuition about
+the emergence of the energy gap between valley-polarized
+and valley-unpolarized states with increasing ansiotropy.
+Direct access to the correlation hole is given in form of
+the two-body Jastrow factor. We obtain the effective
+ansiotropy ˜ηC by fitting an ellipse to the equipotential
+lines of the Jastrow factor and taking the mean over the
+three largest system sizes. The results are depicted in
+Fig. 4 and illuminate the comparative energy gain that
+valley-polarization induces in the presence of anisotropy.
+While two electrons within the same valley are able to
+optimally avoid each other by forming an anisotropic
+correlation hole, the correlation hole in between valleys
+is isotropic: Intuitively one can deduce, that not being
+able to capitalize on the anisotropy of the system in the
+formation of a correlation hole will introduce an energy
+offset for valley-unpolarized states.
+Comparison to experiment. At the anisotropy relevant
+for AlAs (η ≈ 5.2) [28], our VMC calculations predict
+a transition from a symmetric state to a stable valley-
+polarized phase in the relevant density regime, which is
+in agreement with the experimental observations. There
+is, however, a quantitative mismatch between the critical
+rs obtained numerically (rs ≈ 12) and in the experi-
+ment (rs ≈ 20). In order to understand the root of this
+mismatch, we turn to a more detailed discussion of the
+5
+Hamiltonian (1) and neglected terms therein.
+Concretely, we used symmetric gates at a distance of
+d = 100 nm, whereas in the experiment there is only a sin-
+gle gate at a much larger distance. However, simulations
+at selected values of d in the range 70 nm ≤ d ≤ 300 nm
+did not indicate a significant shift of the phase boundaries.
+In addition, we have neglected several effects, including
+electron-phonon coupling, inter-valley scattering terms,
+and the finite thickness of the quantum well. In [32], we
+estimate the typical electron-phonon coupling and the
+inter-valley scattering terms, and find that they are both
+small compared to the energy differences between states of
+different spin and valley polarization (Fig. 2). Potentially
+more significant is the thickness of the quantum well,
+which is w ≈ 20 nm in Ref. [28]; this modifies the Coulomb
+interaction from v(|r|) ∼ 1/r at r ≫ w to ln(w/r) at
+r ≪ w. Taking this effect into account is expected to
+shift the transition between the symmetric and the valley-
+polarized states to larger rs, closer to the experimental
+value (since increasing w weakens the Coulomb interaction
+at short distances).
+Another possible explanation of the apparent quantita-
+tive mismatch in the critical rs is an uncertainty in the
+anisotropy of AlAs: In particular, a smaller anisotropy
+than η ≈ 5.2 results in a larger critical rs.
+At even lower densities (rs ≈ 27), we find a transition
+to a SVP metallic state. The existence and stability of
+this phase is, however, as detailed above, unclear. Ex-
+perimentally a preference for spin-valley polarization has
+been found at rs ≈ 35, but the observed phase is insulat-
+ing rather than metallic. For more conclusive statements
+about this phase, numerical consideration of insulating
+states would be required.
+In addition, we note that according to Ref. [45] the
+influence of spin-orbit coupling might be non-neglibible
+in AlAs. We leave its consideration to future studies.
+Perspectives We explored the low-density phase diagram
+of an anisotropic multi-valley electron gas with VMC using
+a Slater-Jastrow-Backflow wave-function. In contrast to
+the isotropic case, we find that there is a strong evidence
+for the existence of a symmetry-broken metallic phase.
+In particular, as the anisotropy increases, a stable valley-
+polarized, spin-unpolarized phase emerges. This result
+is in qualitative agreement with recent experiments on
+AlAs, where a spontaneous transition to a nematic valley-
+polarized state is observed at rs ≳ 20 [28]. While we
+find this transition at higher densities (rs ≳ 12), we
+identify the finite thickness of the well (neglected in our
+calculation) as the most probable source of this difference.
+Here, we focused on spin or valley polarized, metallic
+phases: Study of other phases such as inter-valley coherent
+order [46] as well as crystalline phases [29, 47, 48] pose
+an interesting avenue for future research. In addition,
+more accurate methods such as diffusion Monte Carlo
+[43], auxiliary-field quantum Monte Carlo [49, 50] or other
+classes of wave-functions [51–54] may reveal a quantitative
+change in behaviour and yield further physical insight.
+Comparison to mean-field calculations reveal the relevance
+of correlation effect and call of strongly correlated methods
+as the one presented here.
+ACKNOWLEDGMENTS
+We thank Sankar Das Sarma and Mansour Shayegan
+for their comments on this manuscript. This work has
+received funding from the European Research Council
+under grant agreement no. 771503. S.D.H. acknowledges
+support by the Benoziyo Endowment Fund for the Ad-
+vancement of Science. S.A.K and E.B. were supported
+by NSF-BSF award DMR-2000987. E.B. acknowledges
+support from the European Research Council (ERC) un-
+der grant HQMAT (grant agreement No. 817799). E.B.
+thanks the hospitality of the Aspen Center for Physics,
+supported by National Science Foundation grant PHY-
+2210452, where part of this work was done.
+[1] Tsuneya Ando, Alan B Fowler, and Frank Stern. Elec-
+tronic properties of two-dimensional systems. Reviews of
+Modern Physics, 54(2):437, 1982.
+[2] B Tanatar and David M Ceperley. Ground state of the two-
+dimensional electron gas. Physical Review B, 39(8):5005,
+1989.
+[3] Yongkyung Kwon, DM Ceperley, and Richard M Martin.
+Effects of three-body and backflow correlations in the two-
+dimensional electron gas. Physical Review B, 48(16):12037,
+1993.
+[4] Francesco Rapisarda and Gaetano Senatore. Diffusion
+monte carlo study of electrons in two-dimensional layers.
+Australian journal of physics, 49(1):161–182, 1996.
+[5] Claudio Attaccalite, Saverio Moroni, Paola Gori-Giorgi,
+and Giovanni B Bachelet. Correlation energy and spin
+polarization in the 2d electron gas. Physical review letters,
+88(25):256601, 2002.
+[6] Paola Gori-Giorgi, Claudio Attaccalite, Saverio Moroni,
+and Giovanni B Bachelet. Two-dimensional electron gas:
+Correlation energy versus density and spin polarization.
+International journal of quantum chemistry, 91(2):126–
+130, 2003.
+[7] ND Drummond and RJ Needs. Phase diagram of the
+low-density two-dimensional homogeneous electron gas.
+Physical review letters, 102(12):126402, 2009.
+[8] M Marchi, S De Palo, S Moroni, and Gaetano Sena-
+tore. Correlation energy and spin susceptibility of a two-
+valley two-dimensional electron gas. Physical Review B,
+80(3):035103, 2009.
+[9] Boris Spivak and Steven A Kivelson. Phases intermediate
+between a two-dimensional electron liquid and wigner
+crystal. Physical Review B, 70(15):155114, 2004.
+6
+[10] Reza Jamei, Steven Kivelson, and Boris Spivak. Universal
+aspects of coulomb-frustrated phase separation. Physical
+review letters, 94(5):056805, 2005.
+[11] S Raghu and SA Kivelson. Superconductivity from re-
+pulsive interactions in the two-dimensional electron gas.
+Physical Review B, 83(9):094518, 2011.
+[12] Kyung-Su Kim, Chaitanya Murthy, Akshat Pandey,
+Steven A Kivelson, et al. Interstitial-induced ferromag-
+netism in a two-dimensional wigner crystal. Physical
+Review Letters, 129(22):227202, 2022.
+[13] Pierre-Fran¸cois Loos and Peter MW Gill. The uniform
+electron gas. Wiley Interdisciplinary Reviews: Computa-
+tional Molecular Science, 6(4):410–429, 2016.
+[14] Haoxin Zhou, Tian Xie, Takashi Taniguchi, Kenji Watan-
+abe, and Andrea F Young. Superconductivity in rhom-
+bohedral trilayer graphene. Nature, 598(7881):434–438,
+2021.
+[15] Anna M Seiler, Fabian R Geisenhof, Felix Winterer, Kenji
+Watanabe, Takashi Taniguchi, Tianyi Xu, Fan Zhang,
+and R Thomas Weitz. Quantum cascade of correlated
+phases in trigonally warped bilayer graphene. Nature,
+608(7922):298–302, 2022.
+[16] Yuan Cao, Valla Fatemi, Shiang Fang, Kenji Watanabe,
+Takashi Taniguchi, Efthimios Kaxiras, and Pablo Jarillo-
+Herrero. Unconventional superconductivity in magic-angle
+graphene superlattices. Nature, 556(7699):43–50, 2018.
+[17] Guorui Chen, Aaron L Sharpe, Patrick Gallagher, Ilan T
+Rosen, Eli J Fox, Lili Jiang, Bosai Lyu, Hongyuan Li,
+Kenji Watanabe, Takashi Taniguchi, et al. Signatures of
+tunable superconductivity in a trilayer graphene moir´e
+superlattice. Nature, 572(7768):215–219, 2019.
+[18] Jeong Min Park, Yuan Cao, Kenji Watanabe, Takashi
+Taniguchi, and Pablo Jarillo-Herrero. Tunable strongly
+coupled superconductivity in magic-angle twisted trilayer
+graphene. Nature, 590(7845):249–255, 2021.
+[19] Rafi Bistritzer and Allan H MacDonald. Moir´e bands in
+twisted double-layer graphene. Proceedings of the National
+Academy of Sciences, 108(30):12233–12237, 2011.
+[20] Yuan Cao, Valla Fatemi, Ahmet Demir, Shiang
+Fang, Spencer L Tomarken, Jason Y Luo, Javier D
+Sanchez-Yamagishi, Kenji Watanabe, Takashi Taniguchi,
+Efthimios Kaxiras, et al. Correlated insulator behaviour at
+half-filling in magic-angle graphene superlattices. Nature,
+556(7699):80–84, 2018.
+[21] Cheng Shen, Yanbang Chu, QuanSheng Wu, Na Li,
+Shuopei Wang, Yanchong Zhao, Jian Tang, Jieying Liu,
+Jinpeng Tian, Kenji Watanabe, et al. Correlated states
+in twisted double bilayer graphene. Nature Physics,
+16(5):520–525, 2020.
+[22] Wenjin Zhao, Bowen Shen, Zui Tao, Zhongdong Han,
+Kaifei Kang, Kenji Watanabe, Takashi Taniguchi, Kin Fai
+Mak, and Jie Shan. Gate-tunable heavy fermions in a
+moir´e kondo lattice. Nature, 616(7955):61–65, 2023.
+[23] Kin Fai Mak and Jie Shan. Semiconductor moir´e materials.
+Nature Nanotechnology, 17(7):686–695, 2022.
+[24] Johannes S Hofmann, Eslam Khalaf, Ashvin Vishwanath,
+Erez Berg, and Jong Yeon Lee. Fermionic monte carlo
+study of a realistic model of twisted bilayer graphene.
+Physical Review X, 12(1):011061, 2022.
+[25] Yubo Yang, Miguel Morales, and Shiwei Zhang. Metal-
+insulator transition in transition metal dichalcogenide
+heterobilayer: accurate treatment of interaction. arXiv
+preprint arXiv:2306.14954, 2023.
+[26] M Shayegan, EP De Poortere, O Gunawan, YP Shkol-
+nikov, E Tutuc, and K Vakili. Two-dimensional electrons
+occupying multiple valleys in alas. physica status solidi
+(b), 243(14):3629–3642, 2006.
+[27] Md S Hossain, MK Ma, KA Rosales, YJ Chung, LN Pfeif-
+fer, KW West, KW Baldwin, and Mansour Shayegan.
+Observation of spontaneous ferromagnetism in a two-
+dimensional electron system. Proceedings of the National
+Academy of Sciences, 117(51):32244–32250, 2020.
+[28] Md S Hossain, MK Ma, KA Villegas-Rosales, YJ Chung,
+LN Pfeiffer, KW West, KW Baldwin, and M Shayegan.
+Spontaneous valley polarization of itinerant electrons.
+Physical review letters, 127(11):116601, 2021.
+[29] Md S Hossain, MK Ma, KA Villegas-Rosales, YJ Chung,
+LN Pfeiffer, KW West, KW Baldwin, and M Shayegan.
+Anisotropic two-dimensional disordered wigner solid.
+Physical review letters, 129(3):036601, 2022.
+[30] rs = m∗e2/ϵℏ2√πn, where m∗ is the effective band mass,
+ϵ the dielectric constant, and n and e the electron density
+and charge, respectively.
+[31] Seongjin Ahn and Sankar Das Sarma. Valley polarization
+transition in a two-dimensional electron gas. Phys. Rev.
+B, 105:L241411, Jun 2022.
+[32] Supplemental material.
+[33] Robert E Throckmorton and Oskar Vafek. Fermions on
+bilayer graphene: Symmetry breaking for b= 0 and ν= 0.
+Physical Review B, 86(11):115447, 2012.
+[34] Robert Jastrow. Many-body problem with strong forces.
+Physical Review, 98(5):1479, 1955.
+[35] Michael A Lee, KE Schmidt, MH Kalos, and GV Chester.
+Green’s function monte carlo method for liquid he 3.
+Physical Review Letters, 46(11):728, 1981.
+[36] Yongkyung Kwon, DM Ceperley, and Richard M Martin.
+Effects of backflow correlation in the three-dimensional
+electron gas: Quantum monte carlo study. Physical Re-
+view B, 58(11):6800, 1998.
+[37] Sandro Sorella. Green function monte carlo with stochas-
+tic reconfiguration. Physical review letters, 80(20):4558,
+1998.
+[38] Sandro Sorella, Michele Casula, and Dario Rocca. Weak
+binding between two aromatic rings: Feeling the van der
+waals attraction by quantum monte carlo methods. The
+Journal of chemical physics, 127(1):014105, 2007.
+[39] Seongjin Ahn and S Das Sarma. Anisotropic fermionic
+quasiparticles. Physical Review B, 103(4):045303, 2021.
+[40] TM Whitehead, MH Michael, and GJ Conduit. Jastrow
+correlation factor for periodic systems. Physical Review
+B, 94(3):035157, 2016.
+[41] Jeongnim Kim, Andrew D Baczewski, Todd D Beaudet,
+Anouar Benali, M Chandler Bennett, Mark A Berrill,
+Nick S Blunt, Edgar Josu´e Landinez Borda, Michele Ca-
+sula, David M Ceperley, et al. Qmcpack: an open source
+ab initio quantum monte carlo package for the electronic
+structure of atoms, molecules and solids. Journal of
+Physics: Condensed Matter, 30(19):195901, 2018.
+[42] Mario Dagrada, Seher Karakuzu, Ver´onica Laura Vil-
+dosola, Michele Casula, and Sandro Sorella. Exact special
+twist method for quantum monte carlo simulations. Phys-
+ical Review B, 94(24):245108, 2016.
+[43] WMC Foulkes, Lubos Mitas, RJ Needs, and Guna Ra-
+jagopal. Quantum monte carlo simulations of solids. Re-
+views of Modern Physics, 73(1):33, 2001.
+[44] D Varsano, S Moroni, and Gaetano Senatore. Spin-
+polarization transition in the two-dimensional electron
+gas. Europhysics Letters, 53(3):348, 2001.
+7
+[45] AV Shchepetilnikov, Alina R Khisameeva, Yu A Nefy-
+odov, Igor V Kukushkin, Lars Tiemann, Christian Re-
+ichl, Werner Dietsche, and Werner Wegscheider. Spin-
+orbit interaction in alas quantum wells. Physica E: Low-
+dimensional Systems and Nanostructures, 124:114278,
+2020.
+[46] Shubhayu Chatterjee, Taige Wang, Erez Berg, and
+Michael P Zaletel. Inter-valley coherent order and isospin
+fluctuation mediated superconductivity in rhombohedral
+trilayer graphene. Nature Communications, 13(1):6013,
+2022.
+[47] Eugene Wigner. On the interaction of electrons in metals.
+Physical Review, 46(11):1002, 1934.
+[48] Vladimir Calvera, Steven A Kivelson, and Erez Berg.
+Pseudo-spin order of wigner crystals in multi-valley elec-
+tron gases. arXiv preprint arXiv:2210.09326, 2022.
+[49] Shiwei Zhang and Henry Krakauer. Quantum monte
+carlo method using phase-free random walks with slater
+determinants. Physical review letters, 90(13):136401, 2003.
+[50] Shiwei Zhang. 15 auxiliary-field quantum monte carlo
+for correlated electron systems. Emergent Phenomena in
+Correlated Matter, 2013.
+[51] Gabriel Pescia, Jannes Nys, Jane Kim, Alessandro Lovato,
+and Giuseppe Carleo. Message-passing neural quantum
+states for the homogeneous electron gas. arXiv preprint
+arXiv:2305.07240, 2023.
+[52] Gino Cassella, Halvard Sutterud, Sam Azadi, ND Drum-
+mond, David Pfau, James S Spencer, and W Matthew C
+Foulkes. Discovering quantum phase transitions with
+fermionic neural networks. Physical Review Letters,
+130(3):036401, 2023.
+[53] Max Wilson, Saverio Moroni, Markus Holzmann, Nicholas
+Gao, Filip Wudarski, Tejs Vegge, and Arghya Bhowmik.
+Wave function ansatz (but periodic) networks and the ho-
+mogeneous electron gas. arXiv preprint arXiv:2202.04622,
+2022.
+[54] Xiang Li, Zhe Li, and Ji Chen. Ab initio calculation of real
+solids via neural network ansatz. Nature Communications,
+13(1):7895, 2022.
+Supplemental Material for “Nematic metal in a multi-valley electron gas:
+Variational Monte Carlo analysis and application to AlAs”
+Agnes Valenti,1 Vladimir Calvera,2 Steven A. Kivelson,2 Erez Berg,3 and Sebastian D. Huber1
+1Institute for Theoretical Physics, ETH Zurich, CH-8093, Switzerland
+2Department of Physics, Stanford University, Stanford, CA 94305, USA
+3Department of Condensed Matter Physics, Weizmann Institute of Science, Rehovot 76001, Israel
+(Dated: July 31, 2023)
+CONTENTS
+I. Approximations in the model Hamiltonian 1
+A. Finite thickness 2
+B. Valley-dependent interaction terms 2
+C. Screening 2
+D. Electron-phonon interaction 3
+II. Optimization 3
+III. Trial wave-function 4
+A. The Jastrow factor 5
+B. The determinantal part 7
+1. Effective anisotropy 8
+IV. Evaluation of the Hamiltonian 9
+A. Kinetic energy 9
+B. Dual-gate screened interaction 10
+V. Finite-size scaling 13
+VI. Error bars 16
+VII. Hartree-Fock 17
+A. Kinetic energy 17
+B. Exchange energy 18
+C. Hartree-Fock: Results 20
+References 20
+I. APPROXIMATIONS IN THE MODEL HAMILTONIAN
+In our VMC simulations, we consider the Hamiltonian
+H = −
+∑
+i
+1
+2m∗
+(
+ητi/2∂2 i,x + η−τi/2∂2 i,y ) + ∑
+i<j
+V (|ri − rj|), (S1)
+V (|ri − rj|) = 1 (2π)2
+∫
+dq eiq|ri−rj|v(q), (S2)
+v(q) = e2
+2ϵ0ϵ
+tanh(d|q|)
+|q| . (S3)
+where m∗ is the effective mass, η denotes the anisotropy, the sum runs over all particles i and d corresponds to the
+gate-distance. In this section, we discuss neglected terms and made approximations in comparison to experiments on
+an AlAs quantum well [S1].
+arXiv:2307.15119v1  [cond-mat.str-el]  27 Jul 2023
+2
+A. Finite thickness
+A source that may affect the regions of stability in the phase diagram is the finite thickness of the AlAs quantum
+well. In [S2] it has been shown, that while the finite thickness significantly alters the spin susceptibility, it only results
+in a slight shift of the phase boundaries.
+We neglect its effect here, but note that it still may be non-negligible as the results in [S2] are obtained via
+perturbation theory and the estimation of phase boundaries is sensitive to small energy differences. In principle,
+finite-size thickness could be directly taken into account by performing simulations in a slab of finite thickness. This
+would, however, require increased computational effort. An estimation of the effects while keeping the simulations
+strictly two-dimensional can also be obtained via a simple approximation, using a device-specific form factor F (q) that
+modifies the interaction v(q) in Fourier space [S2] to ˜v(q) = v(q)F (q), where F (q = 0) = 1 and F (q ≫ 1/w) ∼ C/(wq)
+(here, w is the width of the quantum well). For an AlAs quantum well, this form factor is given in [S2, S3], with C ≈ 3.
+B. Valley-dependent interaction terms
+In this subsection, we consider the contribution of inter-valley scattering terms that we neglected in treating the
+valleys as separate isospin flavours. In particular, let us consider the interactions within the full model, that takes into
+account the complete Brillouin zone with valleys around X = (2π/a, 0) and Y = (0, 2π/a) where aAlAs = 566pm the
+AlAs lattice constant. Here, we took into account that AlAs has a “zinc-blend” structure. Then, the inter-valley terms
+of the form
+vi−v = 1 2L2 ∑ q̸=0 [ ˜v(q) ∑ k a† k+qak ∑ k′ a† k′−qak′ ] , (S4)
+k ∈ valley X, k + q ∈ valley Y ,
+k′ ∈ valley Y , k′ − q ∈ valley X
+are neglected when valleys are treated as isospin flavours.
+The strength of this interaction term goes as ˜v(q) with q ∼
+√
+2 2π a , where a is the lattice constant (q needs to connect
+between the X and the Y point of the Brillouin zone). Since for q much larger than 1/w and 1/d, ˜v(q) ∝ 3/(wq2), this
+contribution is very small in comparison to intra-valley terms that involve a momentum transfer of q ∼ kF . Concretely,
+at a density n = 1011cm−2 (corresponding to rs ≈ 15.4, with kF ≈ √ 2π · 1015m−1), and using w = 20 nm [S1], the
+valley- (and spin-) dependent interactions are smaller by a factor of
+˜v(2
+√
+2π/a)
+˜v(kF ) ≈ 3kF a2 8π2w ∼ O(10−4). (S5)
+This is small compared to the typical energy differences between states of different spin or valley polarization found
+in our calculations, which are of the order of 10−2 of the total energy (see Fig. 2 of the main text). We therefore
+conclude that the inter-valley scattering terms can be neglected.
+This estimation is not significantly affected by the considered metal-gate screening, since
+tanh(d2
+√
+2π/a)
+tanh(dkF ) ≈ 1, (S6)
+for d = 100 nm.
+C. Screening
+In modifying the gate distance d in between d = 70 and d = 300 nm, we only found phase boundary shifts of similar
+order of magnitude as their error bars. However, we note that e.g. a single-gate screened potential or no screening at
+all could lead to more significant effects.
+The evaluation and implementation of the dual-gate screened potential is further detailed in Sec. IV B.
+3
+D. Electron-phonon interaction
+We now discuss the effect of electron-phonon coupling, neglected throughout most of this work. Coupling to the
+lattice favors the valley-polarized state over the spin-polarized state, since the valley order parameter couples linearly
+to an orthorombic lattice distortion. However, since the 2DEG is embedded in a three-dimensional material, the energy
+gain due to the distortion may expected to be small. Here, we show that for parameters relevant to the experiment in
+Ref. [S1], the energy gain due to the lattice distortion is negligible compared to the energy differences we find in the
+purely electronic model (where only Coulomb interactions are taken into account).
+We add to the electronic Hamiltonian of Eq. (S1) the following terms:
+∆H = Hel−ph + Hph. (S7)
+The electron-phonon coupling, Hel−ph, is written as
+Hel−ph =
+∫
+d2r 1 2E2 (nX − nY ) (ϵxx − ϵyy) , (S8)
+where nX, nY are the two-dimensional densities of electrons in the two valleys, E2 is the shear tetragonal deformation
+potential, and ϵij is the strain tensor. The phonon Hamiltonian includes the elastic energy (we shall ignore the phonon
+dynamics for simplicity):
+Hph =
+∫
+d3r 1 2 [ C11 ( ϵ2 xx + ϵ2 yy ) + 2C12ϵxxϵyy ] , (S9)
+where C11 and C12 are elastic constants (we omitted the third elastic constant characterizing a cubic system, C44, since
+it plays no role in our discussion). We start by assuming that the 2DEG has an effective thickness w, and that the
+strain is essentially uniform across the thickness. (In reality, the thickness of the semiconductor is much larger than the
+thickness of the 2DEG, as we shall discuss below). The energy of the fully valley polarized state is then found to be
+E =
+∫
+d2r
+{1
+2E2 n(ϵxx − ϵyy) + w 2 [ C11 ( ϵ2 xx + ϵ2 yy ) + 2C12ϵxxϵyy ]} . (S10)
+Here, n is the two-dimensional electron density.
+Minimizing this expression over ϵxx and ϵyy, we find that the energy gain per unit area due to coupling to the lattice
+is
+Eel−ph = − E2 2n2 4w (C11 − C12). (S11)
+The energy gain per electron is Eel−ph/n. For AlAs, C11 − C12 ≈ 63 GPa [S4] and E2 ≈ 5.8 eV [S5, S6]. Taking
+n = 1011 cm−2, we obtain Eel−ph/n ∼ −10−3 meV per electron. This is significantly smaller than the typical energy
+differences we find in the electron-only model between the valley and spin polarized states (see Fig. 2 of the main
+text). We conclude that the effects of coupling to the lattice can be ignored.
+In fact, the thickness of the semiconductor in the experiment is much larger than w. The lattice distortion is not
+uniform across the thickness of the semiconductor. Moreover, depending on the thickness, it may be favorable to form
+domains of opposite valley polarization, such that the distortion decreases in the bulk as a function of distance from
+the 2DEG. In any case, the fact that the semiconductor is thicker than w only decreases the energy gain due to the
+lattice distortion, compared to the naive estimate given above.
+II. OPTIMIZATION
+We use the variational principle
+E[Λ] := ⟨ΨΛ| ˆH|ΨΛ⟩ ⟨ΨΛ|ΨΛ⟩ ≥ Eg, (S12)
+where Eg is the ground-state energy and ΨΛ the trial wave-function with optimizable parameters Λ. By minimizing
+the expectation value of the Hamiltonian with respect to a given trial wave-function, one obtains a ground-state
+4
+approximation. Keeping the spin polarization fixed, the complexity in the evaluation of the above expectation value
+lies in a high-dimensional integral over all particle positions:
+⟨ΨΛ| ˆH|ΨΛ⟩
+⟨ΨΛ|ΨΛ⟩ =
+∫
+drdr′Ψ∗ Λ(r) ˆHΨΛ(r′)∫
+dr|ΨΛ(r)|2 =
+∫
+dr|ΨΛ(r)|2HL(r)∫
+dr|ΨΛ(r)|2 . (S13)
+Here, r = (r1, ...rN), where ri denotes the coordinates of particle i. We defined the ‘local energy’ HL(r) =
+ΨΛ(r)−1 ˆHΨΛ(r). The resulting integral can be efficiently estimated using Monte Carlo sampling: Instead of in-
+tegrating over the complete Hilbert space, samples are drawn from the probability distribution p ∝ |ΨΛ(r)|2 using the
+Metropolis-Hastings algorithm. Then,
+∫
+dr|ΨΛ(r)|2HL(r)∫
+dr|ΨΛ(r)|2 = 1 Ns ∑ ri∼p HL(ri) + ξ (S14)
+and {ri} are the Ns samples obtained via Metropolis Monte Carlo. The variance of the Gaussian-distributed statistical
+error ξ with zero mean scales as 1/√Ns, but vanishes when the Hamiltonian is evaluated and the trial wave-function
+corresponds to an eigenstate. Concretely, we can write this zero-variance property as [S7]
+σ2 = ∑
+ri∼p
+[
+HL(ri) − ¯HL
+]2
+≥ 0, (S15)
+¯HL = 1 Ns ∑ ri∼p HL(ri) (S16)
+The equality holds when the wave-function corresponds to the ground-state (or an eigenstate), because then
+HL(r) = ΨΛ(r)−1 ˆHΨΛ(r) = Eg, ¯HL = Eg. (S17)
+This zero-variance property allows for accurate estimation of the ground-state wave-function when an appropriate trial
+wave-function is used.
+For minization of the variational energy E[Λ], we use the stochastic reconfiguration technique introduced in [S8],
+which can be understood as effective second order approximation to imaginary time evolution. The parameters Λ of
+the trial wave-function are updated in every iteration as
+Λ → Λ − γS−1FΛ, (S18)
+where γ is the learning rate and the force F is given by
+Fk = 2
+(⟨∂ΛkΨΛ| ˆH|ΨΛ⟩
+⟨ΨΛ|ΨΛ⟩ − E[Λ]⟨∂ΛkΨΛ|ΨΛ⟩ ⟨ΨΛ|ΨΛ⟩ ) . (S19)
+The derivative with respect to the k-th variational parameter is denoted by ∂Λk.
+Second order effects are included by the covariance matrix [S9]
+Sk,k′ = ⟨∂ΛkΨΛ|∂Λk′ ΨΛ⟩ ⟨ΨΛ|ΨΛ⟩ − ⟨∂ΛkΨΛ|ΨΛ⟩⟨ΨΛ|∂Λk′ ΨΛ⟩ ⟨ΨΛ|ΨΛ⟩⟨ΨΛ|ΨΛ⟩ (S20)
+We employ the explicit regularization S = S + ϵ1 in order to ensure invertibility. We use ϵ = 10−3. At iteration nit,
+we use the learning rate γ = max(γ0 · 0.997nit, γmin). The inital learning rate γ0 is chosen (depending on density and
+system size) in the interval [0.008, 0.04] and γmin ∈ [0.0005, 0.001].
+III. TRIAL WAVE-FUNCTION
+The chosen parametrization of the trial wave-function, i.e. the concrete use of the parameters Λ, is of crucial
+importance to the accuracy of the results. The goal lies in representing the many-body correlated ground state
+wave-function as precisely as possible. At the same time, the trial wave function should also allow for efficient evaluation
+in order to keep the computational cost feasible. In addition, antisymmetry has to be ensured for fermionic systems.
+5
+An established route in ensuring antisymmetry lies in separating the wave-function into a product of a determinantal
+part, and a Jastrow factor
+ΨΛ(r1, ..., rN) = ΨJ(r1, ..., rN) · ΨD(r1, ..., rN), (S21)
+where the Jastrow factor ΨJ is chosen to be real, positive and symmetric, such that the nodes and antisymmetry are
+fully determined by the determinantal part of the wave-function ΨD. In particular, we employ a Slater-Jastrow-Backflow
+wave-function as elaborated in more detail below.
+Before specifying more concretely the choice of Jastrow factor J and determinantal part ΨD, we note here that
+in principle such a separation is not necessary. In particular, it has been shown that any totally antisymmetric
+wave-function can be represented as a single generalized determinant [S10, S11]. The challenge lies then in finding
+the appropriate multi-electron orbitals. In [S10], the authors have capitalized on deep neural networks as general
+function approximators [S12] to obtain these multi-electron orbitals. The resulting neural-network ansatz Fermi Net
+yields more accurate results for small atoms and molecules [S10] than any other wave-function to-date. However,
+a large computational cost is required to move to larger lattice sizes. For the isotropic electron gas, conventional
+trial wave-functions have been outperformed using a neural-network ansatz for systems with 27 and 54 electrons
+[S13–S15]. The most scalable and accurate neural-network ansatz for periodic systems to-date constructed in [S16]
+using message-passing neural networkds yields results for the 3D homogeneous electron gas up to 120 electrons. While
+these consititute very promising results, many variational parameters and thus a comparably large computational cost
+is associated with neural-network quantum states for fermionic, continuous systems to-date.
+For the purpose of gaining physical insights about phases of multi-valley anisotropic systems, we are interested in
+probing the phase diagram as a function of rs and anisotropy on a dense grid. Thus, we require many simulations and
+use wave-functions of the product form S21, that are less accurate than the above mentioned wave-functions but only
+require little computational effort.
+We explain the form of our implemented trial wave-function and the use of the parameters Λ in detail below.
+A. The Jastrow factor
+The Jastrow factor [S17] improves the many-body wave-function by effectively keeping electrons apart and creating
+a correlation hole. We write the Jastrow prefactor of the wave-function as
+ΨJ = e−J(r1,...rN), (S22)
+where the Jastrow factor J is real and symmetric with respect to permutation of the particle positions (r1, ...rN).
+While this non-negative bosonic prefactor [S18] can in principle depend on all electron positions, in practice it is
+systematically constructed in a many-body expansion [S19]
+J = 1 2 ∑ i,j u2(ri, rj) + 1 6 ∑ i,j,k u3(ri, rj, rk) + ..., (S23)
+with each n-body term being un symmetric in the particle positions. Here, i denotes the position of particle i and the
+function u2 (u3) can depend on the isospins αi, αj (and αk) of the particles i, j (and k).
+The two-body function u2 has been approximated in early work as the random-phase-approximation (RPA)
+correlation function [S20, S21]. More expressive power is contained in the approximation of the two-body term as a
+(iso)spin-dependent liquid-like factor
+u2(ri, rj) = uαi,αj(rij), (S24)
+rij = |ri − ri|, (S25)
+in combination with a polynomial expansion of uαi,αi(rij) [S22, S23] or a cubic Bspline interpolation as implemented
+in qmcpack [S19]:
+uαiαj(rij) =
+M∑
+m=0
+pmB3
+( rij
+rC/M − m
+)
+, (S26)
+where the cardinal cubic B-spline function B3(x) is centered at x = −1 and zero everywhere except on the interval
+x ∈ [−3, 1). The optimizable parameters are given by the M control points pm. In order to comply with periodicity,
+the above parametrization is combined with cutting the Jastrow factor at the Wigner-Seitz radius rC. Continuity
+6
+of the wave-function and its first- and second derivatives is ensured by setting the last parameters pm to zero. The
+expressivity of the parametrization can be increased by increasing the number of control points M.
+We note two issues with the above two-body Jastrow factor: First, a circular cutoff at the Wigner-Seitz radius
+limits the representability to short-range correlations, as the edges of the simulation cell are not included. Second, the
+resulting correlation hole is isotropic. However, our Hamiltonian is anisotropic.
+Both long-range correlations and anisotropic effects are typically encaptured by adding long-range periodic terms
+[S22]. In our case, we expect that the anisotropy in the kinetic energy of the Hamiltonian will have a relevant effect
+also on the short-range behaviour of the correlations. We thus propose the following two-body Jastrow factor to
+encapture both anisotropy and longer-ranged correlations
+u2(ri, rj) = uαi,αj(rij) + ναi,αj(ri, rj). (S27)
+Here, we separated the Jastrow factor into the short-ranged isotropic term u (S26), and a second term ν allowing for
+anisotropy and correlations throughout the whole simulation cell. Any choice of ν that involves a cutoff and short-range
+anisotropy will either be restricted to very short-range correlations or lead to discontinuities as a consequence of
+periodic boundary conditions. We thus resort to a different choice for the anisotropic term ν. We combine anisotropy,
+cubic Bspline interpolation and a periodic ansatz presented in Ref. [S24]. In particular, we construct ν out of building
+blocks that already fulfill periodic boundary conditions [S24]
+fx(xij) = |xij|
+(
+1 − 2|xij|3
+L3x
+)
+, fy(yij) = |yij|
+(
+1 − 2|yij|3
+L3y
+)
+, (S28)
+with xij = rx i −rx j being the x-component of the distance between particle i and particle j. Respectively, yij denotes the
+y-component. The length of the simulation cell in x (y)-direction is given by Lx (Ly), such that xij ∈ (−Lx/2, Lx/2].
+Here, we use periodic boundary conditions to define the distance within the Wigner-Seitz unit cell. The function fx is
+symmetric under x → −x and satisfies periodic boundary conditions at the edge of the simulation cell. More concretely
+fx(Lx/2) = fx(−Lx/2) ̸= 0, (S29)
+f ′ x(Lx/2) = 0, (S30)
+f ′′ x (Lx/2) ̸= 0. (S31)
+and vice versa for fy. Thus, any function made out of fx and fy as building blocks automatically satisfies periodic
+boundary conditions. In Ref. [S24] it was shown, that constructing a Jastrow factor out of a polynomial expansion
+of these building blocks can achieve lower energies for the homogenous electron gas than a combination of more
+conventional short-range and long-range Jastrow terms.
+We make use of these building blocks fx and fy to design a Jastrow factor that can not only represent short-and long
+range correlations, but also anisotropy on all length scales. In addition, we find that numerical stability is improved
+using a combination with cubic Bspline interpolation instead of a polynomial expansion. We arrive at the Jastrow term
+ναi,αj(ri, rj) = Aαi,αj 1 (g1(ri, rj)) + Aαi,αj 2 (g2(ri, rj)), (S32)
+g1(ri, rj) =
+√
+λf 2x + (1 − λ)f 2y , (S33)
+g2(ri, rj) =
+√
+(1 − λ)f 2x + λf 2y . (S34)
+Here, A1 (A2) corresponds to a cubic Bspline interpolation as in Eq. (S26), defined on the image g1 ∈ [0, Lx/2]
+(g2 ∈ [0, Ly/2]). No cutoff needs to be imposed here, and correlations in the whole simulation cell can be represented.
+We used here that at small radius r =
+√
+x2 + y2, fx(x) = |x| + O(|x|4), such that (f 2 x(x) + f 2 y (y))1/2 = r + O(|r|4).
+The optimizable parameter λ ∈ [0, 1] therefore tunes the anisotropy: When λ = 0.5, then the function ν is isotropic
+and g1(r) = g2(r) = r + O(|r|4) for small r.
+The used Jastrow factor components are isospin-dependent. With α = 1, 2 corresponding to spin-up and spin-down
+of valley X and α = 3, 4 of valley Y , respectively, we captialize on the symmetries of the model by setting
+u11 = u22 = u33 = u44, intra-valley, intra-spin (S35)
+u12 = u34, intra-valley, inter-spin (S36)
+u13 = u14 = u23 = u24, inter-valley. (S37)
+For the anisotropic ν-term, we can make use of 90 deg rotation between the two valleys and the parametrization of
+anisotropy detailed above, using λ. In particular, when denoting the parameter λ explicitly in the function name by
+7
+writing νλ, we set
+νλ 11 = νλ 22 = ν1−λ 33 = ν1−λ 44 , intra-valley, intra-spin (S38)
+νλ 12 = ν1−λ 34 , intra-valley, inter-spin (S39)
+νλ 13 = νλ 14 = νλ 23 = νλ 24, inter-valley. (S40)
+Here, ν1−λ corresponds to replacing the parameter λ by (1 − λ) in the definition of g1 and g2 in Eqs. (S33)-(S34) and
+thereby effectively swapping x and y.
+x
+L/2
+L/2
+y
+L/2
+L/2
+exp(
+J)
+0.5
+1.0
+x
+L/2
+L/2
+y
+L/2
+L/2
+exp(
+J)
+0.25
+0.50
+0.75
+1.00
+FIG. S1. Left: The Jastrow factor between two electrons of different spin in the same valley, for the VP state at η = 9, rs ≈ 21.7
+(simulation with 114 electrons). The anisotropy of the valley is reflected in the Jastrow factor (correlation hole). Right: The
+Jastrow factor between two electrons of different valley, for the SP state at η = 9, rs ≈ 21.7 (simulation with 114 electrons).
+Our Jastrow factor uses Bspline interpolation with 8-10 control points (depending on density and anisotropy).
+Further increasing the number of segments did not result in lower energies. Figure S1 shows the Jastrow factor between
+two electrons of different isospin optimized for the VP and SP state. The deviation from spherical symmetry can
+be observed in form of anisotropy, implying C2-symmetry (intra-valley correlation, left hand side of Fig. S1) and
+C4-symmetry (inter-valley correlation, right hand side of Fig. S1).
+B. The determinantal part
+The nodal structure is solely determined by the determinantal part of the wave-function. Thus, the parametrization
+of the determinantal part should either already correspond to the correct nodal structure, or allow for flexibility such
+that optimization yields an accurate approximation thereof.
+As a natural first step of guessing the nodal structure, we set the determinantal part to a single Slater determinant
+ΨD(r1, ...rN) =
+∏
+α
+det
+(
+Dα) ,
+Dα = ( Dα ij ) {i,j},
+Dα ij = ϕα j (ri). (S41)
+Here, we used a common trick to reduce computational cost and factorized the wave-function into a product of
+Slater-determinants Dα per isospin sector α = (σ, τ). Although the anti-symmetry of the wave-function is lost and we
+thus wrote down an unphysical state, this apparent issue dissolves when computing any observable diagonal in isospin
+basis.
+The single-particle orbitals ϕα j (ri) of the involved Slater-determinants can then be computed by e.g. a mean-field
+approach. For closed-shell systems, single-determinant wave-functions often provide good approximations of the
+nodal surface. There exist several common approaches to improve upon such a wave-function. For small systems,
+a multideterminant wave-function can provide excellent results. However, the number of required determinants
+8
+quickly becomes excessively high for large system sizes [S25]. Instead, we here make use of Backflow transformations
+[S21, S26, S27].
+Formally justified in the context of Fermi liquid theory and the homogeneous electron gas [S21], backflow trans-
+formation are introduced by evaluating the single-particle orbitals ϕα j (ri) at a set of collective coordinates (xi, ...xj).
+More concretely, the determinal part of the wave-function with backflow transformations is then given by [S25]
+ΨBT D (r1, ...rN) = ΨD(x1, ...xN), (S42)
+where the new coordinates are given by
+xi = ri + ξi(r1, ...rN). (S43)
+The backflow displacement is typically parametrized using two-body interparticle distances [S21, S25, S26, S28]
+ξαiαj i =
+N∑
+j̸=i
+ηαiαj ij rij, (S44)
+rij = ri − rj (S45)
+where the number of electrons is given by N and ηαiαj ij = ηαiαj(rij) is a function that depends on the distance between
+two electrons, and their isospins αi, αj. We capitalize on the symmetries of the model with respect to the isospin
+in the same way as for the Jastrow factor, see Eqs. (S35)-(S40). If the considered system includes nuclei, additional
+electron-nucleus and electron-electron-nucleus terms are typically added. Here, we consider all-electron systems such
+that the term Eq. S45 is sufficient.
+We parametrize the two-electron function ηij using the very generic Bspline interpolation form implemented in
+qmcpack [S19]
+ηαiαj(rij) =
+M∑
+m=0
+pmB3
+( rij
+rC/M − m
+)
+, (S46)
+where the cardinal cubic B-spline function B3(x) is centered at x = −1 and defined on the interval x ∈ [−3, 1).
+The optimizable parameters are given by the M control points pm. Throughout or simulations, we use 8 control
+points. While the function η is expected to decay as r−5/2 ij (for the 2D isotropic electron gas) [S21], the above
+parametrization implies cutting the backflow function smoothly at the cutoff radius rC. The advantages of this cutoff
+lie in computational efficiency and compatibility with periodic boundary conditions. We however note here, that one
+could in principle employ a similar parametrization as we detail above for the Jastrow factor [S24] in order to maintain
+computational efficiency while at the same time allowing to take advantage of the whole simulation cell. However, as
+the long-range effects of the backflow transformation are not as relevant as the correlations represented by the Jastrow
+factor, we keep the simple form S46.
+1. Effective anisotropy
+Beyond the evaluation of the single-particle orbitals at generalized coordinates, the choice and filling of orbitals
+represents another important degree of freedom in the parametrization. Since we study fluid phases in a periodic
+simulation cell, we use plane-wave orbitals. The filling of these orbitals is, unlike the isotropic case, not protected
+by any symmetry. In particular, the effective shape of the Fermi surface may be renormalized by interactions. Since
+our model is based on a parabolic dispersion relation and the effective mass approximation, we parametrize this
+interaction-driven reshaping of the Fermi surface with a single parameter ˜ηFS, that defines an ellipse in the same way
+as the bare anisotropy η. We do not optimize ˜ηFS using stochastic reconfiguration together with the other parameters
+as it determines the filling of the orbitals. Instead, we scan through a range of ˜ηFS and pick the solution with lowest
+energy. In order to keep the computational cost low, the optimal effective anisotropy for each density and anisotropy is
+found using a Slater-Jastrow wave-function. Selected tests throughout the phase diagram were performed to confirm
+that this value is not changed (within the precision of the discrete ˜ηFS-grid) when Backflow transformations are added.
+In all our simulations, the effective anisotropy ˜ηFS is assumed to be the same in both valleys. In the case of the
+considered state with partial polarization (3 of 4 Fermi pockets filled, with the same density each), we note that
+no symmetry formally justifies this choice. However, the energy as a function of effective anisotropy has a plateau
+around the minimum for all states except the SVP (see Fig. 3 of the main part), where the change in energy is small
+in comparison to the energy difference to states with other isospin polarization. In addition, this plateau is in the
+same regime of ˜ηFS’s for all states except the SVP. Thus, we do not expect a significant effect by allowing for different
+effective anisotropies in both valleys.
+9
+IV. EVALUATION OF THE HAMILTONIAN
+The ground-state energy is estimated by minimizing the variational energy, which requires evaluating the expectation
+of the Hamiltonian. We detail below the evaluation of the considered Hamiltonian
+H = −
+∑
+i
+1
+2m∗
+(
+ητi/2∂2 i,x + η−τi/2∂2 i,y ) + ∑
+i<j
+V (|ri − rj|), (S47)
+consisting of an anisotropic valley-dependent kinetic energy and a dual-gate screened potential. The above Hamiltonian
+is defined in free space (in the thermodynamic limit). We further explain below the evaluation of the Hamiltonian
+with simulations performed in a finite simulation cell with periodic boundary conditions.
+A. Kinetic energy
+We perform simulations where each electron has a fixed isospin, since the Hamiltonian does not mix isospins. This
+approach has the advantage of reduced computational cost, as we do not need to keep track of a spinor part of the
+wave-function. However, the resulting wave-function is evidently unphysical. In particular, in the construction of the
+trial wave-function it is only possible to anti-symmetrize within the same isospin sector when keeping the isospin
+of each particle fixed. This apparent unphysical behaviour of the wave-function can be resolved when considering
+expectation values: For isospin-independent operators, the expectation value is the same as the expectation value of
+the fully antisymmetrized version of this wave-function. However, the kinetic part of the Hamiltonian
+Hkin = −
+∑
+i
+1
+2m∗
+(
+ητi/2∂2 i,x + η−τi/2∂2 i,y ) (S48)
+is valley-dependent. We show below that this dependence does not pose an obstacly to the evaluation of the Hamiltonian
+with a trial wave function that is not antisymmetric with respect to exchange between isospin sectors. Since all parts of
+the Hamiltonian are spin-independent we will for readability only focus on the valley degree of freedom. In particular,
+we define the valley eigenstates | + 1⟩ (electron in valley Y ) and | − 1⟩ (electron in valley X). These are eigenstates to
+the operator ˆτ z:
+ˆτ|¯τ⟩ = ¯τ|¯τ⟩, ¯τ ∈ {+1, −1}. (S49)
+Since we consider many-particle states with fixed isospin polarization, we introduce NX (NY) as the number of particles
+in eigenstate | + 1⟩ (eigenstate | − 1⟩).
+Let us now re-write the kinetic part of the Hamiltonian (S48) in more abstract terms. We can write it as a sum of
+the x- and y part
+Hkin = Hkin,x + Hkin,y (S50)
+Both parts are of the same structure. In the following, we will just consider Hkin,x for simplicity, but the same
+arguments hold for the y-part. Generally, Hkin,x consists of single-particle operators of the form ˆOif(ˆτ z i ), where ˆOi is an
+isospin-independent operator ∂2 i,x acting on particle i. f(ˆτ z i ) is a function that involves the operator ˆτ z i , corresponding
+to ˆτ z acting on particle i. Here, f(ˆτ z i ) = ηˆτ z i . Then,
+Hkin,x =
+∑
+n
+ˆOnf(ˆτ z n). (S51)
+Now, we consider the spacial part of our trial wave-function ϕ(r1, τ1, ..., rn, τn). By fixing the valley degree of freedom
+for each particle we do not have to keep track of the spinor part of the wave-function during the simulation. Including
+this part however explicitly results in the complete form of the trial wave-function
+ΨΛ(r1, ...rN) = ϕ(r1, ¯τ1, ..., rn, ¯τn)ζ(¯τ1, ...¯τN), (S52)
+ζ(¯τ1, ...¯τN) = |¯τ1⟩...|¯τN⟩, (S53)
+¯τ1 = ... = ¯τNX = +1, ¯τNX+1 = ... = ¯τNX+NY = −1 (S54)
+10
+We have used the notation ¯τ to distinguish the isospin eigenstate (label) from the position variable. Further, we will
+assume that ΨΛ is antisymmetric with respect to exchange within the same isospin sector, but not between sectors.
+Antisymmetry between sectors can be explicitly enforced:
+ΨAS Λ (r1, ...rN) = 1√ N ∑ i (−1)sgn(Pi)ϕ(rPi(1), ¯τPi(1), ..., rPi(N), ¯τPi(N))ζ(τPi(1), ...τPi(N)). (S55)
+The sum goes over all N permutations Pi that exchange particles between isospin sectors.
+We now want to show that
+⟨ΨΛ|Hkin,x|ΨΛ⟩
+⟨ΨΛ|ΨΛ⟩
+!
+= ⟨ΨAS Λ |Hkin,x|ΨAS Λ ⟩ ⟨ΨAS Λ |ΨAS Λ ⟩ . (S56)
+Using ⟨ΨAS Λ |ΨAS Λ ⟩ = ⟨ΨΛ|ΨΛ⟩, the above equation simplifies to
+⟨ΨΛ|Hkin,x|ΨΛ⟩
+!
+= ⟨ΨAS Λ |Hkin,x|ΨAS Λ ⟩ (S57)
+Re-writing the right hand side of the above equation using Eqs. (S51) and (S55) yields
+⟨ΨAS Λ |Hkin,x|ΨAS Λ ⟩ = 1 N ∫ dr1...drN ∑ i (−1)sgn(Pi)ϕ(rPi(1), ¯τPi(1), ..., rPi(N), ¯τPi(N))ζ(¯τPi(N), ...¯τPi(N))
+×
+∑
+n
+ˆOnf(ˆτ z n) ∑
+j
+(−1)sgn(Pj)ϕ(rPj(1), ¯τPj(1), ..., rPj(N), ¯τPj(N))ζ(¯τPj(N), ...¯τPj(N)) = (∗) (S58)
+Using the orthogonality of the spinor basisfunctions ζ and the fact that they are z-eigenstates such that ˆτ z nζ(¯τ1...¯τN) =
+¯τnζ(¯τ1...¯τN), we obtain
+(∗) = 1 N ∑ i ∫ dr1...drNϕ(rPi(1), ¯τPi(1), ..., rPi(N), ¯τPi(N))ζ(¯τPi(N), ...¯τPi(N))
+×
+∑
+n
+ˆOnf(¯τn)ϕ(rPi(1), ¯τPi(1), ..., rPi(N), ¯τPi(N))ζ(¯τPi(N), ...¯τPi(N)). (S59)
+Using commutativity of addition and the integration order we arrive at
+(∗) = 1 N ∑ i ∫ drPi(1)...drPi(N)ϕ(rPi(1), ¯τPi(1), ..., rPi(N), ¯τPi(N))ζ(¯τPi(N), ...¯τPi(N))
+×
+( ˆOPi(1)f(¯τPi(1)) + ... + ˆOPi(N)f(¯τPi(N)) ) ϕ(rPi(1), ¯τPi(1), ..., rPi(N), ¯τPi(N))ζ(¯τPi(N), ...¯τPi(N)) (S60)
+=
+∫
+dr1...drNϕ(r1, ¯τ1, ..., rN, ¯τN)ζ(¯τN, ...¯τN)
+( ˆO1f(¯τ1) + ... + ˆONf(¯τN) ) ϕ(r1, ¯τ1, ..., rN, ¯τN)ζ(¯τN, ...¯τN) (S61)
+where we have renamed integration variables in the last step and thus demonstrated the equality (S57). It directly
+follows that
+⟨ΨΛ|Hkin|ΨΛ⟩
+⟨ΨΛ|ΨΛ⟩ = ⟨ΨAS Λ |Hkin|ΨAS Λ ⟩ ⟨ΨAS Λ |ΨAS Λ ⟩ . (S62)
+B. Dual-gate screened interaction
+In a simulation cell with periodic boundary conditions, the interaction between electrons has to be evaluated as a
+sum over all image charges:
+V =
+∑
+L
+∑
+i<j
+V (|ri − rj + L|) + VMad + Vb, (S63)
+VMad = N
+∑
+L̸=0
+V (|L|) (S64)
+11
+The sum runs over all lattice vectors L of the simulation cell. The Madelung energy VMad is a constant contribution
+that arises from interactions between particles and their own images. Furthermore, we consider all-electron systems.
+The contribution of the positive background is given by Vb, and corresponds to
+Vb = −1 2v(q = 0)n2L2, (S65)
+where n is the density, L2 the area of the simulation cell in two dimensions and v(q = 0) the q = 0 component of the
+Fourier transform of the potential V .
+While the above expression (S63) is diagonal in real-space and can thus in principle be directly computed, the
+sum over all lattice vectors does not converge when long-ranged interactions such as the Coulomb potential are
+considered. The divergence cancels out with the (also diverging contribution) of the positive background, which cannot
+be translated into a real-space cutoff in the sum over lattice vectors. This challenge is typically solved by breaking the
+interaction in a part that is short-ranged in real space and a part that is short-ranged in reciprocal space, for instance
+using Ewald summation [S29, S30].
+For comparison with experimental observations however, implementation of a potential that is externally screened
+may yield a more realistic comparison. Considering a two-dimensional electron system, if the potential is externally
+screened by two metal gates the sum over lattice vectors converges due to the exponential decay in real-space of the
+resulting potential [S31]. Thus, it can directly be computed in real space. In addition, the positive background can be
+directly substracted since v(q = 0) is finite. Below, we derive the real-space form of the dual-gate screened potential
+and explain the concrete implementation in our simulations.
+Concretely, we consider a two-dimensional electron system with two metal gates above and below, separated by
+distance 2d. The gates induce screening of the Coulomb interaction within the electron system. The form of the
+obtained screened potential is well-known in Fourier space
+v(q) = e2
+2ϵ0ϵ
+tanh(d|q|)
+|q| , (S66)
+Performing VMC calculations however requires access to the potential in real space. The Fourier transform
+V (r) = 1 (2π)2
+∫
+R2
+dq eiqrv(|q|) (S67)
+is not analytically solvable. Instead, we directly compute the potential V (r) in real space using the method of images.
+Concretely, we will repeat here the derivation given in [S31].
+Two metal gates introduce infinite “columns” of image charges above and below the sample. Concreteley, the
+resulting interaction potential between two electrons is given by [S31, S32]
+V (r) = e2
+4πϵϵ0
+n=∞∑
+n=−∞
+(−1)n
+√
+r2 + (2dn)2 . (S68)
+Now, we proceed to compute the above series: We re-rewrite the sum by using the identity
+1
+r = 2√π ∫ ∞ 0 due−r2u2 . (S69)
+Then, we obtain
+V (r) = 2√π e2 4πϵϵ02d n=∞∑ n=−∞ ∫ ∞ 0 du(−1)ne−(r/(2d))2u2−n2u2 (S70)
+= 2√π e2 4πϵϵ02d ∫ ∞ 0 due−(r/(2d))2u2 n=∞∑ n=−∞ (−1)ne−n2u2 (S71)
+= 2√π e2 4πϵϵ02d ∫ ∞ 0 due−(r/(2d))2u2 θ4(0, e−u2 ), (S72)
+where we used the Jacobi theta function
+θ4(z, q) =
+∞∑
+n=−∞
+(−1)nqn2 e2niz. (S73)
+12
+Making use of the identity [S33]
+θ4(z, q) = 2√π√− ln q e(4z2+π2)/4 ln q ∞∑ k=0 ek(k+1)π2/ ln q cosh ((2k + 1)πz ln q ) (S74)
+we insert
+θ4(0, e−u2 ) = 2√π u ∞∑ k=0 e−(k+1/2)2π2/u2 (S75)
+and obtain [S31]
+V (r) = 4 e2
+4πϵϵ02d
+∞∑
+k=0
+∫ ∞
+0
+du 1 ue−(r/(2d))2u2 e−(k+1/2)2π2/u2 (S76)
+= 4 e2
+4πϵϵ02d
+∞∑
+k=0
+K0
+(
+(2k + 1)π r 2d ) , (S77)
+where we have evaluated the integral using modified Bessel functions of the second kind Kn(x). The behaviour of the
+potential at large distances can be understood using the large-x limit of Kn(x):
+Kn(x) ≈
+√ π
+2xe−x. (S78)
+Thus, at large distance r
+V (r) ≈ 4 e2
+4πϵϵ02d
+∞∑
+k=0
+√
+1
+(2k + 1)r/de−(2k+1)πr/(2d) ∼ 1√r e−πr/(2d), (S79)
+since the most dominant contribution for r ≫ d comes from the k = 0 contribution and all other contributions are
+exponentially smaller. The decay of the dual-gate screened potential is thus approximately exponential in real space at
+large distances (with sub-leading pre-factor 1/√r). For numerical evaluation, we make use of the exact formula (S77).
+In particular, due to the long-range behaviour of the modified Bessel functions (S78), the sum can be truncated
+at k ∼ O(d/r) and numerically computed. For very small r when the evaluation becomes infeasible, the effect of
+screening is at the same time negligible and the bare Coulomb interaction can be used instead. In order to keep
+the computational cost low and avoid the evaluation of the sum (S77) during runtime, we pre-evaluate the screened
+potential on a dense grid and load the stored values during the VMC simulations. In particular, we use an interval
+r ∈ (ϵ, l) where ϵ is very small and sufficiently l large such that V (l) ≈ 0. The potential is then evaluated at arbitrary r
+by piecewise linear interpolation, if r is in the pre-evaluated interval. For r ≥ l, the potential is simply set to zero. For
+r < ϵ, it is fitted to an 1/r behaviour chosen such that the overall potential is continuous (almost exactly corresponding
+to the bare Coulomb interaction). Here, we use ϵ ∼ 2 × 10−3a, where a is the lattice constant of AlAs. The length l is
+an integer multiple of the simulation cell length, chosen such that V (l) < 10−10 meV.
+Further, for typical densities and particle numbers the screening length will be larger than one simulation cell. Thus,
+we evaluate the potential by summing over image cells. This sum given in Eq. (S63) quickly converges due to the
+exponential decay of the interaction. Thus, we can truncate it after a finite number of terms. Throughout most of the
+simulations, we used the distance d = 100 nm. For this value, the number of image cells required for evaluation of the
+potential ranges between O(1) to O(10) for the simulated densities and particle numbers.
+Due to the exponential decay of the potential in real space, the Madelung energy VMad becomes negligible already
+at finite, sufficiently large system sizes. We thus directly set it to zero during the simulations such that there is no
+necessity to account for it in the finite-size scaling analysis.
+We have varied the screening length in between d = 70 and d = 300 nm (for selected densities within the anisotropy
+η = 5.79) and found that the effect on the estimated phase boundaries is of similar order as ambiguities in the phase
+boundary estimation resulting from phenomenological fitting functions. It is however possible that a comparably much
+enhanced screening or no screening at all could have a more enhanced effect on phase diagram.
+We note however, that the effect of the varied screening length on the finite-size scaling - thus, on the finite-size
+contributions - is striking: The exponent (as explained in the next section) of the finite-size fit strongly varies with
+screening length.
+13
+V. FINITE-SIZE SCALING
+The goal of realistic numerical many-body approaches such as quantum Monte Carlo methods lies in producing
+reliable ground state properties. In the vast majority of use-cases such as the simulation of (here 2D) bulk systems
+this corresponds to systems close to the thermodynamic limit. However, calculations are necessarily performed with
+a finite number of electrons: For a given density n, the simulations are we use a finite number of electrons N in a
+simulation cell of area L2 = n/N. Thus, the arising finite-size errors have to be accounted for. Despite the existence of
+sophisticated methods for the correction of finite-size errors [S18, S34, S35], a largely successful practice in numerical
+studies of condensed matter consists of extrapolating finite-size energies to infinite system size, using an assumed
+relationship between energy and particle number. Within QMC simulations, this relation typically takes into account
+scaling behaviour arising from finite-size corrections on the kinetic energy as well as resulting from a compression of
+the exchange-correlation hole into the simulation cell. For a Fermi fluid within the isotropic 2D electron gas without
+external screening, careful consideration of the contributions to the scaling behaviour has resulted in the two-parameter
+form
+einf = e(N) + a∆tHF(N) + cN −γ, (S80)
+introduced in [S36]. Here, einf corresponds to the energy in the thermodynamic limit and is used as a fitting parameter
+together with a and c. The finite-size energies are given by e(N). The exponent γ has been discussed in literature, the
+first result γ = 3/2 [S36] has been later improved to the more accurate γ = 5/4 in [S34]. ∆tHF(N) corresponds to the
+difference in the infinite and finite-size kinetic energy within Hartree-Fock, and captures the finite-size effects that arise
+from discrete filling of the Fermi surface in metallic states. This effect can also directly be alleviated by considering
+offsets (∆x, ∆y) in the (2D) k-grid, which can be understood as twists in the simulation cell boundary conditions
+Ψ(x + nL, y + mL) = ei(nθx+mθy)Ψ(x, y), (S81)
+with θx = ∆xL and θy = ∆yL. Pure periodic boundary conditions correspond to the choice (∆x, ∆y) = (0, 0).
+A smarter choice of the twist or averaging over random offsets (“twist averaging” [S37]) can be used to achieve
+∆tHF(N) = 0 directly. Computational cost can be saved by considering particular twists. Concretely, we here
+implement the “special twist” method introduced in [S38]: Simulations for a given state and electron number are
+performed with the same offset, which is chosen such that ∆tHF(N) = 0. This condition does not uniquely define the
+special twist, leaving an ambiguity in the choice. However, it has been shown that different choices in the special twist
+lead to very similar results, as long as the condition ∆tHF(N) = 0 is fulfilled [S38]. We here choose offsets along the
+diagonal (kx, ky) = (α, α) in order two treat both valleys on equal footing. Concretely, for a given density, number
+of particles, anisotropy and Fermi sea filling the diagonal (α, α) is scanned and the condition ∆tHF(N) = 0 checked
+for each value of α. If a value of α can be found where the condition is fulfilled (for a chosen particle number), it is
+used for a simulation of the considered trial wave-function. We note that a special twist does not exist for all particle
+numbers and Fermi sea fillings, in particular when the effective anisotropy of the Fermi surface varies strongly from the
+bare anisotropy. However, in all our simulations we found a sufficient amount of special twists to perform finite-size
+extrapolation as further detailed below.
+We consider an anisotropic electron gas with dual-gate screened interaction and thus the exponent γ = 5/4 derived
+for an unscreened potential does not apply here. For very large lattice sizes, the exponential decay of the screened
+interactions is expected to result in all correlations decaying to zero within one simulation cell and thus a negligible
+finite-size error. For the considered lattice sizes however, the correlations surpass the size of the simulation cell and
+thus the regime of trivial behaviour in the finite-size error is not reached. An accurate finite-size scaling behaviour
+requires careful consideration of the contributing corrections [S18, S34, S39]. We detail below that a rough estimation
+of the leading-order corrections is not sufficient for a well-behaved and reliable fit for the considered model, and instead
+extrapolate to the thermodynamic limit by including γ as (anisotropy- and density-dependent) parameter that is
+fitted together with einf and c. The density-dependence of the exponent is effectively a result of finite-size-scaling
+contributions of different order with density-dependent prefactors. Despite the strongly phenomenological choice, the
+chosen fitting function yields a largely accurate fit when rs ≲ 27 (i.e. when the is system expected to be in a metallic
+phase, following the experimental predictions [S1]) for the simulated system sizes, as shown exemplary in Fig. S2 for
+η = 3, rs ≈ 15.4. We note that we observe a more significant mismatch between simulated finite-size behavior and
+assumed phenomenological fit for the largest simulated rs ≈ 30, inducing a larger error in the finite-size scaling. We
+leave this observation to analyze in future studies. Further, we justify the phenomenological choice with our interest
+only in energy differences, which are less sensitive to the choice of finite-size extrapolation than absolute energies (with
+a sufficient amount of simulated particle numbers).
+We detail below, the approximate estimation of contributions of the leading-order finite-size corrections and argue
+that they do not suffice for a reliable extrapolation. As an instructing starting point for an estimate of the finite-size
+14
+FIG. S2. Finite-size scaling at η = 3, rs ≈ 15.4 for states with different isospin-polarization and a Slater-Jastrow-Backflow
+trial wave-function. In order to save computational cost, the simulated system sizes of the two lowest-lying states (up to 176
+electrons) are larger than for the states with higher energy. The statistical error bars are smaller than the size of the markers.
+error on the potential VN, we can write the electron-electron potential energy per particle for a simulation cell of area
+L × L containing N electrons in Fourier space [S39]
+VN = 1 L2 ∑ k̸=0 v(k)(ρkρ−k/N − 1), (S82)
+where ρk := ∑N j exp(ik · rj), and vk corresponds to the Fourier component of the dual-gate screened potential
+v(k) = e2
+2ϵ0ϵ
+tanh(dk)
+k , (S83)
+with k = |k|. The electron charge is given by e and the metal-gate distance by d. A finite-size error in Eq. S82 is
+induced by the discrete k-mesh. As the system size increases, the mesh gets finer until the sum in (S82) eventually
+converges to an inegral.
+One can thus write the error on the potential energy per particle as the difference between integral and discrete sum
+∆VN = 1 4π2
+∫
+v(k)(S(k) − 1)dk − 1 L2 ∑ k̸=0 v(k)(SN(k) − 1), (S84)
+where we used the static structure factor SN(k) = ⟨ρkρ−k⟩/N, and S(k) is the structure factor in the thermodynamic
+limit.
+The leading order contribution is given by
+∆1 = − 1 4π2
+∫
+v(k)dk + 1 L2 ∑ k̸=0 v(k). (S85)
+which is an integration error that arises due to the omission of the k = 0 area element from the sum. To leading
+order, the scaling of the error with number of particles can by estimated by considering this missing contribution, i.e.∫
+D vkdk, where D is a domain with area 4π2/L2 [S39]. However, ∆1 corresponds to the Madelung constant that we directly set to zero during our simulations, see Sec. IV B. Thus, we do not need to account for the finite-size correction
+from the Madelung constant.
+The next-leading order correction comes from the discretization of
+∫
+v(k)(S(k) − 1)dk [S39]. Approximating
+15
+S(k) ≈ SN(k) 1, one can use the same estimation as above for the integration error
+∆2 = 1 4π2
+∫
+v(k)S(k)dk − 1 L2 ∑ k̸=0 vkS(k) ∝ ∫ D S(k)v(k)dk. (S86)
+We note here that this estimation can not be applied for a quatitative computation of the finite-size correction, as
+it effectively implies neglecting a term of the same order of magnitude [S34]. We still apply the estimation, as we
+are only interested in the scaling behaviour. However we note that the scaling behaviour may also be affected by the
+missing contribution, as one would need to repeat the calculation in [S34] for an externally screened potential.
+Due to the validity of the random-phase approximation at small k, S(k) can be calculated analytically. For the
+isotropic 2D electron gas, S(k) ∝ k3/2 and ∆2 ∝ N −5/4. We here apply the random-phase approximation to compute
+the static structure factor S(k) in presence of a dual-gate screened interaction. We follow the derivation given in [S40]
+for the unscreened Coulomb potential and detail below only the differing steps using a dual-gate screened potential.
+Concretely, we make use of the relationship [S40]
+S(k) = − ℏ πn ∫ ∞ 0 Imχnn(k, ω)dω, (S87)
+where χnn(k, ω) is the density-density response function. We use the approximation of the density-density response
+function obtained within the random-phase approximation
+χRPA nn (k, ω) = χ0(k, ω) 1 − vkχ0(k, ω). (S88)
+We introduced the notation vk := v(k) in order to simplify the consistency between vector and scalar objects. Here,
+χ0(k, ω) is the Lindhard function (density-density response function of independent electrons).
+In order to compute the imaginary part of the density-density response function, it is useful to search for its poles.
+We note here that the poles have also a direct physical meaning: The poles in the lower half of the complex frequency
+plane correspond to the frequencies of collective modes, giving rise to sharp peaks (resonances) in the spectral function.
+At long wavelength (small k), it is well-known that the spectrum of the density fluctuations within the random-phase
+approximation is dominanted by a collective excitation known as the plasmon [S40].
+We now turn to the calculation of the poles of χRPA nn . They arise from zeros of the denominator of Eq. (S88), since
+the Lindhard function has no poles (only a branch cut along the real axis). Thus, the poles are given as solutions Ωp
+of the equation
+1 − vkχ0(k, Ωp) = 0. (S89)
+We use the small-k expansion of the Lindhard function in two dimensions [S40]
+χ0(k, ω) ≈ nk2 mω2 [1 + 3 4 k2v2 F ω2 ], (S90)
+where vF is the Fermi velocity. Then, the (real) solution to Eq. (S89) is given by
+Ω2 p =
+√(vknk2
+2m
+)2
++ 3 4k4v2 F vkn mvF + vknk2 2m . (S91)
+We can then approximate the behaviour of the imaginary part of χRPA nn (k, ω) in the vicinity of the plasmon frequency
+Ωp for k → 0 as [S40]
+− 1 π ImχRPA nn (k, ω) ≈ Ωp(k) 2vk δ(ω − Ωp(k)) (S92)
+Inserting into Eq. (S87) yields
+SRPA(k) = ℏ n Ωp(k) 2vk . (S93)
+1 This approximation is justified within the random-phase approximation. This becomes apparent when decomposing the potential into a
+long-range and short-range part. The long-range part that exhibits finite-size errors decays fast in reciprocal space. As a consequence,
+only the behaviour of S(k) at small k is relevant. In the limit of k → 0, the random phase approximation becomes exact
+16
+For the dual-gate screened interaction, the structure factor then approximately scales as S(k) ∝ k3/2 tanh−1/2(dk) in
+the small-k limit.
+We now want to determine the scaling of the correction ∆2 using the random-phase approximation of the structure
+factor. Inserting into Eq. (S86), we obtain
+∆2 ∝
+∫ 2π
+L
+0
+dq 2πqS(q)vq ∝
+∫ 2π √ n N
+0
+q3/2 tanh 1 2 (dq). (S94)
+While this integral is not straightforward to evaluate, one can instead compute the integral numerically for a given
+density n and gate-distance d for a dense grid of values 1/N ∈ [0, 1/Nmin]. We find that matching the obtained function
+with a fit g(N) expanding in integer powers of 1/
+√
+N yields excellent agreement. While we expect the anisotropy of
+the wave-function in principle also to enter in the finite-size correction, we did not include it in the above consideration
+due to the phenomenological observation that the scaling behaviour in our simulations is not very sensitive to the
+considered anisotropy.
+Approximative scaling of the correction ∆2 is however not sufficient in order to obtain a reliable finite-size scaling.
+In particular, when employing the fit
+EN = Einf − cg(N), (S95)
+the numerically obtained finite-size energies are not matched very well. In addition, we note that using an externally
+screened potential requires more careful consideration of the contributions to the finite-size error. More concretely,
+corrections from the discretized potential are much smaller than in the unscreened case: The potential is not divergent
+at small k, but finite. Thus, more subtle effects can become relevant such as further sub-leading corrections, dependence
+on the choice of trial wave-function [S18] as well as higher-order corrections to the kinetic energy [S34].
+As we are further interested in energy differences, which are less sensitive to the choice of finite-size extrapolation than
+absolute energies (with a sufficient amount of simulated particle numbers), we choose to resort to the phenomenological
+fit EN = Einf −cN −γ instead of more careful consideration of the finite-size corrections. The maximal particle numbers
+simulated are chosen with respect to the considered polarization, density and anisotropy. In particular, as shown in
+Fig. S2, the two states with lowest energy are simulated up to higher particle numbers (here N = 176 and N = 162 for
+the symmetric and VP state): Their energies are more relevant for the determination of the ground-state energy. In
+principle, it is feasible to go simulate higher particle numbers N > 200. Since we are constructing a phase diagram
+as a function of rs and η, and scan through a range of effective anisotropies at each point in the phase diagram, we
+perform our simulations with N ≤ 180 to keep the overall computational cost manageable.
+VI. ERROR BARS
+In this section, we discuss the origin of the error bars on the phase boundaries (Fig. 1 in the main text) and on the
+extrapolated energies in the thermodynamic limit.
+a. Error bar on extrapolated energies. The precision of the variational energy, extrapolated to infinite particle
+number is given by error propagation of the statistical sampling error on the finite-size errors through the fit
+e(N) = einf − a∆tHF(N) + cN −γ. Ambiguities in the fitting parameters contribute via the covariance matrix of the fit,
+but the phenomenological choice of scaling behaviour introduces an error that is here not accounted for.
+b. Error bar on phase boundaries. Simulations are performed on a discrete grid in the rs-and η-plane: We simulate
+the anisotropies η ∈ {1, 3, 5.2, 5.79, 9, 12} and the Wigner-seitz radii rs ∈ {10.9, 12.6, 15.4, 21.8, 30.8} (corresponding
+to the densities n ∈ {2.0, 1.5, 1.0, 0.5, 0.25} × 1011 cm−2. The extrapolated energies (for each simulated isospin
+polarization) are fitted on horizontal and vertical lines in the plane, i.e. along rs and along η. In particular, we use the
+parameterization of the correlation energy suggested by Rapisarda and Senatore [S41] to perfom a fit of the energies as
+a function of rs. Albeit derived for an unscreened potential, we find the parametrization to yield an excellent fit to our
+energies. As a function of η, we employ a generic polynomial fit. Error propagation is used to obtain uncertainties in
+the fitting parameters of the vertical and horizontal fit. The parameters are then varied within this range, and the
+minimal and maximal position of the respective phase boundary define the error on its estimation. For a fit along a
+horizontal line, this error corresponds to an uncertainty in rs. Vice versa, a fit on a vertical line yields phase boundary
+uncertainties in η. Since the order of the used polynomial on vertical lines is somewhat arbitrary, we use polynomials
+with order 2, 3, 4, determine the uncertainty of fitting parameters for each choice of polynomial and determine the
+error on the phase boundary using the minimal and maximal estimated phase boundary of all performed polynomial
+fits. Figure S3 demonstrates the dependence of the phase boundaries on the choice of fitting polynomial: The error
+bars in all 3 subfigures are determined as detailed above. The colors, however, are obtained by first performing a fit in
+rs and evaluating this fit on a dense grid of 500 values in rs. Then, the so-obtained energies are interpolated with a
+17
+FIG. S3. Colored phase diagram for different degrees of interpolation polynomial in η-direction (vertical lines).
+polynom of degree 2 (left of Fig. S3), degree 3 (middle) and 4 (right) in η-direction. Evaluating the polynomial fit
+again with 500 anisotropies yields energies on a 500 × 500 grid. These energies can be used to color the phase diagram,
+thereby providing a guide to the eyes.
+An additional error arises from the discretization in the scanned effective Fermi surface anisotropies ˜ηFS. Figure 4
+in the main manuscript shows that this error is rather small for the VP, SP and symmetric state as these showcase
+approximately an energy plateau around the minimum. However, the SVP state shows a stronger dependence on the
+effective anisotropy. Thus, more accurate results can be obtained by using a finer ˜ηFS-grid.
+VII. HARTREE-FOCK
+We perform Hartree-Fock calculations directly in the thermodynamic limit. Hartree-Fock can be understood as
+a variational method, where the trial wave-function corresponds to a ground state as a noninteracting Hamiltonian.
+Here, we consider only states with fixed isospin-polarization. Then, the mean-field trial wave-function ΨM is a
+Slater-determinant and the optimizable degree of freedom corresponds to the orbital filling, i.e. the shape of the
+effective Fermi surface. As effects beyond a parabolic dispersion are neglected in our system, we parametrize the
+effective Fermi surface as an ellipse with anisotropy ˜ηHF. Then, we use the variational principle
+⟨ΨM|H|ΨM⟩
+⟨ΨM|ΨM⟩ ≥ Eg (S96)
+to obtain a ground-state approximation. We explain in the following the concrete steps of our algorithm. First, we
+determine the above expectation value (S96) given a state ΨM with effective anisotropy ˜ηHF and a given isospin-
+polarization (n1, n2, n3, n4). We denote the density in isospin flavour α as nα, and ∑ α nα = n, where n is the total
+density of the system. We adopt the notation, that the states i = 1 and i = 2 correspond to the spin-up, spin-down
+states of valley τ = 1, and i = 3, i = 4 to the valley τ = −1.
+A. Kinetic energy
+The kinetic energy for a state with isospin polarization (n1, n2, n3, n4) is given by
+Ekin =
+∑
+k,α
+ℏ2 ητα/2k2 x + η−τα/2k2 y
+2m∗ nk,α. (S97)
+18
+Here, the isospin flavour is denoted with index α. In addition, nk,α = 1 if orbital k, α is filled (and 0 otherwise). In
+the thermodynamic limit, we can replace the sum with an integral ∑ k → L2/(2π)2 ∫ dk and write
+Ekin = L2 (2π)2 ∑ α ∫ dkℏ2 ητα/2k2 x + η−τα/2k2 y 2m∗ Θ((kα F )2 − ˜ητα/2 HF k2 x − ˜η−τα/2 HF k2 y), (S98)
+where the Fermi wave-vector for the isospin flavour α is given as kα F = √4πnα. With the substitution
+˜kx = ˜ητα/4 HF kx, ˜ky = ˜η−τα/4 HF ky, (S99)
+we obtain
+Ekin = L2 (2π)2 ∑ α ∫ dkℏ2 (η/˜ηHF)τα/2˜k2 x + (η/˜ηHF)−τα/2˜k2 y 2m∗ Θ((kα F )2 − ˜k2 x − ˜k2 y) (S100)
+= L2
+(2π)2
+∑
+α
+∫ kα F
+0
+d˜k˜k3
+∫ 2π
+0
+dθℏ2 (η/˜ηHF)τα/2 cos(θ)2 + (η/˜ηHF)−τα/2 sin(θ)2
+2m∗ (S101)
+= L2
+(2π)2 πℏ2 (η/˜ηHF)τα/2 + (η/˜ηHF)−τα/2 2m∗ ∑ α 1 4(kα F )4 (S102)
+= L2πℏ2 (η/˜ηHF)τα/2 + (η/˜ηHF)−τα/2
+2m∗
+∑
+α
+n2 α. (S103)
+Thus,
+Ekin
+N = πℏ2 n (η/˜ηHF)τα/2 + (η/˜ηHF)−τα/2 2m∗ ∑ α n2 α. (S104)
+B. Exchange energy
+We adapt the derivation in [S40] of the exchange energy of an isotropic, two-dimensional electron gas for our case.
+The exchange energy is given by
+Ex = − 1 2L2 ∑ q̸=0 vq ∑ kα nk+qαnkα, (S105)
+where α corresponds to the isospin flavour (spin σα and valley τα).
+We proceed by computing the exchange energy. Replacing the summation by integration (thermodynamic limit,∑
+k → L2/(2π)2 ∫ dk) and using
+nkα = Θ((kα F )2 − ˜ητα/2 HF k2 x − ˜η−τα/2 HF k2 y), (S106)
+we obtain
+Ex = − L2 2(2π)4 ∑ α ∫ dq ∫ dkvqΘ((kα F )2 − ˜ητα/2 HF (kx + qx)2 − ˜η−τα/2 HF (ky + qy)2)
+× Θ((kα F )2 − ˜ητα/2 HF k2 x − ˜η−τα/2 HF k2 y). (S107)
+We can now make the following change of integration variables:
+˜kx = ˜ητα/4 HF kx, ˜ky = ˜η−τα/4 HF ky, ˜qx = ˜ητα/4 HF qx, ˜qy = ˜η−τα/4 HF qy. (S108)
+With d˜kxd˜ky = dkxdky (and likewise for dq), we arrive at
+Ex = − L2 2(2π)4 ∑ α ∫ d˜qvq ∫ d˜kΘ((kα F )2 − (˜kx + ˜qx)2 − (˜ky + ˜qy)2)
+× Θ((kα F )2 − ˜k2 x − ˜k2 y), (S109)
+19
+FIG. S4. Hartree-Fock energies in the thermodynamic limit for η ≈ 5.2.
+where
+v(q) = v(˜η−τα/4 HF ˜qx, ˜ητα/4 HF ˜qy). (S110)
+We use that [S40]
+1
+Nα
+∑
+k
+nk+qαnkα = 1 − 2 π [ arcsin( q 2kα F ) + q 2kα F √ 1 − ( q 2kα F )2 ] (S111)
+for q < 2kα F and 0 otherwise. Here, q = |q|.
+Then, we obtain
+Ex = − 1 2(2π)2 ∑ α ∫ 2kα F 0 d˜q˜q ∫ 2π 0 dθvqNα ( 1 − 2 π [ arcsin( ˜q 2kα F ) + ˜q 2kα F √ 1 − ( ˜q 2kα F )2 ]) . (S112)
+Substituting z = ˜q/(2kα F ) and using that
+v(q) = e2
+2ϵ0ϵ
+tanh(d
+√
+q2x + q2y) √
+q2x + q2y
+(S113)
+= e2
+2ϵ0ϵ
+tanh(d
+√
+˜η−τα/2 HF ˜q2x + ˜ητα/2 HF ˜q2y) √
+˜η−τα/2 HF ˜q2x + ˜ητα/2 HF ˜q2y
+(S114)
+= e2
+4ϵ0ϵzkα F
+tanh(2dzkα F
+√
+˜η−τα/2 HF cos(θ)2 + ˜ητα/2 HF sin(θ)2) √
+˜η−τα/2 HF cos(θ)2 + ˜ητα/2 HF sin(θ)2
+. (S115)
+Inserting into the exchange energy and dividing by the particle number, we obtain
+Ex
+N = −
+∑
+α
+e2kα F
+(2π)22ϵ0ϵ
+nα
+n
+∫ 1
+0
+dz
+∫ 2π
+0
+dθ
+tanh(2dzkα F
+√
+˜η−τα/2 HF cos(θ)2 + ˜ητα/2 HF sin(θ)2) √
+˜η−τα/2 HF cos(θ)2 + ˜ητα/2 HF sin(θ)2
+(S116)
+×
+(
+1 − 2 π [ arcsin(z) + z √ 1 − ( z )2 ]) . (S117)
+The above integral can be easily computed numerically for a given isospin polarization (n1, n2, n3, n4).
+20
+FIG. S5. Hartree-Fock phases in the thermodynamic limit as a function of rs and anisotropy. From left to right: Symmetric
+phase, partially polarized (3/4 polarized) phase, degeneracy between SP and VP, SVP phase.
+C. Hartree-Fock: Results
+We minimize E/N = Ekin/N + Ex/N for the optimal effective anisotropy ˜ηHF, for different isospin polarizations as a
+function of density n.
+Figure S4 shows the Hartree-Fock energies as a function of rs for states of different isospin polarization. We
+observe several attributes of the phase diagram that conflict with the experimental observations on AlAs: First, the
+valley-polarized, spin-unpolarized state (VP) and the spin-polarized, valley-unpolarized state (SP) are degenerate and
+thus mean-field cannot explain the experimental results on AlAs. The accidental degeneracy between VP and SP is a
+result of the form of the exchange energy: Only intra-valley terms contribute. Second, the polarization transitions
+occur at much higher densities than observed in the experiment (VP in experiment at rs ≈ 20). Third, a phase with a
+partially polarized ground state with 3 filled Fermi pockets exists within Hartree-Fock, which is also not observed in
+the experiment. The phase diagram as a function of anisotropy is given in Figure S5. Here, we observe that the phase
+boundaries are rather insensitive to a change in anisotropy within Hartree-Fock, as opposed to VMC.
+Above, we considered states with fixed isospin polarization. A complete analysis that accounts for effects beyond
+polarized phases such as inter-valley coherence, requires including the possibility of isospin mixing. We will leave this
+analysis for future studies.
+[S1] Md S Hossain, MK Ma, KA Villegas-Rosales, YJ Chung, LN Pfeiffer, KW West, KW Baldwin, and M Shayegan.
+Spontaneous valley polarization of itinerant electrons. Physical review letters, 127(11):116601, 2021.
+[S2] S De Palo, M Botti, S Moroni, and Gaetano Senatore. Effects of thickness on the spin susceptibility of the two dimensional
+electron gas. Physical review letters, 94(22):226405, 2005.
+[S3] A Gold. Electronic transport properties of a two-dimensional electron gas in a silicon quantum-well structure at low
+temperature. Physical Review B, 35(2):723, 1987.
+[S4] Sadao Adachi. GaAs, AlAs, and Alx Ga1−x As: Material parameters for use in research and device applications. Journal
+of applied physics, 58(3):R1–R29, 1985.
+[S5] S. Charbonneau, Jeff F. Young, P. T. Coleridge, and B. Kettles. Experimental determination of the x6 shear tetragonal
+deformation potential of alas. Phys. Rev. B, 44:8312–8314, Oct 1991.
+[S6] O. Gunawan, Y. P. Shkolnikov, K. Vakili, T. Gokmen, E. P. De Poortere, and M. Shayegan. Valley susceptibility of an
+interacting two-dimensional electron system. Phys. Rev. Lett., 97:186404, Nov 2006.
+[S7] Michele Casula et al. New qmc approaches for the simulation of electronic systems: a first application to aromatic
+molecules and transition metal compounds. 2005.
+[S8] Sandro Sorella. Green function monte carlo with stochastic reconfiguration. Physical review letters, 80(20):4558, 1998.
+21
+[S9] Chae-Yeun Park and Michael J Kastoryano. Geometry of learning neural quantum states. Physical Review Research,
+2(2):023232, 2020.
+[S10] David Pfau, James S Spencer, Alexander GDG Matthews, and W Matthew C Foulkes. Ab initio solution of the
+many-electron schr¨odinger equation with deep neural networks. Physical Review Research, 2(3):033429, 2020.
+[S11] WMC Foulkes. Variational wave functions for molecules and solids.
+[S12] Yoshua Bengio, Ian Goodfellow, and Aaron Courville. Deep learning, volume 1. MIT press Cambridge, MA, USA, 2017.
+[S13] Gino Cassella, Halvard Sutterud, Sam Azadi, ND Drummond, David Pfau, James S Spencer, and W Matthew C Foulkes.
+Discovering quantum phase transitions with fermionic neural networks. Physical Review Letters, 130(3):036401, 2023.
+[S14] Max Wilson, Saverio Moroni, Markus Holzmann, Nicholas Gao, Filip Wudarski, Tejs Vegge, and Arghya Bhowmik. Wave
+function ansatz (but periodic) networks and the homogeneous electron gas. arXiv preprint arXiv:2202.04622, 2022.
+[S15] Xiang Li, Zhe Li, and Ji Chen. Ab initio calculation of real solids via neural network ansatz. Nature Communications,
+13(1):7895, 2022.
+[S16] Gabriel Pescia, Jannes Nys, Jane Kim, Alessandro Lovato, and Giuseppe Carleo. Message-passing neural quantum states
+for the homogeneous electron gas. arXiv preprint arXiv:2305.07240, 2023.
+[S17] Robert Jastrow. Many-body problem with strong forces. Physical Review, 98(5):1479, 1955.
+[S18] Markus Holzmann, Raymond C Clay III, Miguel A Morales, Norm M Tubman, David M Ceperley, and Carlo Pierleoni.
+Theory of finite size effects for electronic quantum monte carlo calculations of liquids and solids. Physical Review B,
+94(3):035126, 2016.
+[S19] Jeongnim Kim, Andrew D Baczewski, Todd D Beaudet, Anouar Benali, M Chandler Bennett, Mark A Berrill, Nick S
+Blunt, Edgar Josu´e Landinez Borda, Michele Casula, David M Ceperley, et al. Qmcpack: an open source ab initio quantum
+monte carlo package for the electronic structure of atoms, molecules and solids. Journal of Physics: Condensed Matter,
+30(19):195901, 2018.
+[S20] D Ceperley. Ground state of the fermion one-component plasma: A monte carlo study in two and three dimensions.
+Physical Review B, 18(7):3126, 1978.
+[S21] Yongkyung Kwon, DM Ceperley, and Richard M Martin. Effects of three-body and backflow correlations in the two-
+dimensional electron gas. Physical Review B, 48(16):12037, 1993.
+[S22] Neil D Drummond, Michael D Towler, and RJ Needs. Jastrow correlation factor for atoms, molecules, and solids. Physical
+Review B, 70(23):235119, 2004.
+[S23] ND Drummond and RJ Needs. Phase diagram of the low-density two-dimensional homogeneous electron gas. Physical
+review letters, 102(12):126402, 2009.
+[S24] TM Whitehead, MH Michael, and GJ Conduit. Jastrow correlation factor for periodic systems. Physical Review B,
+94(3):035157, 2016.
+[S25] P L´opez R´ıos, Ao Ma, Neil D Drummond, Michael D Towler, and Richard J Needs. Inhomogeneous backflow transformations
+in quantum monte carlo calculations. Physical Review E, 74(6):066701, 2006.
+[S26] Michael A Lee, KE Schmidt, MH Kalos, and GV Chester. Green’s function monte carlo method for liquid he 3. Physical
+Review Letters, 46(11):728, 1981.
+[S27] Yongkyung Kwon, DM Ceperley, and Richard M Martin. Effects of backflow correlation in the three-dimensional electron
+gas: Quantum monte carlo study. Physical Review B, 58(11):6800, 1998.
+[S28] KE Schmidt, Michael A Lee, MH Kalos, and GV Chester. Structure of the ground state of a fermion fluid. Physical
+Review Letters, 47(11):807, 1981.
+[S29] MJL Sangster and M Dixon. Interionic potentials in alkali halides and their use in simulations of the molten salts. Advances
+in Physics, 25(3):247–342, 1976.
+[S30] Abdulnour Y Toukmaji and John A Board Jr. Ewald summation techniques in perspective: a survey. Computer physics
+communications, 95(2-3):73–92, 1996.
+[S31] Robert E Throckmorton and Oskar Vafek. Fermions on bilayer graphene: Symmetry breaking for b= 0 and ν= 0. Physical
+Review B, 86(11):115447, 2012.
+[S32] Zachary AH Goodwin, Valerio Vitale, Fabiano Corsetti, Dmitri K Efetov, Arash A Mostofi, and Johannes Lischner.
+Critical role of device geometry for the phase diagram of twisted bilayer graphene. Physical Review B, 101(16):165110,
+2020.
+[S33] Wolfram Functions. http://functions.wolfram.com/09.04.06.0027.01.
+[S34] ND Drummond, RJ Needs, A Sorouri, and WMC Foulkes. Finite-size errors in continuum quantum monte carlo calculations.
+Physical Review B, 78(12):125106, 2008.
+[S35] Hendra Kwee, Shiwei Zhang, and Henry Krakauer. Finite-size correction in many-body electronic structure calculations.
+Physical review letters, 100(12):126404, 2008.
+[S36] David M Ceperley and Berni J Alder. Ground state of the electron gas by a stochastic method. Physical review letters,
+45(7):566, 1980.
+[S37] C Lin, FH Zong, and David M Ceperley. Twist-averaged boundary conditions in continuum quantum monte carlo
+algorithms. Physical Review E, 64(1):016702, 2001.
+[S38] Mario Dagrada, Seher Karakuzu, Ver´onica Laura Vildosola, Michele Casula, and Sandro Sorella. Exact special twist
+method for quantum monte carlo simulations. Physical Review B, 94(24):245108, 2016.
+[S39] Simone Chiesa, David M Ceperley, Richard M Martin, and Markus Holzmann. Finite-size error in many-body simulations
+with long-range interactions. Physical review letters, 97(7):076404, 2006.
+[S40] Gabriele Giuliani and Giovanni Vignale. Quantum theory of the electron liquid. Cambridge university press, 2005.
+[S41] Francesco Rapisarda and Gaetano Senatore. Diffusion monte carlo study of electrons in two-dimensional layers. Australian
+22
+journal of physics, 49(1):161–182, 1996.

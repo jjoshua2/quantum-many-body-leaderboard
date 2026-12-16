@@ -1,0 +1,751 @@
+Self-consistent Overhauser model for the pair distribution function of an electron gas
+                                            in dimensionalities D = 3 and D = 2
+
+                                       B. Davoudi1,2, M. Polini1, R. Asgari1,2 and M. P. Tosi1
+                        1NEST-INFM and Classe di Scienze, Scuola Normale Superiore, I-56126 Pisa, Italy
+                      2Institute for Studies in Theoretical Physics and Mathematics, Tehran 19395-5531, Iran
+
+
+                    We present  self-consistent  calculations  of the  spin-averaged pair  distribution function g(r) for
+                a  homogeneous  electron  gas  in  the  paramagnetic  state  in  both  three  and  two  dimensions,  based
+                on  an  extension  of  a  model  that  was  originally  proposed  by  A.  W.  Overhauser  [Can.   J.  Phys.
+                73,  683  (1995)]  and  further  evaluated  by  P.  Gori-Giorgi  and  J.  P.  Perdew  [Phys.   Rev.   B 64,
+                155102 (2001)].  The model involves the solution of a two-electron scattering problem via an eﬀective
+                Coulombic  potential,  that  we  determine  within  a self-consistent  Hartree  approximation.  We  ﬁnd
+                numerical results for g(r) that are in excellent agreement with Quantum Monte Carlo data at low
+                and intermediate coupling strength rs, extending up to rs ≈ 10 in dimensionality D = 3.  However,
+                the Hartree approximation does not properly account for the emergence of a ﬁrst-neighbor peak at
+                stronger coupling, such as at rs = 5 in D = 2, and has limited accuracy in regard to the spin-resolved
+                components g↑↑(r) and g↑↓(r).  We also report calculations of the electron-electron s-wave scattering
+                length, to test an analytical expression proposed by Overhauser in D = 3 and to present new results
+                in D = 2 at moderate coupling strength.  Finally, we indicate how this approach can be extended
+                to evaluate the pair distribution functions in inhomogeneous electron systems and hence to obtain
+                improved exchange-correlation energy functionals.
+
+
+
+
+  PACS numbers:  71.10.Ca - Electron gas, Fermi gas
+                        71.45.Gm - Exchange, correlation, dielectric and magnetic functions, plasmons
+
+
+                                                            I. INTRODUCTION
+
+  Many of the electron-electron interaction eﬀects in simple metals and semiconductors can be understood by reference
+to the homogeneous electron-gas model.  A central role is played by the electron-pair distribution function g(r), which
+describes how short-range exchange and correlations enter to determine the probability of ﬁnding two electrons at a
+relative distance r.1  The mean potential energy of the electron gas can be calculated from g(r) and hence, through
+an integration over its dependence on the coupling strength, the total energy as well.  Thus, an accurate knowledge
+of  this  function  is  crucial  for  applications  of density  functional  theory2  (DFT)  in  various  schemes that  have  been
+proposed to transcend the local density approximation (LDA) in the construction of exchange and correlation energy
+functionals.3
+  A  precise  deﬁnition  of  g(r)  is  through  the  average number  of  electrons  contained  in  a  spherical  shell  of  radius
+r  and thickness  dr  centered on an electron at the  origin,  which is given by  ng(r)ΩDrD−1dr  where  D  is the  space
+dimensionality,  n  the  electron  density,  and  ΩD  the  solid  angle  in  D  dimensions  (with  Ω2  =  2π  and  Ω3  =  4π).
+In  fact,  g(r)  is  the  average  of  the  distribution  functions  for  parallel-  and  antiparallel-spin  electron  pairs,  g(r)  =
+[g↑↑(r) + g↑↓(r)]/2.  While this spin-average reﬂects the charge-charge correlations in the electron gas, the spin-spin
+correlations are described by the diﬀerence distribution function gd(r) = [g↑↑(r) − g↑↓(r)]/2.
+  Early calculations of the pair distribution functions in the 3D electron gas were based on the use of a Bijl-Jastrow
+correlated wave function for the ground state5 and on exploiting the ﬂuctuation-dissipation theorem for a self-consistent
+determination from the charge and spin response functions.6  These early results were validated with the advent of
+the Quantum Monte Carlo (QMC) techniques,7  which have produced a wealth of accurate data on correlation and
+response functions over a wide range of coupling strength for both the 3D7,8 and the 2D9 case.  The QMC data have
+in turn stimulated a number of further theoretical studies.
+
+
+
+                                                                          1
+  Here  we  are speciﬁcally  concerned  with  the  approach proposed by  Overhauser10  for  the  evaluation  of  the  value
+g(0)  of  the  pair  distribution  function  at  contact.   While  g↑↑(0)  vanishes  on  account  of  the  Pauli  principle,  g↑↓(0)
+is  determined by  the  two-body scattering events and  in Overhauser’s model  was obtained from the  solution of an
+eﬀective  Schr¨odinger  equation  for  the  relative  motion  of  two  electrons  with  antiparallel  spins.   Earlier  work  had
+demonstrated an exact cusp condition11  relating the logarithmic derivative of g↑↓(r) at contact to the Bohr radius,
+and had emphasized the importance of the electron-electron ladder diagrams12  in evaluating g↑↓(0).  The approach
+of Overhauser has subsequently been  used to  evaluate  g↑↓(0) in  the  2D  electron gas,13  and  has been  extended by
+Gori-Giorgi and Perdew14 to evaluate g(r) at ﬁnite r in 3D through an accurate numerical solution of Overhauser’s
+two-body Schr¨odinger equation.  Their results are in good agreement with QMC data in the short-range part of g(r).
+  In the present work we further develop this approach to the evaluation of the pair distribution functions by (i) adopt-
+ing a self-consistent Hartree scheme for the determination of the eﬀective potential entering the two-body Schr¨odinger
+equation; and (ii) carrying out calculations for both a 3D and a 2D electron gas.  The paper is organized as follows.
+Section II presents the essential theoretical background and Section III reports and discusses our numerical results.
+In Section IV we indicate how this approach could be extended to evaluate pair correlations in an inhomogeneous
+electron gas and hence to obtain improved exchange-correlation energy functionals for applications of DFT. A brief
+summary concludes the paper in Section IV.
+
+
+                                                        II. ESSENTIAL THEORY
+
+  Following the work of Overhauser10 and of Gori-Giorgi and Perdew14, we aim to solve the two-electron scattering
+problem in  some  eﬀective  interaction potential  V (r)  (assumed  to  be  independent  of the  spin  state  of the  electron
+pair) in order to determine the wave functions Ψ↑↑k,K(r,R) and Ψ↑↓k,K(r,R) for the parallel and antiparallel spin states.
+Here, r = r1 − r2 and R = (r1 + r2)/2 are the relative coordinate and the center-of-mass coordinate of the pair, the
+conjugate momenta being k and K.  The spin-resolved pair distribution functions gσσ′(r) can then be obtained as
+
+                                                    gσσ′(r) = ⟨⟨|Ψσσ′k,K(r,R)|2⟩θ⟩p(k)                                                                 (1)
+
+where ⟨⟨...⟩θ⟩p(k)  represents averages over the scattering angle and over the probability p(k) of ﬁnding two electrons
+with relative momentum k in the electron gas,
+                                                                       ∫  kF           ∫
+                                             ⟨⟨O⟩θ⟩p(k) = (1/ΩD)                           dΩD O.                                                       (2)
+                                                                         0     dk p(k)
+The function p(k) can be calculated from the momentum distribution n(k)14,15, using
+                                                                   ∫     dDq
+                                             p(k) = ΩD kD−1n2 (2π)D     (2π)D n(q)n(|q + k|) .                                                       (3)
+
+The prefactor in front of the integral is obtained from the condition that p(k) should integrate to unity.
+  The pair wave functions can be written in the form of angular-momentum expansions,
+
+                                                                                ∞∑
+                                   Ψ↑↑k,K(r,R) = √2 exp (i K · R)r(D−1)/2             iℓ A(D)ℓ    (θ) Φ(D)ℓ,k (r)                                            (4)
+                                                                            ℓ=1 (odd)
+
+and
+                                                                    [               ∞∑                         ]
+                                Ψ↑↓k,K(r,R) = exp (i K · R)r(D−1)/2   Φ(D)0, k(r) +     iℓ A(D)ℓ    (θ) Φ(D)ℓ, k (r)                             (5)
+                                                                                   ℓ=1
+
+where A(3)ℓ   (θ) = (2ℓ + 1)Pℓ(cos θ) in terms of the Legendre polynomial Pℓ(x) and A(2)ℓ   (θ) = 2 cos (ℓθ).  In Eq.  (4)
+the sum over ℓ runs over odd integers, because the spinor associated with the ↑↑ state is symmetric and hence the
+
+                                                                         2
+coordinate part of the wave function has to be antisymmetric under exchange. The spinor associated with the ↑↓ state
+has instead no deﬁnite symmetry and hence the sum in Eq.  (5) runs over all integer values of ℓ.  Upon performing
+the angular average in Eq.  (1) one obtains
+
+                                                                    ∞∑
+                                            g↑↑(r) =     2rD−1              B(D)ℓ    ⟨|Φ(D)ℓ,k (r)|2⟩p(k)                                                       (6)
+                                                                ℓ=1 (odd)
+and                                                   [                                                       ]
+
+                                                                                ∞∑
+                                  g↑↓(r) =    1rD−1     ⟨|Φ(D)0,k (r)|2⟩p(k) +      B(D)ℓ    ⟨|Φ(D)ℓ,k (r)|2⟩p(k)                                  (7)
+                                                                               ℓ=1
+
+where B(3)ℓ    = 2ℓ + 1 and B(2)ℓ    = 2.  Finally, the Schr¨odinger equation for the wave function Φ(D)ℓ,k (r) is
+                      {        d2              [                                ]           }
+                        − ¯h22µdr2 +    12µ r2  L2D + ¯h24  (D − 1)(D − 3)         + V (r)    Φ(D)ℓ,k (r) = ¯h2k22µ   Φ(D)ℓ,k (r)                          (8)
+
+where  µ = m/2 is the reduced mass of the electron pair, L23  = ¯h2 ℓ(ℓ + 1) with  ℓ = 0, 1, 2, ... and L22  = ¯h2 ℓ2  with
+ℓ = 0, ±1, ±2, ... (the negative values of ℓ are accounted for by the choice B(2)ℓ    = 2 in Eqs. (6) and (7)).  In solving
+Eq. (8) we impose as a boundary condition that Φ(D)ℓ,k (r) tends asymptotically to the free solution (i.e.  the one which
+is obtained by setting V (r) = 0) except for a phase shift.
+  The form of Eq.  (6) ensures that the relation g↑↑(0) = 0 is satisﬁed, since all functions Φ(D)ℓ,k (r) vanish at the origin
+for ℓ ⁄= 0.  The cusp condition on g↑↓(r) reads d ln g↑↓(r)/dr|r=0 = 1/aB  in D = 3 and d ln g↑↓(r)/dr|r=0 = 2/aB  in
+D = 2:  following the argument given by Kimball11, it will be satisﬁed if V (r) tends to the bare Coulomb potential
+for r → 0.  It is also easily seen14  that the Hartree-Fock results for g↑↑(r) and g↑↓(r) are recovered if V (r) is set to
+zero in Eq.  (8).  Given a general scattering potential V (r), there is no guarantee that the charge neutrality condition,
+                                                           ∫
+                                                        n     dDr [g(r) − 1] = −1 ,                                                                    (9)
+
+is satisﬁed. We have numerical evidence that Eq. (9) is fulﬁlled for our choice of V (r) (see subsection A). The accuracy
+with which this happens depends in practice on the numerical solution of Eq. (8) and thus on the number of angular
+momentum states that are included in Eqs. (4) and (5).16
+  Before proceeding to present our choice for the potential V (r) in Eq. (8), we report the expressions for the probability
+function p(k) introduced in Eq. (3).  Using the momentum distribution n(k) = θ(kF − k) for the free Fermi gas, one
+obtains
+
+                                                     p0(k) = 24 k2k3F  − 36 k3k4F  + 12 k5k6F                                                                 (10)
+
+in D = 314 and
+                                                             [         (  k  )          √            ]
+                                           p0(k) =  16 kπ k2F arccos     kF     −   kkF    1 −  k2k2F                                            (11)
+
+
+in D = 2.15.  We have also evaluated p(k) for interacting electrons using QMC data on the momentum distribution
+from the work of Ortiz and Ballone8 in 3D and of Conti17 in 2D.  However, this led to only small changes in the pair
+distribution functions reported in Sect. III with the help of Eqs. (10) and (11).
+
+
+                                               A. Hartree potential and self-consistency
+
+  Overhauser’s proposal10 for calculating g(0) in the 3D case was to approximate V (r) by the electrical potential of
+a model consisting of an electron at the origin and a neutralizing sphere of uniformly distributed charge with radius
+
+                                                                          3
+rsaB  =  (4πn/3)−1/3.   Gauss’s law ensures that  V (r)  vanishes  outside  the  sphere,  and an  approximate solution of
+the scattering problem could be obtained by an iterative procedure.  In the work of Gori-Giorgi and Perdew14  the
+same model for V (r) was adopted to evaluate g(r), but a full solution of the Schr¨odinger equation (8) was achieved.
+In the  2D  case with  e2/r  interaction, on the  other hand,  the potential outside a uniformly charged disk of radius
+rsaB  = (πn)−1/2  with an electron at its center does not vanish,  since the electrical force ﬁeld extends outside the
+plane in which the electrons are moving.  A more reﬁned model is therefore necessary.13
+   Here we approximate V (r) in Eq.  (8) by the Hartree potential due to the whole distribution of electrical charge and
+evaluate it with the help of Poisson’s equation.  More precisely, in the 3D case V (r) is taken to satisfy the equation
+
+                                                  ∆rV (r) = −4πe2[δ(r) + n(g(r) − 1)] ,                                                           (12)
+
+where ∆r  is the radial Laplace operator.  The appropriate Poisson equation for the Hartree potential VH(r, z) in the
+2D case, with r the radial distance in the electron plane and z the vertical distance from the plane, is
+
+                                        (∆r +  d2dz2 )VH(r, z) = −4πe2[δ(r) + n(g(r) − 1)]δ(z)                                               (13)
+
+and what is needed is V (r) = VH(r, 0).  Evidently, by solving Eq.  (8) in conjunction with Eq.  (12) or Eq.  (13) we
+obtain a self-consistent determination of the eﬀective potential and of the radial distribution function.
+   The solution of Eq.  (12) and Eq.  (13) is easily obtained by introducing Fourier transforms. We deﬁne the structure
+factor S(k) through the relation
+                                                               ∫
+                                             S(k) = 1 + n         dDr [g(r) − 1] exp (−ik · r) .                                                      (14)
+
+It is then easily seen that the Fourier transform of V (r) (~V (k), say) is given by
+
+                                                               ~V (k) = v(k) S(k)                                                                           (15)
+
+where v(k) = 4πe2/k2 in D = 3 and v(k) = 2πe2/k in D = 2.  To prove Eq.  (15) in the 2D case, we notice that the
+Fourier transform of VH(r, z) from Eq.  (13) is
+
+                                                          ~VH(k, kz) =    4πe2
+                                                                          k2 + k2z S(k)                                                                    (16)
+so that
+                                                      ∫   dkz
+                                        ~VH(k, z) ≡       2π  eikz z ~VH(k, kz) = 2πe2k    e−k|z| S(k) ,                                               (17)
+
+
+and ~V (k) = ~VH(k, z = 0) = 2πe2S(k)/k.
+   Let us examine the asymptotic behaviours of the eﬀective potential ~V (k) given in Eq. (15).  At large momenta the
+structure factor S(k) tends to unity, so that ~V (k) → v(k) and V (r) tends to the bare Coulomb potential in the limit
+r → 0.  As already remarked, this property ensures that the cusp condition on g(r) is satisﬁed.  In the limit k → 0, on
+the other hand, charge neutrality ensures the validity of the plasmon sum rule, which may be written in the form
+
+
+                                                              k→0 S(k) = εk/¯hωpl                                                                         (18)lim
+
+where εk = ¯h2k2/2m and ωpl is the leading term in the plasmon dispersion relation, given by ωpl = (4πne2/m)1/2 in
+3D and by ωpl = (2πne2k/m)1/2 in 2D.  Therefore,
+
+                                                              lim
+                                                             k→0 ~V (k) = ¯hωpl/2n                                                                        (19)
+in both dimensionalities.  That is, the Fourier transform of our choice for the eﬀective scattering potential tends in
+the long-wavelength limit to a constant in D = 3 and to zero with a k1/2 law in D = 2.
+
+                                                                            4
+                                                         B. s-wave scattering length
+
+   We complete this discussion by showing how the s-wave scattering length asc(rs) can be evaluated from the numerical
+solution of the electron-electron scattering problem.  The s-wave phase shift  δ0(k) is introduced through the large-
+distance behavior of the two-particle scattering state with ℓ = 0 at ﬁxed momentum k,
+
+                                                Φ(D)0,k (r) ∼ cos [kr − (D − 1)π4 + δ0(k)] .                                                         (20)
+
+From  δ0(k)  the  scattering  length  is  obtained  by  the  requirement  that  the  wave  function  outside  the  range  of  the
+potential should vanish at r = asc.  In D = 3 this yields from Eq. (20) the well-known relation
+
+                                                           asc(rs) = − lim      δ0(k)
+                                                                          k→0      k    .                                                                      (21)
+
+A simple analytical expression for asc(rs) in the 3D electron gas is available from the work of Overhauser10,
+
+                                                        asc(rs) = rsaB     rs/101 + 3rs/8  .                                                                   (22)
+
+   The introduction of the concepts of eﬀective range and scattering length is much more delicate in D = 2.  In the
+work of Verhaar  et  al.18 the H-H atomic scattering problem was analyzed in detail.  The most appropriate form of the
+outer wave function in 2D is
+
+                                 Φ(2)0,k(r) ∼ exp [iδ0(k)] cos [δ0(k)]{J0(kr) − tan [δ0(k)] N0(kr)} ,                                        (23)
+
+in  terms  of the  Bessel  functions  J0(x)  and  N0(x).   The  relation  between  scattering  length  and  phase  shift  thus  is
+tan [δ0(k)]  =  J0(kasc)/N0(kasc),  taking  at  low  energy  a  form  which  is  the  same  as  for  the  scattering  of  two  hard
+spheres of radius asc,
+
+                                             cot [δ0(k)] = (2/π) [γ + ln (kasc/2)] + o(k2)                                                      (24)
+
+where  γ  is the  Euler’s constant,  γ  = 0.577215665 · · · .  In Sect.  III  we determine  the scattering length for the  2D
+electron gas by ﬁtting the  expression in Eq. (24) to the  phase shift obtained from the  asymptotic behavior of the
+two-electron wave function as a function of k at low energy.  An analytical expression for asc in the strong-coupling
+limit has been given by Polini  et  al.13.
+
+
+                                                       III. NUMERICAL RESULTS
+
+   We  report in  Figures  1  to  5  our  numerical results  for  the  pair  distribution  functions  and  for  the  self-consistent
+scattering potential.  Starting with the 3D system, Figure 1 shows the spin-averaged g(r) at rs = 10, in comparison
+with the QMC data reported by Ortiz  et  al..8  The results obtained by Gori-Giorgi and Perdew14  within the same
+theoretical scheme, but with Overhauser’s choice for the eﬀective potential  V (r),  are also shown in Figure 1.  It is
+seen  from the  Figure that both  choices of  V (r)  yield  excellent agreement with  the  QMC  data for the  short-range
+part of the electron-electron correlations, up to r/(rsaB) ≈ 1.  However, the self-consistent calculation based on the
+use of the Hartree potential becomes deﬁnitely superior at large distance,  where (at this intermediate value of the
+coupling strength) it continues to be in excellent agreement with the data.  The Hartree potential at self-consistency
+is shown in Figure 2, for both the 3D and the 2D case.  We may also remark that the cusp condition is satisﬁed by
+our numerical results in both cases.
+   With further increase in the coupling strength the pair distribution function from the QMC work starts developing
+a ﬁrst-neighbor peak, and this behavior is not reproduced quantitatively by the theory.  This is illustrated in Figure
+
+
+                                                                           5
+3 for the electron gas in D = 2.  As is well known, the reduction in dimensionality enhances the role of the electron-
+electron correlations:  this is also clear from comparing the scattering potentials in the two panels in Figure 2.  While
+in 2D the self-consistent theory remains quite accurate at moderate coupling strength as is shown by the comparison
+with the QMC data of Tanatar and Ceperley9  at rs = 1 in the left-hand panel in Figure 3, quantitative diﬀerences
+from the QMC data are seen to arise at rs = 5 (right-hand panel in Figure 3).
+  The  other  aspect  of  the  theory  that  needs  testing  concerns  the  quality  of  its  predictions  in  regard to  the  spin-
+resolved pair distribution functions.  This point is examined in Figure 4 for the 3D system at rs = 5 and 10, using
+the QMC data of Ortiz  et  al.  as analyzed by Gori-Giorgi  et  al..8  The discrepancies between theory and simulation
+are reasonably small at these values of the coupling strength.  It is evident from the Figure that these discrepancies
+largely cancel out in taking the spin avarage, but will be magniﬁed when one calculates the diﬀerence distribution
+function gd(r).  Similar theoretical results are shown in Figure 5 for the 2D system.
+  Finally, in Figures 6 and 7 we report our results for the s-wave scattering length as a function of coupling strength
+rs.  For the 3D system the simple analytical formula obtained by Overhauser10 and reported in Eq.  (22) is seen in
+the left panel in Figure 6 to give a very good account of our results.  Results for the 2D  electron gas at moderate
+coupling strength are shown in the right-hand panel in Figure 6, while Figure 7 shows how they have been obtained
+by ﬁtting the expression (24) to our numerical results for the phase shift in s-wave as a function of momentum at low
+momenta.  It may be remarked that the magnitude of δ0(k) in the present electron-electron scattering in 2D is smaller
+than that in the H-H scattering problem studied by Verhaar  et  al.18 by a factor of about 2.  This yields, however, huge
+diﬀerences in the magnitude of the scattering length.  Our results in the right-hand panel in Figure 6 should thus be
+regarded as being very sensitive to the details of the theory and hence as having limited quantitative value.
+
+
+                                    IV. EXTENSION TO INHOMOGENEOUS SYSTEMS
+
+  In this section we brieﬂy indicate how the approach that we have presented in Sect. II could be extended to deal with
+the pair distribution function in an inhomogeneous electron system, subject to an external scalar potential Vext(r).
+  The electron-electron correlations are described in such a system by an inhomogeneous pair distribution function,
+g(r,r′) say.  The exchange and correlation energy functional is given by
+                                               ∫        ∫
+                                   Exc = 12       dDr      dDr′ n(r)n(r′) [¯g(r,r′) − 1] v(|r − r′|) ,                                            (25)
+
+where  n(r)  is  the  inhomogeneous electron  density  and  ¯g(r,r′)  is  obtained  from  g(r,r′)  by  an  integration over the
+coupling  strength  at ﬁxed  n(r)  (see  for  instance  the  book  by  Dreizler and  Gross4).   The  calculation  of  g(r,r′) by
+means of a two-electron scattering problem remains in this case a genuine two-body problem.  It requires for each spin
+state solution of the equation
+                       [                                                       ]
+                        − ¯h22m (∆r1 + ∆r2) + Vext(r1,r2) + V (r1,r2)            Φǫ12(r1,r2) = ǫ12Φǫ12(r1,r2) ,                            (26)
+
+where ∆r  is the Laplace operator, Vext(r1,r2) = Vext(r1) + Vext(r2), and  V (r1,r2) is the eﬀective electron-electron
+potential.  The Hartree approximation on the eﬀective potential, leading to
+                                                             ∫
+                            V (r1,r2) = v(|r1 − r2|) +          dDr′ [n(r′) g(r1,r′) − nb(r′)] v(|r′ − r2|)                                   (27)
+
+provides an approximate self-consistent closure of the problem transcending the usual LDA or other approaches that
+appeal to the exchange-correlation hole of the homogeneous electron gas.  In the previous equation (27), nb(r′) is the
+density of the background.
+  Finally, a relation between g(r,r′) and the two-electron scattering states Φǫ12(r,r′) is needed.  This relation can in
+general be written in the following form:
+
+
+                                                                         6
+                                             gσσ′(r,r′) =    ∑          Γσσ′ǫ12 |Φǫ12(r,r′)|2  ,                                                        (28)
+                                                             ǫ12, occup.
+
+where the sum runs over all the occupied levels ǫ12.  The appropriate degeneracy factor Γσσ′ǫ12  for the eigenvalue ǫ12 is
+zero in the case σ = σ′, if Φǫ12(r,r′) is symmetric under the exchange r ↔ r′.
+  For building the exchange and correlation energy functional in Eq. (25), one needs to calculate the pair distribution
+function at each given coupling strength λ by repeating the procedure outlined above with v(|r1 − r2|) = λ/|r1 − r2|.
+The density proﬁle n(r) is needed at full coupling strength and requires to be obtained by a parallel DFT procedure.
+The pair distribution function at full strength is, in itself, a very interesting quantity.
+  As an example of application of such scheme, we would like to mention the problem of a ﬁnite number of electrons
+conﬁned in a quantum dot19.  In this case the eigenvalues ǫ12 are discrete and the summation procedure reported in
+Eq. (28) corresponds to ﬁlling the lowest energy states with all the available electrons.
+  Another  problem of interest is  represented by  a system of electrons conﬁned  in  a quantum well,  in  cases where
+the  electron  dynamics  is  important  also  in  the  growth  direction  so  that  the  conﬁnement  cannot  be  handled  by  a
+simple reduction to 2D.  Compared to the previous example, the summation procedure is in this case more involved.
+The  diﬃculty  comes  from  the  fact  that  the  motion  in  the  transverse  direction  is  free,  and  this  implies  that  for
+each subband in the growth direction there is a dispersion in the transverse direction associated with the in-plane
+momentum.  Examples of such physical systems, which are in a sense intermediate between 3D and 2D, have been
+discussed for instance by Ullrich and Vignale20 and by Luin  et  al.21.
+  More generally, the possibility of testing theories of the exchange-correlation hole and of the exchange-correlation
+energy density in strongly inhomogenous electronic systems is opening up through novel applications of variational
+QMC methods22.
+
+
+                                                               V. SUMMARY
+
+  In this work we have proposed an extension of Overhauser’s model for the electron-electron correlations in the 3D
+electron gas on the basis of a self-consistent Hartree approximation for the electron-electron scattering potential.  We
+have conﬁrmed that the model is quite accurately describing the short-range part of the exchange-correlation hole, as
+already demonstrated by Gori-Giorgi and Perdew14, and shown that it can be usefully extended to cover the full range
+of interelectronic separation over an appreciable range of values of the coupling strength.  As already noted in Sect. III,
+the accuracy of the present Hartree approximation is limited to the range of values of rs  below the development of
+a ﬁrst-neighbor peak in the pair distribution function.  We have also shown that the original proposal of Overhauser
+yields a very accurate analytical formula for the electron-electron scattering length, and indicated how this approach
+could be extended to deal with the exchange-correlation hole in an inhomogeneous electron gas, leading perhaps to
+more accurate descriptions of the exchange-correlation energy functional.
+  We have examined the usefulness of this approach in describing the exchange-correlation hole in the 2D electron
+gas and the spin-resolved pair distribution functions in the 3D electron gas.  As may be expected, the Hartree approx-
+imation is quantitatively useful in 2D over a more limited range of coupling strength and has more limited accuracy
+in regard to the splitting of the exchange-correlation hole into its parallel- and antiparallel-spin components.  With
+regard to these spin-resolved pair functions, however, we feel that it is quite remarkable that a Hartree approximation
+should already work as well as it does in our calculations.  We may hope that major changes will not be needed to
+explicitly include many-body exchange corrections in the electron-electron scattering potential.
+  We have also given some attention to the determination of the electron-electron scattering length in the 2D electron
+gas.  As is generally true for 2D systems, the logarithmic dependence of the s-wave phase shift on kasc  at very low
+energy makes this problem a very delicate one.  We have shown that the proposal made by Verhaar  et  al.18  in the
+context of an atom-atom scattering process is just as useful in regard to electron-electron scattering.
+
+
+
+                                                                        7
+  We  are  currently  examining  how  the  Hartree  scattering potential  may  be  supplemented  by  explicit  inclusion  of
+corrections accounting for many-body exchange and correlations, with the main aims of (i) improving the quantitative
+account of the spin-resolved components of the exchange-correlation hole, and (ii) studying how a ﬁrst-neighbor shell
+emerges with increasing coupling strength.
+
+
+                                                      ACKNOWLEDGMENTS
+
+  This work was partially supported by MIUR through the PRIN2001 program.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                      8
+                                     1                     rs=10
+
+
+
+                                   0.8
+
+
+
+                                   0.6
+
+
+
+                                   0.4
+
+
+
+                                   0.2
+                                                                                                    Present work
+                                                                                                               QMCGP
+                                     0  0                0.5                 1                1.5                2                2.5
+
+                                                                                 r/(rsaB)
+   FIG. 1.  The  pair  distribution  function  in  a  3D  electron  gas  at  rs  =  10,  as  a  function  of  r/(rsaB).   The  results  of  the
+self-consistent Hartree approximation (full line) are compared with QMC data (crosses, from Ortiz et al.8) and with the results
+of calculations by Gori-Giorgi and Perdew14 (dotted line).
+
+
+
+
+       1                                                       rs=5                        1                                                      rs=1
+                                                              rs=10                                                                               rs=5
+
+     0.8                                                                                 0.8
+
+
+
+     0.6                                                                                 0.6
+
+
+
+                                                                                         0.4
+     0.4
+
+                                                                                         0.2
+
+     0.2
+                                                                                           0
+
+       0
+                                                                                         -0.2
+
+
+         0         0.5          1         1.5          2         2.5          3              0       0.5      1       1.5      2      2.5       3      3.5       4
+                                        r/(rsaB)                                                                           r/(rsaB)
+   FIG. 2.  Self-consistent scattering potential V (r) in the Hartree approximation (in units of ¯h2k2F /m), as a function of r/(rsaB)
+in 3D (left) and in 2D (right).  The Overhauser potential in 3D10 at rs = 10 and the result of the work of Polini et al.13 in 2D
+at rs = 5 are reported for comparison (dotted lines).
+
+
+
+
+
+
+
+
+                                                                                 9
+                1.2                                                          1.2
+
+                   1          rs=1                                             1          rs=5
+
+                0.8                                                          0.8
+
+                0.6                                                          0.6
+
+                0.4                                                          0.4
+
+                0.2                                                          0.2
+
+                   0  0             1             2             3              0  0     0.5     1     1.5     2     2.5      3    3.5
+
+                                         r/(rsaB)                                                      r/(rsaB)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  FIG. 3.  The pair distribution function in a 2D electron gas at rs = 1 and rs = 5, as a function of r/(rsaB).  The results of
+the self-consistent Hartree approximation (full line) are compared with QMC data (crosses, from Tanatar and Ceperley9).
+
+
+
+
+                                                                      10
+                       1          rs=5                                                       rs=10
+
+                    0.8
+
+                    0.6
+
+                    0.4
+
+                    0.2
+
+                       0
+
+                       1          rs=5                                                       rs=10
+
+                    0.8
+
+                    0.6
+
+                    0.4
+
+                    0.2
+
+                       0  0     0.5     1    1.5     2     2.5     3    3.5          0    0.5      1    1.5     2     2.5     3     3.5
+
+                                             r/(rsaB)                                                   r/(rsaB)
+  FIG. 4.  The  spin-resolved  pair  distribution  functions  in  a  3D  electron  gas  at  rs  =  5  and  rs  =  10.   The  results  of  the
+self-consistent Hartree approximation (full lines) are compared with the QMC data (crosses, from Gori-Giorgi et al.8).
+
+
+
+
+                                                                        11
+                      1        rs=1                                                    rs=5
+
+                   0.8
+
+                   0.6
+
+                   0.4
+
+                   0.2
+
+                      0
+
+                      1        rs=1                                                    rs=5
+
+                   0.8
+
+                   0.6
+
+                   0.4
+
+                   0.2
+
+                      0  0   0.5    1   1.5    2   2.5    3    3.5    4         0    0.5    1   1.5    2   2.5    3    3.5    4
+
+                                           r/(rsaB)                                               r/(rsaB)
+  FIG. 5.  The spin-resolved pair  distribution functions  in a 2D  electron  gas  at rs  = 1 and rs  = 5,  from  the self-consistent
+Hartree approximation.
+
+
+
+
+                                                                     12
+                                                                                     0.0014
+     2.5
+
+                                                                                     0.0012
+
+       2
+                                                                                       0.001
+
+
+     1.5                                                                             0.0008
+
+
+                                                                                     0.0006
+       1
+
+                                                                                     0.0004
+
+     0.5
+                                                                                     0.0002
+
+
+       0 0           2           4           6           8          10                     0 0           2            4           6            8           10
+
+                                          rs                                                                                rs
+  FIG. 6.  The s-wave scattering length as a function of rs, in units of the Bohr radius. Left panel: the result of the self-consistent
+Hartree approximation for the 3D electron gas (full line) is compared with the analytical result of Overhauser10  in Eq. (22)
+(broken line).  Right panel:  results from the self-consistent Hartree approximation for the 2D electron gas.
+
+
+
+                                  0.24
+
+
+                                  0.22
+                                                                                             rs=5
+                                   0.2
+
+
+                                  0.18                                                       rs=2
+
+
+                                  0.16
+
+
+                                  0.14                                                       rs=1
+
+
+                                  0.12
+
+
+                                   0.1
+
+
+                                  0.08  0               0.02             0.04             0.06              0.08              0.1
+
+                                                                                 k/ kF
+  FIG. 7.  The s-wave phase shift in the 2D electron gas at various values of rs, as a function of reduced momentum k/kF  at
+low momenta.  Full lines:  from the numerical solution of the self-consistent Hartree approximation; broken lines:  from Eq. (24)
+with the values of the scattering length shown in the right-hand panel in Figure 6.
+
+
+
+
+
+
+
+
+
+                                                                              13
+ 1 For reviews focused on many-body aspects of electron-gas theory, see K. S. Singwi and M. P. Tosi, in Solid State Physics 36,
+  ed. H. Ehrenreich, F. Seitz, and D. Turnbull (Academic, New York, 1981), p. 177; S. Ichimaru, Rev. Mod. Phys. 54, 1017
+  (1982); M. P. Tosi, in Electron Correlation in the Solid State, ed. N. H. March (Imperial College Press, London, 1999), p. 5.
+ 2 P. Hohenberg and W. Kohn, Phys. Rev. 136, B864 (1964); W. Kohn and L. J. Sham, ibid. 140, A1133 (1965); O. Gunnarsson
+  and B. I. Lundqvist, ibid., B 13, 4724 (1976); S. Lundqvist and N. H. March, Theory of Inhomogeneous Electron Gas (Plenum,
+  New York, 1983); E. K. U. Gross and W. Kohn, Adv. Quant. Chem. 21, 255 (1990).
+ 3 O. Gunnarsson, M. Jonson, and B. I. Lundqvist, Phys. Rev. B 20, 3136 (1979); J. P. Perdew and A. Zunger, ibid. 23, 5048
+  (1981); E. Chac´on and P. Tarazona, ibid. 37, 4013 (1988); J. P. Perdew, K. Burke, and Y. Wang, ibid. 54, 16533 (1996); J.
+  P. Perdew, K. Burke, and M. Ernzerhof, Phys. Rev. Lett. 77, 3865 (1996) and 78, 1396 (1997).
+ 4 U. von Barth and L. Hedin, J. Phys. C 5, 1629 (1972); M. M. Pant and A. K. Rajagopal, Solid State Commun. 10, 1157
+  (1972); R. M. Dreizler and E. K. U. Gross, Density Functional Theory, An Approach  to the Quantum Many-Body  Problem
+  (Springer, Berlin, 1990).
+ 5 L. J. Lantto and P. J. Siemens, Nucl. Phys. A 317, 55 (1979); L. J. Lantto, Phys. Rev. B 22, 1380 (1980).
+ 6 K. S. Singwi, M. P. Tosi, R. H. Land, and A. Sj¨olander, Phys. Rev. 176, 589 (1968); R. Lobo, K. S. Singwi, and M. P. Tosi,
+  ibid. 186, 470 (1969).
+ 7 D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566 (1980);  B. J. Alder, D. M. Ceperley, and E. L. Pollock, Int. J.
+  Quant. Chem. 16 49 (1982).
+ 8 G. Ortiz and P. Ballone, Phys. Rev. B 50, 1391 (1994) and 56, 9970 (1997); G. Ortiz, M. Harris, and P. Ballone, Phys. Rev.
+  Lett. 82, 5317 (1999); P. Gori-Giorgi, F. Sacchetti, and G. B. Bachelet, Phys. Rev. B 61, 7353 (2000).
+ 9 B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005 (1989); S. Moroni, D. M. Ceperley, and G. Senatore, Phys. Rev. Lett.
+  69, 1837 (1992);  F. Rapisarda and G. Senatore, Austr. J. Phys. 49, 161 (1996); D. Varsano, S. Moroni, and G. Senatore,
+  Europhys. Lett. 53, 348 (2001); C. Attaccalite, S. Moroni, P. Gori-Giorgi, and G. Bachelet, cond-mat/0109492.
+10 A. W. Overhauser, Can. J. Phys. 73, 683 (1995).
+11 J. C. Kimball, Phys. Rev. A 7, 1648 (1973).
+12 H. Yasuhara, Solid State Commun. 11, 1481 (1972); B. B. J. Hede and J. P. Carbotte, Can. J. Phys. 50, 1756 (1972).
+13 M. Polini, G. Sica, B. Davoudi, and M. P. Tosi, J. Phys.:  Condens. Matter 13, 3591 (2001).
+14 P. Gori-Giorgi and J. P. Perdew, Phys. Rev. B 64, 155102 (2001).
+15 P. Ziesche, J. Tao, M. Seidl, and J. P. Perdew, Int. J. Quantum Chem. 77, 819 (2000).
+16 In  our  calculations  we  have  found  that  satisfying  Eq.  (9)  at  the  level  of  a  percent  may  require  as  many  as  40  angular-
+  momentum states in 3D and even more in 2D.
+17 S. Conti, Ph. D. Thesis, Scuola Normale Superiore (Pisa, 1997).
+18 B. J. Verhaar, J. R. H. W. van den Eijnde, M. A. J. Voermans, and M. M. J. Schaﬀrath, J. Phys. A 17, 595 (1984).
+19 L. P. Kouwenhoven, D. G. Austing, and S. Tarucha, Rep. Prog. Phys. 64, 701 (2001) and references therein; L. Jacak, P.
+  Hawrylak, and A. Wojs, Quantum Dots (Springer, Berlin, 1998).
+20 C. A. Ullrich and G. Vignale, Phys. Rev. Lett. 87, 037402 (2001) and references therein.
+21 S. Luin, V. Pellegrini, F. Beltram, X. Marcadet, and C. Sirtori, Phys. Rev. B 64, 041306 (2001) and references therein.
+22 M. Nekovee, W. M. C. Foulkes, and R. J. Needs, Phys. Rev. Lett. 87, 036401 (2001).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                           14

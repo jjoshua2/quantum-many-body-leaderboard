@@ -1,0 +1,692 @@
+               QWalk:  A Quantum Monte Carlo Program for Electronic Structure
+
+                                         Lucas  K.  Wagner∗,  Michal  Bajdich,  Lubos  Mitas
+                               Center  for  High  Performance  Simulation  and  Department  of  Physics,
+                                         North  Carolina  State  University,  Raleigh,  NC  27695.
+                                                            (Dated:  May 28, 2018)
+                  We describe QWalk, a new computational package capable of performing Quantum Monte Carlo
+               electronic  structure  calculations  for  molecules  and  solids  with  many  electrons.   We  describe  the
+               structure of the program and its implementation of Quantum Monte Carlo methods.  It is open-
+               source, licensed under the GPL, and available at the web site http://www.qwalk.org.
+
+
+                    I.    INTRODUCTION                                      unfortunately, the computational cost is substantial and
+                                                                            the most accurate approaches scale quite poorly with the
+  Solution of the stationary Schr¨odinger equation for in-                  system size,  say,  O(N5−7e    ).  It is very diﬃcult to ﬁnd a
+teracting systems of quantum particles is one of the key                    method that scales well,  at most O(N3e ),  and also oﬀer
+challenges in quantum chemistry and condensed matter                        higher accuracy than DFT.
+physics. In particular, many problems in electronic struc-                    Quantum  Monte  Carlo  methods  ﬁll  this  gap  by  us-
+ture of atoms, molecules, clusters and solids require the                   ing  stochastic  algorithms  to  treat  the  many-body  wave
+ground and excited eigenstates of the electron-ion Born-                    function  in  the  full  3Ne-dimensional  space.   It  has  sev-
+Oppenheimer Hamiltonian                                                     eral advantages–good scaling in the number of electrons
+                                                                            (O(N2−3e    ), depending on the quantity of interest) and is
+                        ∑                ZI           1                     amenable to parallel implementations at 99% eﬃciency.
+            H =−12          ∇2i−∑        riI  +∑     rij,            (1)    Over  the  past∼20  years,  QMC  has  been  applied  to  a
+                         i           iI         i>j                         host of systems such as model systems, atoms, molecules
+                                                                            and  solids,  with  impressive  accuracy  across  this  wide
+where upper/lower cases indicate nuclei/electrons.  Due                     range [1, 2].  For extended systems, particularly, it is the
+to  the  Coloumb  interaction,  the  eigenstates  are  very                 most accurate method available for total energies on the
+complicated  functions  in  the  in  3Ne-dimensional  space                 materials that have been tested.  Since these calculations
+where Ne  is the number of electrons.  Over the past six                    represent  rather  recent  developments,  the  packages  for
+decades  or  so,  physicists  and  chemists  have  developed                QMC are currently in development and only few options
+many powerful approaches and theories that attempt to                       are available for the community at large.  We have devel-
+solve  the electronic  structure problem  with varying  de-                 oped  a  new  program  QWalk  for  general  purpose  QMC
+grees  of  accuracy.   Among  these  are  the  wave  function               calculations written in C++ with modern programming
+methods  such  as  Hartree-Fock  (HF)  and  post  Hartree-                  techniques and incorporating state of the art algorithms
+Fock (post-HF), and also methodologies which are based                      in a fast and ﬂexible code.  QWalk has already been used
+on functionals of electron density such as Density Func-                    in several publications [3, 4, 5, 6, 7, 8], and we would like
+tional theories (DFT). Because none of them are exact                       to present a summary of its current capabilities.
+in practice,  each of these methods occupies its place in
+the computational toolbox.  DFT represents an excellent
+tradeoﬀ between accuracy and computational eﬃciency,                                                 II.    METHOD
+allowing thousands of electrons to be treated, usually get-
+ting qualitative trends correctly for many quantities and                                  A.    Variational Monte Carlo
+materials such as cohesive/binding energies,  many (but
+not all) energy diﬀerences between diﬀerent systems, and                      The expectation value for an arbitrary operatorO and
+can even be quantitatively accurate for some quantities                     a given trial variational wave function ΨT  is given by
+(such as geometries), especially for the systems of atoms
+from the ﬁrst two rows of the periodic table.  Many sys-                                                  ∫ Ψ2T (R)[OΨT (R)/ΨT (R)]dR
+tems and eﬀects are, however, not accurately described                        ⟨O⟩ =⟨ΨT|O|ΨT⟩                         ∫ Ψ2T (R)dR
+(van  der  Waals  systems,  systems  with  transition  metal                            ⟨ΨT|ΨT⟩   =
+atoms, many excitations, etc.)  and require treatment of
+quantum  many-body  eﬀects  more  accurately.   One  can                    where R = (r1, r2,..., rNe) denotes a set of Ne  electron
+turn  to  post-Hartree-Fock  methods  based  on  sophisti-                  coordinates  in  3D  space.   Typically,  such  integrals  are
+cated  expansions  of  wave  functions  in  one-particle  ba-               evaluated by reducing the multi-dimensional integral into
+sis  sets.   These  methods  can  be  made  formally  exact,                a sum of products of low-dimensional integrals.  Unfortu-
+                                                                            nately, this either restricts the functional form of ΨT (R)
+                                                                            or makes the calculations undo-able for more than a few
+                                                                            electrons.    One  of  the  key  motivations  for  employing
+∗Current address:  366 Le Conte Hall #3700; Berkeley, CA 94720              stochastic approaches is to eliminate this restriction and
+                                                                                                                                                 2
+
+to gain qualitatively new variational freedom for describ-                 small  energy  diﬀerences  can  be  determined  with  much
+ing many-body eﬀects.                                                      greater precision than the total energy.  There are many
+  In  order  to  evaluate  the  expectation  value  integral               quantities other than energy that, upon being minimized,
+stochastically  we  ﬁrst  generate  a  set{Rm}  of  statisti-              will  provide  a  good  approximation  to  the  ground  state
+cally independent sampling points distributed according                    wave function.  One important one is the variance of the
+to Ψ2T (R) using the Metropolis algorithm.  The expecta-                   local energy; that is
+tion value is then estimated by averaging over the sam-                                         ∫ dRΨ2T (R)(Eloc−⟨Eloc⟩)2
+ples{Rm}.   For  example,  the  VMC  energy  is  given  by                               σ2 =             ∫ dRΨ2T (R)     .             (4)
+the average of the quantity called local energy
+
+                                M∑   HΨT (Rm)                              Since Eloc is a constant when|ΨT⟩ =|Φ0⟩, the variance
+              EVMC =  1M              ΨT (Rm)   +ε                         will go to zero for an exact eigenstate.  There are several
+                               m=1                                         other possible functions, listed in Sec. IV B, but variance
+                                M∑                                         and energy are the most common quantities to minimize.
+                       =  1M        Eloc(Rm) +ε
+                               m=1
+with the statistical error ε proportional to 1/√M.                                          B.    Projector Monte Carlo
+  It is straightforward to apply the variational theorem                      To obtain accuracy beyond a given variational ansatz,
+in this framework.  Consider a variational wave function                   we employ another method which projects out the ground
+ΨT (R,P ),  where R  is  the  set  of  all  the  electron  posi-           state  of  a  given  symmetry  from  any  trial  wave  func-
+tions  and P  is  the  set  of  variational  parameters  in  the           tion.  To do this, we simulate the action of the operator
+wavefunction                                                               e−(H−E0)τ on the trial function, whereτ is the projection
+                       ∫ ΨT (R,P )HΨT (R,P )dR                             time andE0 is the self-consistently determined energy of
+            E(P ) =            ∫ Ψ2T (R,P )dR                     (2)      the ground state.  Asτ→∞,e−(H−E0)τΨT→ Φ0, where
+                                                                           Φ0  is the ground state.  For large τ, there is no general
+A (hopefully) good approximation to the ground state is                    expansion for e−(H−E0)τ, but for small τ, we can write
+then the wavefunction with the set of parameters P  that                   the projection operator in R-representation as
+minimizes E(P ).  The stochastic method of integration
+allows us to use explicitly correlated trial wave functions                       G(R′, R,τ)≃exp(−(R′− R)2/2τ)
+such as the Slater-Jastrow form, along with other func-                                          ×exp(−τ
+tional forms as explained later. In fact, as long as the trial                                              2 (V (R) +V (R′)− 2E0))
+function and its derivatives can be evaluated quickly, any                 which  can  be  interpreted  as  a  dynamic  diﬀusion  kernel
+functional form can be used.                                               GD(R′, R,τ) = exp(−(R′− R)2/2τ) times a branching
+  Within  the  program,  this  procedure  is  broken  down                 kernel GB(R′, R,τ) =exp(− 1
+into  two  parts:   sampling  Ψ2T  while  evaluating  energy                  The basic idea of projector Monte Carlo is to sample2(V (R) +V (R′)− 2E0)).
+and other properties, and optimizing the wave function.                    a  path G(RN, RN−1,τ)...G(R2, R1,τ)ΨT (R1).   For N
+The  ﬁrst  part,  sampling  Ψ2T ,  is  carried  out  using  the            large enough (for a long enough path), the distribution
+Metropolis-Hastings  [9,  10]  algorithm.    We  start  with               of RN  will approach Φ0.  However,  to interpret this as
+a  point  R  in  3Ne  dimensional  space  and  generate  a                 a stochastic process, the path distribution must be pos-
+second point R′  according to the transition probability                   itive;  that  is,  the  product  of  all G’s  with  ΨT  must  be
+T (R′← R). T  is a completely arbitrary function as long                   positive.   This  gives  rise  to  the  ﬁxed  node  approxima-
+asT (R′← R)⁄= 0⇔T (R← R′)⁄= 0; that is, all moves                          tion [13, 14, 15, 16], where the nodes (the places where
+are reversible.  We then accept the move with probability                  the trial function equals zero) of the trial wave function
+                        (                            )                     are  used  as  approximation  to  the  nodes  of  the  ground
+             a =min       1, Ψ2T (R′)T (R′← R)Ψ2T (R)T (R← R′).            (3)state  wave  function.   One  can  avoid  this  restriction  by
+                                                                           performing a released-node calculation [17], although the
+After a few steps, the distribution converges to Ψ2T , and                 price is a change from polynomial to exponential scaling
+we continue making the moves until the statistical uncer-                  with  system  size.   With  the  nodal  constraint,  the  pro-
+tainties are small enough.  For atoms with eﬀective core                   jector Monte Carlo approach typically obtains 90-95% of
+potentials, we use the moves as outlined in Ref. [1], mod-                 the correlation energy in an amount of time proportional
+iﬁed  with  a  delayed  rejection  step  similar  to  Ref.  [11],          to Nαe  where α = 2, 3 depending on actual implementa-
+although developed independently, and for full-core cal-                   tion and type of the system.  In what follows we there-
+culations, we use the accelerated Metropolis method from                   fore assume that the ﬁxed-node condition is enforced and
+Ref. [12].  The total energy and its components are eval-                  therefore Φ0 is the antisymmetric ground state for a given
+uated, as well as other properties.                                        ﬁxed-node boundary condition.
+  We then optimize the wave function using a ﬁxed set                         In  actual  calculations,  we  perform  an  importance-
+of sample points.  Since the samples are then correlated,                  sampling transformation,  where G(R′, R,τ) is replaced
+                                                                                                                                                 3
+
+by the importance sampled Green’s function                                  TABLE I: The central objects of the code and their physical
+         ˜G(R′, R,τ) = ΨT (R′)G(R′, R,τ)/ΨT (R)       (5)                   correspondents
+
+The dynamic part of the Green’s function then becomes
+ GD(R′, R,τ) =exp(−(R′−R−τ∇lnΨT (R))2/2τ)  (6)                              Module name       Mathematical object
+                                                                            System                      parameters and form of the Hamiltonian
+and the branching part becomes                                              Sample point           R, the integration variables
+                                                                            Wave function type  Wave function ansatz
+ GB(R′, R,τ) =exp(−12(EL(R) +EL(R′)− 2E0)),  (7)                            Wave function          ΨT (R),∇ΨT (R),∇2ΨT (R)
+                                                                            Dynamics generator  Metropolis trial move
+both   of   which   are   much   better-behaved   stochasti-                                         (Green’s function)
+cally,   since   the   ’force’ ∇lnΨT (R)   biases   the   walk
+to   where   the   wavefunction   is   large,    and   the   lo-
+cal    energy  EL(R)    is    much    smoother    than    the
+potential   energy.       Then   if   we   generate   the   path˜G(RN, RN−1,τ)... ˜G(R2, R1,τ)Ψ2T (R1),       for      largeprobability distribution function is not normalizable, but
+                                                                            allowing  access  to  the  pure  distribution  and  imaginary
+enough N,  the  distribution  of RN  is  ΨT (RN)Φ0(RN),                     time correlations.  The path can sometimes get stuck due
+which  is  called  the  mixed  distribution.    The  ground                 to rejections even with the bounce algorithm, which is a
+state  energy  is  obtainable  by  evaluating  the  integral                well-known  limit  on  the  eﬃciency  of  the  algorithm.   In
+∫ ΨT Φ0HΨT/ΨTdR  = ∫ Φ0HΨTdR  = E0,  since  Φ0
+                                                                            QWalk, RMC is approximately as eﬃcient as DMC un-
+is  an  eigenstate  of H   within  the  nodal  boundaries.                  til the rejection rate begins to increase, making the path
+In  QWalk,  two  versions  of  the  projector  method  are                  move very slowly.  In our current implementation we em-
+implemented:    Diﬀusion  Monte  Carlo,  which  has  the                    pirically ﬁnd that this slowdown occurs at approximately
+advantage  that  the  large N   limit  is  easily  obtained,                150 electrons, although it also depends on the quality of
+and  Reptation  Monte  Carlo,  which  makes  the  ’pure’                    the trial wave function.
+distribution Φ20 available.
+  Diﬀusion Monte Carlo has been discussed by many au-
+thors [1, 12], and suﬃce it to say that it attains the mixed                III.    ORGANIZATION AND IMPLEMENTATION
+distribution by starting with a distribution of Ψ2T  and in-
+terpreting the action of the Green’s function as a stochas-                    The code is written in a combination of object-oriented
+tic process with killing and branching, eventually ending                   and  procedural  techniques.     The  object-oriented  ap-
+up  with  ΨT Φ0.   It  has  the  advantage  that  the τ →∞                  proach  is  coarse-grained,  creating  independent  sections
+limit is easy to achieve, but the disadvantage of not hav-                  of code that are written eﬃciently in a procedural fash-
+ing access to the pure distribution.  A more subtle limita-                 ion.  It is extremely modular; almost every piece can be
+tion is that the branching process spoils any imaginary-                    removed and replaced with another.  A contributor of a
+time  data  and  can  decrease  the  eﬃciency  of  the  simu-               module only has to change one line in the main code to al-
+lation if there is too much branching.  Even with these                     low use of a new module.  This allows for ﬂexibility while
+limitations, in current implementations DMC is probably                     keeping  the  code  base  relatively  simple  and  separable.
+the most eﬃcient way to obtain the ﬁxed-node approxi-                       The modular structure also allows for partial rewrites of
+mation to the ground state energy.                                          the  code  without  worrying  about  other  parts.   In  fact,
+  For quantities that do not commute with the Hamilto-                      each major module has been rewritten several times in
+nian, we use Reptation Monte Carlo [18] with the bounce                     this manner as we add new features and refactor the code.
+algorithm [19].  We sample the path distribution                            For the user, this structure shows itself in ﬂexibility.
+Π(s) = ΨT (R0)G(R0,R1,τ)...G(Rn−1, Rn,τ)ΨT (Rn)                                The  modules  form  a  tree  of  successive  abstractions
+                                                                   (8)      (Fig.  1).   At  the  top  of  the  tree  is  the  QMC  method,
+where s = [R0, R1,..., Rn−1, Rn] is a projection path.                      VMC in this case.  It works only in terms of the objects
+In  the  limit  as τ → ∞, exp(−Hτ)|ΨT⟩ → |Φ0⟩,                              directly below it, which are the concepts of System, Wave
+the  ground  state,  and,  since  it  is  a  Hermitian  opera-              function data, etc.  (see Table I). These in turn may have
+tor,  the  conjugate  equation  also  holds.   Therefore,  the              further abstractions below them, as we’ve shown for the
+distribution  of  R0  and  Rn  is  the  mixed  distribution                 wave function object.  The highest wave function object
+ΨT (R)Φ0(R),and the distribution of Rn/2  is Φ20(Rn/2)                      is of type ‘Multiply’, which uses two wave function types
+in  the  limit  as n → ∞.    We  evaluate  the  energy  as                  to create a combined wave function.  In this case, it mul-
+ERMC  = ⟨[EL(R0) +EL(RN)]/2⟩  and  operators  non-                          tiplies  a  Slater  determinant  with  a  Jastrow  correlation
+commuting  with H  as ORMC  =⟨O(RN/2)⟩  Reptation                           factor to form a Slater-Jastrow function.  Since the wave
+Monte Carlo does not include branching, instead it uses                     functions  are  pluggable,  the  Slater  determinant  can  be
+an acceptance/rejection step.  This is a tradeoﬀ,  allow-                   replaced with any antisymmetric function, as well as the
+ing us to project only for a ﬁnite τ, since otherwise the                   Jastrow  factor.   The  type  is  listed  along  with  the  spe-
+                                                                                                                                                       4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            FIG. 1:  Calculation structure for the VMC method on a molecule using a Slater-Jastrow wave function.
+
+
+ciﬁc  instant  of  that  type  in  parenthesis.   At  each  level,             Vmc_method::run(vector  <string>  &  vmc_section,
+the  part  in  parenthesis  could  be  replaced  with  another                                     vector  <string>  &  system_section,
+                                                                                                   vector  <string>  &  wavefunction_section)  {
+module of the same type.
+  We present an implementation of the VMC algorithm                              //Allocate  the  objects  we  will  be  working  with
+as an example of how the code is organized (Fig. 2).  For                        System  *  sys=NULL;
+reasons  of  space,  we  do  not  write  the  function  line-by-                 allocate(sys,  system_section);
+line,  which  includes  monitoring  variables,  etc.,  but  in-                  Wavefunction_data  *  wfdata=NULL;
+stead give a sketch of the algorithm.  The VMC method                            allocate(wfdata,  sys,  wavefunction_section);
+works at the highest level of abstraction,  only in terms
+of the wave function, system, and random dynamics.  It                           Sample_point  *  sample=NULL;
+does not care what kind of system,  wave function,  etc.                         sys->generateSample(sample);
+                                                                                 Wavefunction  *  wf=NULL;
+are plugged in, only that they conform to the correct in-                        wfdata->generateWavefunction(wf);
+terfaces.  In Appendix A, we give an example of how to
+create a new module.                                                             //the  Sample_point  will  tell  the  Wavefunction
+  We will now provide a listing of the available modules                         //when  we  move  an  electron
+for the major types, along with some details of their im-                        sample->attachWavefunction(wf);
+                                                                                 sample->randomGuess();
+plementation.
+                                                                                 //This  is  the  entire  VMC  algorithm
+                                                                                 for(int  s=0;  s<  nsteps;  s++)  {
+                        IV.    METHODS                                              for(int  e=0;  e  <  nelectrons;  e++)  {
+                                                                                       dynamics_generator->sample(e,timestep,wf,sample);
+                                                                                    }  //end  electron  loop
+                A.    Variational Monte Carlo                                       //gather  averages
+                                                                                 }  //end  step  loop
+  The VMC module implements the Metropolis method                                //report  final  averages
+to sample the probability density Ψ2T (R).  It has been de-
+scribed in Sec. II A to some detail–the method is more or                                          FIG. 2:  Simple VMC code
+less a direct translation.  Beyond the basic algorithm, it
+implements correlated sampling as explained in Sec. IV E
+for small energy diﬀerences between very similar systems.
+                                                                                                                                             5
+
+ TABLE II: Optimization objective functions implemented                   and   each   walker   accumulates   a   weight   equal   to
+                                                                          exp(−τeff2   (EL(R′) + EL(R)− 2Eref)).    Since  we  use
+                                                                          an  acceptance/rejection  step, τeff  is  chosen  somewhat
+   Function                             Minimized quantity                smaller thanτ asτeff =pτ, wherep is the acceptance ra-
+   Variance            ⟨(EL(R)− Eref)2⟩                                   tio.  To control the ﬂuctuations in the weights, we employ
+   Energy                 ⟨EL(R)⟩                                         a constant-walker branching algorithm,  which improves
+   Mixed              aEnergy + (1− a)V ariance,0 < a < 1                 the parallel load balancing properties of DMC. Every few
+   Absolute value          ⟨|EL(R)− Eref|⟩                                steps we choose a set of walkers that have large weights
+   Lorentz        ⟨ln(1 + (EL(R)− Eref)2/2)⟩                              (w1) for branching.  Each one of these walkers is matched
+                                                                          with a smaller weight walker (w2) which is due for killing.
+                                                                          The large weight walker is branched and the small weight
+                                                                          walker is killed with probability  w1w1+w2 , with each copy
+          B.    Optimization of Wave Functions                            gaining a weight of w1+w22    .  Otherwise, the small weight
+                                                                          walker is branched and the large weight walker is killed,
+  We have implemented three diﬀerent methods for op-                      with the copies having the same weight as before.  Walk-
+timization.   All  methods  are  capable  of  optimizing  the             ers are then exchanged between nodes to keep the number
+ﬁrst three objective functions from Table II. In principle,               of walkers on each node constant, and thus preserve high
+any objective function from this table will obtain the cor-               parallel  eﬃciency.   QWalk  keeps  track  of  two  numbers:
+rect ground state with an inﬁnitely ﬂexible function, but                 Eref  and E0. Eref  is ﬁrst set to the VMC average en-
+may obtain diﬀerent minima for incomplete wave func-                      ergy, and then to the energy of the last block.  The energy
+tions and some are easier to optimize than others.  The                   that goes into the weights, E0, is then calculated every
+ﬁrst (OPTIMIZE) is based on Umrigar et al.’s [20] vari-                   few steps as
+ance optimization.  The method minimizes the objective                                                          (∑wi      )
+function on a set of ﬁxed conﬁgurations from VMC using
+a conjugate gradient technique, usually not reweighting                                    E0 =Eref−log           Nconf     ,                  (9)
+the averages as the wave function changes.  Optimizing
+the energy using OPTIMIZE is quite expensive, because
+it requires many conﬁgurations to evaluate an unbiased                    where Nconf  is the number of sample points (conﬁgura-
+estimate of the energy derivative.                                        tions) in the simulation.
+  The next two are based on Umrigar and Filippi’s New-                       During  the  DMC  calculation,  the  local  energy  will
+ton optimization [21] method.  OPTIMIZE2 also uses a                      very  occasionally  ﬂuctuate  down  signiﬁcantly,  causing
+ﬁxed set of conﬁgurations, but instead of evaluating only                 the weight to increase too much.  Of course, this is very
+the ﬁrst derivatives of the objective function,  as conju-                much dependent on the quality of the trial function and
+gate gradients do, it uses a low-variance estimator for the               the studied system.  This can be ﬁxed by cutting oﬀ the
+Hessian matrix and Newton’s method to ﬁnd the zeros of                    weights.  For ﬂuctuations beyond ten standard deviations
+the ﬁrst derivatives.  OPTIMIZE2 is able to produce bet-                  of the energy, we smoothly bring the eﬀective time step
+ter wave functions with lower energies than OPTIMIZE                      to zero for the weights, which avoids the eﬃciency prob-
+by directly optimizing the energy even for very large sys-                lem without introducing a noticeable error.  The bias due
+tems (we have applied it for up to 320 electrons) while                   to this cutoﬀ goes to zero as the time step goes to zero
+costing slightly more.                                                    or as the trial function approaches the exact one.
+  Finally,  NEWTON         OPT  uses  a  ﬁxed  set  of  conﬁgu-
+rations to calculate the same low-variance estimator for
+the Hessian matrix only at the single step, then evaluates
+the optimal length of the optimization step using VMC
+correlated sampling [21].  The later step enables us to de-                               D.    Reptation Monte Carlo
+crease the number of iterations needed to converge.  Fur-
+ther, this method is able to ﬁnd the very lowest energy
+wave  function,  since  the  conﬁgurations  are  regenerated                 The ﬂuctuations in the local energy part of the Green’s
+at every optimization step.  However, the expense of one                  function can cause the path in RMC to get stuck, so we
+iteration in NEWTON         OPT is larger than for other two              cut oﬀ the eﬀective time step in the same way as in DMC.
+methods due to the additional cost associated with VMC                    The branching part of the Green’s function is otherwise
+and VMC correlated sampling.                                              quite smooth.  We use the same dynamic Green’s func-
+                                                                          tion as we do in DMC (either a standard Metropolis rejec-
+                                                                          tion step or the UNR [12] algorithm), so we accept/reject
+                C.    Diﬀusion Monte Carlo                                based only on the branching part of the Green’s function.
+                                                                          We use the bounce algorithm [19], which improves the ef-
+  DMC  is  implemented  almost  identically  to  VMC,                     ﬁciency by allowing the path to explore the many-body
+except  that  the  time  step  is  typically  much  smaller               phase space much more quickly.
+                                                                                                                                                6
+
+                  E.    Correlated Sampling                                                     B.    Pseudopotentials
+
+  Correlated sampling is a technique where one samples                        QWalk  accepts  pseudopotentials  as  an  expansion  of
+two  very  similar  systems  with  the  same  sets  of  sam-               nonlocal angular momentum operators:
+ples.    The  variance  in  the  diﬀerence  will  decrease  as
+Var(X−Y ) =Var(X) +Var(Y )− 2Cov(X,Y ), so for                                                                    lmax∑
+perfectly  correlated  sampling,  the  variance  will  be  zero                         ˆVECP  =Vlocal(R) +            Vl(R)|l⟩⟨l|          (12)
+for  the  diﬀerence.   In  QWalk,  this  is  handled  by  per-                                                    l=0
+forming  a  primary  walk  that  samples  some  probability
+distribution P1(X).  Averages are obtained as usual by                     for  arbitrary  maximum  angular  moment. Vl  is  a  basis
+calculating the integral⟨O1⟩ =∫ P1(X)O1dX.  Suppose                        function object that is typically a spline interpolation of
+we wish to ﬁnd⟨O2−O1⟩.  It can be written as                               a grid or a sum of Gaussian functions.  While any pseu-
+∫                                   ∫           [P2             ]          dopotential of this form can be used, we use soft poten-
+   P2(X)O2−P1(X)O1dX =                  P1(X)                     dX.      tials in which the Zr  divergence has been removed from
+                                                  P1O2−O1                  the  nuclei-electron  interaction.    These  potentials  have
+                                                                 (10)      been  created  speciﬁcally  for  QMC  and  are  available  in
+Since we are samplingP1(X), in the Monte Carlo averag-                     the literature [25, 26, 27, 28], although more traditional
+ing, this integral is evaluated by averaging the weighted                  Hartree-Fock or DFT pseudopotentials in the Troullier-
+diﬀerence over sample points:                                              Martins form work as well.
+
+
+                N∑[                                  ]
+                      wi(Xi)O2(Xi)∑                              (11)
+                                               N                                 VI.    FORMS OF THE WAVE FUNCTION
+                 i         jwi(Xi) − O1(Xi)
+
+The diﬀerence in the methods is only in how they deter-                       For chemical problems, the ﬁrst-order trial function is
+mine the weights.                                                          usually written as a single Slater determinant of Hartree-
+  VMC, DMC and RMC all support correlated sampling                         Fock or Density Functional Theory orbitals multiplied by
+between  arbitrary  systems.   In  VMC,  the  weights  are                 a correlation factor (known as a Jastrow factor) which is
+                                                                           optimized in Variational Monte Carlo.  Between 90% and
+w(X) =  Ψ22(X)                                                             95% of the correlation energy is typically obtained with
+           Ψ21(X), which is an exact relationship.  DMC and
+RMC  both  require  some  approximation  to  the  Green’s                  this trial wave function in Diﬀusion Monte Carlo.
+function to weight the secondary averages properly.  In                       One  of  the  attractions  of  QMC  is  that,  since  all  the
+both,  we  use  the  approximation  of  Filippi  and  Umri-                integrals  are  done  by  Monte  Carlo,  almost  any  ansatz
+gar [22], who discuss the subject in a greater detail.                     can be used,  as long as it is reasonably quick to evalu-
+                                                                           ate.  QWalk’s modular structure makes adding new wave
+                                                                           function forms as simple as coding one-electron updates
+                        V.    SYSTEMS                                      of the function value and derivatives, and adding one line
+                                                                           to the main code to support loading of the module.  We
+                 A.    Boundary Conditions                                 have implemented several forms of wave functions, which
+                                                                           the user can combine.  For example, to create the Slater-
+                                                                           Jastrow wave function, the user ﬁrst asks for a multiply
+  Most systems of interest are treatable either by open                    object,  which contains two wave function objects.  The
+boundary  conditions  or  periodic  boundary  conditions.                  user then ﬁlls in a Slater determinant object and a Jas-
+Adding  new  boundary  conditions  is  also  quite  simple.                trow  object.   For  a  Pfaﬃan-Jastrow  wave  function,  the
+Molecules with arbitrary atoms, charge, spin state, and                    user replaces the Slater determinant input with the Pfaf-
+with  ﬁnite  electric  ﬁeld  are  supported.   In  3D  periodic            ﬁan input.  Obviously, it is up to the user to make sure
+systems, the calculation can be done at any real k-point,                  that  the  total  wave  function  is  properly  antisymmetric
+allowing k-point integrations.  In many-body simulations,                  and represents the problem correctly.
+there  is  an  additional  ﬁnite  size  approximation  due  to
+the  Coulomb  interaction  between  image  electrons.   We
+correct this as δE = crs , where the rs  is that of the ho-                                 A.    Slater Determinant(s)
+mogeneous electron gas andc has been empirically ﬁtted
+to 0.36 Hartrees.  We have found this correction to func-                     This is the standard sum of Slater determinants, writ-
+tion about as well as other attempts to correct the ﬁnite
+size error [23, 24].  The code has been used on systems                    ten as ΨT  =∑ciD↑iD↓i , whereD↑(↓)i      is a determinant of
+with  up  to  135  atoms  and  1080  electrons;  the  limiting             the spin up (down) one-particle orbitals.  The weights of
+factor is the amount of computer time needed to reduce                     the determinants{ci} are optionally optimizable within
+the stochastic uncertainties.                                              VMC.
+                                                                                                                                                 7
+
+                      B.    Jastrow Factor                                  antisymmetric matrix
+                                                                                                                                 
+  The Jastrow factor is written as eU, where                                                              ξ↑↑      Φ↑↓ ϕ↑       ,           (14)
+                                                                                          ΦPF  = pf      −Φ↑↓T  ξ↓↓  ϕ↓
+  U =∑       ceikak(riI) +∑      ceek bk(rij)                                                             −ϕ↑T −ϕ↓T   0
+
+         iIk                 ijk                                            where  Φ↑↓, ξ↑↑(↓↓)  and ϕ↑(↓)  represent  the  following
+   + ∑       ceeiklm[ak(riI)al(rjI) +ak(rjI)al(riI)]bm(rij),                block  matrices.   The Φ↑↓  is  the  singlet  pairing  matrix
+      ijIklm                                                                from above BCS wave function, theϕ↑(↓) includes addi-
+                                                                 (13)       tional unpaired one-particle orbitals for a spin-polarized
+i,j  are electron indexes, and I  is a nuclear index.  Both                 system.   Finally,  the ξ↑↑(↓↓)  are  antisymmetric  triplet
+the  coeﬃcients  and  parameters  within  the  basis  func-                 pairing matrices.  The operation of the Pfaﬃan ensures
+tions can be optimized.  In addition, the{cee} and{ceei}                    that the entire wave function is antisymmetric.  The Pfaf-
+coeﬃcients  can  be  made  spin-dependent.   For  the  ba-                  ﬁan wave function contains the BCS wave function as a
+sis functions, we satisfy the exact electron-electron cusp                  special  case  without  triplet  pairing,  and  therefore  con-
+conditions  with  the  function b(r)  = cp(r/rcut)/(1 +                     tains the Slater determinant wave function as well.  The
+γp(r/rcut)),  where p(z)  = z−z2 +z3/3, γ  is  the  cur-                    general expansion for Φ is
+vature, which is optimized, and c is the cusp(1/4 for like                                 Φ↑↓(r1,r2) =∑cklϕ↑k(r1)ϕ↓l (r2)             (15)
+spins  and  1/2  for  unlike  spins).   Further  correlation  is                                            kl
+added by including functions of the formbk(r) =ak(r) =                      under the constraint thatckl =clk. ξ is written in a very
+ 1−zpp(r/rcut)
+1+βzpp(r/rcut)  where zpp(x) =x2(6− 8x + 3x2) and β is                      similar way:
+an  optimized  parameter.   These  functions  have  several
+favorable  properties,  going  smoothly  to  zero  at  a  ﬁnite                  ξ↑↑(↓↓)(r1, r2) =∑       d↑↑(↓↓)kl  ϕ↑(↓)k    (r1)ϕ↑(↓)l    (r2)      (16)
+cutoﬀ  radius,  and  covering  the  entire  functional  space                                          kl
+between 0 andrcut.  This allows the Jastrow factor to be
+very compact, typically requiring optimization of around                    under the constraint that d↑↑(↓↓)kl       =−d↑↑(↓↓)lk      .  The sum
+25 parameters while still coming close to saturating the                    extends over the space of occupied and virtual orbitals.
+functional form.  While these are the standard basis func-                  All  pairing  functions  as  well  as  unpaired  orbitals  are
+tions, they can be replaced or augmented by any in the                      fully optimizable within VMC method.  The extensions
+program by a simple change to the Jastrow input.  The                       of Pfaﬃan pairing wave function to linear combinations
+third term in Eq. (13), which sums over two electron in-                    of  Pfaﬃans  with  one  or  many  sets  of  diﬀerent  pairing
+dexes  and  ionic  indexes,  can  be  expensive  to  evaluate               functions are also fully implemented.  For more informa-
+for large systems and is sometimes excluded.  A Jastrow                     tion  about  the  performance  and  implementation  of  the
+factor with only the ﬁrst two terms is called a two-body                    Pfaﬃan wave function, see Refs. [4, 30].
+Jastrow, and with theeei term included is called a three-
+body Jastrow.
+                                                                                    D.    Backﬂow Correlated Wave Function
+
+           C.    Pfaﬃan Pairing Wave Function                                  Another  way  to  systematically  improve  the  nodal
+                                                                            structure of trial wave function is through the introduc-
+  Pairing  wave  functions  with  a  Jastrow  factor  for                   tion  of  backﬂow  transformation  [31,  32,  33,  34,  35,  36,
+molecules were ﬁrst investigated by Casula and cowork-                      37, 38, 39].  Given a trial wave function of form ΨT (R) =
+ers  [29],  who  studied  the  constant  number  of  parti-                 ΨA(R)× exp[U(R)],  the  nodal  structure  is  completely
+cles  projection  of  the  BCS  wave  function.   The  general              deﬁned by the nodes of its antisymmetric part ΨA(R).
+Jastrow-BCS pairing wave function can be expressed as                       The backﬂow transformation replaces ΨA(R) by ΨA(X),
+ΨT  =eUdet[Φ], where eU  is the Jastrow factor of above                     where X  =  (x1, x2,...)  are  some  quasi-coordinates  de-
+and  the  matrix Φij  = φ(ri,rj)  is  the  pairing  function                pendent on all electron positions R, such the overall an-
+between  opposite-spin  electrons  (the  function  is  easily               tisymmetry is preserved.  The nodes of ΨA(X) can then
+extended  for Nup ⁄= Ndown).    This  function  contains                    diﬀer from nodes of ΨA(R) and improve the ﬁxed-node
+the Slater determinant as a special case (for singlet spin                  approximation.
+state)  when φ  is  written  as  the  sum  over  the  occupied                 The QWalk implementation of the backﬂow transfor-
+single-particle  orbitals: φ(ri,rj)  = ∑Nek ϕk(ri)ϕk(rj).                   mation into Slater and Pfaﬃan wave functions closely fol-
+We have implemented the Pfaﬃan [4] pairing wave func-                       lows the approach in Refs. [36, 39].  The quasi-coordinate
+tion,  which  allows  not  only  unlike-spin  pairing,  as  the             of ith electron at position ri is given as
+canonical projection of the BCS wave function does, but                                xi = ri +ξi(R)
+also allows like-spin pairing.  The general Pfaﬃan pair-                                   = ri +ξeni  (R) +ξeei  (R) +ξeeni    (R),        (17)
+ing wave function ΨPF  is written as the Pfaﬃan of the
+                                                                                                                                                   8
+
+where ξi  is  the ith  electron’s  backﬂow  displacement
+divided  to  the  contributions  from  one-body  (electron-
+nucleus),  two-body  (electron-electron)  and  three-body
+(electron-electron-nucleus)  terms.   They  can  be  further
+expressed as
+                   [∑                 ]
+  ξeni  (R) =∑            ceikak(riI)   riI                            (18)
+                I  [∑k                ]
+
+  ξeei  (R) =∑            ceek bk(rij)  rij                            (19)
+               j⁄=i    k
+ ξeeni    (R) =[∑                                              ]
+      ∑                 [ak,riIal,rjI +ak,rjIal,riI]bm,rij
+                  ceeiklm                                        rij
+     I,j⁄=i[∑klm                                                ]
+         +        deeiklm[ak,riIal,rjI +ak,rjIal,riI]bm,rij       riI,
+
+             klm
+                                                                  (20)
+
+where rij = ri− rj  and riI  = ri− rI.  The terms in the
+large  square  brackets  are  identical  to  our  familiar  one,
+two  and  two  three-body  Jastrow  terms  from  Eq.  (13).
+The  implementation  of  backﬂow  transformation  there-
+fore  takes  great  advantage  of  already  existent  Jastrow.
+The  improvement  in  nodal  structure  and  gains  in  cor-
+relation  energies  can  be  achieved  by  optimizing  all  the                            FIG. 3:  Flow of a QMC calculation
+Jastrow parameters within backﬂow transformation.  For
+more details about implementation and performance of
+backﬂow transformation in QWalk see Ref. [30].                              and adds to each molecular orbital the coeﬃcient times
+                                                                            the value of that basis function using fast BLAS routines.
+
+ VII.    ONE-PARTICLE ORBITAL EVALUATION
+                                                                                       VIII.    EXAMPLE CALCULATION
+  We  provide  two  major  ways  of  evaluating  the  one-
+particle  orbitals,  the  most  expensive  part  of  the  QMC                  To give a feeling for the ﬂow of the program, we will go
+calculation.  For a single electron, this is the problem of                 through a simple calculation.  A schematic of the proce-
+ﬁnding ⃗m =Morb⃗b, where ⃗m is a vector of the values of                    dure is given in Fig. 3.  The ﬁrst two steps are to choose
+each orbital,Morb is the orbital coeﬃcient matrix, and⃗b                    the system and use a one-particle code such as GAMESS
+is the vector of basis functions. The ﬁrst (CUTOFF               MO)        or CRYSTAL to prepare the one-particle orbitals, which
+is a linear scaling technique, which, for localized orbitals                is done as usual for the code.  The converter program in-
+and large enough systems, will take O(N) time to evalu-                     cluded with QWalk then creates the system, slater, and
+ate all orbitals for all electrons.  For each basis function,               jastrow ﬁles automatically, so all the user must do is use
+it  creates  a  list  of  orbitals  for  which  the  coeﬃcient  is          the include directive to use them.  In Fig. 4, we evaluate
+above a cutoﬀ.  This is done at the beginning of the cal-                   the properties of the starting Slater wave function by cre-
+culation.  Then, given an electron position, it loops over                  ating 500 electron conﬁgurations, and then propagating
+only the basis functions within range of the electron, and                  them for 16 blocks, each of which consists of 10 Monte-
+then only the orbitals contributed to by the basis func-                    Carlo steps with a time step of 1.0 a.u.  The ﬁnal set of
+tion.  These are bothO(1) cost for large enough systems,                    conﬁgurations  is  then  stored  in  ’conﬁgﬁle’,  and  QWalk
+so all the orbitals for each electron is evaluated in O(1)                  outputs the total energy and other properties that have
+time, giving O(N) scaling.                                                  been accumulated along the way.
+  The  second  method  (BLAS            MO)  is  slightly  simpler.            We  then  wish  to  obtain  some  correlation  energy  by
+While  it  scales  in  principle  as O(N2),  it  can  be  faster            adding the Jastrow factor (Fig. 5).  The converter has al-
+than CUTOFF         MO in medium-sized systems and certain                  ready created a null Jastrow wave function, so we request
+types of computers that have very fast BLAS routines,                       a Slater-Jastrow wave function.  The ﬁrst wave function
+such  as  Itaniums.   Given  an  electron  position,  it  loops             is  the  Slater  determinant  that  we  used  before,  and  the
+through the basis functions within range of the electron,                   second is the Jastrow created by the converter.  We re-
+                                                                                                                                                      9
+
+#load  the  converted  pseudo-nuclei,  number  of  electrons                  include  sysfile
+include  sysfile                                                              #load  the  wavefunction  file  generated  by  OPTIMIZE
+#load  the  Slater  determinant  of  one-particle  orbitals                   trialfunc  {  include  optfile.wfout  }
+trialfunc  {  include  slaterfile  }                                          #Same  as  above
+#                                                                             method  {    VMC
+method  {    VMC                                                                   nconfig  500
+    nconfig  500                        #number  of  configurations                timestep  1.0
+    nblock  16                            #averaging  blocks                       nstep  10
+    nstep  10                              #steps  to  take  per  block            nblock  16
+    timestep  1.0                      #timestep  to  use                          readconfig  configfile
+    storeconfig  configfile  #save  configurations  to                             storeconfig  configfile
+                                    #a  file                                  }
+}                                                                             #perform  DMC
+
+FIG. 4:  Example input ﬁle for VMC evaluation of properties.                  method  {  DMC
+This corresponds to the fourth box in Fig. 3.                                      nconfig  500
+                                                                                 timestep  0.02          #smaller  timestep
+                                                                                 nstep  50                    #more  steps  per  block
+                                                                                 nblock  16
+                                                                                 readconfig  configfile
+                                                                                 storeconfig  configfile
+include  sysfile                                                              }
+
+trialfunc  {
+ #a  meta  wave  function  that                                               FIG.  6:   Example  input  ﬁle  for  evaluation  of  properties  of
+ #multiplies  two  wave  functions                                            the correlated wave function, plus a DMC calculation.  This
+  multiply                                                                    corresponds to the sixth and seventh block in Fig. 3.
+  wf1  {  include  slaterfile  }
+
+    #Jastrow  correlation  factor  (created  by  converter)
+  wf2  {  include  jastrowfile  }                                                                IX.    OTHER UTILITIES
+}
+method  {    OPTIMIZE                                                                  A.    Conversion of One-particle Orbitals
+
+    nconfig  500
+    iterations  30                                                               Currently,  QWalk  can  import  and  use  the  orbitals
+                                                                              from   GAMESS   [40]   (gaussian   basis   on   molecules),
+    #read  in  the  configurations  from                                      CRYSTAL  [41]  (gaussian  basis  for  extended  systems),
+    #the  previous  VMC  run                                                  SIESTA [42], and GP [43] (plane waves for extended sys-
+    readconfig  configfile                                                    tems).   The  GP  interface  is  not  currently  available  for
+}                                                                             distribution due to licensing issues.  More interfaces are
+                                                                              planned, and are quite easy to add.
+FIG.  5:   Example  input  ﬁle  for  optimization  of  variational
+parameters.  This is the ﬁfth box in Fig. 3.
+                                                                                          B.    Plane Wave to LCAO converter
+
+                                                                                 Gaussian basis sets have been used in quantum chem-
+                                                                              istry for years and have been developed to the point that
+quest optimization using a ﬁxed set of walkers that we                        there are well-deﬁned sets which saturate the one-body
+generated in the previous VMC run.                                            Hilbert  space  surprisingly  quickly.   They  are  localized,
+                                                                              which  improves  the  scaling  of  QMC,  and  allow  a  very
+                                                                              compact  expression  of  the  one-particle  orbitals,  so  less
+  Finally, we wish to evaluate properties of the new cor-                     basis  functions  need  to  be  calculated.   Overall,  a  gaus-
+related  wave  function  using  the  VMC  routine  (Fig.  6).                 sian representation can improve the performance of the
+This is the same as the last, except that we include the                      QMC code by orders of magnitude over the plane-wave
+output wave function from the optimization in the trial-                      representation.  We have developed a simple method to
+func section.  Also in the example,  we perform a DMC                         do  this  conversion  that  is  fast  and  accurate.   We  start
+calculation immediately after the VMC calculation.  Its                       with  the  plane-wave  representation  of  the k-th  orbital
+input is nearly identical to that already discussed.                          Φk(⃗r) =∑⃗Gck⃗Ge⃗G(⃗r), and wish to ﬁnd the LCAO equiv-
+                                                                                                                                             10
+
+                                                                             We  would  like  to  extend  our  thanks  to  Zack  Helms,
+                                                                          David   Sulock,   Prasenjit   Sen,   Ji-Woo   Lee,   Jindˇrich
+                                                                          Kolorenˇc, Jeﬀrey Grossman, and Pavel Vagner for early
+                                                                          testing  of  the  code,  and  in  the  case  of  Zack  Helms,
+                                                                          Pavel Vagner, and David Sulock, contributions to some
+                                                                          parts.   This  has  been  a  long-term  project  and  funding
+                                                                          has  been  provided  by  an  NSF  Graduate  Research  Fel-
+                                                                          lowship for L. Wagner and further by ONR-N00014-01-
+                                                                          1-0408 grant, NSF grants DMR-0121361, DMR-0102668
+                                                                          and EAR-0530110.
+
+
+                                                                                   APPENDIX A: ADDING A MODULE
+
+                                                                             We provide an example of how to add a new module.
+                                                                          In this case, we look at a Basis      function object, which has
+                                                                          the fewest functions to ﬁll in.  All modules can be added
+FIG. 7: Scaling of QWalk code over processors in Monte Carlo              in exactly the same way, diﬀering only in what functions
+steps per second.  The system is a 2x2x2 cell of BaTiO3 with              need to be deﬁned.  Suppose we wish to add a Gaussian
+320  electrons  and  one  walker  per  node,  on  the  San  Diego         functionexp(−αx2).  First we declare the new module in
+Supercomputing  Center  DataStar  machine.   This  is  VMC;               a header ﬁle:
+DMC is very much the same, because of the constant walker
+algorithm.   This  is  close  to  a  worst-case  scenario  for  QMC,      class  Gaussian_basis:public  Basis_function  {
+since the run was only approximately 40 seconds long.                     public:
+                                                                             //read  the  input
+                                                                             void  read(vector  <string>  &  words);
+alent ΦLCAOk       (⃗r) =∑jakjφj(⃗r), wheree⃗G is a plane-wave
+function and φj  is a Gaussian function.  Maximizing the                     //the  distance  at  which  the  function  is  zero
+overlap between Φk  and ΦLCAOk       , we obtain Sak = Pck,                  double  cutoff();
+where Sij =⟨φi|φj⟩ and Pi⃗G =⟨φi|e⃗G⟩.  Then the Gaus-
+sian coeﬃcients are given as ak =S−1Pck.  All the over-                      //The  work  functions.    Given  a  distance,
+lap integrals are easily written in terms of two-center in-                  //getVal  returns  the  values
+tegrals  for S,  and P  is  easily  evaluated  in  terms  of  a              //and  getLap  returns  the  values,  first
+shifted Gaussian integral.  The limiting part of the con-                    //derivatives  with  respect  to  x,y,  and  z,
+version is the calculation of the inverse of S, which can                    //and  the  Laplacian
+be done with fast LAPACK routines.                                           void  getVal(Array1  <doublevar>  &  r,
+                                                                                               Array1  <doublevar>  &  vals);
+                                                                             void  getLap(Array1  <doublevar>  &  r,
+                     X.    CONCLUSION                                                          Array2  <doublevar>  &  vals);
+                                                                          private:
+  QWalk is a step forward in creating a state of the art,                    //put  local  variables  here
+usable, and extensible program for performing Quantum                        double  alpha;
+Monte Carlo calculations on electronic systems.  It is able                  double  cut;
+to handle medium to large systems of electrons; the max-                  };
+imum  size  is  mostly  limited  by  the  available  computer             Then we deﬁne the new functions:
+time.  It works in parallel very eﬃciently (Fig. 7), so it
+can take advantage of large clusters, multi-core comput-                  Gaussian_basis::read(vector  <string>  &  words)  {
+ers,  etc.   Since  QWalk  is  available  without  charge  and                 unsigned  int  pos=0;
+under  the  GNU  Public  license,  it  is  hoped  that  it  will               if(!readvalue(words,  pos,alpha,  "ALPHA"))
+help bring both development and use of Quantum Monte                               error("Need  ALPHA  in  gaussian  basis");
+Carlo  methods  to  a  wide  audience.    Due  to  its  mod-                   const  double  m=1e-18;
+ular  form  it  is  straightforward  to  expand  the  QWalk’s                  cut=sqrt(-log(m/alpha));
+applicability  to  quantum  systems  beyond  the  electron-               }
+ion Hamiltonians in continuous space such as models of
+BEC/BCS condensates and other quantum models.  It is                      Gaussian_basis::cutoff()  {
+easy to modify the system module to incorporate other                          return  cut;
+types of interactions and to expand the one-particle and                  }
+pair orbitals using the coded basis functions.
+                                                                                                                                                       11
+
+Gaussian_basis::getVal(Array1  <doublevar>  &  r,
+                                    Array1  <doublevar>  &  vals)  {//getLap  is  omitted  for  space  reasons
+   //The  basis  function  module  can  represent  several
+   //functions,  which  are  put  into  the  vals  array.                      The programmer then adds the source ﬁle to the Makeﬁle
+   //Here  we  only  have  one.                                                and into a single if statement in the Basis               function.cpp
+   //r  is  an  array  of  form  r,r^2,x,y,z                                   ﬁle.   The  module  can  now  be  used  anywhere  another
+   vals(0)=exp(-alpha*r(1));                                                   Basis   funtion  can  be  used.   All  the  modules  follow  this
+}                                                                              basic procedure, just with diﬀerent functions.
+
+
+
+
+
+ [1]  W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,  and  G.  Ra-                 mann,  Physical  Review  Letters  97,  076404  (pages  4)
+     jagopal, Rev Mod Phys 73, 1 (2001).                                             (2006), URL http://link.aps.org/abstract/PRL/v97/
+ [2]  J. Grossman, J Chem. Phys. 117, 1434 (2002).                                   e076404.
+ [3]  J. Grossman and L. Mitas, Phys. Rev. Lett. 94, 056403                    [24]  A.  J.  Williamson,  G.  Rajagopal,  R.  J.  Needs,  L.  M.
+     (2005).                                                                         Fraser,  W.  M.  C.  Foulkes,  Y.  Wang,  and  M.-Y.  Chou,
+ [4]  M.  Bajdich,   L.  Mitas,   G.  Drobny,   L.  Wagner,   and                    Physical   Review   B   (Condensed   Matter)  55,   R4851
+     K. Schmidt, Phys. Rev. Lett 96, 130201 (2006).                                  (1997), URL http://link.aps.org/abstract/PRB/v55/
+ [5]  M. Bajdich, L. Mitas, G. Drobny, and L. Wagner, Phys.                          pR4851.
+     Rev. B 72, 075131 (2005).                                                 [25]  R. Barnett, Z. Sun, and W. Lester, J. Chem. Phys. 114,
+ [6]  P. Vagner, M. Mosko, R. Nemeth, L. Wagner, and L. Mi-                          7790 (2001).
+     tas, Physica E p. 350 (2006).                                             [26]  Y.  Lee,  P.  Kent,  M.  Towler,  R.  Needs,  and  G.  Ra-
+ [7]  L.  K.  Wagner  and  L.  Mitas,  The  Journal  of  Chemi-                      jagopal,  Phys  Rev  B  and  private  communication  62,
+     cal  Physics 126,  034105  (pages  5)  (2007),  URL  http:                      13347 (2000).
+     //link.aip.org/link/?JCP/126/034105/1.                                    [27]  J.  Trail  and  R.  Needs,  J.  Chem.  Phys.  122,  174109
+ [8]  M. Bajdich, L. Mitas, L. Wagner, and K. Schmidt, sub-                          (2005).
+     mitted  to  Phys.  Rev.  B  pp.  arxiv:cond–mat/0610850                   [28]  M. Burkatzki,  C. Filippi,  and M. Dolg,  The Journal of
+     (2006).                                                                         Chemical  Physics  126,  234105  (pages  8)  (2007),  URL
+ [9]  N. Metropolis, A. Rosenbluth, M. Rosenbluth, A. Teller,                        http://link.aip.org/link/?JCP/126/234105/1.
+     and E. Teller, J. Chem. Phys. 21, 1087 (1953).                            [29]  M.     Casula,      C.     Attaccalite,      and     S.     Sorella,
+[10]  W. Hastings, Biometrika 57, 97 (1970).                                         J.CHEM.PHYS.   121,     7110    (2004),     URL    http:
+[11]  D. Bressanini, G. Morosi, S. Tarasco, and A. Mira, The                         //www.citebase.org/cgi-bin/citations?id=oai:
+     Journal  of  Chemical  Physics  121,  3446  (2004),  URL                        arXiv.org:cond-mat/0409644.
+     http://link.aip.org/link/?JCP/121/3446/1.                                 [30]  M.  Bajdich,  Ph.D.  thesis,  North  Carolina  State  Uni-
+[12]  C.  Umrigar,  M.  Nightingale,  and  K.  Runge,  J.  Chem.                     versity (2007), URL http://altair.physics.ncsu.edu/
+     Phys. 99, 2865 (1993).                                                          bajdich/Phd_thesis_m_bajdich.pdf.
+[13]  J.  B.  Anderson,  The  Journal  of  Chemical  Physics  63,              [31]  R.  P.  Feynman  and  M.  Cohen,  Phys.  Rev.  102,  1189
+     1499  (1975),   URL   http://link.aip.org/link/?JCP/                            (1956).
+     63/1499/1.                                                                [32]  K.  E.  Schmidt,  M.  A.  Lee,  M.  H.  Kalos,  and  G.  V.
+[14]  J.  B.  Anderson,  The  Journal  of  Chemical  Physics  65,                    Chester, Phys. Rev. Lett. 47, 807 (1981).
+     4121  (1976),   URL   http://link.aip.org/link/?JCP/                      [33]  R. M. Panoﬀ and J. Carlson, Phys. Rev. Lett. 62, 1130
+     65/4121/1.                                                                      (1989).
+[15]  J. W. Moskowitz, K. E. Schmidt, M. A. Lee, and M. H.                     [34]  J.  W.  Moskowitz  and  K.  E.  Schmidt,  The  Journal  of
+     Kalos, The Journal of Chemical Physics 77, 349 (1982),                          Chemical  Physics 97,  3382  (1992),  URL  http://link.
+     URL http://link.aip.org/link/?JCP/77/349/1.                                     aip.org/link/?JCP/97/3382/1.
+[16]  P.  J.  Reynolds,   D.  M.  Ceperley,   B.  J.  Alder,   and             [35]  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+     W. A. Lester Jr.,  The Journal of Chemical Physics 77,                          B 48, 12037 (1993).
+     5593  (1982),   URL   http://link.aip.org/link/?JCP/                      [36]  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+     77/5593/1.                                                                      B 50, 1684 (1994).
+[17]  D.  Ceperley  and  B.  Adler,  Phys.  Rev.  Lett.  45,  566              [37]  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+     (1980).                                                                         B 53, 7376 (1996).
+[18]  S.  Baroni  and  S.  Moroni,  Phys.  Rev.  Lett.  82,  4745              [38]  N. D. Drummond, P. L. Rios, A. Ma, J. R. Trail, G. G.
+     (1999).                                                                         Spink,  M.  D.  Towler,  and  R.  J.  Needs,  The  Journal  of
+[19]  C.  Pierleoni  and  D.  M.  Ceperley,  ChemPhysChem  6,                        Chemical  Physics  124,  224104  (pages  6)  (2006),  URL
+     1872 (2005).                                                                    http://link.aip.org/link/?JCP/124/224104/1.
+[20]  C. Umrigar, K. Wilson, and J. Wilkins, Phys. Rev. Lett.                  [39]  P.  L.  Rios,  A.  Ma,  N.  D.  Drummond,  M.  D.  Towler,
+     60, 1719 (1988).                                                                and  R.  J.  Needs,  Physical  Review  E  (Statistical,  Non-
+[21]  C. J. Umrigar and C. Filippi, Phys Rev Lett 94, 150201                         linear,  and Soft Matter Physics) 74,  066701 (pages 15)
+     (2005).                                                                         (2006), URL http://link.aps.org/abstract/PRE/v74/
+[22]  C. Filippi and C. J. Umrigar,  Phys Rev B 61,  R16291                          e066701.
+     (2000).                                                                   [40]  M. W. Schmidt, K. K. Baldridge, J. A. Boatz, S. T. El-
+[23]  S. Chiesa, D. M. Ceperley, R. M. Martin, and M. Holz-                          bert,  M.  S.  Gordon,  J.  H.  Jensen,  S.  Koseki,  N.  Mat-
+                                                                                                                                                          12
+
+     sunaga, K. A. Nguyen, S. J. Su, et al., J. Comput Chem                      [45]  P. Reynolds, D. Ceperley, B. Alder, and W. Lester, Jr.,
+     14, 1347 (1993).                                                                  J. Chem. Phys. 77, 5593 (1982).
+[41]  V.   Saunders,    R.   Dovesi,    C.   Roetti,    R.   Orlando,            [46]  R. L. Honeycutt, Phys. Rev. A 45, 600 (1992).
+     C.  Zicovich-Wilson,  N.  Harrison,  K.  Doll,  B.  Civalleri,              [47]  S.  Manten  and  A.  L¨uchow,  J.  Chem.  Phys. 119,  1307
+     I. Bush, P. DArco, et al. (2003).                                                 (2003).
+[42]  J. D. G. A. G. J. J. P. O. Jos´e M Soler, Emilio Artacho                   [48]  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+     and  D.  S´anchez-Portal,  Journal  of  Physics:  Condensed                       B 58, 6800 (1998).
+     Matter 14, 2745 (2002), URL http://stacks.iop.org/                          [49]  M. Holzmann, D. M. Ceperley, C. Pierleoni, and K. Es-
+     0953-8984/14/2745.                                                                ler, Physical Review E (Statistical, Nonlinear, and Soft
+[43]  F. Gygi (2005).                                                                  Matter  Physics)  68,  046707  (pages  15)  (2003),  URL
+[44]  L. Mitas, E. Shirley, and D. Ceperley, J. Chem Phys 95,                          http://link.aps.org/abstract/PRE/v68/e046707.
+     3467 (1991).

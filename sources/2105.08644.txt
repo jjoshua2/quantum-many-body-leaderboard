@@ -1,0 +1,676 @@
+ Ab-initio study of interacting fermions at ﬁnite temperature with neural canonical transformation
+
+                                                Hao  Xie,1, 2  Linfeng  Zhang,3, 4,∗  and  Lei  Wang1, 5,†
+                                     1Institute of Physics,  Chinese Academy of Sciences,  Beijing 100190,  China
+                                         2University of Chinese Academy of Sciences,  Beijing 100049,  China
+                                                     3AI  for  Science  Institute,  Beijing  100080,  China
+                                                          4DP  Technology,  Beijing  100080,  China
+                                   5Songshan Lake Materials Laboratory,  Dongguan,  Guangdong 523808,  China
+                                                                      (Dated: April 4, 2022)
+                     We  present  a  variational  density  matrix  approach  to  the  thermal  properties  of  interacting  fermions  in  the
+                  continuum.   The variational density matrix is parametrized by a permutation equivariant many-body unitary
+                  transformation together with a discrete probabilistic model.  The unitary transformation is implemented as a
+                  quantum counterpart of neural canonical transformation, which incorporates correlation eﬀects via a ﬂow of
+                  fermion coordinates.  As the ﬁrst application, we study electrons in a two-dimensional quantum dot with an
+                  interaction-induced crossover from Fermi liquid to Wigner molecule.  The present approach provides accurate
+                  results in the low-temperature regime, where conventional quantum Monte Carlo methods face severe diﬃculties
+                  due to the fermion sign problem.  The approach is general and ﬂexible for further extensions, thus holds the
+                  promise to deliver new physical results on strongly correlated fermions in the context of ultracold quantum
+                  gases, condensed matter, and warm dense matter physics.
+
+
+                          I.    INTRODUCTION                                          upper bound of the true free energy, where the equality holds
+                                                                                      only whenρ coincides with the exact density matrix  1Z e−βH of
+   Consider an interacting quantum system of N fermions in a                          the system [9].
+d-dimensional continuous space with the generic Hamiltonian                              There  are  a  number  of  physical  constraints  on  the  varia-
+                                                                                      tional  density  matrix ρ.   Besides  basic  properties  like  Her-
+                           H =−1                                                      mitian  (ρ†   = ρ),  positive  deﬁniteness  (ρ ≻   0)  and  nor-
+                                    2∇2 + V(x),                             (1)       malization  (Trρ   =    1),   it  should  also  be  antisymmetric
+where∇2 = ∑N                                                                          ⟨Px|ρ|x′⟩ = (−1)P⟨x|ρ|x′⟩ with respect to permutationsPx≡
+                  i=1∇2i  and V(x) = ∑Ni=1 v(1)(ri)+∑Ni< j v(2)(ri−r j)               (rP1, rP2,..., rPN) of the fermion coordinates.  The challenge
+consists of one- and two-body potentials.  We use the short-                          is then to devise a tractable computational scheme to perform
+hand notation  x≡  (r1, r2,..., rN)∈ RdN  to collectively de-                         optimization ofρ within such a constrained space. In practice,
+note all fermion coordinates. We also assume appropriate nat-                         the entropy term in Eq. (2) often turns out to be di   ﬃcult to
+ural units so that constants like fermion mass and the Planck                         compute [10,11]. As a result, most of the previous variational
+constant can be omitted.  We would like to study thermody-                            density matrix studies resort to an alternative imaginary-time
+namic properties of the system encoded in the partition func-                         evolution approach [10,12–14], which is more appropriate at
+tion Z  =  Tre−βH  at inverse temperature β  =  1/kBT,  which                         high temperatures.
+are relevant to a broad range of problems including ultracold                            In the low-temperature regime, the variational density ma-
+Fermi gases [1], condensed matter [2], and warm dense mat-                            trix can be reasonably represented by a truncated 1 set of low-
+ter [3].                                                                              energy many-body basis states|Ψn⟩:
+   Unfortunately, accurate ab-initio study of Eq. (1) at ﬁnite                                                   ∑
+temperatures  is  generally  diﬃcult.   As  a  typical  workhorse,                                          ρ =       µn(φ)|Ψn(θ)⟩⟨Ψn(θ)|,                      (3)
+quantum  Monte  Carlo  methods  suﬀer  from  the  notorious                                                        n
+fermion sign problem at low temperatures [4–7]. There are ex-
+tensions of ground state quantum chemistry methods to ﬁnite-                          where φ and θ are variational parameters.  A discrete proba-
+temperature, e.g. [8].  On the other hand, a fundamental prin-                        bilistic modelµn, which satisﬁes 0 < µn < 1 and ∑nµn = 1,
+ciple to solve quantum system at ﬁnite temperature is to min-                         is used to parametrize the Boltzmann distribution of the ba-
+imize the variational free energy                                                     sis  states|Ψn⟩.   On  the  other  hand,  we  choose  to  construct
+                                                                                      |Ψn⟩  by  applying  a  unitary  transformation  to  a  set  of  refer-
+                       F =  1                                                         ence basis states|Φn⟩, e.g., the non-interacting Slater determi-
+                              βTr(ρ lnρ) + Tr(ρH)                        (2)          nants:|Ψn(θ)⟩ = U(θ)|Φn⟩.  To make such an ansatz powerful
+with respect to a variational density matrixρ.  The two terms
+in Eq. (2) correspond to the entropy and energy of the system,
+respectively. It can be shown that F >− 1β ln Z is a variational                       1 Truncation  is  necessary  for  systems  in  the  continuum  with  inﬁnite-
+
+                                                                                         dimensional  Hilbert  space.   Given  N  fermions  and  M  available  single-)  terms,  which  is
+                                                                                         particle  orbitals,  the  summation  in  Eq.  (3)  involves   (MN
+                                                                                         exponentially large.  Nevertheless, such summation appearing in relevant
+∗ linfeng.zhang.zlf@gmail.com                                                            physical quantities can be estimated via Monta Carlo sampling and will
+† wanglei@iphy.ac.cn                                                                     not cause big troubles in practice. See also discussions in Sec.IV.
+                                                                                                                                                                   2
+
+enough,  the  unitary  transformation  should  have  many-body
+nature,  so that particle correlations can be eﬀectively intro-
+duced into the reference state.  In addition, it should also pre-
+serve permutation antisymmetry of the reference wavefunc-
+tion,  which  we  will  refer  to  as  the  equivariance  property.
+Overall, the modeling of the variational density matrix in the
+present approach is illustrated in Figure1.                                          FIG.  1.   Architecture  of  the  variational  density  matrix  representa-
+   Parametrizing and optimizing a rich family of equivariant                         tion (3) of the present approach.  A discrete probabilistic model  µn
+many-body unitary transformations U  turn out to be a fairly                         parametrizes the Boltzmann distribution of a many-body basis|Ψn⟩.
+nontrivial  task.   In  this  paper,  we  present  an  elegant  solu-                We  construct|Ψn⟩  by  applying  a  parametrized  unitary  transforma-
+tion to this problem by constructing U  as unitary represen-                         tion to a reference basis state|Φn⟩. The unitary transformation corre-
+tation  of  the  canonical  transformation  of  phase  space  vari-                  sponds to a permutation equivariant many-body coordinate transfor-
+ables in classical mechanics, extending the previous work on                         mation implemented as a ﬂow of fermion coordinates.
+neural canonical transformations [15] from classical to quan-
+tum domain. The resulting approach naturally generalizes the
+ground-state variational Monte Carlo (VMC) method [16,17]                            tions in quantum mechanics and the group of canonical trans-
+to ﬁnite temperatures and is not hindered by the fermion sign                        formations  of  phase  space  variables  (x, p)  in  classical  me-
+problem.  Moreover, based on Born’s probabilistic interpreta-                        chanics [48–51].  One can develop some basic understanding
+tion of wavefunctions, the equivariant unitary transformation                        of the idea by inspecting the inﬁnitesimal structure of these
+turns out to be intimately related to equivariant normalizing                        two  groups.    In  classical  mechanics,  one  can  use  an  arbi-
+ﬂow [18,19], an important class of generative model devel-                           trary generating function G(x, p) to deﬁne a continuous fam-
+oped  well  within  the  deep-learning  community.   This  way,                      ily of canonical transformations via the symplectic evolution
+one can leverage the latest technical advances in probabilistic                      dx
+                                                                                     dλ  = ∂G∂p,  d pdλ  =−∂G∂x , whereλ denotes a continuous parameter.
+modeling to eﬃciently tackle the thermodynamics of strongly                          When  the  canonical  transformation  is  quantized,  the  gener-
+correlated fermions in a fully ab-initio way.                                        ating function is converted to a Hermitian operator   ˆG  2, and
+   It is worth mentioning a variety of related works to put the                      the corresponding unitary transformation then takes the form
+present contribution into a broader perspective.   First,  there                     Uλ = e−i ˆGλ. See AppendixAfor more details.
+have  been  various  wavefunction  ansatzes  for  ground-state                          An important class of canonical transformation is the so-
+VMC  calculation  of  fermions,  from  the  traditional  Slater-                     called  point  transformations,  in  which  the  new  generalized
+Jastrow [20], backﬂow [21–24] to more recent attempts based                          coordinates depend solely on the old coordinates, not on the
+on  neural  networks  [25–33].   However,  unitary  transforma-                      old momenta. The generating function of point transformation
+tions are not considered in these ansatzes,  since only a sin-                       reads G  =  u(x)·  p, where u  :  (r1,··· , rN)↦→  (u1,··· , uN)
+gle wavefunction, instead of a whole basis, is needed in this                        is  a  function  in  the  dN-dimensional  coordinate  space.   The
+situation.   Second,  there  have  been  quantum  algorithms  for                    equation of motion followed by the transformed coordinates
+thermal properties of model Hamiltonians [34–36], which rely                         then takes the form
+on quantum circuits to construct the unitary transformation.                                                          dx
+However, they still demand advances in quantum technologies                                                           dλ = u(x).                                   (4)
+to be practically useful. Third, variational free energy studies
+of statistical mechanics and ﬁeld theory problems [15,37–42]                         u  can be intuitively  viewed as a vector ﬁeld that  guides all
+can  be  regarded  as  the  classical  counterparts  of  the  present                the particles to continuously ﬂow in the coordinate space as
+approach.  Last but not least, the so-called quantum ﬂow ap-                         the  parameter λ  increases  3.   To  see  this,  one  can  consider
+proach [43] also performs a learnable unitary transformation                         the examples of spatial translation and rotation, which can be
+to a single-particle basis.  In the many-particle settings con-                      generated by the total momentum G  =  e· ∑Ni=1 pi  or angu-
+sidered here, one has to additionally deal with the permuta-                         lar momentum G =  n· ∑Ni=1(ri× pi) along certain directions.
+tion antisymmetry by imposing the equivariance property into                         The corresponding vector ﬁelds are ui  =  e and ui  =  n× ri
+the coordinate transformation carried out by the normalizing                         respectively, as illustrated in the left and center panel of Fig-
+ﬂows [44–46].  In this way, normalizing ﬂows have also pre-                          ure2.  For systems with such spatial symmetries, these trans-
+cisely addressed the open problem envisioned in [47]:  “The                          formations would leave the Hamiltonian unaltered.  We also
+full use of the (coordinate) transform to compute from ﬁrst                          note that the vector ﬁelds associated with these two examples
+principles  requires  adequate  approximation  to  the  Jacobian                     are “separable”, i.e., the vector ﬁeld experienced by one parti-
+and the inverse transformation.”                                                     cle is independent of the positions of any other particles, thus
+
+
+
+                              II.    THEORY                                           2 Note that we have put a hat ˆ on operators somewhere in this section to
+
+                                                                                        avoid possible confusions.
+   The method of constructing unitary transformations in this                         3 Most generally, the vector ﬁeld u(x,λ) can also depend on the continuous
+work  is  based  on  the  fact  that  one  can  establish  a  one-to-                   parameterλ.  The resulting symplectic evolution followed by the particles
+one correspondence between the group of unitary transforma-                             is then “time-inhomogeneous”.
+                                                                                                                                                                       3
+
+                                                                                       probability qn(x) can be written as⏐⏐⏐⏐⏐⏐det    (∂ f−1(x)    )⏐⏐⏐⏐⏐⏐.                (7)
+
+                                                                                                        qn(x) = pn( f−1(x))                 ∂x
+
+                                                                                       Taking  the  square  root  of  both  sides  yields  a  more  explicit
+                                                                                       expression for the basis wavefunction 4:
+                                                                                                                                  ⏐⏐⏐⏐⏐⏐det(∂ f−1(x))⏐⏐⏐⏐⏐⏐1
+                                                                                                                                                      2 .              (8)
+FIG. 2. Schematic plot of three diﬀerent vector ﬁelds u experienced                                    Ψn(x) = Φn( f−1(x))                  ∂x
+
+by the particles.  (a) Spatial translation.  (b) Spatial rotation.  (c) A              Albeit not so evident at the ﬁrst sight,  Eqs.   (8) and (5) are
+“many-body” vector ﬁeld involving interdependence among the par-                       completely  equivalent,  which  can  be  rigorously  proved  by
+ticles.  Evolution under such a vector ﬁeld will introduce correlation                 more formally establishing the unitary representation of point
+eﬀects.                                                                                transformations; see AppendixA. In practice, the di            ﬀeomor-
+                                                                                       phism f can be constructed by composing a sequence of point
+completely ignores the interactions among them.  For practi-                           transformations, which is similar to the iterative backﬂow ap-
+cal variational calculations, we need to seek for vector ﬁelds                         proach in ground state variational calculations [58,59]. How-
+u that can eﬀectively introduce particle correlations, as illus-                       ever, an important diﬀerence of Eq. (8) from the ground-state
+trated in the right panel of Fig.2.                                                    backﬂow  wavefunction  ansatzes  is  the  presence  of  a  Jaco-
+   To study the unitary transformation induced by a general                            bian  determinant  factor.   This  factor  is  crucial  to  guarantee
+point transformation, we simply employ an anticommutator to                            orthonormality of the basis states, which is an essential ingre-
+make the quantized generator Hermitian [52]:        ˆG =  12{u( ˆx), ˆp}.              dient for the present ﬁnite-temperature approach.
+Given a set of basis states Φn(x), the transformed basis wave-                            Finally, as a many-fermion wavefunction, Ψn(x) should sat-
+function Ψn(x,λ)≡ (UλΦn)(x) then reads                                                 isfy the permutation antisymmetry property.  Since this prop-
+                                                                                       erty holds already for the base Φn(z), the only requirement is
+                     Ψn(x,λ) =⟨x|e− i2{u( ˆx), ˆp}λ|Φn⟩.                     (5)       the unitary transformation appearing in Eq. (5) being    permu-
+To obtain a physical interpretation, it is instructive to diﬀeren-                     tation equivariant: that is, it should commute with the particle
+tiate both sides of Eq. (5) with respect to  λ to get                                  permutation operator. This can be achieved simply by requir-
+                                                                                       ing the many-body vector ﬁeld u to be equivariant too, which
+              ∂                                                                        means that the permutation of particle positions will result in
+              ∂λ|Ψn(x,λ)|2 +∇· (|Ψn(x,λ)|2u(x)) = 0,            (6)                    the same permutation of the vector ﬁelds they experience:
+which  has  the  form  of  a  continuity  equation  of  probability                                                  u(Px) =Pu(x).                                (9)
+density. See AppendixAfor the derivation details. Pictorially,                         Intuitively,  the  indistinguishability  of  the  particles  is  main-
+starting from a family of orthonormal reference states such as                         tained throughout the continuous ﬂow in the coordinate space,
+Slater determinants, the probability mass of each many-body                            since one cannot label them by using the vector ﬁelds they ex-
+wavefunction will undergo a continuous evolution guided by                             perience at any time. The probability density qn(x) =|Ψn(x)|2
+the many-body vector ﬁeld u.  During this process, the parti-                          associated  with  the  transformed  wavefunction,  on  the  other
+cles constantly repel or attract each other and correlation ef-                        hand,  is  invariant  under  particle  permutations  [44–46].   A
+fects are gradually cumulated.  Crucially, these states remain                         notable  feature  is  that  qn(x)  inherits  nodal  lines  from  the
+orthonormal thanks to the unitary nature of the transforma-                            fermionic reference state pn(z) =|Φn(z)|2 and, crucially, these
+tion.  We thus obtain a correlated many-body basis in the end                          nodal lines are deformed by the ﬂow transformation.
+of the evolution, which can be used to build up the variational                           To parametrize the permutation equivariant vector ﬁeld u,
+density matrix ansatz Eq. (3). Note the particles follow deter-                        one can leverage many recent advances in natural language
+ministic advection in Eq. (6) rather than random di   ﬀusion. In                       processing [60], molecular simulation [44,61,62], and point
+practice, we also integrate the diﬀerential equation for a ﬁnite                       set  modeling  [45, 46].    Moreover,  permutation  equivariant
+amount of time instead of seeking for steady state solutions as                        functions have also been used in various ground-state VMC
+diﬀusion-based approaches [53–55].                                                     calculations  [24, 27, 28].   Consequently,  one  can  naturally
+   Transforming probability density continuously in the coor-                          port these eﬀorts into the present framework almost without
+dinate space is precisely the idea of continuous normalizing                           any modiﬁcations:  just use the permutation equivariant layer
+ﬂow  [39, 54, 56, 57].   Speciﬁcally,  the  probability                      pn(z) ≡   as the vector ﬁeld u to drive the ﬂow.
+|Φn(z)|2  associated  with  the  reference  state  is  known  as  the
+base distribution, while the more complex model distribution
+qn(x)≡|Ψn(x)|2 is obtained from the base by applying a learn-                           4 Such a sloppy “derivation” is fairly intuitive, yet not satisfying enough for
+able diﬀeomorphism  f  :  z↦→  x in the dN-dimensional co-                                mathematical rigor. In particular, Eq. (8) implicitly assumes the wavefunc-
+ordinate  space.   Note  we  have  omitted λ  in  the  notation  to                       tion ansatz Ψn(x) has exactly the same phase as Φn(z), up to a spatial de-
+                                                                                          formation brought by the transformation z→ x. Fortunately, this is indeed
+avoid cluttering.  In the present setting, one builds the diﬀeo-                          the case.  One easy way to see this is from Eq. (5): note     ˆp =−i∇, thus the
+morphism  f  via the ordinary diﬀerential equation (ODE) (4).                             exponential operator acting on the base wavefunction Φn  is actually real
+By making use of the change-of-variable formula, the model                                valued.
+                                                                                                                                                                 4
+
+                      III.    IMPLEMENTATION
+
+   Substitution  of  the  density  matrix  ansatz  (3)  into  Eq.  (2)
+yields the following estimator of the variational free energy:
+                           [1                    [Eloc
+                F =  En∼µn  β lnµn +   E            n  (x)]] .             (10)
+                                         x∼qn(x)
+Notice the entropy term depends solely on the state occupation
+probability µn and can be easily computed, which is a direct
+consequence  of  orthonormality  of  the  basis  states  (8).   The
+second term consists of the local energy associated with each
+basis state:
+
+     Elocn  (x)≡  HΨn(x)Ψn(x)
+
+              =−14∇2 ln qn(x)− 18 (∇ ln qn(x))2 + V(x).      (11)                   FIG. 3.  Energy E versus inverse temperatureβ for 6 spin-polarized
+In Eq. (10) the two-fold expectations correspond to classical                       electrons in a two-dimensional quantum dot withκ = 0.5. The green
+thermal average of the Boltzmann distribution and quantum                           and blue points are benchmark data from two diﬀerent variants of
+expectation according to the Born rule of wavefunction am-                          PIMC [68,69],  while the red points are results of the present ap-
+plitudes.  In the limit β→∞, only the energy term survives                          proach, including the zero-temperature limit.
+and one naturally restores the ground-state VMC method.
+   The gradients of Eq. (10) with respect to the parameters      φ                   d
+                                                                                    dλ≡ ∂∂λ +u(x)·∇ is the material derivative associated with the
+and θ, which appear in the classical and quantum distributions                      sample x. Furthermore, the gradient and laplacian operations
+µn and qn(x) respectively, have the following forms:                                appearing in (11) and (12) can be accurately and e          ﬃciently
+                   [(1                    [Eloc                  ]                  computed by diﬀerentiating through the ODE integration us-
+    ∇φF =  E                                 n  (x)])  ∇φ lnµn    ,     (12a)       ing automatic diﬀerentiation [65], where the adjoint method
+              n∼µn    β lnµn +   Ex∼qn(x)                                           with constant memory cost turns out to be useful [57].  Our
+    ∇θF =  E               [Eloc                                                    code implementation based on PyTorch [66] is publicly avail-
+              n∼µn   Ex∼qn(x) n  (x)∇θ ln qn(x)].                       (12b)       able [67].
+
+  For   both   estimators   we   employ   the   control   variate
+method [36,38,63] to further reduce their variances.  An im-                                       IV.    APPLICATION: ELECTRONS IN
+portant observation is that only the non-negative probability                                     TWO-DIMENSIONAL QUANTUM DOT
+density  qn(x)  = |Ψn(x)|2  associated  with  the  wavefunction
+is involved in the calculation.  This is a satisfying feature of                       We demonstrate the capability of the present approach by
+working directly in the continuum rather than on a ﬁnite basis                      studying  electrons  in  a  two-dimensional  quantum  dot.   The
+set or lattice [29,64]:  one can deal with the quantum many-                        one- and two-body potentials take the form of a harmonic trap
+body problem completely within the framework of probabilis-                         and repulsive Coulomb interaction, respectively:
+tic modeling.  Nevertheless, the sign structure of the fermion
+wavefunction Ψn(x) is still important and relevant for the cal-                                      v(1)(r) =  1
+culation of oﬀ-diagonal physical observables such as correla-                                                   2 r2, v(2)(r− r′) =  κ|r− r′|,              (14)
+tion function and momentum distribution.                                            whereκ > 0 is the interaction strength. Despite its simplicity,
+   In practice, Eqs. (10) and (12) are estimated by sampling                        this model shows rich phenomena due to the interplay of in-
+a batch of pairs (n, x) from the joint distributionµnqn(x) fol-                     teraction and temperature eﬀects. In particular, asκ increases,
+lowing the ancestral sampling strategy.  In particular, to sam-                     the Fermi liquid picture based on the concept of quasiparti-
+ple coordinates x, one can start from samples z from the prior                      cles would eventually break down. The resulting phase is usu-
+distribution  pn(z) (e.g., via Markov chain Monte Carlo) and                        ally characterized as a Wigner molecule [2], where the kinetic
+evolve  them  according  to  the  ODE  (4).   The  log-likelihood                   motion of electrons is largely frozen, and the spatial density
+ln qn(x) appearing in the local energy (11) and gradient esti-                      distribution would typically exhibit a shell structure.   There
+mators (12) is evaluated by integrating Eq. (4) jointly with the                    have been a large number of numerical studies focusing on its
+following ODE [39,57]:                                                              ground-state  [70–72]  and  ﬁnite-temperature  properties  [73–
+                          d ln qn                                                   76]. However, there have been no reliable method that works
+                             dλ    =−∇· u(x).                           (13)        for the entire interaction range at low temperatures. Thus, this
+To understand this, one can rewrite the continuity equation (6)                     problem oﬀers an ideal playground for the present method.
+                                                                                       We consider the spin polarized case.  The base wavefunc-
+in the form ( ∂∂λ + u(x)·∇) ln qn(x,λ) =−∇·u(x) and note that                       tions Φn(z)  are  chosen  to  be  Slater  determinants  of  single-
+                                                                                                                                                              5
+
+electron orbitals obtained simply by eliminating the two-body
+term v(2). Such Slater determinants constitute an exponentially
+large set of basis of the many-body Hilbert space.  Focusing
+on low-temperature properties of the system, we carry out a
+truncation of the basis by including only those within an en-
+ergy  cutoﬀ  Ecut  relative  to  the  noninteracting  ground  state.
+In the considered parameter region, we found that Ecut  ⩽  4
+is suﬃcient to capture most of the ﬁnite-temperature eﬀects.
+Since  the  corresponding  number  of  basis  states  is  no  more
+than 2000, we choose to adopt a simple parametrization of the
+state probabilitiesµn(φ) =      eφn∑
+                                    m eφm  based on the softmax func-
+tion. Nevertheless, we note that this is not a limiting factor of
+the present approach because one can capture exponentially
+large number of basis states by utilizing more sophisticated
+discrete probabilistic models [38,77–79].
+   The wavefunction ansatz Ψn(x) is generated from the base
+Φn(z) by the continuous ﬂow guided by a many-body vector
+ﬁeld u.   We take u to be of the backﬂow form [21–24] for                          FIG. 4. Energy E versus interaction strengthκ for 10 spin-polarized
+simplicity and clear physical interpretation:                                      electrons in a two-dimensional quantum dot with β =  6.  The inset
+                                                                                   shows the electron density proﬁles forκ = 0.5 and 8.
+                                   N∑
+               ui =ξ(|ri|)ri +        η(|ri− r j|)(ri− r j).            (15)
+                                  j,i                                              termediate interaction strength [83].  To demonstrate this, we
+The many-body nature and permutation equivariance of this                          perform  systematic  calculations  of  N  =   10  spin-polarized
+vector ﬁeld can be easily conﬁrmed by inspection. The scalar                       electrons at β  =  6 for a wide range of κ from 0.5 to 8.  For
+functionsξ andη can be referred to as the one- and two-body                        more benchmark data,  see AppendixB. Figure4shows the
+“backﬂow  potential”,  which  capture  the  “mean  ﬁeld”  and                      energy dependence on κ, together with electron density pro-
+electron correlation eﬀects, respectively. Note for a given dis-                   ﬁles at the two limitsκ = 0.5 and 8. Notice the density centers
+tance r,η(r)> 0 stands for a repulsive interaction between two                     around  the  origin  of  the  trap  in  the  weak  coupling  regime.
+electrons, and vice versa; similarly for ξ(r).  We parametrize                     On the other hand, stronger repulsive interaction smears out
+the potentials by two independent neural networks with sin-                        the electron cloud and induces a shell structure, indicating the
+gle hidden layer.  Initially, the backﬂow potentials are set to                    emergence of the Wigner molecule phase. The observed spa-
+zero and µn to Boltzmann distribution of the non-interacting                       tial conﬁguration consisting of two shells for the present pa-
+base states Φn(z).  The optimization is performed on a batch                       rameter settings also agrees with the analysis in the classical
+of 8000 samples using the Adam stochastic gradient descent                         limitκ→∞ [2], where quantum ﬂuctuations arising from the
+algorithm [80] for 3000 iteration steps.                                           kinetic term in Eq. (1) are ignored. Reaching this result in the
+   As the ﬁrst benchmark, Figure3shows the temperature de-                         strong interaction regime where the density proﬁle is qualita-
+pendence of the energy for a system of N = 6 spin-polarized                        tively diﬀerent from the weak coupling case is a stringent test
+electrons withκ = 0.5. For such a weak interaction, the stan-                      to the present method.
+dard  path  integral  Monte  Carlo  (PIMC)  method  is  severely                      To obtain the density proﬁles as shown in Fig.4, one starts
+hindered  by  the  fermion  sign  problem,  since  the  electrons                  from  the  density  of  non-interacting  reference  state  consist-
+are largely delocalized and subject to exchange eﬀects.  Con-                      ing of a large number of electron coordinate samples  z, then
+sequently,  it provides reliable results only at relatively high                   evolves them according to the continuous ﬂow speciﬁed by
+temperatures β  ≲   1.5  [6].    Variants  of  PIMC  with  allevi-                 the ODE (4) towards the ﬁnal spatial distribution of     x, as de-
+ated fermion sign problem can access slightly lower tempera-                       scribed previously in Sec.III. The initial and ﬁnal values of
+tures [68,69], where our results agree nicely with the bench-                      the continuous parameterλ are conventionally chosen to be 0
+mark data as shown in the ﬁgure.  The slight discrepancy at                        and 1, respectively, which are treated as ﬁxed hyperparame-
+β = 2 is likely due to insuﬃciently large Ecut in our calcula-                     ters of the model.  The many-body vector ﬁeld u governing
+tion. On the other hand, the present approach can easily reach                     such an evolution process is determined by the backﬂow po-
+even lower temperatures, including the zero-temperature limit                      tentialsξ andη, which are shown in Figure5.  Notice the in-
+β→∞. We note that alternative Monte Carlo methods based                            teractions arising from one- and two-body backﬂow potentials
+on expansions in the Fock space [81,82] can work more fa-                          are both repulsive, which can be viewed as the manifestation
+vorably for such weak interactions, but will again suﬀer from                      of electron repulsion at the level of mean ﬁeld and two-body
+the fermion sign problem in the strong coupling region.                            correlations, respectively.  The overall evolution of the elec-
+   Overall,  the  present  approach  serves  as  a  valuable  com-                 trons  is,  nevertheless,  jointly  determined  by  the  two  poten-
+plement of conventional quantum Monte Carlo methods for                            tials together.  Fig.5also shows that in the strong interaction
+studying the thermodynamic properties of fermion systems,                          regime, the backﬂow potentials deviate largely from the val-
+especially for low temperature, large particle number and in-                      ues of zero in the non-interacting case. To visualize how such
+                                                                                                                                                                6
+
+                                                                                   higher than one [92–95]. Similar conjecture has also been pro-
+                                                                                   posed for thermal density matrices at low temperatures [95].
+                                                                                   More thorough characterization of fermion nodes like possi-
+                                                                                   ble  topological  obstructions  is  still  lacking  and  worths  fur-
+                                                                                   ther study [96,97].  In practice, one may remedy these issues
+                                                                                   by increasing the expressibility of the reference states Φn(z).
+                                                                                   For example, one can use more physically plausible reference
+                                                                                   states than the Slater determinants [98,99], or introduce addi-
+                                                                                   tional parameters into the reference state which are pretrained
+                                                                                   or trained jointly with the ﬂow transformation.
+                                                                                      Although  we  have  made  use  of  continuous  normalizing
+                                                                                   ﬂow in this work, it should be possible to use other class of
+                                                                                   permutation equivariant normalizing ﬂows [18]. Some exam-
+                                                                                   ples are the partitioned ﬂow [62] and the invertible residual
+                                                                                   network [100], which can be more e       ﬃcient than the present
+                                                                                   ODE-based implementation.  One can also directly carry out
+                                                                                   Monte Carlo sampling of the electron coordinates other than
+FIG. 5. The optimized one- and two-body backﬂow potentialsξ and                    transforming samples of the reference states. The local energy
+η, respectively, as functions of the distance r, for various values of             Eq. (11) resembles the score matching loss function [101] in
+interaction  strength κ  in  a  quantum  dot  of  N  =  10  spin-polarized         training generative models, which is known to be expensive to
+electrons withβ = 6.                                                               compute. In light of this, advances in eﬃcient score matching
+                                                                                   training  might  be  beneﬁcial  to  further  reduce  the  computa-
+strong potentials aﬀect the evolution of electron coordinates,                     tional eﬀorts when scaling up to larger systems [102].
+Fig6shows several density snapshots along the continuous                              Building on these technical improvements in the implemen-
+ﬂow at λ =  0, 1/8,..., 1 for κ =  8.  The cumulation of elec-                     tation, a promising future direction is to scale up to larger par-
+tron correlations and onset of the shell structure is clear.                       ticle number N and study other correlated fermion systems of
+                                                                                   fundamental importance,  such as the homogeneous electron
+                                                                                   gas [103] and dense hydrogen [10]. Moreover, similar to what
+                                                                                   was shown in [36], one can also obtain information about the
+                          V.    DISCUSSIONS                                        low-lying excited states of these systems as a byproduct of the
+                                                                                   thermodynamic calculation.
+   In essence, this work belongs to the large family of canon-
+ical transformation approaches for quantum many-body sys-                                                  ACKNOWLEDGMENTS
+tems,  except  that  the  transformation  is  directly  carried  out
+upon particle coordinates instead of a many-body Fock space                           We  thank  Yuan  Wan,  Zi-Long  Li,  Hao  Wu,  Zi  Cai,  Jun
+within the formulation of second quantization [84–86].   Al-                       Wang, Xiang Chen, and Vincent Moens for useful discussions.
+though the framework of neural canonical transformation is                         We thank Tobias Dornheim for providing the reference data
+general,  we  have  technically  restricted  to  the  subgroup  of                 shown in Fig.3. This project is supported by the National Nat-
+point transformations to make the calculation tractable, which                     ural Science Foundation of China under Grant No. 11774398,
+corresponds to the speciﬁc choice  ˆG =   12{u( ˆx), ˆp} of the gen-               and the Ministry of Science and Technology of China under
+erator.  The generalization to arbitrary generators, such as the                   the Grant No. 2016YFA0300603 and 2016YFA0302400.
+Hamiltonian H in Eq. (1), seems fairly nontrivial in practice.
+In fact, the tractability of such a general calculation implies
+that it is possible to accurately simulate the real-time evolu-                              Appendix A: Unitary representation of canonical
+tion e−iHt|Φ⟩ of any many-body systems.  In this perspective,                                                   transformations
+the present approach can also be understood as a short-time
+variational approximation of adiabatic time evolution towards
+the thermal equilibrium.                                                              We  elaborate  on  the  one-to-one  correspondence  between
+   One  can  take  a  diﬀerent  view  of  the  limit  of  the  present             the group of unitary transformations in quantum mechanics
+approach by inspecting the basis wavefunction representation                       and the group of canonical transformations in classical me-
+Eq. (8).   Compared to ground-state variational ansatzes,  the                     chanics.  Special emphasis will be placed on the subgroup of
+coordinate transformation  f  in this work is implemented by                       point transformations, which is the focus of the present work.
+continuous normalizing ﬂow and subject to further limitations
+due  to  its  invertibility  [87–90].    Moreover,  the  continuous
+ﬂow  can  only  deform  the  nodal  surface  of  reference  states                                           1.    Basic formulation
+without changing its topology [24,91,92].  One example is
+the number of nodal cells of the ground-state wavefunction,                           In  classical  mechanics,  a  canonical  transformation  is  a
+which is conjectured to be always two for spatial dimensions d                     smooth  bijection  from  the  original  set  of  phase  space  vari-
+                                                                                                                                                                     7
+
+
+
+
+
+
+
+
+
+FIG. 6.  Several equally-spaced snapshots of the electron density along the continuous ﬂow of coordinates atλ =  0, 1/8,..., 1.  The system
+parameters are N  =  10,β =  6 andκ =  8.  Starting from the non-interacting reference state, the electron correlation eﬀects can be gradually
+introduced, and one can ﬁnally reproduce the shell structure characteristic of a Wigner molecule in the strong interaction regime.
+
+
+ables (x, p) to a new one (X(x, p), P(x, p)) satisfying the so-
+called  symplectic  condition,  which  is  equivalent  to  saying                         Unfortunately, for a general canonical transformation, the
+that  all  Poisson  brackets  among  the  new  variables  are  pre-                   computation procedure outlined in Eqs. (A4) and (A5) above
+served [104].  To study its implication in the realm of quan-                         can be fairly diﬃcult. We would thus restrict ourselves in the
+tum mechanics,  we should convert the new (as well as old)                            subgroup of point transformations, which can be constructed
+variables into Hermitian operators (X, P) →  ( ˆX,  ˆP) follow-                       by the type-2 generating function F2(x, P) =  f(x)· P via the
+ing certain quantization procedure. As a result, ( ˆX,  ˆP) should                    following implicit relations [104]:
+satisfy the usual commutation relations of coordinate and mo-
+menta as ( ˆx, ˆp). This largely motivates us to reasonably expect                                               X = ∂F2
+the existence of a unitary transformation U that connects the                                                            ∂P ,  p = ∂F2∂x .                         (A6)
+two set of operators together:                                                        The resulting transformation formula can be obtained by some
+                         ˆX = U† ˆxU,  ˆP = U† ˆpU.                       (A1)        simple manipulations:
+                                                                                                                                  (∂ f  )−T
+U can thus be viewed as the unitary representation of the given                                               X =  f(x),  P =                p.                     (A7)
+canonical transformation.                                                                                                           ∂x
+   To further clarify the nature of U, it is instructive to con-                      In other words, the new coordinates depend only on the old
+sider the eigenstate|x) of the new coordinate operators  ˆX de-                       coordinates through a bijective map  f, while the momenta are
+ﬁned as                                                                               transformed in a covariant way so as to preserve the Poisson
+                                 ˆX|x) = x|x).                                (A2)    brackets.  When such a point transformation is quantized, the
+                                                                                      corresponding expression for the state overlap⟨x′|x) turns out
+The essential point is that|x) constitutes a diﬀerent coordinate                      to be simple:
+basis from the old ones  ˆx|x⟩ =  x|x⟩, which is why a slightly
+                                                                                                                                        (∂ f−1(x))⏐⏐⏐⏐⏐⏐1
+diﬀerent Dirac notation has been used in Eq. (A2). By making                                                                                           2 .         (A8)
+use of these two basis, the unitary transformation U can then                                      ⟨x′|x) =δ(x′− f−1(x))⏐⏐⏐⏐⏐⏐det            ∂x
+be formally deﬁned as [48,49]
+                                 U|x) =|x⟩.                                 (A3)      The correctness of this result can of course be veriﬁed by plug-
+                                                                                      ging it into Eq. (A5). One can, however, get the intuitive feel-
+It is then straightforward to verify the operator transformation                      ing by noting that  ˆX≡  f( ˆx) shares the same set of eigenstates
+relations Eq. (A1).                                                                   as  ˆx,  i.e.,  the  Dirac  delta  function,  while  the  additional  Ja-
+   The  tranformation  behavior  of  U  upon  the  wavefunction                       cobian determinant factor is present to make the integration
+Ψ(x) of any given quantum state reads                                                 measure in the completeness relation ∫  dx|x)(x|  =  1 as ex-
+                                                                                      pected.  By substituting (A8) into Eq. (A4), we ﬁnally obtain
+               (UΨ)(x) =⟨x|U|Ψ⟩                                                       the transformed wavefunction through a point transformation
+                                         ∫                                            as follows:
+                           = (x|Ψ⟩ =         dx′(x|x′⟩Ψ(x′).           (A4)                                                            (∂ f−1(x))⏐⏐⏐⏐⏐⏐1
+                                                                                                                                                      2 .          (A9)
+                                                                                                    (UΨ)(x) = Ψ( f−1(x))⏐⏐⏐⏐⏐⏐det            ∂x
+The  essential  ingredient  in  evaluating  this  expression  is  the
+state overlap⟨x′|x), which can be shown to be uniquely de-                            This result is essentially Eq. (8) in the main text, where it is
+termined (up to a phase factor) by the following set of equa-                         intuitively obtained from the perspective of normalizing ﬂow.
+tions [49,50]:
+                     (             )
+                   ˆX  x′,−i ∂∂x′    ⟨x′|x) = x⟨x′|x),                  (A5a)                        2.    Inﬁnitesimal unitary transformations
+                     (             )
+                   ˆP  x′,−i ∂∂x′    ⟨x′|x) = i ∂∂x⟨x′|x).             (A5b)              The characteristics of the unitary representation of canon-
+                                                                                      ical  transformations  formulated  above  can  be  more  clearly
+                                                                                                                                                                            8
+
+revealed by studying the inﬁnitesimal behavior in the vicin-                              ers’ convenience. Note that  ˆp =−i∇, we have
+ity  of  identity  transformation,  which  is  a  common  practice
+in physics and of great theoretical importance.  An inﬁnitesi-                                ∂
+mal canonical transformation can be constructed by the type-2                                ∂λΨn(x,λ) =− i2{u( ˆx), ˆp} Ψn(x,λ)
+generating function F2(x, P) = x· P + dλ G(x, P), where the                                                          [                                                   ]
+two terms correspond to identity transformation and inﬁnites-                                                 =−12     u(x)·∇Ψn(x,λ) +∇· (u(x)Ψn(x,λ))
+imal perturbation,  respectively.   Substituting this expression
+into Eq. (A6) and retaining only lowest-order contributions,                                                  =−u(x)·∇Ψn(x,λ)− 12Ψn(x,λ)∇· u(x).
+one  could  then  obtain  a  continuous  family  (x(λ), p(λ))  of                                                                                                     (A14)
+canonical transformations speciﬁed by the Hamilton’s equa-
+tions of motion:                                                                          To obtain Eq. (6), simply multiply Eq. (A14) by           Ψ∗n(x,λ) and
+                          dx                                                              add the resulting equation to its own complex conjugate.
+                          dλ = ∂G∂p,  d pdλ =−∂G∂x.                     (A10)
+The  function  G(x, p)  is  usually  also  called  the  generating
+function. When such a canonical transformation is quantized,                               Appendix B: Some more benchmark data for 2D quantum dot
+Eq. (A10) is naturally replaced by the Heisenberg equations
+of motion.  This observation is essential: in light of Eq. (A1),                             The following table summarizes our results for the energy
+the corresponding unitary transformation can be immediately
+recognized as                                                                             of a two-dimensional quantum dot atβ = 10, for various elec-
+                                                                                          tron number N and interaction strengthκ. PIMC results from
+                                  U = e−i ˆGλ,                               (A11)        [74] are also listed when available. All data correspond to the
+                                                                                          fully spin-polarized case.  Our ﬁnite-temperature calculations
+where the generator  ˆG should be ensured to be Hermitian by                              indicate that the entropy is negligible for a temperature as low
+the quantization procedure.                                                               asβ = 10, so our energy results can be treated as variational.
+   Equation  (A11)  is  clearly  a  more  explicit  and  meaning-                         We anticipate these results (as well as those presented in the
+ful  characterization  of  the  unitary  transformation  than  the                        main text) can be further improved by adopting better model
+formal  deﬁnition  (A3).   In  particular,  the  state  overlap  ap-                      architecture and optimization schemes.  We also note the re-
+pearing in Eq. (A4) corresponds precisely to the propagator                               sults reported in Figure 4.8 of [83] for   β =  10, N  =  3,κ =  2
+(x|x′⟩ =⟨x|e−i ˆGλ|x′⟩. Such a propagator is diﬃcult to evaluate                          show that the data in [74] may be subject to slight systematic
+in general cases,  so we again concentrate only on the point                              errors.
+transformations as in the previous section. Within the formu-
+lation presented here,  a point transformation corresponds to
+the choice G(x, p) = u(x)· p, which leads to the type-2 gener-                                           N     κ          This work             [74]
+ating function                                                                                            3            2             8.331(3)               8.37(1)
+                      F2(x, P) = (x + dλ u(x))· P.                 (A12)                                  3            4           11.070(4)             11.05(1)
+                                                                                                          3            6           13.495(6)             13.43(1)
+To obtain the corresponding unitary  representation,  we em-                                              3            8           15.653(7)             15.59(1)
+ploy  a  simple  operator  symmetrization   ˆG  =    12{u( ˆx), ˆp}  to                                   4            2           14.336(4)             14.30(5)
+make the generator Hermitian, as mentioned in the main text.                                              4            4           19.517(7)             19.42(1)
+Comparing  Eq.  (A12)  with  the  form          F2(x, P)  =   f(x)·  P                                    4            6           24.060(9)         23.790(12)
+discussed in the previous section,  one can readily reach the                                             4            8         28.178(12)         27.823(11)
+conclusion  that  the  transformed  wavefunction  (UΨ)(x)   =
+⟨x|e− i2{u( ˆx), ˆp}λ|Ψ⟩ on a quantum state Ψ(x) can be equivalently                                      6         0.5           18.179(4)                         –
+written in the form of Eq. (A9), where the coordinate bijection                                           6            1           22.003(6)                         –
+f is speciﬁed by the ordinary diﬀerential equation                                                        6         1.5           25.600(8)                         –
+                                  dx                                                                      6            2           28.994(9)                         –
+                                  dλ = u(x).                               (A13)                          6            3         35.241(10)                         –
+                                                                                                          6            4         41.012(11)                         –
+We  thus  rigorously  show  the  equivalence  of  the  two  basis                                         6            5         46.385(13)                         –
+wavefunction ansatz expressions Eqs.  (5) and (8), which lies                                             6            6         51.448(13)                         –
+at the core of the ﬁnite-temperature approach in this work.                                               6            7         56.270(16)                         –
+   Finally, we give a few guidelines for the derivation of the                                            6            8         60.837(15)             60.42(2)
+continuity equation (6) from Eq. (5) in the main text for read-
+                                                                                                                                                                               9
+
+
+
+
+
+ [1]S. Giorgini, L. P. Pitaevskii, and S. Stringari, Theory of ultra-                              tic modeling and inference,Journal of Machine Learning Re-
+      cold atomic fermi gases,Rev. Mod. Phys.         80, 1215 (2008).                             search 22, 1 (2021).
+ [2]S.  M.  Reimann  and  M.  Manninen,  Electronic  structure  of                          [19]I. Kobyzev, S. Prince, and M. Brubaker, Normalizing ﬂows:
+      quantum dots,Rev. Mod. Phys.         74, 1283 (2002).                                        An introduction and review of current methods,IEEE Transac-
+ [3]T. Dornheim, S. Groth, and M. Bonitz, The uniform electron                                     tions on Pattern Analysis and Machine Intelligence , 1 (2020).
+      gas at warm dense matter conditions,Physics Reports                   744, 1          [20]R. Jastrow, Many-body problem with strong forces,Phys. Rev.
+      (2018).                                                                                      98, 1479 (1955).
+ [4]E. Y. Loh, J. E. Gubernatis, R. T. Scalettar, S. R. White, D. J.                        [21]R. P. Feynman and M. Cohen, Energy spectrum of the excita-
+      Scalapino,  and  R.  L.  Sugar,  Sign  problem  in  the  numerical                           tions in liquid helium,Phys. Rev.             102, 1189 (1956).
+      simulation of many-electron systems,Phys. Rev. B               41, 9301               [22]K. E. Schmidt, M. A. Lee, M. H. Kalos, and G. V. Chester,
+      (1990).                                                                                      Structure  of  the  ground  state  of  a  fermion  ﬂuid,Phys.  Rev.
+ [5]D. Ceperley, Path integral Monte Carlo methods for fermions,                                   Lett. 47, 807 (1981).
+      in Monte Carlo and Molecular Dynamics of Con- densed Mat-                             [23]Y. Kwon, D. M. Ceperley, and R. M. Martin, E      ﬀects of three-
+      ter  Systems,  edited  by  K.  Binder  and  G.  Ciccotti  (Editrice                          body and backﬂow correlations in the two-dimensional elec-
+      Compositori, Bologna, Italy, 1996).                                                          tron gas,Phys. Rev. B     48, 12037 (1993).
+ [6]T.  Dornheim,  Fermion  sign  problem  in  path  integral  Monte                        [24]P.  L       ´opez  R´ıos,  A.  Ma,  N.  D.  Drummond,  M.  D.  Towler,
+      Carlo simulations: Quantum dots, ultracold atoms, and warm                                   and R. J. Needs, Inhomogeneous backﬂow transformations in
+      dense matter,Phys. Rev. E  100, 023307 (2019).                                               quantum Monte Carlo calculations,Phys. Rev. E                     74, 066701
+ [7]J.  Lee,   M.  A.  Morales,  and  F.  D.  Malone,  A  phaseless                                (2006).
+      auxiliary-ﬁeld quantum Monte Carlo perspective on the uni-                            [25]D. Luo and B. K. Clark, Backﬂow transformations via neural
+      form  electron  gas  at  ﬁnite  temperatures:   Issues,  observa-                            networks for quantum many-body wave functions,Phys. Rev.
+      tions, and benchmark study,Journal of Chemical Physics           154,                        Lett. 122, 226401 (2019).
+      064109 (2021),arXiv:2012.12228.                                                       [26]J.   Han,    L.   Zhang,   and   W.   E,   Solving   many-electron
+ [8]M.  R.  Hermes  and  S.  Hirata,  Finite-temperature  coupled-                                 schr¨odinger equation using deep neural networks,Journal of
+      cluster,  many-body  perturbation,  and  restricted  and  unre-                              Computational Physics 399, 108929 (2019).
+      stricted Hartree-Fock study on one-dimensional solids:  Lut-                          [27]D. Pfau, J. S. Spencer, A. G. D. G. Matthews, and W. M. C.
+      tinger liquids, Peierls transitions, and spin- and charge-density                            Foulkes, Ab initio solution of the many-electron schr¨odinger
+      waves,Journal of Chemical Physics     143, 102818 (2015).                                    equation with deep neural networks,Phys. Rev. Research         2,
+ [9]A.  Huber,  Variational  principles  in  quantum  statistical  me-                             033429 (2020).
+      chanics, in Mathematical Methods in Solid State and Super-                            [28]J. Hermann, Z. Sch       ¨atzle, and F. No´e, Deep-neural-network so-
+      ﬂuid Theory, edited by R. C. Clark and G. H. Derrick (Springer                               lution of the electronic schr¨odinger equation,Nature Chem-
+      US, Boston, MA, 1968) pp. 364–392.                                                           istry 12, 891 (2020).
+[10]B.  Militzer  and  E.  L.  Pollock,  Variational  density  matrix                       [29]K.  Choo,  A.  Mezzacapo,  and  G.  Carleo,  Fermionic  neural-
+      method for warm, condensed matter: Application to dense hy-                                  network states for ab-initio electronic structure,Nature Com-
+      drogen,Phys. Rev. E             61, 3470 (2000).                                             munications 11, 2368 (2020).
+[11]F.  D.  Malone,  N.  S.  Blunt,  E.  W.  Brown,  D.  K.  K.  Lee,                       [30]J. Stokes, J. R. Moreno, E. A. Pnevmatikakis, and G. Carleo,
+      J. S. Spencer,  W. M. C. Foulkes, and J. J. Shepherd, Accu-                                  Phases of two-dimensional spinless lattice fermions with ﬁrst-
+      rate exchange-correlation energies for the warm dense elec-                                  quantized deep neural-network quantum states,Phys. Rev. B
+      tron gas,Phys. Rev. Lett.     117, 115701 (2016).                                            102, 205122 (2020).
+[12]T.   K.   Roy   and   M.   D.   Prasad,   Development   of   a   new                    [31]J.  S.  Spencer,  D.  Pfau,  A.  Botev,  and  W.  M.  C.  Foulkes,
+      variational     approach     for     thermal     density     matrices,                       Better,  Faster  Fermionic  Neural  Networks,  arXiv  e-prints  ,
+      The   Journal   of   Chemical   Physics   134,   214110   (2011),                            arXiv:2011.07125 (2020),arXiv:2011.07125 [physics.comp-
+      https://doi.org/10.1063/1.3592777.                                                           ph].
+[13]K.  Takai,  K.  Ido,  T.  Misawa,  Y.  Yamaji,  and  M.  Imada,                         [32]M. Wilson, N. Gao, F. Wudarski, E. Rie      ﬀel, and N. M. Tub-
+      Finite-temperature     variational     Monte     Carlo     method                            man, Simulations of state-of-the-art fermionic neural network
+      for    strongly    correlated    electron    systems,Journal    of                           wave functions with diﬀusion Monte Carlo, arXiv e-prints ,
+      the    Physical    Society    of    Japan    85,    034601    (2016),                        arXiv:2103.12570  (2021),arXiv:2103.12570  [physics.chem-
+      https://doi.org/10.7566/JPSJ.85.034601.                                                      ph].
+[14]J.  Claes  and  B.  K.  Clark,  Finite-temperature  properties  of                      [33]C. Adams,  G. Carleo,  A. Lovato, and N. Rocco, Variational
+      strongly correlated systems via variational Monte Carlo,Phys.                                Monte  Carlo  calculations  of  a ≤  4  nuclei  with  an  artiﬁcial
+      Rev. B 95, 205109 (2017).                                                                    neural-network correlator ansatz,Phys. Rev. Lett.            127, 022502
+[15]S.-H. Li, C.-X. Dong, L. Zhang, and L. Wang, Neural canon-                                     (2021).
+      ical transformation with symplectic ﬂows,Phys. Rev. X       10,                       [34]J. Martyn and B. Swingle, Product spectrum ansatz and the
+      021020 (2020).                                                                               simplicity of thermal states,Phys. Rev. A           100, 032107 (2019).
+[16]W. L. McMillan, Ground state of liquid he          4,Phys. Rev.  138,                   [35]G. Verdon, J. Marks, S. Nanda, S. Leichenauer, and J. Hidary,
+      A442 (1965).                                                                                 Quantum hamiltonian-based models and the variational quan-
+[17]D.  Ceperley,  G.  V.  Chester,  and  M.  H.  Kalos,  Monte  Carlo                             tum thermalizer algorithm (2019),arXiv:1910.02071 [quant-
+      simulation of a many-fermion study,Phys. Rev. B  16, 3081                                    ph].
+      (1977).                                                                               [36]J.-G. Liu, L. Mao, P. Zhang, and L. Wang, Solving quantum
+[18]G. Papamakarios, E. Nalisnick, D. J. Rezende, S. Mohamed,                                      statistical mechanics with variational autoregressive networks
+      and B. Lakshminarayanan, Normalizing ﬂows for probabilis-                                    and quantum circuits,Machine Learning:  Science and Tech-
+                                                                                                                                                                              10
+
+      nology 2, 025011 (2021).                                                                     in Neural Information Processing Systems, Vol. 31, edited by
+[37]S.-H. Li and L. Wang, Neural network renormalization group,                                    S. Bengio, H. Wallach, H. Larochelle, K. Grauman, N. Cesa-
+      Phys. Rev. Lett. 121, 260601 (2018).                                                         Bianchi, and R. Garnett (Curran Associates,  Inc., 2018) pp.
+[38]D.  Wu,  L. Wang,  and P.  Zhang, Solving  statistical mechan-                                 6571–6583.
+      ics using variational autoregressive networks,Phys. Rev. Lett.                        [58]M.  Taddei,  M.  Ruggeri,  S.  Moroni,  and  M.  Holzmann,  It-
+      122, 080602 (2019).                                                                          erative  backﬂow  renormalization  procedure  for  many-body
+[39]L. Zhang, W. E, and L. Wang, Monge-amp       `ere ﬂow for gener-                               ground-state  wave  functions  of  strongly  interacting  normal
+      ative modeling (2018),arXiv:1809.10188 [cs.LG].                                              fermi liquids,Phys. Rev. B             91, 115106 (2015).
+[40]F. No       ´e, S. Olsson, J. K¨ohler, and H. Wu, Boltzmann genera-                     [59]M.  Ruggeri,  S.  Moroni,  and  M.  Holzmann,  Nonlinear  net-
+      tors: Sampling equilibrium states of many-body systems with                                  work description for many-body quantum systems in continu-
+      deep learning, Science 365,10.1126 /science.aaw1147(2019).                                   ous space,Phys. Rev. Lett.           120, 205302 (2018).
+[41]M. S. Albergo, G. Kanwar, and P. E. Shanahan, Flow-based                                [60]A.  Vaswani,  N.  Shazeer,  N.  Parmar,  J.  Uszkoreit,  L.  Jones,
+      generative  models  for  markov  chain  Monte  Carlo  in  lattice                            A. N. Gomez, L. u. Kaiser, and I. Polosukhin, Attention is all
+      ﬁeld theory,Phys. Rev. D  100, 034515 (2019).                                                you need, in Advances in Neural Information Processing Sys-
+[42]G.  Kanwar,  M.  S.  Albergo,  D.  Boyda,  K.  Cranmer,  D.  C.                                tems, Vol. 30, edited by I. Guyon, U. V. Luxburg, S. Bengio,
+      Hackett,  S.  Racani`ere,  D.  J.  Rezende,  and  P.  E.  Shanahan,                          H. Wallach, R. Fergus, S. Vishwanathan, and R. Garnett (Cur-
+      Equivariant  ﬂow-based  sampling  for  lattice  gauge  theory,                               ran Associates, Inc., 2017).
+      Phys. Rev. Lett. 125, 121601 (2020).                                                  [61]L. Zhang, J. Han, H. Wang, W. Saidi, R. Car, and W. E, End-to-
+[43]K.   Cranmer,   S.   Golkar,   and   D.   Pappadopulo,   Inferring                             end symmetry preserving inter-atomic potential energy model
+      the  quantum  density  matrix  with  machine  learning  (2019),                              for  ﬁnite  and  extended  systems,  in  Advances  in  Neural  In-
+      arXiv:1904.05903 [quant-ph].                                                                 formation Processing Systems, Vol. 31, edited by S. Bengio,
+[44]J. K       ¨ohler, L. Klein, and F. No´e, Equivariant ﬂows:  sampling                          H. Wallach, H. Larochelle, K. Grauman, N. Cesa-Bianchi, and
+      conﬁgurations for multi-body systems with symmetric ener-                                    R. Garnett (Curran Associates, Inc., 2018) pp. 4436–4446.
+      gies (2019),arXiv:1910.00753 [stat.ML].                                               [62]P.  Wirnsberger,  A.  J.  Ballard,  G.  Papamakarios,  S.  Aber-
+[45]Y. Li, H. Yi, C. Bender, S. Shan, and J. B. Oliva, Exchange-                                   crombie,  S. Racani`ere,  A. Pritzel,  D. Jimenez Rezende, and
+      able neural ode for set modeling, in Advances in Neural Infor-                               C. Blundell, Targeted free energy estimation via learned map-
+      mation Processing Systems, Vol. 33, edited by H. Larochelle,                                 pings,The Journal of Chemical Physics           153, 144112 (2020),
+      M. Ranzato, R. Hadsell, M. F. Balcan, and H. Lin (Curran As-                                 https://doi.org/10.1063/5.0018903.
+      sociates, Inc., 2020) pp. 6936–6946.                                                  [63]S. Mohamed,  M. Rosca,  M. Figurnov, and A. Mnih, Monte
+[46]M. Bilo       ˇs and S. G¨unnemann,Equivariant normalizing ﬂows                                Carlo gradient estimation in machine learning,Journal of Ma-
+      for point processes and sets(2021).                                                          chine Learning Research 21, 1 (2020).
+[47]M.  Eger  and  E.  Gross,  Point  transformations  and  the  many                       [64]G.  Carleo  and  M.  Troyer,  Solving  the  quantum  many-body
+      body problem, Annals of Physics 24, 63 (1963).                                               problem  with  artiﬁcial  neural  networks,Science          355,  602
+[48]M.     Moshinsky     and     C.     Quesne,     Linear     canonical                           (2017),arXiv:1606.02318.
+      transformations      and      their      unitary      representations,                [65]A.  G.  Baydin,  B.  A.  Pearlmutter,  A.  A.  Radul,  and  J.  M.
+      Journal    of    Mathematical    Physics    12,    1772    (1971),                           Siskind, Automatic diﬀerentiation in machine learning: a sur-
+      https://doi.org/10.1063/1.1665805.                                                           vey,Journal of Machine Learning Research  18, 1 (2018).
+[49]M. Moshinsky, Canonical transformations and quantum me-                                 [66]A.  Paszke,   S.  Gross,   F.  Massa,   A.  Lerer,   J.  Bradbury,
+      chanics,SIAM  Journal  on  Applied  Mathematics               25,  193                       G.  Chanan,  T.  Killeen,  Z.  Lin,  N.  Gimelshein,  L.  Antiga,
+      (1973),https:          //doi.org/10.1137/0125024.                                            A.  Desmaison,  A.  Kopf,  E.  Yang,  Z.  DeVito,  M.  Raison,
+[50]G. Torres del Castillo, H. Bello Martinez, R. Mejia, and J. Paz,                               A. Tejani,  S. Chilamkurthy,  B. Steiner,  L. Fang,  J. Bai, and
+      Representation of canonical transformations in quantum me-                                   S. Chintala, Pytorch:  An imperative style, high-performance
+      chanics,Revista Mexicana de F             ´ısica 55 (2009).                                  deep learning library, in Advances in Neural Information Pro-
+[51]M.  Błaszak  and  Z.  Doma       ´nski,  Canonical  transformations  in                        cessing  Systems  32,  edited  by  H.  Wallach,  H.  Larochelle,
+      quantum mechanics,Annals of Physics                   331, 70  (2013).                       A. Beygelzimer, F. d'Alch´e-Buc, E. Fox, and R. Garnett (Cur-
+[52]B.  S.  DeWitt,  Point  transformations  in  quantum  mechanics,                               ran Associates, Inc., 2019) pp. 8024–8035.
+      Phys. Rev. 85, 653 (1952).                                                            [67]Seehttps:           //github.com/buwantaiji/FermiFlowfor  a  code  im-
+[53]J. B. Anderson, A random-walk simulation of the schr       ¨odinger                            plementation in PyTorch.
+      equation:  H+3,The  Journal  of  Chemical  Physics     63,  1499                      [68]T. Dornheim, S. Groth, A. Filinov, and M. Bonitz, Permuta-
+      (1975),https:          //doi.org/10.1063/1.431514.                                           tion  blocking  path  integral  Monte  Carlo:   a  highly  eﬃcient
+[54]E.  G.  Tabak  and  E.  Vanden-Eijnden,  Density  estimation  by                               approach  to  the  simulation of  strongly  degenerate  non-ideal
+      dual ascent of the log-likelihood,Communications in Mathe-                                   fermions,New Journal of Physics                17, 073017 (2015).
+      matical Sciences 8, 217 (2010).                                                       [69]T. Dornheim, M. Invernizzi, J. Vorberger, and B. Hirshberg,
+[55]A.  Barr,  W.  Gispen,  and  A.  Lamacraft,  Quantum  ground                                   Attenuating the fermion sign problem in path integral Monte
+      states from reinforcement learning, in Proceedings of The First                              Carlo  simulations  using  the  bogoliubov  inequality  and  ther-
+      Mathematical  and  Scientiﬁc  Machine  Learning  Conference,                                 modynamic integration,The Journal of Chemical Physics             153,
+      Proceedings of Machine Learning Research, Vol. 107, edited                                   234104 (2020),https:          //doi.org/10.1063/5.0030760.
+      by J. Lu and R. Ward (PMLR, Princeton University, Princeton,                          [70]A.   Harju,   S.   Siljam       ¨aki,   and   R.   M.   Nieminen,   Wigner
+      NJ, USA, 2020) pp. 635–653.                                                                  molecules in quantum dots:  A quantum Monte Carlo study,
+[56]E. Weinan, A Proposal on Machine Learning via Dynamical                                        Phys. Rev. B 65, 075309 (2002).
+      Systems,Communications in Mathematics and Statistics                5, 1              [71]S. M. Reimann, M. Koskinen, and M. Manninen, Formation
+      (2017).                                                                                      of wigner molecules in small quantum dots,Phys. Rev. B         62,
+[57]R. T. Q. Chen,  Y. Rubanova,  J. Bettencourt, and D. K. Du-                                    8108 (2000).
+      venaud,  Neural  ordinary  diﬀerential  equations,  in  Advances
+                                                                                                                                                                             11
+
+[72]F. Pederiva, C. J. Umrigar, and E. Lipparini, Di      ﬀusion Monte                            11086–11095.
+      Carlo study of circular quantum dots,Phys. Rev. B         62, 8120                    [90]Z. Kong and K. Chaudhuri, The expressive power of a class
+      (2000).                                                                                     of  normalizing  ﬂow  models,  in  Proceedings  of  the  Twenty
+[73]C.  H.  Mak,  R.  Egger,  and  H.  Weber-Gottschick,  Multilevel                              Third International Conference on Artiﬁcial Intelligence and
+      blocking  approach  to  the  fermion  sign  problem  in  path-                              Statistics,  Proceedings  of  Machine  Learning  Research,  Vol.
+      integral Monte Carlo simulations,Phys. Rev. Lett.                     81, 4533              108, edited by S. Chiappa and R. Calandra (PMLR, 2020) pp.
+      (1998).                                                                                     3599–3609.
+[74]R. Egger, W. H       ¨ausler, C. H. Mak, and H. Grabert, Crossover                      [91]M. Bajdich, L. Mitas, G. Drobn       ´y, and L. K. Wagner, Approx-
+      from  fermi  liquid  to  wigner  molecule  behavior  in  quantum                            imate and exact nodes of fermionic wavefunctions:  Coordi-
+      dots,Phys. Rev. Lett.         82, 3320 (1999).                                              nate transformations and topologies,Phys. Rev. B                   72, 075131
+[75]J.  Harting,  O.  M       ¨ulken,  and  P.  Borrmann,  Interplay  between                     (2005).
+      shell eﬀects and electron correlations in quantum dots,Phys.                          [92]D. Bressanini, Implications of the two nodal domains conjec-
+      Rev. B 62, 10207 (2000).                                                                    ture for ground state fermionic wave functions,Phys. Rev. B
+[76]A. V. Filinov, M. Bonitz, and Y. E. Lozovik, Wigner crystal-                                  86, 115120 (2012).
+      lization in mesoscopic 2d electron systems,Phys. Rev. Lett.                           [93]D. M. Ceperley, Fermion nodes,Journal of Statistical Physics
+      86, 3851 (2001).                                                                            63, 1237 (1991).
+[77]M.  Hibat-Allah,  M.  Ganahl,  L.  E.  Hayward,  R.  G.  Melko,                         [94]L.  Mitas,  Structure  of  fermion  nodes  and  nodal  cells,Phys.
+      and J. Carrasquilla, Recurrent neural network wave functions,                               Rev. Lett. 96, 240402 (2006).
+      Phys. Rev. Research 2, 023358 (2020).                                                 [95]L. Mitas, Fermion nodes and nodal cells of noninteracting and
+[78]A.  Kulesza  and  B.  Taskar,  Determinantal  point  processes                                interacting fermions (2006),arXiv:cond-mat          /0605550 [cond-
+      for machine learning,Foundations and Trends        ® in Machine                             mat.other].
+      Learning 5, 123 (2012).                                                               [96]W.  A.  Glauser,   W.  R.  Brown,   W.  A.  Lester,   D.  Bres-
+[79]Z.-Y. Han, J. Wang, H. Fan, L. Wang, and P. Zhang, Unsuper-                                   sanini,  B.  L.  Hammond,  and  M.  L.  Koszykowski,  Random-
+      vised generative modeling using matrix product states,Phys.                                 walk  approach  to  mapping  nodal  regions  of  N-body  wave
+      Rev. X 8, 031012 (2018).                                                                    functions:    Ground-state  Hartree–Fock  wave  functions  for
+[80]D. P. Kingma and J. Ba, Adam: A method for stochastic opti-                                   Li–C,The  Journal  of  Chemical  Physics           97,  9200  (1992),
+      mization, in 3rd International Conference on Learning Repre-                                https://doi.org/10.1063/1.463296.
+      sentations, ICLR 2015, San Diego, CA, USA, May 7-9, 2015,                             [97]F.  Kr       ¨uger and J. Zaanen, Fermionic  quantum criticality and
+      Conference Track Proceedings, edited by Y. Bengio and Y. Le-                                the fractal nodal surface,Phys. Rev. B       78, 035104 (2008).
+      Cun (2015).                                                                           [98]M.   Bajdich,   L.   Mitas,   G.   Drobn       ´y,   L.   K.   Wagner,   and
+[81]T.   Schoof,   M.   Bonitz,   A.   Filinov,   D.   Hochstuhl,   and                           K. E. Schmidt, Pfaﬃan pairing wave functions in electronic-
+      J.    Dufty,    Conﬁguration    path    integral    Monte    Carlo,                         structure quantum Monte Carlo simulations,Phys. Rev. Lett.
+      Contributions     to     Plasma     Physics     51,     687     (2011),                     96, 130201 (2006).
+      https://onlinelibrary.wiley.com/doi/pdf/10.1002/ctpp.201100012.                       [99]M. Bajdich, L. Mitas, L. K. Wagner, and K. E. Schmidt, Pfaf-
+[82]N. S. Blunt, T. W. Rogers, J. S. Spencer, and W. M. C. Foulkes,                               ﬁan pairing and backﬂow wavefunctions for electronic struc-
+      Density-matrix quantum Monte Carlo method,Phys. Rev. B                                      ture quantum Monte Carlo methods,Phys. Rev. B                77, 115112
+      89, 245124 (2014).                                                                          (2008).
+[83]T. Schoof,        Conﬁguration Path Integral Monte Carlo:  ab ini-                    [100]J. Behrmann, W. Grathwohl, R. T. Q. Chen, D. Duvenaud, and
+      tio simulations of fermions in the warm dense matter regime,                                J.-H.  Jacobsen,  Invertible  residual  networks,  in  Proceedings
+      Ph.D. thesis(2017).                                                                         of  the  36th  International  Conference  on  Machine  Learning,
+[84]F.  Wegner,  Flow-equations  for  hamiltonians,  Annalen  der                                 Proceedings of Machine Learning Research, Vol. 97, edited by
+      physik 506, 77 (1994).                                                                      K. Chaudhuri and R. Salakhutdinov (PMLR, 2019) pp. 573–
+[85]S. D. Glazek and K. G. Wilson, Perturbative renormalization                                   582.
+      group for hamiltonians,Phys. Rev. D                       49, 4214 (1994).          [101]A. Hyv         ¨arinen, Estimation of non-normalized statistical mod-
+[86]S.  R.  White,  Numerical  canonical  transformation  approach                                els by score matching,Journal of Machine Learning Research
+      to  quantum  many-body  problems,The  Journal  of  Chemical                                 6, 695 (2005).
+      Physics 117, 7472 (2002),https:          //doi.org/10.1063/1.1508370.               [102]Y. Song, S. Garg, J. Shi, and S. Ermon, Sliced score match-
+[87]E.  Dupont,  A.  Doucet,  and  Y.  W.  Teh,  Augmented  neural                                ing:  A scalable approach to density and score estimation, in
+      odes, in Advances in Neural Information Processing Systems,                                 Proceedings of The 35th Uncertainty in Artiﬁcial Intelligence
+      Vol. 32, edited by H. Wallach, H. Larochelle, A. Beygelzimer,                               Conference, Proceedings of Machine Learning Research, Vol.
+      F.  d'Alch´e-Buc,  E.  Fox,  and  R.  Garnett  (Curran  Associates,                         115, edited by R. P. Adams and V. Gogate (PMLR, 2020) pp.
+      Inc., 2019).                                                                                574–584.
+[88]R. Cornish, A. L. Caterini, G. Deligiannidis, and A. Doucet,                          [103]T.   Dornheim,    S.   Groth,    F.   D.   Malone,    T.   Schoof,
+      Relaxing  bijectivity  constraints  with  continuously  indexed                             T.  Sjostrom,  W.  M.  C.  Foulkes,  and  M.  Bonitz,  Ab  ini-
+      normalising ﬂows (2019),arXiv:1909.13833 [stat.ML].                                         tio  quantum  Monte  Carlo  simulation  of  the  warm  dense
+[89]H. Zhang, X. Gao, J. Unterman, and T. Arodz, Approximation                                    electron   gas,Physics   of   Plasmas        24,   056303   (2017),
+      capabilities of neural ODEs and invertible residual networks,                               https://doi.org/10.1063/1.4977920.
+      in Proceedings of the 37th International Conference on Ma-                          [104]H. Goldstein, C. P. Poole, and J. L. Safko,          Classical Mechan-
+      chine Learning, Proceedings of Machine Learning Research,                                   ics:   Pearson  New  International  Edition,  third  new  interna-
+      Vol. 119, edited by H. D. III and A. Singh (PMLR, 2020) pp.                                 tional edition ed. (Pearson, 2013).

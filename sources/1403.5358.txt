@@ -1,0 +1,913 @@
+    Generalized local-density approximation and one-dimensional
+                                ﬁnite uniform electron gases
+
+                                           Pierre-Fran¸cois  Loos∗
+Research School of Chemistry, Australian National University, Canberra ACT 0200, Australia
+                                                  Abstract
+
+  We explicitly build a generalized local-density approximation (GLDA) correlation functional
+based on one-dimensional (1D) uniform electron gases (UEGs).  The fundamental parameters of
+
+the GLDA — a generalization of the widely-known local-density approximation (LDA) used in
+
+density-functional theory (DFT) — are the electronic density ρ and a newly-deﬁned two-electron
+local parameter called the hole curvature η.  The UEGs considered in this study are ﬁnite versions
+
+of the conventional inﬁnite homogeneous electron gas and consist of n electrons on an inﬁnitely
+
+thin wire with periodic boundary conditions.  We perform a comprehensive study of these ﬁnite
+UEGs  at  high,  intermediate  and  low  densities  using  perturbation  theory  and  quantum  Monte
+
+Carlo calculations.  We show that the present GLDA functional yields accurate estimates of the
+
+correlation energy for both weakly and strongly correlated one-dimensional systems and can be
+easily generalized to higher-dimensional systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+∗ Corresponding author:  pf.loos@anu.edu.au
+
+
+                                                      1
+I.    INTRODUCTION
+
+
+    A.    Local-density approximation
+
+
+    The local-density approximation (LDA) is the simplest approximation within density-
+functional theory (DFT) [1].  It was ﬁrst introduced by Kohn and Sham (KS) in 1965 to
+treat systems with slowly varying density [2].  It assumes that a real, non-uniform system can
+be treated as a collection of inﬁnitesimally-small uniform electron gases (UEGs) of density ρ.
+Thus, in principle, if one knows the reduced (i.e.  per electron) correlation energy εc of the
+UEG for any density ρ, one is able, by suming the individual contributions over all space, to
+obtain the LDA correlation energy
+                                                   ∫
+                                        ELDAc      =  ρ(r)εc[ρ(r)]dr.                                               (1)
+
+
+In the LDA, the correlation functionalεc[ρ(r)] is based on the inﬁnite UEG (IUEG) paradigm
+[3, 4] — a model built by allowing the numbern of electrons in a volumeV  to approach inﬁnity
+with ρ = n/V  held constant — and analytically constructed [5–8] by combining accurate
+quantum Monte Carlo (QMC) calculations [9, 10] and exact results from the high-density
+[11–26] and low-density [27–29] limits.
+    Although it describes molecular bonding reasonably well compared to the Thomas-Fermi
+model [3, 4, 30], this rather crude approximation had mixed success [1].  Its main drawback
+is due to the large error in correlation energies, which are too large roughly by a factor two
+[31].  However, a subtle compensation of error between exchange and correlation makes the
+total energy usually in good agreement with experimental results [32].
+
+
+
+    B.    Generalized local-density approximation
+
+
+    The birth of the generalized local-density approximation (GLDA) supervenes from the
+observation that a UEG of density ρ is not uniquely deﬁned [33].  Indeed, we showed that
+two UEGs with same density can have diﬀerent correlation energies depending on the UEG
+“ﬁniteness”.  Thus, inspired by a number of previous researchers [34–38], we introduced a new
+local two-electron parameter η measuring the tightness of the correlation hole around an
+electron [39].
+
+                                                      2
+   From a practical point of view, at the Hartree-Fock (HF) or KS level of theory, the HF/KS
+dimensionless hole curvature is, in D dimensions,
+
+                                     η(r) = τ(r)−τW(r)τIUEG(r) ∝∇2uP (0|r)ρ(r)2/D+1,                                        (2)
+
+where the HF/KS conditional intracule
+
+                                             P (u|r) = ρ2(r, r + u)ρ(r)                                                        (3)
+
+measures the proximity of other electrons to one at r, and ρ2(r1, r2) is the diagonal part of
+the second-order density matrix [40].  In Eq. (2),
+
+                                                           occ∑
+                                              τ(r) = 12        |∇ψa|2                                                    (4)
+                                                           a
+is the HF/KS kinetic energy density,
+
+                                               τW(r) =|∇ρ(r)|28ρ(r)                                                        (5)
+
+is the von Weizs¨acker kinetic energy density, and
+
+                              τIUEG(r) =  πDD/2 + 1Γ (D/2 + 1)2/Dρ(r)2/D+1                                (6)
+
+is the kinetic energy density of the (ferromagnetic) IUEG [41] (where Γ(x) is the gamma
+function [42]).  Because the η parameter deﬁned in (2) requires only the orbitals and their
+gradient, it can be easily evaluated with conventional quantum chemistry softwares.  We note
+thatη is also related to the inhomogeneity parameter used to construct exchange functionals
+within the meta-generalized gradient approximation [43–45].  Using the “exact” hole curvature
+would be probably more appropriate.  However, this quantity is hardly accessible except for
+small systems [39].
+   Although the choice of the one- and two-electron parameters is not uniquely deﬁned, in
+combination with the usual one-electron density parameter ρ, the hole curvature η provides
+an unambiguous deﬁnition of a UEG, and the GLDA correlation energy is [39]
+                                                  ∫
+                                      EGLDAc        = ρ(r)εc[ρ(r),η(r)]dr.                                          (7)
+
+Like the LDA, the GLDA can be used for atomic, molecular and periodic systems.
+   Our ﬁrst investigation of the GLDA performance for one-dimensional (1D) systems [39]
+showed very promising results using a non-self-consistent post-HF procedure [46].  In Ref
+
+                                                        3
+[39], we built a GLDA correlation functional εc[ρ(r),η(r)] based on the “electrons-on-a-ring”
+paradigm (also called ringium) which corresponds to electrons on a ring interacting through
+the ring [47–49] (see Appendix A).
+    In the present study, we propose to follow a more conventional approach and explicitly
+build  a  GLDA  correlation  functional  based  on  electrons  on  an  inﬁnitely  thin  wire  with
+periodic boundary conditions (PBC) [50–52].  These UEGs can be seen as ﬁnite versions of
+the usual IUEG, and feel particularly attractive in the development of GLDA functionals.
+Note that the 1D IUEG at intermediate densities has been intensively studied by Lee and
+Drummond [51],  while its high-density correlation energy has been studied in details in
+Ref. [52].  One of the aim of the present manuscript is to compare ring-based and wire-based
+models to build 1D GLDA functionals.  Because UEGs can be created using various external
+potentials, it is important to know which of these paradigms is the more appropriate to model
+“realistic” systems.  A comparison between the electrons-on-a-wire and electrons-on-a-ring
+models is given in Appendix A.
+    PBC are usually an issue in calculations on extended quantum systems because they
+inevitably introduce “ﬁnite-size errors”, one of the major limitations of the application of
+accurate many-body techniques to periodic systems [53–58].  However, in this Article, we
+propose to take advantage of these ﬁnite-size errors to build ﬁnite UEGs.
+    In order to gather information to build the GLDA functional in Sec. III, we perform a
+comprehensive study of these ﬁnite UEGs for high, intermediate, and low densities using
+perturbation theory and quantum Monte Carlo calculations (Sec. II). In Sec. IV, we show that
+this new GLDA correlation functional yields accurate correlation energies for both weakly
+and strongly correlated 1D systems.  We discuss its generalization to higher-dimensional
+systems in Sec. V. Atomic units are used throughout and correlation energies are reported in
+millihartree (mEh).
+
+
+
+II.     FINITE UNIFORM ELECTRON GASES
+
+
+    We consider UEGs composed of n electrons with coordinates xi  on an inﬁnitely thin
+wire of length L with PBC [51].  For sake of mathematical simplicity, we map the spatial
+dimension onto a ring of radius R = L/2π with coordinates θi = 2πxi/L∈ [−π, +π] and
+interelectronic distances θij =|θi−θj|∈ [0,π].  Thus, the PBC are naturally fulﬁlled, and
+
+                                                      4
+the uniform electronic density ρ (or equivalently the Wigner-Seitz radius rs) is
+
+                                            ρ = nL =  n2πR =   12rs.                                                  (8)
+
+The Hamiltonian of an-electron UEG is  ˆH =  ˆT + ˆV , where the kinetic and potential operators
+are
+
+                        n∑  ∂2                n∑  ∂2                       n∑                 n∑
+            ˆT  =−12       ∂x2i  =−  12R2         ∂θ2i,               ˆV  =   v(xij) =  1R       v(θij).          (9)
+
+                       i=1                   i=1                          i<j                i<j
+The non-interacting orbitals and their corresponding energies are
+
+                           ψm(θ) = eimθ√2πR,              κm = m22R2,                           (10)
+
+with                              
+                            m =      ...,−2,−1, 0, +1, +2,...,    if n is odd,                                 (11)
+                                  ...,− 3
+                                             2,− 12, + 12, + 32,...,      if n is even.
+while the ﬁrst-order density matrix is given by [40]
+
+                                           occ∑                       sin (nθ12/2)
+                              ρ1(θ12) =        ψ∗a(θ1)ψa(θ2) = nρ      sin (θ12/2) ,                               (12)
+                                            a
+where the summation over the occupied orbitals is
+
+                               a =−n− 12  ,−n− 32  ,..., +n− 32  , +n− 12  .                                (13)
+
+   Due to the PBC, the electron i interacts with electron j and all of electron j’s periodic
+images [59], and the Ewald interaction potential is [51, 60, 61]
+
+                                                                           K∑              k
+           v(θij) =  limK→∞vK(θij),      vK(θij) =  1θij + 1π                  (         )(           ).        (14)
+                                                                          k=1    k− θij2π    k + θij2π
+
+   The electron-electron interaction in Eq. (14) diverges whenθij→ 0.  In higher dimensions,
+as shown by Kato [62], the divergence of the interaction energy is cancelled by an equal
+and opposite divergence in the kinetic energy.  In 1D systems, the curvature of the wave
+function is unable to compensate for the divergence in theinteraction potential, but the
+divergence in the energy is.This implies that the electronic wave function has nodes at all
+coalescence points (i.e.  when two electrons touch).  In other words, additionally to the Pauli
+exclusion principle which states that two electrons with same spin cannot occupy the same
+
+                                                        5
+state, the singularity of the Coulomb operator enforces an opposite-spin version of the Pauli
+exclusion principle which also forbids two electrons with opposite spin to occupy the same
+quantum state.  Consequently, as previously mentioned [48–52], the energy is independent of
+the spin-state for 1D systems and so we assume that all electrons are spin-up.
+   Note that, contrary to previous studies using quasi-1D Coulomb operator with a transverse
+harmonic potential [51, 63–65], here we use a strict-1D Coulomb interaction.  (A comparison
+of the two types of interaction can be found in Ref. [51].)  In the present study, we eschew the
+usual ﬁctitious uniform positive background potential because its inclusion does not prevent
+a divergence of the Coulomb energy in 1D systems.  [49].  As shown below, the divergences
+induced by the inﬁnite Ewald interaction (K→∞) and the thermodynamic limit (n→∞)
+can be rigorously handled.
+
+
+
+   A.    Hole curvature
+
+   In the case of uniform electronic systems like the ones considered here, both ρ and η are
+constant, and we have τIUEG = (π2/6)ρ3 in 1D. Thus, using Eqs. (2) and (10), one ﬁnds [39]
+
+                                                η = 1− 1/n2.                                                       (15)
+
+As  one  can  see,  there  is  a  one-to-one  mapping  between  the  electron  number n  and  the
+two-electron η parameter.  In other words, η gives information on the “ﬁniteness” of the
+UEG. Two important points have to be noted.  First, in the thermodynamic limit (η→ 1),
+the present model is equivalent to the usual IUEG [51].  Second, because we only consider
+the ground-state properties of ﬁnite (i.e. n≥ 1) and inﬁnite (i.e. n =∞) UEGs, the present
+model only covers the range 0≤ η≤ 1, as shown by Eq. (15).  Higher values of the hole
+curvature can be obtained by considering excited states.  We are currently working on the
+extension of the GLDA based on UEG excited states [66].
+
+
+
+   B.    Hartree-Fock theory
+
+   Due to the homogeneity of the system, it is straightforward to show that the HF wave
+function is a Slater determinant built on the occupied non-interacting orbitals [49, 67]
+                       ΨHF(θ1,...,θn) =    1√       ⏐⏐ψ−(n−1)/2(θ1)...ψ(n−1)/2(θn)⟩,                       (16)
+                                                 n!
+
+                                                      6
+and the corresponding reduced HF energy is [68]
+
+                                       εHF(rs,n) = ε−2(n)r2s     + ε−1(n)rs  ,                                          (17)
+
+where ε−2(n) represents the non-interacting kinetic energy and ε−1(n) is the sum of the
+Coulomb and exchange energies:
+
+                                             occ∑ a2              π2
+                            ε−2(n) = π2n3         2  = n2− 1n2    24,                                                    (18)
+                                              a
+                                             occ∑                  n−1∑
+                            ε−1(n) = πn2         ⟨ab||ab⟩ = πn2        (n−p)Vp(K).                            (19)
+                                             a<b                   p=1
+
+The double-bar integrals are
+                           ∫∫
+              ⟨ab||cd⟩ =         χ∗a(θ1)χ∗b(θ2)v(θ12) [χc(θ1)χd(θ2)−χd(θ1)χc(θ2)] dθ1dθ2
+                           
+                              Vc−b(K)−Vc−a(K),    if a +b =c +d,                                                (20)
+                        =  
+                              0,                                otherwise,
+
+and Vp(K) can be obtained in closed form for any value of the truncation order K:
+
+                           Vp(K) = ln [p(2K + 1)π] +γ− Ci [p(2K + 1)π]π             ,                           (21)
+
+where γ is the Euler-Mascheroni constant and Ci is the cosine integral [42].  Note that, in
+1D, both the Coulomb and exchange energies diverge logarithmically with opposite rate due
+to the singularity of the Coulomb operator for small interelectronic distances [49].  Thus,
+they have to be consider together to ensure a ﬁnite result.  For the inﬁnite Ewald interaction
+(K→∞), Eq. (21) simpliﬁes to
+
+                                      Vp =  limK→∞Vp(K) = ln(2πp) +γπ    ,                                        (22)
+
+and yields, for large K,
+
+                                                                n−1∑
+                            ε−1(n)∼ n− 1n    ln√K + πn2              (n−p)Vp +...,                            (23)
+                                                                p=1
+
+while, in the combined large-n and large-K limit, the HF potential energy behaves as
+
+                             ε−1∼ ln√K + ln√n + γ + ln(2π)2  − 34 +....                             (24)
+
+
+                                                        7
+8
+   C.    Correlation energy
+
+
+   Our primary goal here is to determine the correlation functional εc(rs,η), or equivalently
+εc(rs,n), deﬁned as
+
+                                       εc(rs,n) =ε(rs,n)−εHF(rs,n),                                         (25)
+
+where ε(rs,n) is the exact reduced energy of the system and εHF(rs,n) is deﬁned in (17).  To
+build the GLDA correlation functional, we are going to combine information from the high-,
+intermediate- and low-density regimes.
+
+
+
+   1.    High density
+
+
+   In the high-density regime (rs≪ 1), the energy is expanded as a power series in terms of
+rs [52]
+                              ε(rs,n) = ε−2(n)r2s     + ε−1(n)rs     +ε0(n) +O(rs).                               (26)
+
+Thus, the high-density limiting correlation energy is
+
+
+                                          εc(rs,n) =ε0(n) +O(rs),                                              (27)
+
+and
+                                                   occ∑ virt∑ ⟨ab||rs⟩⟨rs||ab⟩
+                                  ε0(n) =− 1n               κr +κs−κa−κb                                    (28)
+                                                   a<b  r<s
+is given by second-order Rayleigh-Schr¨odinger perturbation theory, and the summation over
+the virtual orbitals is
+
+                   r =−∞,...,−n + 32  ,−n + 12     and  + n + 12  , +n + 32  ,..., +∞.                 (29)
+
+
+ε0(n) gives the exact  correlation energy at rs = 0, which is a very valuable information.  The
+values of ε0(n) for various n are reported in the rs = 0 column of Table I.
+   In the combined high-density (rs≪ 1) and thermodynamic (n→∞) limit, it is straight-
+forward to show that [52]
+                                                                  )
+                                             ∫  1 ∫ x  ln3(1+x
+                                                             1+y
+                              ε0 =−  13π2                 x−y  dydx =− π2360.                               (30)
+                                              0    −x
+
+                                                         9
+   2.    Intermediate density
+
+
+   For  intermediate  densities,  we  have  performed  diﬀusion  Monte  Carlo  (DMC)  [69–71]
+calculations using the CASINO software [72].  The results are reported in Table I for various
+rs and η values.
+   The DMC energies for the IUEG are taken from Refs. [51], [52] and [49].  The DMC
+calculations are performed with a population of approximately 1000 walkers and a time-step
+τ = 0.008r2s following the Lee-Drummond methodology [51].  The trial wave function is of the
+Slater-Jastrow-backﬂow form [73]:  the Slater determinant is the HF wave function and we
+use a backﬂow transformation to evaluate the orbitals [74–76].  The Jastrow factor includes
+two-body terms while the backﬂow transformation provides an eﬃcient way of describing
+three-body eﬀects [77].  Forrs≥ 50, only variational Monte Carlo (VMC) [78–80] are required
+to reach microhartree accuracy.  Note that, because the nodes of the HF wave function are
+exact for the ground state and the backﬂow transformation leaves the nodes unchanged in
+the present case, there is no ﬁxed-node errors in our QMC calculations [49–51].  Thus, DMC
+energies are actually exact within statistical errors.
+
+
+
+   3.    Low density
+
+   In the low-density regime (rs≫ 1), the system crystallize to form a so-called Wigner
+crystal (WC) [11].  In 1D, the WC consists ofn electrons separated by a distance L/n [81] or
+equivalently an angle 2π/n [49].  Using strong-coupling perturbation theory, the energy is
+expanded in terms of rs and reads
+
+                                      ε(rs,n) = εWC(n)rs     +O(r−3/2s     ),                                          (31)
+
+where
+                                                             n∑
+                                           εWC(n) = πn2         v(ˆθij)                                                (32)
+                                                            i<j
+
+is the classical energy of the WC, and  ˆθij =|i−j| 2π/n are the equilibrium interelectronic
+angles between electrons i and j in the crystal.  Equation (32) simpliﬁes as
+
+
+                                         n−1∑
+            εWC(n) = Hn−12    +   12n2       (n−p)(HK+p/n +HK−p/n−Hp/n−H−p/n),         (33)
+                                         p=1
+
+                                                      10
+  TABLE II.  Coeﬃcients of Υ0(η) Υ(η) and Υ∞(η) for the gLDAw and rev-gLDAr functionals.
+
+                             gLDAw                                                              rev-gLDAr
+
+          Υ0(η)                 Υ(η)                Υ∞(η)                Υ0(η)                 Υ(η)                Υ∞(η)
+
+c1            0.025979          33.0265               0.163723             0.025873          18.3407               0.164037
+
+c2            0.025979           0.896251           0.163723             0.025873  −0.154372           0.164037
+c3            0.033891          24.2518               0.301135             0.032541          13.2193               0.261152
+
+c4            0.642367          16.1820               0.661217             0.741760           8.807757           0.519097
+
+c5  −0.35379  −12.5392               0.152167   −0.498560  −6.681718           0.055756
+
+
+where Hn is a harmonic number [42].  For large K, we ﬁnd
+
+                                                          n−1∑           (Hp/n +H−p/n               )
+       εWC∼ n− 1n    ln√K + Hn− 12  −   12n2                   (n−p)                2   −γ             +...,         (34)
+                                                          p=1
+while, for large n and large K, we have
+
+                                         εWC(n)∼ ln√n + ln√K + γ2.                                         (35)
+
+Equations  (34)  and  (35)  exhibit  the  same  logarithmic  divergences  as  the  HF  energy  in
+Eqs. (23) and (24).  Thus, the low-density correlation energy expansion
+
+                      εc(rs,n) = εW(n)−ε−1(n)rs            +O(r−3/2s     ) = ε∞(n)rs     +O(r−3/2s     )                   (36)
+
+is ﬁnite for any number of electrons:
+
+                                                    n−1∑           [Hp/n +H−p/n                       ]
+                    ε∞(n) = Hn− 12  −   12n2             (n−p)               2           + ln(2πp)      .                (37)
+                                                    p=1
+
+As ﬁrst shown by Fogler [81], in the combined low-density (rs≫ 1) and thermodynamic
+(n→∞) limit, the correlation energy is
+
+                                       εc(rs) = ln√2π− 3/4
+                                                           rs          +O(r−3/2s     ).                                      (38)
+
+
+III.      GLDA FUNCTIONAL
+
+
+    We have now all the information required to construct the GLDA correlation functional.
+Because the present approach does only cover the range 0≤η≤ 1 (see above) and is based
+
+                                                           11
+on the inﬁnitely-thin-wire model, we name the present functional εgLDAwc         and we deﬁne it as
+follow                                      
+                        εgLDAw                εGLDAwc        (rs,η),         η< 1                          (39)
+                          c        (rs,η) = 
+                                              εLDAc     (rs) =εGLDAwc        (rs, 1),  η≥ 1
+
+with                                              [                                      ]
+                    εGLDAwc        (rs,η) = Υ0(η)F 1, 32, Υ(η), 2Υ0(η)(1− Υ(η))Υ∞(η)    rs .                   (40)
+
+In (40), F(a,b,c,x) is the Gauss hypergeometric function [42] chosen to make sure that
+εGLDAwc        (rs,η) exactly reproduces the behavior of the correlation energy at high (Eq. (27))
+and low (Eq. (36)) densities.  The functions Υ0(η) and Υ∞(η) are obtained by ﬁtting the high-
+densityε0(n) (Eq. (28) and Table I) and low-densityε∞(n) (Eq. (37)) functions, respectively,
+while Υ(η) is determined using the intermediate-density correlation energies gathered in
+Table I. They are all approximated using the same functional form
+
+                             Υ0(η), Υ(η), Υ∞(η) = c1−c2√1−η−c3η
+                                                          c4 +√1−η +c5η ,                               (41)
+
+where the limiting behavior of Υ0(η) and Υ∞(η) are ﬁxed to their exact values i.e.  Υ0(0) =
+Υ∞(0) = 0, Υ0(1) =−π2/360 (Eq. (30)) and Υ∞(1) = ln√2π− 3/4 (Eq. (38)).  In terms of
+n, Eq. (41) is a Pad´e approximant which has been determined to reproduce the behavior of
+the high- and low-density correlation energies at small and large n [82].
+   The coeﬃcients ci can be found in Table II for each function.  Although we have used a
+very limited amount of information from the high- intermediate- and low-density regimes
+to construct εGLDAwc        (rs,η), the gLDA functional (40) is extremely robust, with maximum
+and mean errors of 0.1 and 0.03 mEh, respectively, compared to the DMC values gathered in
+Table I. Note that, by construction, the correlation energy of any one-electron system is zero.
+
+
+
+IV.      RESULTS AND DISCUSSION
+
+
+   To demonstrate the performance of the gLDA functional deﬁned in (39), we compute
+the ground state correlation energy of various inhomogeneous systems.  The two systems
+considered here consist ofn spin-up electrons in a box of lengthL, and a harmonic well of force
+constant k.  We call these systems n-boxium and n-hookium, respectively (see Ref. [39] for
+more details).  The LDA, gLDAr and gLDAw calculations corresponds to non-self-consistent
+
+                                                     12
+TABLE III. −Ec (in mEh) of n-boxium and n-hookium for L =π and k = 1 with n = 2, 3, 4, 5,
+and 6.
+
+                                   n-boxium (L =π)                 n-hookium (k = 1)
+
+                   n = 2  n = 3  n = 4  n = 5  n = 6  n = 2  n = 3  n = 4  n = 5  n = 6
+
+LDA                 46.0       72.5       99.3     126.4     154          42.1       65.8       90.0     114.5     139
+
+gLDAr             10.9       26.3       43.9       63.0       83          12.7       27.9       44.8       62.8       82
+rev-gLDAr       11.0       26.5       44.2       63.3       83          12.8       28.1       45.0       63.1       82
+
+gLDAw            11.3       27.1       45.3       64.9       86          13.1       28.9       46.3       64.8       84
+
+FCI                    9.8       26.2       46.1       68.0       92          13.5       31.8       52.4       74.3     101
+
+
+     TABLE IV. −Ec (in mEh) of 2-boxium (Bo) and 2-hookium (Ho) as a function of L or k.
+
+L/π or k−1/4             LDA                 gLDAr             rev-gLDAr             gLDAw               Exact
+
+                         Bo         Ho         Bo         Ho         Bo          Ho          Bo         Ho         Bo         Ho
+
+       1/8              53.4       52.5       15.2       15.2       15.3        15.3        15.7       19.7       13.7       18.8
+
+       1/4              52.2       50.6       14.5       17.8       14.6        18.0        15.0       18.6       13.1       18.0
+       1/2              49.9       47.4       13.2       15.9       13.3        16.0        13.7       16.6       11.9       16.4
+
+         1                46.0       42.1       10.9       10.9       11.0        11.0        11.3       13.1       9.8       13.6
+
+         2                40.1       34.6       7.4        7.9        7.4          7.9          7.6        8.1        6.7        9.1
+         4                32.8       25.9       3.5        3.0        3.5          2.9          3.6        3.0        3.3        4.2
+
+         8                25.2       17.9       1.0        0.6        1.0          0.6          1.0        0.6        1.0        1.2
+
+
+post-HF calculations [46] based on the LDA functional (see Eq. (39))
+
+                                                 εLDAc     (rs) =εGLDAwc        (rs, 1),                                              (42)
+
+the  “ring-based”  gLDA  functional  constructed  by  Loos,  Ball  and  Gill  in  Ref.  [39],  and
+the present “wire-based” gLDA functional deﬁned in Eq. (39), respectively.  We have also
+re-parametrized the gLDAr functional using strictly the same approach as in Sec. III but
+based on the data of Ref. [39].  We call this new functional rev-gLDAr and we report the
+coeﬃcients of Υ0(η), Υ(η) and Υ∞(η) in Table II. The new rev-gLDAr ﬁt is shown to be
+more robust than the previous gLDAr ﬁt with a maximum error of 0.1 mEh and a mean
+error of 0.03 mEh compared to the benchmark energies of Ref. [39].
+
+                                                                13
+FIG. 1.(Color online)Top left:       Ec (in mEh) of 2-boxium as a function of L.  Top right: Ec (in
+
+mEh) of 2-hookium as a function of k.  Bottom left:  ∆Ec =Ec−EHyc    (in mEh) of 2-boxium as a
+
+function of L.  Bottom right:  ∆Ec =Ec−EHyc    (in mEh) of 2-hookium as a function of k.
+
+
+   In Table III, we have reported the total correlation energyEc ofn-boxium andn-hookium
+for L = π  and k  = 1 with n = 2, 3, 4, 5, and 6.  The exact energies are obtained with
+full conﬁguration interaction (FCI) calculations [83, 84].  The results show that the three
+gLDA functionals perform exceptionally well compared to the exact FCI values.  Except for 2-
+and 3-boxium, the present gLDAw functional yields more accurate results than gLDAr and
+
+                                                     14
+rev-gLDAr.  Note that the re-parametrized rev-gLDAr functional only slightly improve (by ca.
+0.2 or 0.3 mEh) the correlation energy values.  The LDA functional strongly overestimates
+the correlation energies for small number of electrons.  This trend is attenuated for largern as
+expected (the LDA becomes exact in the large-n limit).  For these two systems, the ring-based
+model is probably less appropriate than the wire-based model due to the interaction of the
+electrons “through” the ring.
+   In Table IV, we compute the correlation energyEc of 2-boxium and 2-hookium for various
+values of the box length L and the harmonic force constant k, respectively.  For large L or
+small k, the Coulomb interaction is dominant and these systems are strongly correlated.  In
+the opposite regime (i.e.  small L or largek), the kinetic energy dominates and these systems
+are said to be weakly correlated.  Our benchmark values are based on near-exact Hylleraas
+(Hy) calculations [85–87].  These results are depicted in Fig. 1.  In the two bottom graphs of
+Fig. 1, we have plotted the diﬀerence in correlation energy ∆Ec =Ec−EHyc    for the three
+gLDA functionals.
+   The results show that the gLDA functionals yield accurate results for the weak, intermedi-
+ate and strong regimes of correlation with a maximum error of 1.3 mEh, while the LDA yields
+very poor estimates of the correlation energy for each regime.  Even for strongly correlated
+systems where DFT functionals usually fail [88] (see Refs. [89, 90] for alternative approaches),
+the gLDA functionals behave exceptionally well compared to the near-exact Hylleraas results.
+Again, except at very high density, the gLDAw functional gives more accurate results than the
+ringium-based gLDA functionals (gLDAr and rev-gLDAr).  However, the diﬀerence between
+these values are rather small, which shows the weak system-dependence of the GLDA method.
+
+
+
+V.      CONCLUSION
+
+
+   In the present study, we have constructed a new generalized local-density approximation
+(GLDA)  correlation  functional  based  on  ﬁnite  uniform  electron  gases  (UEGs)  built  by
+considering electrons on an inﬁnitely thin wire with periodic boundary conditions.  These
+UEGs are ﬁnite versions of the ubiquitous inﬁnite homogeneous electron gas, the cornerstone
+of the most popular density functional paradigm — the local-density approximation (LDA) —.
+We have performed a comprehensive study of these ﬁnite UEGs at high, intermediate and low
+densities using perturbation theory and quantum Monte Carlo calculations.  We have shown
+
+                                                      15
+that this new functional yields very robust correlation energies for various inhomogeneous
+one-dimensional systems in both the strongly- and weakly-correlated regimes.
+   The present approach can be easily extended to higher dimensions by computing the
+exchange and correlation energies of ﬁnite uniform electron gases for various spin-polarization
+[6, 58] using current QMC softwares [72].  However, unlike the present case, the magnitude
+of the ﬁxed-node errors has to be addressed and it has been shown that large diﬀerences in
+the ﬁxed-node errors can appear depending on the degree of node nonlinearity [91].  In the
+case of large ﬁxed-node errors, the performance of the FCI-QMC method developed by Alavi
+and coworkers [92–95] will be investigated.  This method has no ﬁxed-node error and it has
+been successfully applied to 3D UEGs recently [96–98].
+
+
+
+   ACKNOWLEDGMENTS
+
+   The author thanks the Australian Research Council for funding (Grant DE130101441 and
+DP140104071), the NCI National Facility for a generous grant of supercomputer time, and
+Amy Kendrick, Neil Drummond, Mike Towler and Peter Gill for stimulating discussions.
+
+
+
+   Appendix A:  The ringium model
+
+   The Hamiltonian of the system consisting of n electrons on a ring of radius R (that we
+have also called ringium) is [39, 49]
+
+                                                      n∑  ∂2       n∑  1
+                                       ˆH =−  12R2       ∂θ2i  +      rij,                                         (A1)
+
+                                                     i=1          i<j
+where θi is the angle of electron i around the ring center,
+
+                                    rij =|ri− rj| =R√2− 2 cosθij                                       (A2)
+
+is the across-the-ring distance between electrons i and j, and the interelectronic distance is
+θij =|θi−θj|.  Compared to the Hamitonian of n electrons on an inﬁnitely thin wire given
+by Eq. (9), one can see that the only diﬀerence between the two systems is the electron-
+electron interaction.  In ringium, the interelectronic potentialr−1ij   is periodic and the electrons
+interact “through the ring” (see Eq. (A2)).  In the electrons-on-a-wire paradigm, we use the
+Ewald interaction potential given by (14) which corresponds to an inﬁnite summation of the
+
+                                                     16
+Coulomb interaction.  However, because the system interacts with its own images, ﬁnite-size
+errors arise.
+
+   It is interesting to compare the correlation energies obtained for various n and rs values.
+Correlation energies for the wire-based and ring-based systems are gathered in Table I of the
+present manuscript and Table II of Ref. [39], respectively.  As one can see, for a given value
+of n and rs, the diﬀerence in correlation energy is very small.  The largest diﬀerence is less
+than a millihartree for n = 2 and rs = 0.
+
+
+
+
+
+ [1]  R. G. Parr and W. Yang, Density-functional theory of atoms and molecules (Oxford, Clarendon
+
+      Press, 1989).
+
+ [2]W. Kohn and L. J. Sham, Phys. Rev.    140, A1133 (1965).
+ [3]E. Fermi, Z. Phys.    36, 902 (1926).
+
+ [4]L. H. Thomas, Proc. Cam. Phil. Soc.    23, 542 (1927).
+
+ [5]S. H. Vosko, L. Wilk,  and M. Nusair, Can. J. Phys.    58, 1200 (1980).
+ [6]J. P. Perdew and A. Zunger, Phys. Rev. B    23, 5048 (1981).
+
+ [7]J. P. Perdew and Y. Wang, Phys. Rev. B    45, 13244 (1992).
+
+ [8]J. Sun, J. P. Perdew,  and M. Seidl, Phys. Rev. B    81, 085123 (2010).
+ [9]D. Ceperley, Phys. Rev. B    18, 3126 (1978).
+
+[10]D. M. Ceperley and B. J. Alder, Phys. Rev. Lett.      45, 566 (1980).
+
+[11]E. Wigner, Phys. Rev.      46, 1002 (1934).
+[12]W. Macke, Z. Naturforsch. A      5a, 192 (1950).
+
+[13]D. Bohm and D. Pines, Phys. Rev.      92, 609 (1953).
+
+[14]D. Pines, Phys. Rev.      92, 626 (1953).
+
+[15]M. Gell-Mann and K. A. Brueckner, Phys. Rev.      106, 364 (1957).
+[16]D. F. DuBois, Ann. Phys.      7, 174 (1959).
+
+[17]W. J. Carr, Jr. and A. A. Maradudin, Phys. Rev.      133, A371 (1964).
+
+[18]S. Misawa, Phys. Rev.      140, A1645 (1965).
+[19]L. Onsager, L. Mittag,  and M. J. Stephen, Ann. Phys.      18, 71 (1966).
+
+[20]A. Isihara and D. Y. Kojima, Z. Phys. B      21, 33 (1975).
+
+[21]D. Y. Kojima and A. Isihara, Z. Phys. B      25, 167 (1976).
+
+                                                         17
+[22]Y. Wang and J. P. Perdew, Phys. Rev. B      43, 8911 (1991).
+
+[23]G. G. Hoﬀman, Phys. Rev. B      45, 8730 (1992).
+
+[24]T. Endo, M. Horiuchi, Y. Takada,  and H. Yasuhara, Phys. Rev. B      59, 7367 (1999).
+[25]P. Ziesche and J. Cioslowski, Physica A      356, 598 (2005).
+
+[26]P. F. Loos and P. M. W. Gill, Phys. Rev. B      84, 033103 (2011).
+
+[27]R. A. Coldwell-Horsfall and A. A. Maradudin, J. Math. Phys.      1, 395 (1960).
+[28]W. J. Carr, Jr., Phys. Rev.      122, 1437 (1961).
+
+[29]W. J. Carr, Jr., R. A. Coldwell-Horsfall,  and A. E. Fein, Phys. Rev.      124, 747 (1961).
+
+[30]O. Gunnarsson, J. Harris,  and R. O. Jones, J. Chem. Phys.      67, 3970 (1977).
+[31]B. Y. Tong and L. J. Sham, Phys. Rev.      144, 1 (1966).
+
+[32]  M. Ernzerhof, K. Burke,  and J. P. Perdew, “Recent developments in density functional theory,”
+
+     (Elsevier, Amsterdam, 1997).
+[33]P. M. W. Gill and P. F. Loos, Theor. Chem. Acc.      131, 1069 (2012).
+
+[34]R. Colle and O. Salvetti, Theor. Chim. Acta      37, 329 (1975).
+
+[35]H. Stoll, E. Golka,  and H. Preuss, Theor. Chim. Acta      55, 29 (1980).
+[36]A. D. Becke, Int. J. Quantum Chem.      23, 1915 (1983).
+
+[37]W. L. Luken and J. C. Culberson, Theor. Chim. Acta      66, 279 (1984).
+
+[38]J. F. Dobson, J. Chem. Phys.      94, 4328 (1991).
+[39]P. F. Loos, C. J. Ball,  and P. M. W. Gill, J. Chem. Phys.      140, 18A524 (2014).
+
+[40]  E. R. Davidson, Reduced density matrices in quantum chemistry  (Academic, New York, 1976).
+
+[41]P. F. Loos and P. M. W. Gill, J. Chem. Phys.      135, 214111 (2011).
+
+[42]  F. W. J. Olver,  D. W. Lozier,  R. F. Boisvert,   and C. W. Clark, eds.,  NIST  handbook  of
+      mathematical functions  (Cambridge University Press, New York, 2010).
+
+[43]  J. Tao, J. P. Perdew, V. N. Staroverov,   and G. E. Scuseria, Phys. Rev. Lett. 91, 146401
+
+     (2003).
+[44]  J. P. Perdew, A. Ruzsinszky, G. I. Csonka, L. A. Constantin,  and J. Sun, Phys. Rev. Lett.
+
+     103, 026403 (2009).
+
+[45]J. Sun, B. Xiao,  and A. Ruzsinszky, J. Chem. Phys.      137, 051101 (2012).
+[46]  By “non-self-consistent post-HF calculation”, we mean that we are using the converged HF
+
+      density (i.e. obtained at the end of the HF calculation) to calculate the LDA and GLDA
+
+      correlation energy based on (1) and (7).
+
+                                                          18
+[47]P. F. Loos and P. M. W. Gill, Phys. Rev. Lett.      103, 123008 (2009).
+
+[48]P. F. Loos and P. M. W. Gill, Phys. Rev. Lett.      108, 083002 (2012).
+
+[49]P. F. Loos and P. M. W. Gill, J. Chem. Phys.      138, 164124 (2013).
+[50]G. E. Astrakharchik and M. D. Girardeau, Phys. Rev. B      83, 153303 (2011).
+
+[51]R. M. Lee and N. D. Drummond, Phys. Rev. B      83, 245114 (2011).
+
+[52]P. F. Loos, J. Chem. Phys.      138, 064108 (2013).
+[53]  L. M. Fraser, W. M. C. Foulkes, G. Rajagopal, R. J. Needs, S. D. Kenny,  and A. J. Williamson,
+
+      Phys. Rev. B 53, 1814 (1996).
+
+[54]  P. R. C. Kent, R. Q. Hood, A. J. Williamson, R. J. Needs, W. M. C. Foulkes,  and G. Rajagopal,
+      Phys. Rev. B 53, 1814 (1996).
+
+[55]C. Lin, F. H. Zong,  and D. M. Ceperley, Phys. Rev. E      64, 016702 (2001).
+
+[56]H. Kwee, S. Zhang,  and H. Krakauer, Phys. Rev. Lett.      100, 126404 (2008).
+[57]N. D. Drummond, R. J. Needs, A. Sorouri,  and M. W. C. Foulkes, Phys. Rev. B      78, 125106
+
+     (2008).
+
+[58]F. Ma, S. Zhang,  and H. Krakauer, Phys. Rev. B      84, 155130 (2011).
+[59]  The self-interaction of electron i with its own periodic images is part of the Madelung energy,
+
+     which is constant. Thus, it can be omitted.
+
+[60]  V. R. Saunders, C. Freyria-Fava, R. Dovesi,  and C. Roetti, Comput. Phys. Commun. 84, 156
+     (1994).
+
+[61]  R. M. Lee, Application of quantum Monte Carlo methods to excitonic and electronic systems,
+
+      Ph.D. thesis, Churchill College, Cambridge (2011).
+
+[62]T. Kato, Comm. Pure. Appl. Math.      10, 151 (1957).
+[63]  M. Casula, S. Sorella, G. M. Casula, S. Sorella,  and G. Senatore, Phys. Rev. B 74, 245427
+
+     (2006).
+
+[64]L. Shulenburger, M. Casula, G. Senatore,  and R. M. Martin, Phys. Rev. B      78 (2008).
+[65]  L. Shulenburger, M. Casula, G. Senatore,  and R. M. Martin, Journal of Physics A: Mathematical
+
+      and Theoretical 42, 214021 (2009).
+
+[66]C. J. Ball, P. F. Loos,  and P. M. W. Gill,  (in preparation).
+[67]L. Mitas, Phys. Rev. Lett.      96, 240402 (2006).
+
+[68]  G. F. Giuliani and G. Vignale, Quantum theory of the electron liquid  (Cambridge University
+
+      Press, Cambridge, 2005).
+
+                                                          19
+[69]M. H. Kalos, D. Levesque,  and L. Verlet, Phys. Rev. A      9, 2178 (1974).
+
+[70]  D. M. Ceperley and M. H. Kalos, “Monte carlo methods in statistical physics,”   (Springer
+
+     Verlag, Berlin, 1979).
+[71]  P. J. Reynolds, D. M. Ceperley, B. J. Alder,  and W. A. Lester, Jr., J. Chem. Phys. 77, 5593
+
+     (1982).
+
+[72]  R. J. Needs, M. D. Towler, N. D. Drummond,  and P. L. Rios, J. Phys. Condens. Matter 22,
+      023201 (2010).
+
+[73]R. Jastrow, Phys. Rev.      98, 1479 (1955).
+
+[74]Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev. B      48, 12037 (1993).
+[75]  P. L´opez R´ıos, A. Ma, N. Drummond, M. Towler,  and R. Needs, Phys. Rev. E 74, 066701
+
+     (2006).
+
+[76]  R. M. Lee, G. J. Conduit, N. Nemec, P. Lopez-Rios,  and N. D. Drummond, Phys. Rev. E 83,
+      066706 (2011).
+
+[77]M. Holzmann, D. M. Ceperley, C. Pierleoni,  and K. Esler, Phys. Rev. E      68, 046707 (2003).
+
+[78]W. L. McMillan, Phys. Rev.      138, A442 (1965).
+[79]D. Ceperley, G. V. Chester,  and M. H. Kalos, Phys. Rev. B      16, 3081 (1977).
+
+[80]  C. J. Umrigar, “Quantum monte carlo methods in physics and chemistry,”  (Kluwer Academic
+
+      Press, Dordrecht, 1999) pp. 129–160.
+[81]M. M. Fogler, Phys. Rev. Lett.      94, 056405 (2005).
+
+[82]  In a previous study [39], the functions Υ0(η), Υ(η) and Υ∞(η) were obtained using truncated
+
+      series or even ﬁt of truncated series, and they have shown to provide slightly less robust results.
+
+[83]P. J. Knowles and N. C. Handy, Chem. Phys. Lett.      111, 315 (1984).
+[84]P. J. Knowles and N. C. Handy, Comput. Phys. Commun.      54, 75 (1989).
+
+[85]E. A. Hylleraas, Z. Phys.      54, 347 (1929).
+
+[86]E. A. Hylleraas, Z. Phys.      65, 209 (1930).
+[87]E. A. Hylleraas, Adv. Quantum Chem.      1, 1 (1964).
+
+[88]A. J. Cohen, P. Mori-S´anchez,  and W. Yang, Chem. Rev.      112, 289 (1964).
+
+[89]P. Gori-Giorgi, M. Seidl,  and G. Vignale, Phys. Rev. Lett.      103, 166402 (2009).
+[90]F. Malet and P. Gori-Giorgi, Phys. Rev. Lett.      109, 246402 (2012).
+
+[91]S. M. Rasch, S. Hu,  and L. Mitas, J. Chem. Phys.      140, 041102 (2014).
+
+[92]G. H. Booth, A. J. W. Thom,  and A. Alavi, J. Chem. Phys.      131, 054106 (2009).
+
+                                                          20
+[93]G. H. Booth and A. Alavi, J. Chem. Phys.      132, 174104 (2010).
+
+[94]D. Cleland, G. H. Booth,  and A. Alavi, J. Chem. Phys.      132, 041103 (2010).
+
+[95]D. Cleland, G. Booth,  and A. Alavi, J. Chem. Phys.      134, 024112 (2011).
+[96]J. J. Shepherd, G. Booth, A. Gr¨uneis,  and A. Alavi, Phys. Rev. B      85, 081103 (2012).
+
+[97]J. J. Shepherd, G. H. Booth,  and A. Alavi, J. Chem. Phys.      136, 244101 (2012).
+
+[98]  J. J. Shepherd, A. Grueneis, G. H. Booth, G. Kresse,  and A. Alavi, Phys. Rev. B 86, 035111
+     (2012).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          21

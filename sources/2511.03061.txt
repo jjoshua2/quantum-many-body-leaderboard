@@ -1,0 +1,1323 @@
+        Modal Backflow Neural Quantum States for Anharmonic
+                                      Vibrational Calculations
+
+                                   Lexin  Ding1, ∗  and  Markus  Reiher1, †
+
+                1ETH  Z¨urich,  Department  of  Chemistry  and  Applied  Biosciences,
+
+                        Vladimir-Prelog-Weg  2,  CH-8093  Z¨urich,  Switzerland
+                                                     Abstract
+
+  Neural quantum states (NQS) are a promising ansatz for solving many-body quantum problems
+
+due to their inherent expressiveness.  Yet, this expressiveness can only be harnessed efficiently for
+treating identical particles if the suitable physical knowledge is hardwired into the neural network
+
+itself.   For  electronic  structure,  NQS  based  on  backflow  determinants  has  been  shown  to  be  a
+
+powerful ansatz for capturing strong correlation.  By contrast, the analogue for bosons, backflow
+permanents, is unpractical due to the steep cost of computing the matrix permanent and due to
+
+the  lack  of  particle  conservation  in  common  bosonic  problems.   To  circumvent  these  obstacles,
+
+we  introduce  a  modal  backflow  (MBF)  NQS  design  and  demonstrate  its  efficacy  by  solving  the
+anharmonic vibrational problem.  To accommodate the demand of high accuracy in spectroscopic
+
+calculations,  we  implement  a  selected-configuration  scheme  for  evaluating  physical  observables
+
+and  gradients,  replacing  the  standard  stochastic  approach  based  on  Monte  Carlo  sampling.   A
+vibrational  self-consistent  field  calculation  is  conveniently  carried  out  within  the  MBF  network,
+
+which serves as a pretraining step to accelerate and stabilize the optimization.  In applications to
+
+both artificial and ab initio Hamiltonians, we find that the MBF network is capable of delivering
+spectroscopically accurate zero-point energies and vibrational transitions in all anharmonic regimes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+∗ lexin.ding@phys.chem.ethz.ch
+
+† mreiher@ethz.ch
+
+
+                                                          1
+I.    INTRODUCTION
+
+
+   A  central  endeavor  in  quantum  chemistry  is  the  efficient  solution  of  the  many-body
+Schr¨odinger  equation.   In  electronic  structure  theory,  this  involves  solving  the  electronic
+Hamiltonian with the Coulomb interaction in an exponentially large Hilbert space.  Since
+exact diagonalization is only feasible for around two dozens of half-filled spatial orbitals,[1, 2]
+tailored wavefunction ans¨atze and optimization schemes have been developed to bypass the
+exponential scaling.  Examples are selected configuration interaction (see, e.g., [3–8]), tensor
+network states (TNSs),[9–11] full configuration interaction quantum Monte Carlo,[12, 13]
+and auxiliary field quantum Monte Carlo.[14, 15] Despite the tremendous improvements in
+the past few decades,  common wavefunction methods still suffer from at least one of the
+following shortcomings:  The failure to include both static and dynamical correlation, steep
+scaling in the number of parameters to be optimized for strongly correlated systems, and
+the lack of efficient optimization methods.
+
+   In an effort to overcome these shortcomings, Carleo and Troyer proposed a novel type of
+quantum state ansatz using artificial neural networks (ANN).[16] Their idea was to leverage
+the expressiveness and flexible designs of ANNs,[17–19] as well as the knowledge on their
+optimization.[20–23] After all, a quantum state is nothing but a function that maps particle
+positions to complex numbers, which, according to the universal approximation theorem, is
+formally learnable to arbitrary accuracy by feedforward neural networks.[24, 25] We note
+that deep feedforward neural networks are more expressive than tensor networks[26] and that
+neural networks can even simulate volume-law entanglement with only polynomially many
+degrees of freedom.[27, 28] These seminal results quickly ignited a new type of approximation,
+now known as neural quantum states (NQSs).[29–36] For the electronic ground state problem
+in  small  molecules,  NQSs  can  even  reach  the  accuracy  obtained  with  full  configuration
+interaction.  [32, 37, 38]
+
+   Compared to the large body of work on electronic NQSs, application to the bosonic vi-
+brational  problem  is  somewhat  less  explored  and  limited  to  the  first-quantized  form.[39]
+In  contrast  to  lattice  Hamiltonians,  the  vibrational  problem  has  much  less  structure,  in
+that every pair of vibrational modes is connected by the Hamiltonian.  In analogy to cor-
+related wavefunction ans¨atze in electronic structure theory, there exist vibrational counter-
+parts, including vibrational configuration interaction methods[40–43] and vibrational cou-
+
+                                                       2
+pled cluster theories.[44–47] Recently, the vibrational density matrix renormalization group
+(vDMRG)  optimizing  a  TNS  ansatz  has  become  an  alternative  for  calculating  accurate
+molecular spectra.[48–52] However, matrix product states (MPSs) and tree tensor network
+states (TTNSs) assume certain topologies of the correlation of the vibrational modes, which
+conceptually  clashes  with  the  structureless  character  of  the  vibrational  Hamiltonian.   By
+contrast, fully connected neural networks assume no such topologies.
+   Under the Born-Oppenheimer approximation, the vibrational Hamiltonian is comprised
+by a kinetic term and by a representation of the potential energy surface (PES, given by the
+electronic energy at different nuclear positions), which determines the achievable accuracy
+crucially.  At first sight, the vibrational problem seems easier than the electronic one, due
+to the absence of long-range Coulomb interactions.  However, for a solution to be predictive
+for vibrational spectroscopy, one must be able to resolve closely lying excited states while
+dealing with highly many-body coupling terms (typically up to six-body in practice, whereas
+the Coulomb interaction is only two-body) in the anharmonic vibrational Hamiltonian.
+   Although for a moderate number of normal modes (about two dozens) the spectroscopic
+accuracy  of  1  cm−1  [53]  is  routinely  reachable  with  multilayer  multiconfigurational  time-
+dependent Hartree [54–56] and TNSs methods [48–50, 52, 57], a larger number of modes can
+only be handled for lattice Hamiltonians with a limited connectivity of interactions.  [56]
+Hence, in view of the properties of NQSs, it is natural to explore and assess their capabilities
+for the vibrational structure problem.  We note that the solution of the vibrational Hamil-
+tonian is a fundamental building block for more complex problems in quantum chemistry,
+such as vibronic effects [58, 59] or vibrational dynamics inside cavities.[60, 61]
+   That being said, the universal approximation theorem [24, 25] alone does not guarantee
+that any neural network can be efficiently trained to solve a given problem. Successful imple-
+mentations of NQSs for the electronic Hamiltonians showed that it is crucial to incorporate
+physical knowledge,  such as the antisymmetrization of electronic wavefunctions and cusp
+conditions, into the networks.[32] Another important insight from the earlier work is that
+using ANN to learn indirect features, such as Jastrow factors and backflow determinants, is
+more efficient than directly learning the wavefunction.[28, 29, 31, 62] In particular, backflow
+determinants (Slater determinants computed from backflow transformed orbitals) plays a
+crucial  role  in  compressing  exponential  degrees  of  freedom  in  highly  entangled  fermionic
+systems.[28, 63] The starting point of this work is therefore to identify the physical knowl-
+
+                                                       3
+edge in the bosonic vibrational problem that can be incorporated into the network design.
+Specifically, we set out to develop the bosonic analog of backflow transformed orbitals, which
+turns out to be not the vibrational modes, but rather basis functions of the single-mode Fock
+spaces, i.e., modals.  Based on this insight, we propose the modal backflow (MBF) NQSs
+and demonstrate their capability of solving the vibrational problem at different degrees of
+anharmonicity.
+   This paper is structured as follows.  In Section II we briefly review the Watson Hamilto-
+nian in second-quantized form, which will serve as our vibrational model Hamiltonian here.
+In Section III, we introduce the MBF NQSs as an ansatz to solve the vibrational problem, at
+the example of the Watson Hamiltonian.  In Section IV, we investigate MBF NQSs on a set
+of randomly generated Watson Hamiltonian at different levels of anharmonicity.  And finally
+in Section V, we apply the MBF NQS wavefunction to ab initio vibrational Hamiltonians of
+molecules and solve for the zero-point energy and low-lying transition energies.
+
+
+
+II.    ANHARMONIC VIBRATIONAL HAMILTONIAN
+
+   A  general  PES  may  be  approximated  by  a  finite-order  Taylor  expansion  around  the
+equilibrium structure of a molecule.  In the normal coordinates ˆqi where the Hessian of the
+PES  is  diagonal,  the  Watson  Hamiltonian  with  L  degrees  of  freedom  takes  the  following
+form[64]
+
+
+                                       L∑
+                          Hvib =12        wi(ˆp2i + ˆq2i )
+                                      i=1
+                                        L∑                       L∑
+                                +16         Φ(3)ijk ˆQijk +  124       Φ(4)ijkl ˆQijkl + ···                    (1)
+                                     i,j,k=1                  i,j,k,l=1
+                                      L∑     ∑               √
+                                +                  Bτξτijξτkl    wjwl
+
+                                   i,j,k,l=1τ=x,y,z              wiwk ˆqiˆpj ˆqk ˆpl.
+
+Here, wi’s are harmonic frequencies of the normal modes, and we use the shorthand notation
+ˆQijk  =  ˆqiˆqj ˆqk  and  ˆQijkl  =  ˆqiˆqj ˆqkˆql.  Φ(3)  and Φ(4)  are the third- and fourth-order reduced
+force constants, defined as
+
+                                Φ(3)     √    ijk                   √     ijkl
+                                  ijk =      κ(3)wiwjwk ,    Φ(4)ijkl =       κ(4)wiwjwkwl ,                                  (2)
+
+                                                       4
+where κ(3) and κ(4) are the third-and fourth-order partial derivatives of the PES evaluated
+at the local minimum of the equilibrium structure, respectively.  They provide anharmonic
+corrections to the harmonic approximation of the vibrational Hamiltonian. Additionally, the
+Watson Hamiltonian includes the Coriolis terms that couple the positions ˆqi and momenta
+ˆpi defined by the rotational constants Bτ  and Coriolis coupling constants ξτij.[65]
+   To arrive at the second-quantized form of the anharmonic Hamiltonian,  we substitute
+the position and momentum operators with
+
+                                  ˆpi =   1√2(b†i + bi),    ˆqi =   1√2(b†i − bi),                                     (3)
+
+where bi  (b†i) are bosonic annihilation (creation) operators of mode  i with actions on the
+occupation number vector (ONV) as follows
+                                                   √ni|n1 ··· ni−1··· nL⟩,   ni >0
+                       bi|n1 ··· ni ··· nL⟩ =                                            ,
+                                                   0,                                    ni =0                 (4)
+
+                       b†i|n1 ··· ni ··· nL⟩ = √ni+1|n1 ··· ni+1··· nL⟩.
+The substitution above then allows us to rewrite the Hamiltonian in second-quantized form,
+                                         L∑    (            )
+                               ˆHvib =      wi   b†ibi + 12
+
+                                        i=1
+                                                     L∑         ∏
+                                       +    112√2        Φ(3)ijk     (b†r+br)
+                                                  i,j,k=1      r=i,j,k
+                                                 L∑            ∏
+                                       +  1           Φ(4)          (b†r+br) + ···                             (5)
+                                          96             ijkl
+                                              i,j,k,l=1      r=i,j,k,l
+                                                L∑     ∑               √
+                                       + 1                   Bτξτijξτkl   wjwl
+                                          4  i,j,k,l=1τ=x,y,z             wiwk
+
+                                       × (b†i +bi)(b†j−bj)(b†k+bk)(b†l −bl ).
+
+The Hilbert space H on which  ˆHvib acts is, in principle, infinite.  In practice, however, we
+impose a cutoff Nmax as the maximum number of particles in each mode, or more generally
+Nmodal = Nmax+1 as the number of basis states, also known as modal functions.  Typically,
+Nmodal is higher than the number of basis states in an electronic orbital, which is 4.  This
+leads to a steeper exponential scaling (Nmodal)L in the Hilbert space dimension in terms of
+the number of vibrational modes L,  compared to 4L  in the electronic case,  where L now
+refers to the number of electronic orbitals.
+
+                                                       5
+    The  cutoff  Nmax  for  the  mode  occupancies  (or  Nmodal  for  the  number  of  modal  basis
+functions)  also  leads  to  restrictions  of  bosonic  operators  to  the  truncated  Hilbert  space.
+We  denote  such  restrictions  as  [·]Nmax.   It  is  straightforward  to  write  down  the  restricted
+annihilation (creation) operator [bi]Nmax ([b†i]Nmax)
+
+                                                                                    
+                                                      0   0    0       0      0
+                                                         1   0    0       0      0
+                                       [bi]Nmax =        0 √2   0       0      0         ,
+                                                         ...    ...    ...       ...       0
+
+                                                         0   0    0  √Nmax  0                                                (6)
+                                                                                    
+                                                      0  1   0   ···      0 
+                                                         0  0 √2 ···      0
+                                       [b†i]Nmax =       0  0   0    ...      0          .
+                                                         0  0   0   ··· √Nmax
+                                                         0  0   0    0       0
+
+
+However,  the  restriction  of  strings  of  creation/annihilation  operators,  such  as   ˆNi  =  b†ibi,
+cannot be constructed by simply multiplying [b†i]Nmax and [bi]Nmax, as one can verify that
+
+                                                                                              
+                                                                      0  0  0 ···     0
+                                                                         0  1  0 ···     0
+                             [b†i]Nmax[bi]Nmax ̸= [ ˆNi]Nmax =           0  0  2 ···     0         .                           (7)
+                                                                         ...   ...   ...  ...     ...
+
+                                                                         0  0  0 ···  Nmax
+
+
+To consistently construct the restrictions of bosonic operator strings, [b†i]N ′max  and [bi]N ′max
+should be first constructed in a larger Hilbert space with N′max  > Nmax, then multiply to
+form the bosonic operator string, and finally truncated to the desired dimension Nmax.  The
+difference ∆Nmax = N′max − Nmax should be greater or equal to l − 1 where l is the length of
+the bosonic operator string. For example, in the case of b†ibi we have l = 2, and the following
+relation holds
+                                      [                            ]
+                                        [b†i]Nmax+1[bi]Nmax+1
+                                                                    Nmax = [ ˆNi]Nmax.                                     (8)
+
+                                                              6
+III.    MODAL BACKFLOW NEURAL QUANTUM STATES
+
+
+   A.    Network Ansatz
+
+
+   The  concept  of  a  backflow  transformation  dates  back  to  Feynmann  and  Cohen  in  the
+1950s.[66] It adds a multi-particle component to the single-particle coordinates[66, 67] to
+introduce  a  reverse  flow  of  particle  current,  hence  the  term  backflow.   As  the  concept  of
+backflow becomes more general, multi-particle dependency can also be mediated using oc-
+cupation numbers,[68] while the backflow transformed quantities can also be single-particle
+functions (orbitals) instead of positions.[29, 62] In particular, neural backflow (NBF) ans¨atze
+for  fermions  have  been  shown  to  be  significantly  more  efficient  in  capturing  the  corre-
+lation  of  indistinguishable  fermions  compared  to  a  standard  feedforward  neural  network
+(FNN).[28, 29, 62, 63] We therefore briefly recall the formulation of the NBF ansatz for N
+spinless fermions.  Let M  be an L×N  matrix,
+                                                                         
+                                               φ1,1  φ2,1  ···  φN,1
+                                       M =        φ1,2  φ2,2  ···  φN,2      .                                          (9)
+                                                    ...       ...     ...     ...
+
+                                                  φ1,L  φ2,L  ···  φN,L
+
+consisting  of  the  molecular  orbital  coefficients  of  N  occupied  molecular  orbitals  φi  =
+∑L
+   j=1 φi,j χj  expanded  in  an  orbital  basis  of  L  one-electron  functions {χj}Lj=1.   An  N-
+electron  Slater  determinant  (SD)  state  where φ1,φ2, . . .φN  are  occupied  can  be  written
+as
+
+                          N∏
+             |ΨSD⟩ =         f†φi|0⟩
+                         i=1 (  L∑           )
+                          N∏
+                      =             φi,jf†χj    |0⟩                                                             (10)
+                         i=1    j=1
+                                             ( ∑               N∏           )
+                      =       ∑                      sgn(σ)        φn, jσ(n)   f†χj1f†χj2 ··· f†χjN |0⟩.
+                         1≤j1<j2<···<jN≤N      σ∈SN           n=1
+
+where f†φi/χj  are fermionic creation operators which create electrons in orbitals φi/χj from
+the vacuum state |0⟩, and σ’s are elements of the permutation group SN.  The last line of
+Eq. (10) reveals that the corresponding coefficient ΨSD(n) of an ONV state |n⟩ in the basis
+
+                                                        7
+{χj}Lj=1
+                       |n⟩ = |n1, n2, . . . , nL⟩ ≡ (f†χ1)n1 (f†χ2)n2 ···(f†χL)nL |0⟩,                      (11)
+
+is given by
+                                     ΨSD(n) = ⟨n|ΨSD⟩ = detM(n),                                       (12)
+
+where M(n) is an N×N  matrix consisting only of the N  rows of M  with indices i’s such
+that ni = 1.  The coefficients ΨSD(n) are related by the same orbital coefficient matrix M
+such that |ΨSD⟩ is indeed a Slater determinant state.  The key idea behind the NBF state
+|ΨNBF⟩ is that the coefficients of |n⟩ are instead computed from an ONV-dependent  set of
+occupied orbitals (M (n))ij = φ(n)i,j , namely,
+
+                                  ΨNBF(n) = ⟨n|ΨNBF⟩ = detM (n)(n).                                   (13)
+
+As a result, the coefficients ΨNBF(n) can vary independently to introduce correlation, lead-
+ing to a higher level of expressiveness.  Additionally,  by calculating the coefficients using
+backflowed determinants, NBF is able to impose a specific structure on the scalar output
+that gives a compact encoding of the target wavefunction.
+   However,  the  generalization  of  NBF  to  the  case  of  bosonic  modes  is  not  straightfor-
+ward.  The direct analogue of the backflow determinant for bosons would be the backflow
+permanent, because bosonic wavefunctions must be fully symmetric.  Although the matrix
+determinant can be computed with polynomial cost, no such efficient algorithm is available
+to exactly compute the matrix permanent that is needed for the symmetry of bosons.[69]
+Moreover, in many bosonic problems of interest, the number of bosons is not a good quan-
+tum number.  This means that the number of bosons involved in each configuration and,
+therefore, the size of the matrix of which the permanent is to be computed is not fixed.
+   To  avoid  the  issues  above,  we  propose  an  alternative  formulation  of  neural  backflow
+ansatz  using  modals.[70]  Modals  are  elements  of  the  Fock  space  of  a  single  mode  i,  the
+canonical  example  being  the  eigenstates |ni⟩  =  (b†i)ni|0⟩  of  the  particle  number  operator
+ˆNi = b†ibi, where ni = 0, 1, . . . , Nmax.  In general, a modal wavefunction |ϕi⟩ is an arbitrary
+
+superposition
+                                                     Nmax∑
+                                            |ϕi⟩ =         ϕi,ni+1|ni⟩,                                               (14)
+                                                     ni=0
+where ϕi = (ϕi,j)Nmodalj=1     (recall that Nmodal = Nmax + 1) is a vector of modal coefficients.  An
+L-mode  state  without  any  mode-mode  correlation,  such  as  the  vibrational  self-consistent
+
+                                                        8
+FIG. 1.  (a) Architecture of the MBF network:  ONVs of a set of bosonic modes are fed through
+
+a  shallow  FNN  and  output  to  a  set  of  modal  functions,  from  which  the  wavefunction  value  is
+calculated  based  on  the  occupations  of  each  mode.   (b)  Selected-configuration  scheme:   For  a
+
+given selected space V ,  a new selection of configurations can be proposed by selecting from the
+
+extended space V ′ connected by the Hamiltonian, based on comparing the wavefunction amplitudes
+given by the current MBF wavefunction.  (c) Multi-step initialization scheme for boostraping the
+
+optimization of the MBF network:  An eigenstate of the harmonic part of the Watson Hamiltonian
+
+is used to initialize a VSCF calculation.  The resulting VSCF solution is used as the fixed part of
+the ONV-dependent modal functions, while the actual ONV-dependent deviations are learned by
+
+the MBF network.
+
+field (VSCF) [71, 72] solution, is a modal product (MP) state,
+
+                             L⨂                                     )           (  L∏          )
+                |ΨMP⟩ =          |ϕi⟩ = ⨂(Nmax∑         ϕi,ni+1|ni⟩     = ∑            ϕi,ni+1    |n⟩,             (15)
+                            i=1                   ni=0                      n     i=1
+where
+                            |n⟩ = |n1, n2, . . . , nL⟩ ≡ (b†1)n1(b†2)n2 ··· (b†L)nL|0⟩.                          (16)
+
+The coefficient ΨMP(n) of a bosonic ONV state |n⟩ is then given by
+
+                                                                     L∏
+                                      ΨMP(n) = ⟨n|ΨMP⟩ =                ϕi,ni+1,                                      (17)
+                                                                    i=1
+without the need for computing the permanent of a matrix.  Analogously,  to incorporate
+correlation into the wavefunction, we introduce the modal backflow (MBF) state |ΨMBF⟩ to
+
+                                                         9
+be such that the modal functions ϕi’s are ONV-dependent.  Accordingly, the coefficients of
+the ONV states become
+
+                                                                   L∏
+                                  ΨMBF(n) = ⟨n|ΨMBF⟩ =                ϕ(n)i,ni+1.                                    (18)
+                                                                  i=1
+
+The L ONV-dependent modal functions ϕ(n)i    form an L×Nmodal matrix which we will learn
+with a fully connected neural network.  The MBF state naturally covers all bosonic particle
+number sectors, and correlates both within and among different sectors freely, without in-
+curring the exponential computational cost of evaluating the bosonic permanent.  Moreover,
+the modal representation allows us to work with a matrix of fixed dimensions consisting of
+L modal functions.  We summarize the MBF network architecture in Figure 1 (a).
+   The parameters θ = (W ,b) of the MBF wavefunctions are the weights W  and biases b
+that propagate the information through the network according to
+
+                                         h = tanh(W (0)n + b(0)),                                           (19)
+
+                                         o = tanh(W (1)h + b(1)),
+
+where h and o are the hidden and output layers, respectively. The vector o is flattened from
+the output matrix consisting of L modal functions of length Nmodal depicted in Figure 1 (a).
+The number of hidden neurons Nhidden  can be regulated using the hidden neuron density
+α = Nhidden/L, which also acts as a tuning parameter for the complexity of the network.
+In practice we break down the ONV-dependent modal functions into a fixed part (which
+corresponds to a mode product state), and the variable part that is actually ONV-dependent
+
+                                             ϕ(n)i    = ϕ(0)i   + δ(n)i   .                                                 (20)
+
+During training, δ(n)i    is reshaped from the vector output o of the network. In a later section,
+we will describe the way the fixed modal functions ϕ(0)i    are chosen.
+
+
+
+   B.    Optimization
+
+
+   In this section, we discuss several aspects of the optimization of the MBF network that
+are  crucial  to  achieving  the  target  accuracy.   The  implementation  of  MBF  is  carried  out
+using the NQS package Netket.[73, 74]
+
+                                                      10
+   Markov Chain Monte Carlo.  The most common method of extracting observables
+from a neural quantum state Ψ is by Monte Carlo sampling.[75, 76] The expectation of an
+observable is mathematically equivalent to a weighted sum of the so-called local energy Oloc,
+
+                                 ⟨ ˆO⟩Ψ = ⟨Ψ| ˆO|Ψ⟩⟨Ψ|Ψ⟩   = ∑ PΨ(n)Oloc(n),                                  (21)
+                                                            n
+with
+
+                                           PΨ(n) ≡    |Ψ(n)|2∑
+                                                          n′ |Ψ(n′)|2,                                              (22)
+and
+
+                                       Oloc(n) ≡ ∑                  Ψ(n) ,                                         (23)
+                                                     n′ ⟨n| ˆO|n′⟩Ψ(n′)
+where PΨ(n) is the probability distribution given by the quantum state Ψ.  In Monte Carlo
+sampling, the exact weighted sum over all configurations n is approximated by a Markov
+chain C  of  configuration  samples  drawn  according  to  probability  distribution  PΨ(n).   In
+other words,
+                                     ∑    PΨ(n)Oloc(n) ≈ ∑          Oloc(n).                                       (24)
+
+
+                                      n                        n∈C
+Although this is a simple and powerful method, its stochastic nature does not align well with
+the requirement of high precision in spectroscopic calculations.  Moreover, in most scenarios
+anharmonic eigenstates are dominated by a single configuration, resulting in a sharp peak
+in the probability distribution which heavily skews the sampling.  One needs an exceedingly
+large number of samples in order to reach enough configurations beside the dominating one.
+   Stochastically Selected Configuration.  To avoid the above issues, we use a selected-
+configuration scheme introduced in Ref. [77], which is illustrated in Figure 1 (b).  Instead
+of  replacing  the  exact  weighted  sum  over  all  configurations  with  Monte  Carlo  sampling,
+we  restrict  the  weighted  sum  to  only  a  small  number  of  distinct  configurations  with  the
+highest weights according to the full wavefunction, collected in the set V .  Mathematically,
+this is equivalent to an asymmetric evaluation of the expectation with the truncated state
+|ΨV ⟩ = ∑n∈V Ψ(n)|n⟩ and the exact state
+                                ∑    PΨ(n)Oloc(n) ≈ ∑          PΨV (n)Oloc(n)
+
+
+                                  n                       n∈V
+                                                       = ⟨ΨV | ˆO|Ψ⟩                                          (25)
+                                                           ⟨ΨV |ΨV ⟩
+                                                       ≡ ⟨ ˆO⟩V .
+
+                                                      11
+Note that the evaluation ⟨·⟩V  is no longer strictly variational. However, we will find that the
+variational condition is well maintained as long as all configurations with significant weights
+are selected in V .
+   Optimizing  an  NQS  Ψθ  with  network  parameters  θ  using  the  selected-configuration
+scheme consists of the following steps:
+
+   1.Initialize  Ψ   θ(0)  and  V (0)  as {n0}  where n0  =  (0, 0, . . . , 0),  or  another  seed  state  of
+       choice (depending on the level of excitation).
+
+   2.In step    t, compute the set V ′ =  ˆHV (t) consisting of configurations connected by  ˆH to
+       V (t).
+
+   3.Select    Ns configurations from V (t) ∪ V ′ with the highest amplitudes |Ψθ(n)| to form
+       the new set of selected states V (t+1).
+
+   4.Evaluate  the  energy  gradients    ∂E/∂θm  and  update  the  network  parameters θ(t) ←
+       θ(t+1).
+
+   5.Repeat from step 2 until the maximum number of iterations is reached.
+
+The above scheme was first implemented to solve the electronic Hamiltonian.[77] In our case,
+the vibrational Hamiltonian contains long strings of creation and annihilation operators that
+go beyond the two-body terms.  The implication is that the connected subspace V ′ in the
+vibrational  case  can  be  prohibitively  large,  making  the  step  of  identifying  the  Ns  states
+with  the  highest  contributing  weights  an  expensive  task.   To  avoid  this,  we  restrict  the
+full  extended  space  V ′  to  a  smaller  subset  consisting  of  only  K × Ns  randomly  sampled
+connected states, where K can be tuned as a parameter of the degree of exploration.  This
+randomized  restriction not  only  eases  the  computational  effort,  but  also introduces  some
+level of stochasticity.
+   Within the selected-configuration scheme,  the gradients of the expectation value ⟨ ˆO⟩V
+with respect to the network parameters θm’s are defined as
+
+                           Fm =  ∂E∂θm  = ∑       PΨ(n)Dm(n)∗(Oloc(n) − ⟨ ˆO⟩V ),                          (26)
+                                             n∈V
+where
+                                       Dm(n) =       1           ∂ΨMBFθ    (n)
+                                                    ΨMBFθ    (n)     ∂θm     ,                                        (27)
+
+                                                        12
+is  the  derivative  of  the  logarithm  of  the  wavefunction.   At  each  iteration,  we  update  the
+network parameters θ using the continuous resilient (CoRe) optimizer [78, 79]
+
+                                             θ(t+1) = θ(t) − η G(t),                                               (28)
+
+where η is the learning rate and G(t) is the scaled gradient
+                                                       √                 −1
+                                G(t)m  =      g(t)m           h(t)m      
+                                         1 − (β(t)1  )t      1 − β t2  + ϵ
+
+                                 g(t)m  = β(t)1  g(t−1)m     + (1 − β(t)1  )F (t−1)m    ,                        (29)
+                                 h(t)m  = β2 h(t−1)                        )2 ,
+                                               m     + (1 − β2)(F (t−1)m
+                                                                 [    (t − 1)2]
+                                 β(t)1   = βb1 + (βa1 − βb1) exp   −      βc1       .
+
+
+The default hyperparameters used in this work are η = 0.05, βa1  = 0.9, βb1 = 0.5, βc1 = 100,
+β2 = 0.99.
+   VSCF  pretraining.   Pretraining  the  network  parameters  is  a  proven  technique  for
+accelerating and stabilizing the optimization of the network.[32, 62] Here, we can pretrain
+the backflow-free part ϕ(0)i   of the ONV-dependent modal functions ϕ(n)i    in Eq. (20) to match
+the solution of a vibrational self-consistent field (VSCF) theory.[71, 72] The VSCF theory
+assumes a modal product (MP) state,  where each mode i is described by a single modal
+function ϕi,
+                                                            L⨂
+                                               |ΨMP⟩ =          |ϕi⟩i.                                                 (30)
+                                                           i=1
+The mean-field solution to the Watson Hamiltonian is then obtained by the minimization
+
+                                      EVSCF =  min       ⟨ΨMP| ˆHvib|ΨMP⟩
+
+                                                   |ΨMP⟩     ⟨ΨMP|ΨMP⟩
+                                                                                                                 (31)
+                                               = ⟨ΨVSCF| ˆHvib|ΨVSCF⟩⟨ΨVSCF|ΨVSCF⟩    .
+
+
+This  minimization  is  equivalent  to  solving  for  the  optimal  set  of ϕ(0)i   ,  which  is,  in  turn,
+equivalent to optimizing the MBF network with all weights and biases set to zero (meaning
+δ(n)i    = 0). The VSCF modal functions already capture a considerable amount of anharmonic
+correction to the energy, allowing us to focus on the remaining part of the energy minimiza-
+tion by optimizing only the ONV-dependent modal corrections δ(n)i   .  The optimization for
+
+                                                        13
+ϕ(0)i   is itself initialized with the eigenstates of the harmonic part of the vibrational Hamilto-
+nian, which are ONV states (e.g., the vacuum for the ground state). The assumption behind
+this initialization scheme is that the harmonic solutions are in the vicinity of the VSCF so-
+lutions, which are themselves in the vicinity of the anharmonic solutions.  We illustrate this
+nested  pretraining  procedure  in  Figure  1  (c).   The  VSCF  modal  functions  are  optimized
+using the same selected-configuration procedure, and the final set of selected-configurations
+are fed to the MBF network together with the VSCF modal functions.  We will see that the
+VSCF pretraining significantly speeds up the optimization of the MBF wavefunction, and
+is crucial to avoiding getting stuck in higher lying states when targeting excited states.
+   Targeting excited states.  There are two main approaches to calculate excited states:
+state-average/ensemble methods [80, 81] and state-specific calculations using an orthogonal-
+ity penalty.[82–84] In this work we choose the second route for its simple implementation.
+Specifically.  we use the shifted Hamiltonian and the corresponding implementation of the
+excited state solver using the NQS package NetKet [73, 74] given in Ref. [84].  The penalty-
+modified Hamiltonian for the n-th excited state reads
+
+                                                   n−1∑ |Ψj⟩⟨Ψj|
+                           ˆH(n)vib(z) =  ˆHvib + z      ⟨Ψj|Ψj⟩ − ZPE,    n ≥ 1,                          (32)
+
+                                                   j=1
+
+where the zero-point energy (ZPE) is subtracted for convenience.  Mathematically, the shift
+constant z can be chosen to be any value higher than the target vibrational transitions.  For
+example, setting z = 1000 cm−1 allows us to target all vibrational transitions from the ZPE
+below 1000 cm−1.  In practice, however, a z value that is too high can skew the optimization
+to  prioritize  maintaining  orthogonality  rather  than  minimizing  the  excited  state  energy.
+Therefore,  z  should  ideally  be  level-dependent  and  only  slightly  above  the  excited  state
+energy, which naturally requires some a priori  knowledge of the target energy level.  Since
+the n-th exact eigenstate of  ˆHvib  is also the variational ground state of  ˆH(n)vib  regardless of
+the value of z, we can estimate z to be the energy of the VSCF solution of  ˆH(n)vib
+
+
+                                                       n−1∑       |⟨Ψj|ΨVSCF
+                zn = ⟨ΨVSCFn    | ˆHvib|ΨVSCFn    ⟩                        n    ⟩|2
+                          ⟨ΨVSCFn    |ΨVSCFn    ⟩     + z′j=1⟨Ψj|Ψj⟩⟨ΨVSCFn    |ΨVSCFn    ⟩ − ZPE              (33)
+
+                    ≥ ⟨Ψexactn    | ˆHvib|Ψexactn    ⟩
+                          ⟨Ψexactn    |Ψexactn    ⟩    − ZPE = En − ZPE,
+
+where z′ is an initial estimate of the shift constant.  Typically, the overlap |⟨Ψj|ΨVSCFn    ⟩| is
+
+                                                       14
+already small due to the fact that they are dominated by different harmonic configurations,
+and zn is considerably improved compared to z′.
+
+
+
+IV.    NUMERICAL EXPERIMENT
+
+
+   In this section, we investigate different degrees of anharmonicity to be described by the
+MBF network.  In order to allow for a systematic investigation, we decided on creating an
+artifical Hamiltonian for a 4-mode system with randomly sampled third- and fourth-order
+partial derivatives κ(ν)i1,i2,...,iν  (ν = 3, 4) of the PES that emulate weak, moderate, and strong
+anharmonicity.  The harmonic frequencies are random numbers uniformly sampled from the
+interval [1500, 3000] cm−1 and the partial derivatives of the PES are sampled according to
+normal distributions
+                                  |κ(ν)i1,i2,...,iν| = N (λν, λν/5),    ν = 3, 4,                                    (34)
+
+where the mean λ and standard deviation λν/5 for the normal distribution N  are controlled
+by the parameter (in Hartree atomic unit, a.u.)
+                                      
+                                         (50 cm−1)a.u. ×  ¯w ν/2,     weak
+                               λν =   (150 cm−1)a.u. ×  ¯w ν/2,   moderate                               (35)
+
+                                         (500 cm−1)a.u. ×  ¯w ν/2,   strong
+
+for weak, moderate, and strong anharmonicity.  Here,  ¯w was taken to be the midpoint of the
+sampling interval (2250 cm−1)a.u.. Furthermore, to mimic a typical PES, we took the absolute
+values of the fourth-order constants and set an off-diagonal decay factor η = 1, 0.1, 0.01 for
+fully- (all indices identical), semi- (only some indices identical), and off-diagonal (no indices
+identical) tensor elements, respectively.  Throughout the numerical experiment, only cubic
+and quartic force constants were used for the Watson Hamiltonian, and no Coriolis terms
+were included.
+   We quantified the anharmonicity of the sampled Hamiltonians by the anharmonic cor-
+rection in their ZPE, defined as the difference between the ground state energy of  ˆHharm =
+∑L
+   i=1 wi(ˆni +  12)  and  that  of   ˆHvib.   In  Figure  2  we  plotted  the  distribution  anharmonic
+correction of 103 sampled Hamiltonian, with κ(3)ijk and κ(4)ijkl both set to represent weak, mod-
+erate,  and strong anharmonicity.  For each Hamiltonian,  the ground state was calculated
+with exact diagonalization and Nmax was set to 9.  We found that the three settings indeed
+
+                                                      15
+FIG. 2.  Distribution of the anharmonic correction of sampled anharmonic 4-mode Hamiltonians
+with Nmax = 9.  In each distribution, 103 Hamiltonians were sampled, and both κ(3)ijk and κ(4)ijkl were
+
+set to the weak, moderate, and strong regime of anharmonicity.
+
+
+cover different ranges of the anharmonic correction with very little overlap.  The setting for
+strong anharmonicity reaches the order of a 100 cm−1 anharmonic correction, which already
+surpasses molecules considered to be strongly anharmonic.
+
+   First,  we investigate the effect of learning ONV-dependent modal functions instead of
+directly  learning  the  wavefunction  values  through  a  shallow  FNN.  For  this  purpose,  we
+chose  the  moderate  setting  for  both  the  third-  and  fourth-order  reduced  force  constants,
+and set to Nmax = 6.  To isolate the effect of the network architecture for our comparison,
+we fixed Ns = 128 and did not apply any pretraining.  The size of the extended subspace
+V ′  was  set  at  5Ns.   Furthermore,  we  imposed  an  exponential  decay  in  the  learning  rate
+η = exp(−rt/T)η0, where t and T  are the current and total step counts, respectively, and
+the decay rate r was set to 0.1.
+
+   In the top panel of Figure 3,  we show a comparison between the accuracy reached by
+the FNN and MBF networks after 2000 iteration steps, both with a hidden neuron density
+α  =  1.   The  energy  of  the  MBF  wavefunction  improved  significantly  faster  than  that  of
+FNN.  At  the  end  of  the  optimization,  the  error  of  the  MBF  energy  reached  around  0.1
+cm−1, which is two orders of magnitude smaller than that of the FNN energy. In the bottom
+panel of Figure 3, we compared the final errors of the energy reached by both networks with
+different values of hidden neuron density α.  As α increases, the error of the MBF energy
+decreases roughly according to a power law, indicated by the approximately linear curve in
+
+                                                      16
+FIG. 3.  (Top) Comparison of the optimization between FNN and MBF for targeting the ground
+state  of  a  randomly  generated  4-mode  Watson  Hamiltonian  with  the  moderate  anharmonicity
+
+setting.  For both networks we set α = 1.  (Bottom) Comparison of the final error between FNN
+
+and MBF after 2000 iterations, for α = 1, 2, 4, and 8.  Ns = 128 and Nmax = 6 for all calculations.
+
+
+
+the logarithmic scale. We first found a similar improvement in FNN. At α = 4, the FNN was
+able to reach spectroscopic accuracy of 1 cm−1  and lower.  However, increasing α further
+made the optimization unstable and did not produce an improved error.  Together,  both
+plots in Figure 3 demonstrate the clear advantage of the MBF network over FNN in terms
+of expressiveness and systematic improvability.
+
+                                                      17
+FIG.  4.   Error  (cm−1)  of  the  ground  state  optimization  with  MBF  wavefunctions.   Each  3×3
+
+block correspond to a combination of Nmax and selected space dimension Ns.  Within each block,
+
+different combinations of anharmonic strength (w:  weak, m:  moderate, s:  strong) of third- (κ(3))
+and fourth-order  partial derivatives (κ(4))  of the  PES  are used  to  generate 100  4-mode  Watson
+
+Hamiltonians, over which the final errors of the MBF energy are averaged and color-coded on a
+
+log-scale, with red, white, and blue to represent above, at, and below spectroscopic accuracy of 1
+cm−1, respectively.  All calculations used the same hyperparameters for the optimization and ran
+
+for 1000 iterations.  A VSCF pretraining was used before each optimization.
+
+
+
+   Next,  we  analyzed  the  reliability  of  MBF  for  different  combinations  of  anharmonic
+strength  of  the  third-  (κ(3))  and  fourth-order  partial  derivatives  (κ(4))  and  for  different
+Nmax.  For each combination, we used an MBF network with hidden neuron density α = 1,
+and  the  sizes  of  the  selected  subspaces  were  Ns  =  16, 32, 64,  and  128.   In  Figure  4,  we
+showed  the  errors  of  the  MBF  ground  state  energy  for  different  anharmonic  strengths,
+grouped by Nmax and Ns.  The errors were measured against exact diagonalization results
+and  color  coded  on  a  logarithmic  scale  in  red,  white,  and  blue  to  represent  above,  on,
+
+                                                         18
+and  below  the  spectroscopic  accuracy  of  1  cm−1,  respectively.   For  each  combination  of
+(κ(3),κ(4), Nmax, Ns), 100 Hamiltonians were sampled and solved, and the final errors were
+averaged.  A VSCF pretraining was used for all calculations.  Almost all errors were below
+1 cm−1 (blue), except for the top right corner of the grid of Nmax = 9 and Ns = 16, which
+corresponds to solving the largest and most anharmonic system with the smallest number
+of selected-configurations.  Moreover,  we observed the following trends:  (1) increasing Ns
+systematically  reduces  the  final  error;  (2)  the  stronger  the  anharmonicity,  the  more  con-
+figurations should be taken into the selected space to increase accuracy; (3) a larger Nmax
+typically also calls for a larger selected subspace to reach spectroscopic accuracy of 1 cm−1.
+   In this section, using randomly generated Watson Hamiltonians, we systematically tested
+the performance of the MBF network in terms of its advantages over FNNs,  its range of
+applicability, and the effect of the choices of parameters such as the hidden neuron density
+α and size of selected space Ns.  The insights gained provide valuable guidance as we now
+apply the MBF network to solve for the ground and excited states of ab initio anharmonic
+vibrational Hamiltonians of molecules.
+
+
+
+V.    AB INITIO ANHARMONIC VIBRATIONAL HAMILTONIANS
+
+
+   We applied the MBF network to target the ZPE and low-lying vibrational transitions of
+three molecules, ClO2, H2CO, and CH3CN, increasing both the number of modes and the
+degree of anharmonicity.  For ClO2  and H2CO,  we used the sextic force field and Corioli
+constants from the library PyPES [85].   For the CH3CN molecule,  although only quartic
+force fields are available (e.g., see Refs. [86, 87]), its strong anharmonic character makes it
+a suitable subject for benchmarking tensor network methods.[48, 52].   Here,  we used the
+PES  reported  in  Ref.  [87],  which  was  directly  taken  from  the  Supporting  Information  of
+Ref. [52].  The reference energies were computed using the program QCMaquis [88] with the
+vibrational density matrix renormalization group (vDMRG) calculations.  We chose MPSs
+of maximum bond dimensions 100, which is sufficiently large for the largest system CH3CN
+according to Ref. [48].  For the MBF calculations, the size of the extended subspace V ′ was
+set at 2Ns and the exponential decay rate r of the learning rate η is set to 0.5.
+   The triatomic ClO2 is with its three normal modes weakly anharmonic. First, we demon-
+strate the ability of the VSCF pretraining step in accelerating and stabilizing excited state
+
+                                                     19
+FIG. 5.  (Top) Optimization of the lowest eight vibrational levels (shifted by the ZPE) of ClO2
+
+using  an  MBF  with  α  =  2  and  Ns  =  64.   Energy  levels  obtained  by  vDMRG  are  plotted  as
+reference.  Nmax  = 9.  (Bottom) Comparison of the average error of the three lowest eigenstates
+
+between optimizations with and without VSCF pretraining.  The shaded area marks the range of
+
+the standard deviation of the three states.
+
+
+optimizations.  In the top panel of Figure 5, we show the optimization of an MBF (α = 2
+and Ns = 64) targeting the lowest eight eigenstates, both with and without VSCF pretrain-
+ing.  When the optimization starts from a random initial guess without VSCF pretraining,
+the optimization for the ground and first two excited states still converged, albeit slowly.
+However,  from the third excited state onwards,  the optimization tends to get trapped in
+
+                                                      20
+FIG. 6.  Error (cm−1) of the eigenstate energies of H2CO calculated with MBF and compared to
+
+vDMRG results as Ns increases (Nmax = 6).
+
+
+other local minima, eventually arriving at the wrong eigenstates.  The third excited state,
+for example, was only obtained in the fifth calculation.  Some optimizations even became
+unstable and failed to reach any of the eight low-lying states.
+
+   When  VSCF  pretraining  was  employed,  the  optimization  started  already  around  the
+exact eigenenergies, and its improvement is hardly visible on the scale chosen.  A superior
+set of initial modal functions given by the VSCF pretraining also ensured that we obtain
+each eigenstate in the correct order, which is a crucial feature for identifying all transition
+energies below the target threshold. For the lowest three eigenstates, for which optimizations
+both with and without VSCF pretraining converged, we compared the decaying behavior
+of  the  error  averaged  over  three  states  in  the  bottom  panel  of  Figure  5.   We  found  that
+optimizing with VSCF pretraining allowed the error to reach 1 cm−1 accuracy much faster
+than in the case without pretraining, and eventually this reduced the error by about two
+orders of magnitude.  The accuracy was well maintained from ground to excited states when
+VSCF  pretraining  was  in  place,  indicated  by  the  small  standard  deviation  (pink  shaded
+area) compared to the case without pretraining (gray shaded area).
+
+   For the larger molecules H2CO (6 modes) and CH3CN (12 modes) with Nmax = 6 and
+increased  anharmonicity,  indicated  by  the  anharmonic  corrections  of  about  77  cm−1  for
+H2CO and 67 cm−1 for CH3CN, we increased the hidden neuron density α to 4 for H2CO
+
+                                                     21
+and  8  for  CH3CN.   We  used  a  sequential  optimization  scheme  that  increases  Ns  at  each
+stage.  There were four stages in total with step counts 500, 200, 100, and 100.  After each
+stage, the number of selected configurations Ns doubles.  The initial Ns was set at 256 for
+H2CO and 256 for CH3CN.  The learning rate η was set to 0.005 for both molecules.  VSCF
+pretraining was used in all calculations.
+   In Figure 6, we present the absolute errors of five optimized energy levels compared to
+the vDMRG results for H2CO as functions of Ns.  We found that a moderate Ns = 512 was
+able to reduce the errors to less than 1 cm−1  for all targeted states.  The improvement in
+the error for the first three states is small for Ns > 512, while for states 3 and 4 the energy
+error dropped noticeably at Ns = 2048.  In Table I, we list the ZPE (n = 0) and the four
+lowest vibrational transitions from the ground state (n = 1, 2, 3, 4) for both molecules.  Due
+to the relatively uniform errors across all states and error cancellation effects, we found the
+transition energies for both molecules to be in good agreement with the vDMRG reference
+results (≤ 0.51 cm−1). It is also promising to see that, although the Hilbert space dimension
+increases  quadratically  going  from  H2CO  to  CH3CN,  doubling Ns  is  sufficient  to  achieve
+similar accuracy for the larger molecule CH3CN.
+   In this section, we understood that, while the performance of the MBF network is satisfac-
+tory for spectroscopic accuracy, it does not exceed the accuracy or computational efficiency
+achieved by TNSs.  A recent benchmarking study showed that TTNSs deliver a ZPE and
+vibrational transitions for CH3CN with error estimates below 10−3  cm−1.  In terms of ef-
+ficiency, the discrepancy between MBF and TNSs can be attributed to two issues.  First,
+evaluating the energy of MBF is a global action. Although the selected-configuration scheme
+is more efficient in terms of the number of sampled states compared to the routinely used
+Monte Carlo method, it still requires collecting configurations in the total Fock space and
+evaluating their wavefunction amplitudes and local energies.  By contrast, vDMRG reduces
+computational  cost  by  optimizing  the  parameters  of  only  one  or  two  sites  in  each  step.
+Second,  gradient-based  energy  minimizations  can  be  prone  to  problems.   Although  MBF
+is much better at learning the vibrational energies than FNN, we still had to employ var-
+ious techniques (such as pretraining and additional learning rate scheduling on top of the
+CoRe optimizer) to ensure stable optimization.  Yet, the expressiveness of the MBF network
+could not fully be exploited by the current optimization scheme for the two larger molecules
+H2CO  and  CH3CN.   However,  it  should  be  emphasized  that  these  issues  in  optimization
+
+                                                      22
+                                        n        MBF            DMRG         Error
+
+                        H2CO          0         5773.69        5773.17        +0.52
+                                        1         1164.44        1164.25        +0.19
+
+                                        2         1245.58        1245.22        +0.36
+
+                                        3         1497.87        1498.31      −0.44
+                                        4         1744.20        1743.83        +0.37
+
+                        CH3CN        0         9838.26        9837.41        +0.85
+
+                                        1         361.14          360.99          +0.15
+
+                                        2         361.14          360.99          +0.15
+                                        3         723.28          723.18          +0.10
+
+                                        4         723.69          723.18          +0.51
+
+TABLE I. ZPE (n = 0) and the four lowest vibrational transitions (n = 1, 2, 3, 4) for H2CO (6
+
+modes) and CH3CN (12 modes) calculated with MBF and compared to vDMRG reference results.
+
+The maximal Ns for H2CO and CH3CN were 2048 and 4096, respectively.  All energies are in cm−1.
+Nmax = 6.  The hidden neuron density was α = 4 for H2CO and α = 8 for CH3CN.
+
+
+are common to NQS methods and do not diminish the value of the modal backflow ansatz.
+Rather, the physically motivated MBF ansatz establishes a solid foundation for NQS-based
+vibrational  structure  calculations,  positioning  it  to  benefit  from  the  ongoing  advances  in
+optimization techniques.
+   Another aspect for comparison is the number of free parameters: A vibrational MPS with
+bond dimension m contains O(LNmaxm2) parameters, while for the MBF ansatz with a single
+hidden layer, the number of free parameters scales as O(αL2Nmax).  Although the scaling of
+the number of parameters for MBF is less favorable with respect to the number of modes L,
+it is unclear how α or m would scale with L for a given target accuracy.  For example, for
+the 12-mode CH3CN a fully-converged vDMRG calculation of various eigenstates requires
+a bond dimension around 100,[48] while the largest hidden layer density α we used in this
+work was 8, which makes the ratio between the number of parameters of the two approaches
+(ignoring the effect of prefactors) m2/(αL) quite large.  Still,  for the systems we studied,
+increasing α beyond 8 led to only marginal improvements in energy, indicating that future
+advances in optimization methods will be crucial to fully exploit the expressiveness of the
+
+                                                        23
+MBF ansatz and settle this comparison.
+
+
+
+VI.    CONCLUSIONS AND OUTLOOK
+
+
+   Neural quantum states (NQSs) have emerged as a versatile ansatz for solving quantum
+many-body Hamiltonians.  While there exist recent applications of NQS in electronic struc-
+ture theory, implementations of NQS for the vibrational part of the molecular problem have
+so far been lacking.  In this work, we explored the feasibility of a tailored NQS to solve for
+the low-lying eigenstates of anharmonic vibrational problems.
+   The centerpiece of our theory is the modal backflow (MBF) NQS design, which uses modal
+functions that depend on the input occupation number vectors to capture anharmonicity.
+This tailored network significantly improved both the expressiveness and trainability com-
+pared  to  a  conventional  feedforward  neural  network  (FNN)  when  applied  for  a  Watson
+Hamiltonian.  We implemented a selected-configuration method for the calculation of expec-
+tation values and gradients, in place of the more commonly used Monte Carlo approach, to
+accommodate the highly peaked amplitude distributions of typical anharmonic eigenstates.
+   We  incorporated  a  pretraining  step  using  vibrational  self-consistent  field  calculations,
+which can conveniently be carried out within the MBF framework.  This pretraining step
+was found to be instrumental in promoting robustness of the optimization, especially when
+targeting  excited  states.   First,  we  investigated  the  MBF  ansatz  with  randomly  sampled
+force constants to mimic different levels of anharmonicity and obtained accurate zero-point
+vibrational energies (ZPE) across all regimes of anharmonicity. Second, we applied the MBF
+ansatz in calculations with Watson Hamiltonians of three molecules, including the strongly
+anharmonic CH3CN.  We were able to resolve both the ZPE and the low-lying vibrational
+transitions to spectroscopic accuracy.
+   Our  work  extends  the  scope  of  NQSs  to  vibrational  calculations,  demonstrating  their
+potential in quantum chemistry beyond the electronic problem.  Using a comparison with
+FNNs, we showcased the clear advantages of the modal backflow formalism and underscored
+the merit of embedding the features of indistinguishable particles directly into the network
+architecture.   Despite  the  universal  approximation  theorem,  the  approximating  power  of
+FNNs  for  anharmonic  vibrational  problems  can  be  harnessed  only  with  the  inclusion  of
+the essential MBF output layer.   Moreover,  the effectiveness of using occupation number
+
+                                                     24
+vector dependent modals revealed a distinctive structure of the correlation in anharmonic
+vibrational eigenstates, offering potentially transferable insights for other bosonic systems.
+   We noted several aspects that present practical challenges for network optimization, such
+as the global nature of evaluating physical observables and limitations in current gradient-
+based optimization schemes.  However, these challenges are not unique to the MBF ansatz,
+but rather general to the optimization of NQSs, an area of rapid development.  Importantly,
+the physically motivated MBF ansatz provides the necessary theoretical groundwork that
+can be readily combined with future advances in optimization techniques, thus paving the
+way toward an accurate description of the vibrational structure of large molecular systems.
+   We  envision  several  directions  for  future  work.   First,  we  can  extend  the  modal  basis
+from the harmonic eigenstates to general modal basis functions.   The benefit of this is a
+potential  reduction  in  the  entanglement  of  the  wavefunction  and,  hence,  the  number  of
+important configurations to be selected.   Second,  the current paradigm of gradient-based
+optimization schemes struggles with the energy landscape of high-complexity networks.  To
+fully exploit the expressiveness of NQS, more robust optimization schemes, such as second-
+order methods,[89] need to be explored. Finally, one can extend the current scope to include
+also pre-Born-Oppenheimer Hamiltonians, where fermionic and bosonic degrees of freedom
+of the molecule are treated on an equal footing (see, e.g., Ref.  [90]) by combining the MBF
+network with existing NQS ans¨atze for electrons.
+
+
+
+   ACKNOWLEDGEMENT
+
+   This project was supported by an ETH Postdoctoral Fellowship.
+
+
+
+
+
+ [1]K. D. Vogiatzis, D. Ma, J. Olsen, L. Gagliardi, and W. A. De Jong, Pushing configuration-
+     interaction to the limit: Towards massively parallel MCSCF calculations, J. Chem. Phys. 147,
+
+     184111 (2017).
+
+ [2]H. Gao, S. Imamura, A. Kasagi, and E. Yoshida, Distributed implementation of full configu-
+     ration interaction for one trillion determinants, J. Chem. Theory Comput. 20, 1185 (2024).
+
+ [3]C. F. Bender and E. R. Davidson, Studies in configuration interaction:  The first-row diatomic
+
+     hydrides, Phys. Rev. 183, 23 (1969).
+
+                                                      25
+ [4]J. B. Schriber and F. A. Evangelista, Communication:  An adaptive configuration interaction
+
+      approach for strongly correlated electrons with tunable accuracy, J. Chem. Phys. 144, 161106
+
+      (2016).
+ [5]A.  A.  Holmes,  N.  M.  Tubman,  and  C.  Umrigar,  Heat-bath  configuration  interaction:   An
+
+      efficient selected configuration interaction algorithm inspired by heat-bath sampling, J. Chem.
+
+      Theory Comput. 12, 3674 (2016).
+ [6]W. Liu and M. R. Hoffmann, iCI: Iterative CI toward full CI, J. Chem. Theory Comput.    12,
+
+      1169 (2016).
+
+ [7]P.  M.  Zimmerman,  Incremental  full  configuration  interaction,  J.  Chem.  Phys.     146,  224104
+      (2017).
+
+ [8]V. G. Chilkuri and F. Neese, Comparison of many-particle representations for selected con-
+
+      figuration interaction:  II. Numerical benchmark calculations, J. Chem. Theory Comput. 17,
+      2868 (2021).
+
+ [9]S.  R.  White,  Density  matrix  formulation  for  quantum  renormalization  groups,  Phys.  Rev.
+
+      Lett. 69, 2863 (1992).
+[10]A. Baiardi and M. Reiher, The density matrix renormalization group in chemistry and molec-
+
+      ular physics:  Recent developments and new challenges, J. Chem. Phys. 152, 040903 (2020).
+
+[11]H. Ma, U. Schollw¨ock, and Z. Shuai,       Density Matrix Renormalization Group (DMRG)-Based
+      Approaches in Computational Chemistry  (Elsevier, 2022).
+
+[12]G. H. Booth, A. J. Thom, and A. Alavi, Fermion Monte Carlo without fixed nodes: A game of
+
+      life, death, and annihilation in Slater determinant space, J. Chem. Phys. 131, 054106 (2009).
+
+[13]J. J. Eriksen, The shape of full configuration interaction to come, J. Phys. Chem. Lett.      12,
+      418 (2020).
+
+[14]S. Zhang and H. Krakauer, Quantum Monte Carlo Method using Phase-Free Random Walks
+
+      with Slater Determinants, Phys. Rev. Lett. 90, 136401 (2003).
+[15]J. Lee,  H.  Q.  Pham, and D. R. Reichman, Twenty years  of auxiliary-field  quantum Monte
+
+      Carlo  in  quantum  chemistry:   An  overview  and  assessment  on  main  group  chemistry  and
+
+      bond-breaking, J. Chem. Theory Comput. 18, 7024 (2022).
+[16]G.  Carleo  and  M.  Troyer,  Solving  the  quantum  many-body  problem  with  artificial  neural
+
+      networks, Science 355, 602 (2017).
+
+
+
+                                                         26
+[17]D.  E.  Rumelhart,  G.  E.  Hinton,  and  R.  J.  Williams,  Learning  representations  by  back-
+
+      propagating errors, Nature 323, 533 (1986).
+
+[18]Y.  LeCun,  B.  Boser,  J.  S.  Denker,  D.  Henderson,  R.  E.  Howard,  W.  Hubbard,  and  L.  D.
+      Jackel, Backpropagation applied to handwritten zip code recognition, Neural Comput. 1, 541
+
+      (1989).
+
+[19]D. F. Specht, A general regression neural network, IEEE Trans. Neural Netw. Learn. Syst.      2,
+      568 (1991).
+
+[20]H.  Robbins  and  S.  Monro,  A  stochastic  approximation  method,  Ann.  Math.  Stat      22,  400
+
+      (1951).
+[21]B. T. Polyak, Some methods of speeding up the convergence of iteration methods, Zh. Vych.
+
+      Mat. 4, 1 (1964).
+
+[22]J.  Duchi,  E.  Hazan,  and  Y.  Singer,  Adaptive  subgradient  methods  for  online  learning  and
+      stochastic optimization, J. Mach. Learn. Res. 12, 2121 (2011).
+
+[23]D.  P.  Kingma  and  J.  Ba,  Adam:   A  method  for  stochastic  optimization,  arXiv:1412.6980
+
+      (2014).
+[24]G. Cybenko, Approximation by superpositions of a sigmoidal function, Math. Control Signals
+
+      Syst. 2, 303 (1989).
+
+[25]K.  Hornik,  M.  Stinchcombe,  and  H.  White,  Multilayer  feedforward  networks  are  universal
+      approximators, Neural Netw. 2, 359 (1989).
+
+[26]O. Sharir, A. Shashua, and G. Carleo, Neural tensor contractions and the expressive power of
+
+      deep neural quantum states, Phys. Rev. B 106, 205136 (2022).
+
+[27]D.-L. Deng, X. Li, and S. Das Sarma, Quantum entanglement in neural network states, Phys.
+      Rev. X 7, 021021 (2017).
+
+[28]Z.  Denis,  A.  Sinibaldi,  and  G.  Carleo,  Comment  on  “Can  Neural  Quantum  States  Learn
+
+      Volume-Law Ground States?”, Phys. Rev. Lett. 134, 079701 (2025).
+[29]D. Luo and B. K. Clark, Backflow transformations via neural networks for quantum many-
+
+      body wave functions, Phys. Rev. Lett. 122, 226401 (2019).
+
+[30]S. Manzhos, Machine learning for the solution of the Schr¨odinger equation, Mach. Learn.: Sci.
+      Technol. 1, 013002 (2020).
+
+[31]J.  Hermann,   Z.  Sch¨atzle,  and  F.  No´e,  Deep-neural-network  solution  of  the  electronic
+
+      schr¨odinger equation, Nat. Chem. 12, 891 (2020).
+
+                                                           27
+[32]D. Pfau, J. S. Spencer, A. G. D. G. Matthews, and W. M. C. Foulkes, Ab initio solution of
+
+      the many-electron Schr¨odinger equation with deep neural networks, Phys. Rev. Res. 2, 033429
+
+      (2020).
+[33]J.  Robledo  Moreno,  G.  Carleo,  A.  Georges,  and  J.  Stokes,  Fermionic  wave  functions  from
+
+      neural-network constrained hidden states, Proc. Natl. Acad. Sci. 119, e2122059119 (2022).
+
+[34]M.  Scherbela,  R.  Reisenhofer,  L.  Gerard,  P.  Marquetand,  and  P.  Grohs,  Solving  the  elec-
+      tronic Schr¨odinger equation for multiple nuclear geometries with weight-sharing deep neural
+
+      networks, Nat. Comput. Sci. 2, 331 (2022).
+
+[35]J. Hermann, J. Spencer, K. Choo, A. Mezzacapo, W. M. C. Foulkes, D. Pfau, G. Carleo, and
+      F. No´e, Ab initio quantum chemistry with neural-network wavefunctions, Nat. Rev. Chem. 7,
+
+      692 (2023).
+
+[36]T. Zhao, J. Stokes, and S. Veerapaneni, Scalable neural quantum states architecture for quan-
+      tum chemistry, Mach. Learn.:  Sci. Technol. 4, 025034 (2023).
+
+[37]K. Choo, A. Mezzacapo, and G. Carleo, Fermionic neural-network states for ab-initio electronic
+
+      structure, Nat. Comm. 11, 2368 (2020).
+[38]N. Yoshioka, W. Mizukami, and F. Nori, Solving quasiparticle band spectra of real solids using
+
+      neural-network quantum states, Comm. Phys. 4, 106 (2021).
+
+[39]Q. Zhang, R.-S. Wang, and L. Wang, Neural canonical transformations for vibrational spectra
+      of molecules, J. Chem. Phys. 161, 024103 (2024).
+
+[40]J.  M.  Bowman,  K.  Christoffel,  and  F.  Tobin,  Application  of  SCF-SI  theory  to  vibrational
+
+      motion in polyatomic molecules, J. Phys. Chem. 83, 905 (1979).
+
+[41]R. Garnier, M. Odunlami, V. Le Bris, D. B´egu´e, I. Baraille, and O. Coulaud, Adaptive vibra-
+      tional configuration interaction (A-VCI): A posteriori error estimation to efficiently compute
+
+      anharmonic IR spectra, J. Chem. Phys. 144, 204123 (2016).
+
+[42]B. Schr¨oder and G. Rauhut, Incremental vibrational configuration interaction theory, iVCI:
+      Implementation and benchmark calculations, J. Chem. Phys. 154, 124114 (2021).
+
+[43]B. Schr¨oder and G. Rauhut, Vibrational configuration interaction theory, in       Vibrational Dy-
+
+      namics of Molecules  (World Scientific Publishing Company, 2022) Chap. 1, pp. 1–40.
+[44]O. Christiansen, Vibrational coupled cluster theory, J. Chem. Phys.      120, 2149 (2004).
+
+[45]J. A. Faucheaux and S. Hirata, Higher-order diagrammatic vibrational coupled-cluster theory,
+
+      J. Chem. Phys. 143, 134105 (2015).
+
+                                                          28
+[46]N.  K.  Madsen,  I.  H.  Godtliebsen,  S.  A.  Losilla,  and  O.  Christiansen,  Tensor-decomposed
+
+      vibrational coupled-cluster theory:  Enabling large-scale, highly accurate vibrational-structure
+
+      calculations, The Journal of Chemical Physics 148, 024103 (2018).
+[47]O.  Christiansen,  Vibrational  coupled  cluster  theory,  in        Vibrational  Dynamics  of  Molecules
+
+      (World Scientific Publishing Company, 2022) Chap. 2, pp. 41–79.
+
+[48]A. Baiardi, C. J. Stein, V. Barone, and M. Reiher, Vibrational density matrix renormalization
+      group, J. Chem. Theory Comput. 13, 3764 (2017).
+
+[49]A.  Baiardi,  C.  J.  Stein,  V.  Barone,  and  M.  Reiher,  Optimization  of  highly  excited  matrix
+
+      product states with an application to vibrational spectroscopy, J. Chem. Phys. 150, 094113
+      (2019).
+
+[50]H. R. Larsson, Computing vibrational eigenstates with tree tensor network states (TTNS), J.
+
+      Chem, Phys. 151, 204102 (2019).
+[51]N. Glaser, A. Baiardi, and M. Reiher, Tensor network states for vibrational spectroscopy, in
+
+      Vibrational Dynamics of Molecules (World Scientific Publishing Company, 2022) Chap. 3, pp.
+
+      80–144.
+[52]H.  R.  Larsson,  Benchmarking  vibrational  spectra:  5000  accurate  eigenstates  of  acetonitrile
+
+      using tree tensor network states, J. Phys. Chem. Lett. 16, 3991 (2025).
+
+[53]C. Puzzarini, J. Bloino, N. Tasinato, and V. Barone, Accuracy and interpretability:  The devil
+      and the holy grail. New routes across old boundaries in computational spectroscopy, Chem.
+
+      Rev. 119, 8131 (2019).
+
+[54]H.  Wang  and  M.  Thoss,  Multilayer  formulation  of  the  multiconfiguration  time-dependent
+
+      Hartree theory, J. Chem. Phys. 119, 1289 (2003).
+[55]U. Manthe, A multilayer multiconfigurational time-dependent Hartree approach for quantum
+
+      dynamics on general potential energy surfaces, J. Chem. Phys. 128, 164116 (2008).
+
+[56]O. Vendrell and H.-D. Meyer, Multilayer multiconfiguration time-dependent Hartree method:
+      Implementation and applications to a Henon–Heiles Hamiltonian and to pyrazine, J. Chem.
+
+      Phys. 134, 044135 (2011).
+
+[57]N. Glaser, A. Baiardi, and M. Reiher, Flexible DMRG-based framework for anharmonic vi-
+      brational calculations, J. Chem. Theory Comput. 19, 9329 (2023).
+
+[58]R. L. Fulton and M. Gouterman, Vibronic coupling. I. Mathematical treatment for two elec-
+
+      tronic states, J. Chem. Phys. 35, 1059 (1961).
+
+                                                          29
+[59]Q.  Meng  and  H.-D.  Meyer,  A  multilayer  MCTDH  study  on  the  full  dimensional  vibronic
+
+      dynamics of naphthalene and anthracene cations, J. Chem. Phys. 138, 014313 (2013).
+
+[60]D. S. Wang and S. F. Yelin, A roadmap toward the theory of vibrational polariton chemistry,
+      ACS Photonics 8, 2818 (2021).
+
+[61]A.  D.  Dunkelberger,  B.  S.  Simpkins,  I.  Vurgaftman,  and  J.  C.  Owrutsky,  Vibration-cavity
+
+      polariton chemistry and dynamics, Annu. Rev. Phys. Chem. 73, 429 (2022).
+[62]A.-J. Liu and B. K. Clark, Neural network backflow for ab initio quantum chemistry, Phys.
+
+      Rev. B 110, 115137 (2024).
+
+[63]G. Passetti, D. Hofmann, P. Neitemeier, L. Grunwald, M. A. Sentef, and D. M. Kennes, Can
+      neural quantum states learn volume-law ground states?, Phys. Rev. Lett. 131, 036502 (2023).
+
+[64]J. K. Watson, Simplification of the molecular vibration-rotation hamiltonian, Mol. Phys.      15,
+
+      479 (1968).
+[65]P. Carbonniere and V. Barone, Coriolis couplings in variational computations of vibrational
+
+      spectra  beyond  the  harmonic  approximation:  implementation  and  validation,  Chem.  Phys.
+
+      Lett. 392, 365 (2004).
+[66]R.  P.  Feynman  and  M.  Cohen,  Energy  spectrum  of  the  excitations  in  liquid  helium,  Phys.
+
+      Rev. 102, 1189 (1956).
+
+[67]Y. Kwon, D. M. Ceperley, and R. M. Martin, Effects of three-body and backflow correlations
+      in the two-dimensional electron gas, Phys. Rev. B 48, 12037 (1993).
+
+[68]L.  F.  Tocchio,  F.  Becca,  A.  Parola,  and  S.  Sorella,  Role  of  backflow  correlations  for  the
+
+                                           ′  hubbard model, Phys. Rev. B 78, 041101 (2008).
+      nonmagnetic phase of the t–t
+
+[69]L. G. Valiant, The complexity of computing the permanent, Theor. Comput. Sci.      8, 189 (1979).
+[70]O. Christiansen, A second quantization formulation of multimode dynamics, J. Chem. Phys.
+
+      120, 2140 (2004).
+
+[71]J. M. Bowman, The self-consistent-field approach to polyatomic vibrations, Acc. Chem. Res.
+      19, 202 (1986).
+
+[72]R. Gerber and M. A. Ratner, Self-consistent-field methods for vibrational excitations in poly-
+
+      atomic systems, Adv. Chem. Phys. 70, 97 (1988).
+[73]G.  Carleo,  K.  Choo,  D.  Hofmann,  J.  E.  T.  Smith,  T.  Westerhout,  F.  Alet,  E.  J.  Davis,
+
+      S. Efthymiou, I. Glasser, S.-H. Lin, M. Mauri, G. Mazzola, C. B. Mendl, E. van Nieuwenburg,
+
+      O. O’Reilly, H. Th´eveniaut, G. Torlai, F. Vicentini, and A. Wietek, Netket: A machine learning
+
+                                                          30
+     toolkit for many-body quantum systems, SoftwareX , 100311 (2019).
+
+[74]F. Vicentini, D. Hofmann, A. Szab´o, D. Wu, C. Roth, C. Giuliani, G. Pescia, J. Nys, V. Vargas-
+
+     Calder´on, N. Astrakhantsev, and G. Carleo, NetKet 3:  Machine Learning Toolbox for Many-
+     Body Quantum Systems, SciPost Phys. Codebases , 7 (2022).
+
+[75]W. L. McMillan, Ground state of liquid He       4, Phys. Rev. 138, A442 (1965).
+
+[76]W. M. Foulkes, L. Mitas, R. Needs, and G. Rajagopal, Quantum Monte Carlo simulations of
+     solids, Rev. Mod. Phys. 73, 33 (2001).
+
+[77]X. Li, J.-C. Huang, G.-Z. Zhang, H.-E. Li, C.-S. Cao, D. Lv, and H.-S. Hu, A nonstochastic
+
+     optimization  algorithm  for  neural-network  quantum  states,  J.  Chem.  Theory  Comput.  19,
+     8156 (2023).
+
+[78]M. Eckhoff and M. Reiher, Lifelong machine learning potentials, J. Chem. Theory Comput.
+
+     19, 3509 (2023).
+[79]M. Eckhoff and M. Reiher, CoRe optimizer: an all-in-one solution for machine learning, Mach.
+
+     Learn.:  Sci. Technol 5, 015018 (2024).
+
+[80]M. T. Entwistle, Z. Sch¨atzle, P. A. Erdman, J. Hermann, and F. No´e, Electronic excited states
+     in deep variational Monte Carlo, Nat. Commun. 14, 274 (2023).
+
+[81]D. Pfau, S. Axelrod, H. Sutterud, I. von Glehn, and J. S. Spencer, Accurate computation of
+
+     quantum excited states with neural networks, Science 385, eadn0137 (2024).
+[82]K. Choo, G. Carleo, N. Regnault, and T. Neupert, Symmetries and many-body excitations
+
+     with neural-network quantum states, Phys. Rev. Lett. 121, 167204 (2018).
+
+[83]S. Pathak, B. Busemeyer, J. N. Rodrigues, and L. K. Wagner, Excited states in variational
+
+     Monte Carlo using a penalty method, J. Chem. Phys. 154, 034101 (2021).
+[84]V. Wei, A. Orfi, F. Fehse, and W. A. Coish, Finding the dynamics of an integrable quantum
+
+     many-body system via machine learning, Adv. Phys. Res. 3, 2300078 (2024).
+
+[85]M.  Sibaev  and  D.  L.  Crittenden,  The  PyPES  library  of  high  quality  semi-global  potential
+     energy surfaces, J. Comput. Chem. 36, 2200 (2015).
+
+[86]D. B´egu´e, P. Carbonniere, and C. Pouchan, Calculations of vibrational energy levels by using
+
+     a hybrid ab initio and DFT quartic force field:  Application to acetonitrile, J. Phys. Chem. A
+     109, 4611 (2005).
+
+[87]G.  Avila  and  T.  Carrington,  Using  nonproduct  quadrature  grids  to  solve  the  vibrational
+
+     Schr¨odinger equation in 12D, J. Chem. Phys. 134, 054126 (2011).
+
+                                                         31
+[88]K. Szenes,  N. Glaser,  M. Erakovic,  V. Barandun,  M. M¨orchen,  R. Feldmann,  S. Battaglia,
+
+      A. Baiardi, and M. Reiher, QCMaquis 4.0: Multipurpose Electronic, Vibrational, and Vibronic
+
+      Structure  and  Dynamics  Calculations  with  the  Density  Matrix  Renormalization  Group,  J.
+      Phys. Chem. A 129, 7549 (2025).
+
+[89]M. Drissi, J. T. Keeble, J. Rozal´en Sarmiento, and A. Rios, Second-order optimization strate-
+
+      gies for neural network quantum states, Philos. Trans. R. Soc. A 382, 20240057 (2024).
+[90]A.  Muolo,  A.  Baiardi,  R.  Feldmann,  and  M.  Reiher,  Nuclear-electronic  all-particle  density
+
+      matrix renormalization group, J. Chem. Phys. 152, 204103 (2020).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          32

@@ -1,0 +1,2805 @@
+Towards Quantum Monte Carlo Forces on Heavier Ions: Scaling Properties
+Juha Tiihonen,1 Raymond C. Clay III,2 and Jaron T. Krogel1
+1)Materials Science and Technology Division, Oak Ridge National Laboratory, Oak Ridge, TN 37831,
+USA
+2)Sandia National Laboratories, Albuquerque, NM 87185, USA
+(Dated: 30 March 2021)
+Quantum Monte Carlo (QMC) forces have been studied extensively in recent decades because of their im-
+portance with spectroscopic observables and geometry optimization. Here we benchmark the accuracy and
+statistical cost of QMC forces. The zero-variance zero-bias (ZVZB) force estimator is used in standard
+variational and diﬀusion Monte Carlo simulations with mean-ﬁeld based trial wavefunctions and atomic pseu-
+dopotentials. Statistical force uncertainties are obtained with a recently developed regression technique for
+heavy tailed QMC data [P. Lopez Rios and G. J. Conduit, Phys. Rev. E 99, 063312 (2019)]. By considering
+selected atoms and dimers with elements ranging from H to Zn (1 ≤Zeﬀ ≤ 20), we assess the accuracy and
+the computational cost of ZVZB forces as the eﬀective pseudopotential valence charge, Zeﬀ, increases. We
+ﬁnd that the cost of QMC energies and forces approximately follow simple power laws in Zeﬀ. The force
+uncertainty grows more rapidly, leading to a best case cost scaling relationship of approximately Z6.5(3) eﬀ for
+DMC. We ﬁnd the accessible system size at ﬁxed computational cost decreases as Z−2 eﬀ , insensitive to model
+assumptions or the use of “space warp” variance reduction. Our results predict the practical cost of obtaining
+forces for a range of materials, such as transition metal oxides where QMC forces have yet to be applied, and
+underscore the importance of further developing force variance reduction techniques, particularly for atoms
+with high Zeﬀ.
+I. INTRODUCTION
+The ability to compute forces accurately and eﬃciently
+is a critical part of ab initio electronic structure calcula-
+tions. Forces are used in geometry optimization in solids
+and molecules, but beyond this, they are useful for study-
+ing vibrational properties of molecules and solids1, chem-
+ical reaction pathways2, electron phonon-coupling3, and
+general thermodynamic properties via molecular dynam-
+ics. Moreover, the ability to compute forces increases the
+amount of training data one can use to construct classi-
+cal force-ﬁelds, potentially allowing the construction and
+evaluation of ab initio quality potential energy surfaces
+(PES) for a fraction of the computational cost4,5.
+Quantum Monte Carlo (QMC) is well known to pro-
+duce highly accurate PES with high eﬃciency, and the
+ability to compute forces directly within QMC has long
+been desired. QMC force estimators have faced chal-
+lenges in terms of both systematic bias6 and statistical
+ill-posedness (i.e. the inﬁnite variance problem7,8), but
+zero-variance zero-bias (ZVZB) estimators from Assaraf
+and Caﬀarel6,7 have gained signiﬁcant traction in recent
+years due to their accuracy and greatly improved statis-
+tical eﬃciency over bare Hellman-Feynman style estima-
+tors. This is in large part due to steady advancements in
+capabilities9,10, improved statistical properties11,12, and
+algorithmic eﬃciency13,14. It has also lead to numerous
+successful applications in the structural optimization of
+molecules15–23, minimum energy pathways2, and molec-
+ular dynamics of molecular24 and bulk systems5,25–27.
+Most of the applications to date are limited to ﬁrst
+and second row elements, although exciting prospects
+await in transition metal elements of third row and be-
+yond. Transition metals have innumerable applications
+in materials research, because of their properties in,
+e.g., catalysis28 and superconductivity29, and prevalence
+in semiconductors30 and prospective 2D-materials31,32.
+Since transition-metal oxides are famous for their strong
+electronic correlation33,34 and also often display sensi-
+tivity in optimized lattice structure to the description
+of correlation, the ability to quickly compute forces in
+beyond-density functional theory (DFT) methods like
+QMC is greatly needed for a fully consistent description
+of these materials. QMC simulation of transition metal
+systems is well established35–41 and feasible with modern
+pseudopotentials42–47, but without forces the structural
+eﬀects due to, e.g., lattice defects and phonons can only
+be considered at the mean-ﬁeld level.
+In this work, we seek to characterize and understand
+how the computational cost of QMC forces scales with
+the eﬀective valence charge Zeﬀ of the employed pseu-
+dopotential. The computational cost is central to prac-
+tical use of forces in chemical and materials science ap-
+plications. It is based on factors such as intrinsic vari-
+ance of the estimator, wavefunction quality, and numer-
+ical implementation, but here we only focus on the esti-
+mator properties while using a standard Slater-Jastrow
+wavefunction most common in large-scale applications.
+For the estimator, we will use the standard ZVZB force
+estimator6 with a recent tail-regression technique8 to reg-
+ularize the inﬁnite variance problem. We will also use
+the popular space warp transformation technique11,13 to
+show that it signiﬁcantly reduces variance, but remains
+subject to an apparent cost-scaling eﬀect with Zeﬀ. By
+gaining explicit knowledge of how the intrinsic variance
+and the computational cost of the force scale with Zeﬀ
+and system size, we can make projections of what sys-
+tems are aﬀordable with the computing resources of the
+arXiv:2103.12782v2  [physics.comp-ph]  29 Mar 2021
+2
+present or the future.
+The remainder of the work is organized as follows: In
+Sec. II we lay out the estimators used in this work to
+consider VMC and DMC energies and forces, and their
+statistical properties. Technical details of the simulations
+and data sets are given in Sec. III. In Section IV we val-
+idate the accuracy of the VMC and DMC energies and
+forces by comparing estimated bond lengths and vibra-
+tion frequencies of selected dimers to experimental data
+and earlier QMC works. In Section V we analyze the
+scaling of the uncertainties and computational costs of
+energies and forces with Zeﬀ. Moreover, we project their
+statistical implications in large-scale applications. We
+conclude with a summary of results made in this work
+in Sec. VI. Additional results and data are available in
+supplemental Material and external resources48.
+II. QMC FORCE ESTIMATORS
+QMC force estimators are based on derivatives of the
+statistically sampled total energy, which can be written
+as
+E =
+∫
+dREL(R)Φ(R)ΨT (R)
+⟨Φ|ΨT⟩ ≡⟨EL⟩ΦΨT, (1)
+where R is the set of coordinates of N electrons,
+EL(R) =
+ˆHΨT (R)
+ΨT (R) (2)
+is the local energy, ΨT is a trial wave function and Φ
+denotes a complementary sampling wave function. Sam-
+pling of Φ(R)ΨT (R)/⟨Φ|ΨT⟩ is done with an appropriate
+Monte Carlo procedure: in VMC Φ = ΨT and in DMC
+Φ is the projected ﬁxed-node ground state.
+Let λ refer to a parameter aﬀecting the energy, such as
+an ionic coordinate. The associated force is given by the
+negative gradient of E w.r.t. λ. It is a straightforward
+exercise to show that
+dE
+dλ =
+⟨ ∂
+∂λEL
+⟩
+ΦΨT
+(3)
++
+⟨
+(EL−E)
+[
+Φ−1 ∂Φ ∂λ + Ψ−1 T ∂ΨT ∂λ ]⟩ ΦΨT (4)
++
+Nc∑
+i=1
+∂E
+∂ci
+∂ci
+∂λ. (5)
+The terms within the expectation values of Eqs. (3) and
+(4) comprise, respectively, the zero-variance (ZV) zero-
+bias (ZB) force estimators for a given instance of the
+Hamiltonian and the sampling wavefunction6. In the last
+term, the set of variables {c1,...,cNc} are parameters of
+the wavefunction that only implicitly depend on λ. If the
+system is at a variational minimum ( ∂E ∂ci = 0) or the im- plicit parameters are not allowed to vary with changing λ
+( ∂ci ∂λ = 0), then dE dλ can be calculated exactly by taking an
+expectation value over the ZVZB estimator in brackets.
+If either of these assumptions is false, then there will be
+an error incurred between the sampled energy derivative
+and the true energy derivative, the magnitude of which
+is given by Eq. (5). We will refer to this error as “self-
+consistency error” to highlight the inconsistency between
+the exact and estimated energy derivatives.
+A. VMC Forces
+Let λ refer to a speciﬁc ionic coordinate. Recalling
+that the force is simply F = −dE dλ and using Eqs. 3 and
+4 with Φ = ΨT , the ZVZB VMC force estimator is:
+ˆFVMC ZVZB = − ∂ ∂λEL(R) − 2(EL(R) −EVMC) ∂ΨT ∂λ ΨT (R) (6)
+The total VMC force is just:
+FVMC ZVZB = ⟨ ˆFVMC ZVZB⟩|ΨT|2 (7)
+This will diﬀer from the exact VMC PES derivative by
+the negative of Eq. 5.
+B. DMC Forces
+For DMC, the role of Φ is taken by the ﬁxed-node wave
+function. In contrast to VMC, it is not straightforward
+to construct an exact ZVZB estimator for DMC on ac-
+count of the Φ−1 ∂Φ ∂λ term in Eq. 4. There are three
+known ways to deal with this term: direct evaluation us-
+ing forward walking or pure DMC6, approximate evalua-
+tion using the variational drift-diﬀusion approximation49,
+or the Reynold’s approximation50. Due to its simplicity,
+we will benchmark the Reynold’s approximation in this
+work. This simply makes the assumption that:
+Φ−1 ∂Φ ∂λ = Ψ−1 T ∂ΨT ∂λ (8)
+at the cost of an error that scales like O(Φ − ΨT ).
+Under this assumption, the DMC ZVZB force estima-
+tor takes the following analogous expression to VMC:
+FDMC ZVZB = ⟨ ˆFDMC ZVZB⟩ΦΨT (9)
+ˆFDMC ZVZB = − ∂ ∂λEL(R) − 2(EL(R) −EDMC) ∂ΨT ∂λ ΨT (R) (10)
+The systematic error in the above expression comes
+from two sources. In addition to the term discussed in
+Eq. 5 (except now it should be ∂EDMC ∂ci = 0, which is
+not what the VMC optimization guarantees), there is
+an unquantiﬁed O(Φ − ΨT ) error term coming from the
+Reynold’s approximation. These two contributions ac-
+count for all deviations of the DMC force estimator from
+the true derivative of the DMC PES.
+3
+One proposed method to mitigate this O(Φ−ΨT ) error
+is to use a “hybrid estimator”6:
+F hybrid ZVZB = 2⟨ ˆFDMC ZVZB⟩ΦΨT −⟨ ˆFVMC ZVZB⟩|ΨT|2 (11)
+This is coincidentally identical in form to the extrap-
+olated estimator used to mitigate the DMC mixed-
+estimator bias, though we stress that the origin of this
+estimator is diﬀerent.
+C. Space Warp Transformation
+Space warp transformation is a way to reduce vari-
+ance of the ZVZB estimator by including more physically
+motivated properties into ΨT . Originally developed as
+a means to perform eﬃcient correlated sampling QMC
+calculations between systems with slightly diﬀerent ionic
+geometries11, the diﬀerential form6,13 includes the phys-
+ical assumptions of the original model into the ZVZB
+estimator itself.
+Let ri and RI denote the respective coordinates of elec-
+tron i and ion I, and ∆RI a ﬁnite displacement of the
+latter. The space warp transformation is deﬁned as:
+r′ i = ri + ∆RIωI(ri). (12)
+where
+ωI(r) = F (|r − RI|)∑
+IF (|r − RI|). (13)
+We choose F (r) = r−4 as is commonly done in the
+literature11,13. In diﬀerential form, one ﬁrst adds the
+following expression to the ∂ ∂λEL term:
+FZV−SW I = −
+Nelec∑
+i=1
+ωI(ri)∇iEL (14)
+Lastly, one adds the following term to the of ∇IΨT ΨT :
+Nelec∑
+i=1
+ωI(ri)∇i log(ΨT ) + 1 2∇iωI(ri) (15)
+As we will see later, the improvement to the statisti-
+cal performance of the ZVZB estimator by including the
+above two terms can be signiﬁcant depending on the force
+component and system.
+D. Estimation of statistical error
+Statistical uncertainty and variance are key concepts
+in the integration and error estimation of Monte Carlo
+observables. Following Ref. 8, let A denote a random
+variable with a probability distribution P (A). Then, the
+expectation value of A is given by
+⟨A⟩ =
+∫ ∞
+−∞
+P (A)A dA, (16)
+and its variance by
+σ2 A =
+∫ ∞
+−∞
+P (A)(A−⟨A⟩)2 dA. (17)
+The central limit theorem states that N →∞ uncorre-
+lated random samples from P (A) produce an estimate of
+⟨A⟩ with an uncertainty (or error bar) of σe =
+√
+1
+N−1σA.
+This is referred to as the standard estimate of the uncer-
+tainty of the mean. The central limit theorem only holds
+when σA is well deﬁned, i.e., when the integral in (17)
+is non-divergent. This means that P (A) should not have
+heavy asymptotic tails of the form P (A) ∼|A−⟨A⟩|−µ,
+where µ≤ 3, if the standard estimate of the uncertainty
+of the mean is to be used8. If such heavy tails are present,
+the estimator of the mean has manifestly inﬁnite vari-
+ance: the estimates of statistical uncertainty become for-
+mally undeﬁned, and practically unstable.
+A potential remedy to this problem was put forward
+by Rˆıos and Conduit8, in which they introduce a tail re-
+gression estimator tailored to the particular distributions
+encountered in the QMC. The tail regression estimator
+idea builds on the foundation of tail index estimation
+established in the statistics community. The approach
+reformulates the estimator of the mean of a heavy tailed
+distribution in such a way that the statistical variance of
+the distribution of the estimated means remains ﬁnite.
+The basic idea is to use regression approaches to model
+the asymptotics of the tail region in a stable fashion rel-
+ative to variations in the discrete sample distribution.
+In the tail regression approach, the distribution P (A) is
+estimated as
+P (A) =
+
+
+
+ML∑
+n=0
+cL n|A−AC|−µ−n∆, A∈ (−∞,AL)
+PC(A), A∈ [AL,AR]
+MR∑
+n=0
+cR n|A−AC|−µ−n∆, A∈ (AR,∞)
+(18)
+Given a set of NC samples drawn from P (A) denoted
+{Ai}NC i=1, PC(A) is approximated by the samples falling
+in the interval [AL,AR], while the asymptotic parameters
+µ,cL n,cR n are ﬁtted based on the samples falling outside
+the interval (i.e. in the tail regions). The distribution
+center, AC, is approximated by the sample median. Fol-
+lowing the ﬁtting procedure, the sample mean is esti-
+mated with the tail regression estimator as
+⟨A⟩≈ 1 NC ∑ Ai∈[AL,AR] Ai
++
+NL∑
+n=0
+cL n
+∫ AL
+−∞
+dAA|A−AC|−µ−n∆
++
+NR∑
+n=0
+cR n
+∫ ∞
+AR
+dAA|A−AC|−µ−n∆ (19)
+4
+where the continuum integrals are evaluated analytically.
+The ﬁtting procedure determining the asymptotic param-
+eters has been shown to result in Gaussian distributed
+sample means with ﬁnite variance8 for distributions with
+polynomial tails. The statistical uncertainty, or standard
+deviation, of the sample means is determined in practice
+through the bootstrap resampling technique. Practical
+application of tail regression estimators to QMC energy
+and force data are available through the tail-regression
+estimator toolkit (TREAT), which has been made pub-
+licly available by the authors of Ref. 8.
+In this work, we solely use tail regression estimator
+(TRE) to obtain ﬁnite variance estimates of QMC forces
+and their attendant statistical uncertainties. We also es-
+timate statistical autocorrelation for energies and forces
+via reblocking techniques (see supplemental information
+for details). We have also applied tail regression estima-
+tors to QMC total energies, which are formally expected
+to have heavy tails (µ = 4)8. However, similar to Ref. 8
+we ﬁnd no signiﬁcant diﬀerence between the tail regres-
+sion and standard estimates of energy means or uncer-
+tainties, and therefore we simply report the results from
+the standard estimator of the energy throughout.
+III. COMPUTATIONAL DETAILS
+We carry out standard VMC and DMC simulations of
+atomic and molecular systems in open boundary condi-
+tions, as implemented in QMCPACK51 and documented
+in Ref. 51 and the QMCPACK user manual. A con-
+servative DMC time-step of 0.005 Ha−1 is used, which
+does not lead to any signiﬁcant bias in any of the sys-
+tems studied here, according to our tests. The DMC
+walker population is set to 1000, which also does not in-
+troduce signiﬁcant bias. We use correlation consistent
+eﬀective core potentials (ccECP) from Refs. 44–47, and
+sampling of the nonlocal projector is done with Casula
+T-moves52. The QMC workﬂows are managed by the
+Nexus workﬂow system53. The ZVZB force estimators
+from Sec. II have been available since QMCPACK ver-
+sion 3.9 and with space warp transformation since ver-
+sion 3.11. The estimator contains tail-regression analy-
+sis carried out with a tail-regression estimator toolbox,
+TREAT8, as discussed earlier and detailed in the supple-
+mental material. Full documentation and postprocessing
+features are not yet available in the QMCPACK reposi-
+tory, but raw data and curated scripts can be found from
+external data repository48.
+Trial wavefunctions used in this work are standard
+Slater-Jastrow wavefunctions
+ΨT (R) = eJ(R)D↑(R)D↓(R), (20)
+where D↑↓(R) are determinants for electrons with up
+and down spins. While more sophisticated wavefunctions
+could be used to better match the experiment, we have
+chosen the simple form, because it is commonly used
+in materials science. Spin-unrestricted self-consistent
+ﬁeld calculation of the Slater determinant is done with
+GAMESS54 using DFT with the PBE0 functional55 and
+aug-VTZ bases from the ccECPs. Jastrow factor con-
+tains terms electron–ion (J1) and electron–electron (J2)
+terms between each combination of ions and the electron
+spin species. Jastrow optimization is performed via en-
+ergy minimization with the linear method56. No orbital
+rotations are done during Jastrow optimization, leading
+to a bias as discussed in Sec. IV. These single-reference
+trial wave functions are typically expected to recover 90%
+of the correlation energy at the DMC level57, which cor-
+responds to 75-85% of correlation energy recovered at the
+VMC level for trial wave functions used in this work.
+Supplemental information contains further details on
+the basis sets and studies regarding advanced trial wave
+functions and orbital rotations.
+IV. ACCURACY OF QMC ENERGIES AND FORCES
+In this section, we compare our results for VMC and
+DMC energies and ZVZB forces against earlier QMC
+works and other references to establish that our results
+are of representative quality. For each dimer molecule, let
+us consider the equilibrium bond length r and vibrational
+frequency ω as quantities that represent the quality of
+the forces. Extracting these quantities is discussed in the
+supplemental material. We consider suﬃcient accuracy61
+for practical applications, e.g. to structural optimization,
+to be ∼ 0.01 ˚A for bond lengths.
+Representative force curves for the CO dimer are
+shown in Fig. 1. The left and right VMC forces (on
+C and O ions, respectively) are equally large and have
+1.105 1.110 1.115 1.120 1.125 1.130
+Separation (Å)
+60
+50
+40
+30
+20
+10
+0
+10
+20
+Force (mHa/Bohr)
+VMC Force
+VMC PES
+DMC Force
+DMC PES
+Expt.
+FIG. 1. Comparison of ﬁtted forces (solid lines) and PES
+gradients (dotted lines) from VMC (red) and DMC (blue)
+near the equilibrium geometry of the CO dimer. Markers
+and error bars represent the original data. The experimental
+equilibrium geometry and force constant are represented by a
+black cross.
+5
+LiH Li2 MgO CO TiO FeO
+0.00
+0.01
+0.02
+0.03
+0.04
+0.05
+0.06
+| r| (Å)
+Force (References)
+Force (This work)
+PES (This work)
+LiH Li2 MgO CO TiO FeO
+0.00
+0.01
+0.02
+0.03
+0.04
+0.05
+0.06
+| r| (Å)
+Force (References)
+Force (This work)
+PES (This work)
+FIG. 2. Absolute deviations from experiment of estimated bond lengths r from VMC (left) and DMC (right). Bars for each
+system from right to left represent QMC PES, QMC ZVZB force, and the median value out of available QMC force values from
+Refs. 6, 9, 11, 58–60. Gray marks acceptable accuracy. Solid and opaque color bars of the DMC forces correspond respectively
+to the better and worse results out of the left and right ionic forces, highlighting the net force induced.
+opposite signs, as expected on physical grounds, while
+the zero of force marks the predicted equilibrium geome-
+try. The numerical gradient of the VMC PES is slightly
+more accurate than the ZVZB force, because the trial
+wavefunction does not represent a total variational min-
+imum of the energy. Consistent with the observations in
+prior works49,58,61, this is a direct manifestation of the
+self-consistency error present in mean-ﬁeld based trial
+wavefunctions. The mixed DMC forces are only slightly
+better than VMC, even though the DMC PES is sub-
+stantially closer to experiment than the other estimates.
+Notably, the left and right DMC forces are slightly out of
+balance, meaning that the curves cross zero at diﬀerent
+bond lengths and generally a net force is induced. This
+is due to diﬀerences in the approximated Pulay term.
+The behavior shown in Fig. 1 is common to all dimer
+molecules studied in this work.
+We compare the accuracy of our results for VMC
+and DMC forces to experimental reference data62–64 and
+benchmark ab initio calculations with CCSD(T)65–67.
+Deviations from the experimental bond lengths are shown
+in Fig. 2 (numerical values available in the supplemen-
+tal material). The mean absolute deviation (MAD) of
+bond lengths based on the VMC PES is 0.0223(3) ˚A,
+which is slightly better than 0.0282(2) ˚A, based on the
+VMC forces. The DMC PES is by far the most accu-
+rate with MAD of bond-length being 0.0104(9) ˚A. The
+MAD of mixed DMC forces is 0.0225(4) ˚A, falling short
+of the accuracy of the DMC PES by more than a factor
+of two. The mixed DMC forces only represent a slight
+improvement over the VMC forces and in fact give a per-
+formance almost the identical to the VMC PES. In ad-
+dition, the performance of DMC forces is imbalanced be-
+tween disparate atomic species in the dimer (an induced
+net force) due to the Reynolds approximation. The hy-
+brid estimation (MAD: 0.0181(10) ˚A) clearly improves
+upon mixed DMC forces, but not as signiﬁcantly and
+systematically as in the original study6. While attempt-
+ing to mitigate mixed-estimator error, the hybrid estima-
+tor ampliﬁes the errors relating to the net force, which
+turns out to be signiﬁcant. While the eﬀect of hybrid
+estimator remains positive overall, it does not present
+signiﬁcant enough gains to overcome the deﬁciencies of
+the original estimates. Comparison to earlier works on
+QMC forces6,9,11,58–60, where available, is also presented
+in Fig. 2. For added clarity, only the reference values with
+median deviation (LiH and CO: Ref 60, Li2: Ref. 11) is
+used in the ﬁgures, but all numerical values are tabu-
+lated and discussed in better detail in the supplemen-
+tal material. Our observations are consistent with prior
+works that use equivalent single reference trial wavefunc-
+tions. The main diﬀerences come from using other pseu-
+dopotentials, advanced DMC estimators9,59 and, in some
+cases, all-electron calculation6,11,59. No prior force-based
+studies exist including metal oxide dimers. Based on the
+comparison, our VMC ZVZB forces are generally repre-
+sentative among prior works, whereas our DMC ZVZB
+forces are not as accurate as some of those obtained from
+advanced estimators, which is not surprising.
+In harmony with earlier works, our results empha-
+size that highly accurate forces beneﬁt from improved
+trial wavefunctions, especially with heavier elements with
+larger Zeﬀ. Potential improvements include backﬂow,
+anti-symmetrized geminal products, and multidetermi-
+nant expansions, although this option, taken in isolation,
+is somewhat unsatisfying since the DMC PES with easy
+to access mean ﬁeld trial wavefunctions is already suﬃ-
+ciently accurate for most applications. Therefore we ex-
+pect that an important route of progress remains through
+the search for improved DMC force estimators, such as
+6
+those proposed in Refs. 49 and 61 or those that have yet
+to be developed. However, in order to target applications
+of QMC forces in systems containing elements with high
+Zeﬀ, there remains another highly important question of
+statistical eﬃciency, which we will focus on next.
+V. SCALING OF STATISTICAL COST
+Understanding the scaling of statistical costs are key in
+estimating the aﬀordability of QMC observables. To tar-
+get applications of QMC forces with heavier and more nu-
+merous atoms, it is desirable to extract the dependence of
+statistical cost on key parameters describing the physical
+system under study. In this section, we examine how the
+statistical cost of both forces and total energies scale with
+the eﬀective valence charge, Zeﬀ, and estimate the impli-
+cations of such scaling on the aﬀordability of larger scale
+applications. We stress that our concern here is with
+ZVZB force estimators in a standard VMC and DMC
+context. There have been recent developments improv-
+ing the overall scaling of all-electron VMC68 and lattice
+regularized DMC69, and while these are interesting and
+promising areas of research, it is beyond the scope of this
+work.
+The statistical error bar, σe, of an estimated in quan-
+tity in QMC given M samples may be related to the
+intrinsic variance, σ2, of the underlying distribution by
+σ2 e = σ2τ M , (21)
+where τ is the statistical autocorrelation time of the
+Markov chain.
+The computational cost C required to obtain this target
+error bar is simply the product of the number of samples
+and the time required to produce a single sample, Ts,
+which for the purposes of scaling analysis may be ren-
+dered as
+C = MTs
+∝σ2τTs. (22)
+For elemental molecules and solids, the cost depends
+on both the total number of atoms, Na, and the ele-
+mental eﬀective valence charge, Zeﬀ, in a simple way
+that we take advantage of in constructing a cost model
+based on the explicit study of atoms and homo-nuclear
+dimers. The asymptotic scaling of the Monte Carlo step
+time, Ts, is known to be proportional to cube of the elec-
+tron count, or Ts ∝ N 3 e = N 3 aZ3 eﬀ. This same scaling
+has also been established for recent QMC force eval-
+uation algorithms14. The variance of the QMC total
+energy is known to be extensive and this property has
+also recently been shown for variance of individual force
+components70, or σ2(Na,Zeﬀ) = Naσ2(Zeﬀ). The full
+scaling is actually a weighted sum between N 2 e and N 3 e
+contributions, and for many systems of interest the eﬀec-
+tive exponent may be considered to lie between 2 and 3.
+100 101
+Zeff
+10 4
+10 3
+10 2
+10 1
+100
+101
+2
+E
+He core (VMC)
+He core (DMC)
+Ne core (VMC)
+Ne core (DMC)
+FIG. 3. Values and scaling ﬁts of the intrinsic variance of
+VMC and DMC total energies for isolated atoms using pseu-
+dopotentials with either 2 (“He core”, red) or 10 (“Ne core”,
+green) electrons pseudized in the core. VMC and DMC re-
+sults are ﬁtted with power law scaling relations shown in solid
+and dashed lines respectively.
+While we discuss primarily the conservative case, data for
+other scaling scenarios are provided in the supplemental
+material. The statistical autocorrelation time depends
+on the phase space being explored. Since the type of
+Monte Carlo steps being considered include the motion
+of all electrons, the autocorrelation time for elemental
+ideal gases, polymers, and solids of various sizes is largely
+independent of the system size, or τ(Na,Zeﬀ) = τ(Zeﬀ).
+Incorporating all of these factors, we arrive at the follow-
+ing cost model
+C(Na,Zeﬀ) ∝Nα+1 a Zα eﬀσ2(Zeﬀ)τ(Zeﬀ), (23)
+where α = 2 and α = 3 correspond to the optimistic and
+conservative cases, respectively. With this model, esti-
+mating the cost scaling for a range of systems is therefore
+reduced to obtaining Zeﬀ scaling relationships for τ and
+σ2, which may reasonably be obtained from atoms and
+homonuclear dimers.
+In the next section, we compare our observed cost scal-
+ing relationship for the total energy to the one put for-
+ward for pseudopotential systems some time ago based
+on general arguments71. We then obtain similar rela-
+tionships for tail regression based force estimators, both
+with and without space warp, and discuss implications
+for the computational aﬀordability of heavy element force
+studies. Studies of this type are of great interest to the
+community, but have yet to be reported.
+A. Scaling of energy variance and cost
+The intrinsic variance of the total energy σ2 E is a well-
+known measure of trial wavefunction quality, and there-
+7
+Quantity Core Method a b
+σ2 He VMC 0.0012 3.0(5)
+He DMC 0.0011 3.0(4)
+Ne VMC 0.00036 3.1(2)
+Ne DMC 0.00038 3.1(2)
+σ2τ He VMC 0.00040 3.8(7)
+He DMC 0.35 1.7(5)
+Ne VMC 0.00024 3.3(3)
+Ne DMC 0.20 1.9(2)
+TABLE I. Fitting parameters to aZb eﬀ of intrinsic σ2 and au-
+tocorrelation renormalized variances σ2τ of local energy from
+VMC and DMC simulations of isolated atoms with variable
+pseudized cores. 90% conﬁdence intervals of the exponents b
+from Theil-Sen ﬁts are given in parentheses. The prefactors
+a are in the units of Ha2.
+fore a central observable in optimizing both the accuracy
+and statistical eﬃciency of a QMC simulation. Notably,
+σ2 E approaches zero as the trial wavefunction becomes
+exact. It is also expected to increase with Zeﬀ, as the
+intrinsic energy scale of the semi-core region increases.
+We have computed the intrinsic (σ2 E(Zeﬀ)) and au-
+tocorrelation adjusted (σ2 E(Zeﬀ)τE(Zeﬀ)) variances with
+VMC and DMC for a range of isolated atoms to establish
+empirical scaling relationships of the form aZb eﬀ. Helium-
+and neon-core potentials are treated separately. For the
+helium-core series we consider elements spanning from Li
+to Ar (1 ≤ Zeﬀ ≤ 16). A slightly larger range of Zeﬀ is
+covered by our selected neon core elements, which span
+from Na to Zn (1 ≤ Zeﬀ ≤ 20). Scaling parameters de-
+rived from robust Theil-Sen ﬁts to the data are given in
+Table I. The per atom energy variance data, as well as
+the corresponding scaling ﬁts, are plotted in Fig. 3. Nu-
+merical data for each atom can be found in Tables VI and
+VII in the supplemental material. The intrinsic variances
+for VMC and DMC agree very closely and yield similar
+scaling ﬁts. The variance shifts substantially downward
+at ﬁxed Zeﬀ for Ne core potentials versus the lighter He
+core counterparts, giving an average variance reduction
+of about a factor of three. The trends with each core size
+agree, however, that the variance scales approximately as
+σ2 E ∼Z3 eﬀ.
+By including the eﬀects of autocorrelation, we may es-
+timate the scaling of the computational cost, and com-
+pare our empicial ﬁndings with prior estimates made on
+the basis of geometric scaling arguments. Under the op-
+timistic assumption of TS ∝ N 2 aZ2 eﬀ, Hammond et al.71
+, estimated the cost scaling for isolated atoms (Na = 1)
+to be C ∝ Z3.4 eﬀ based on rational assumptions derived
+from atomic mean-ﬁeld data alone. This relationship also
+assumed a signiﬁcant role for the statistical autocorrela-
+tion time, which is always appropriate to DMC since the
+diﬀusion occurs over small length scales. Following the
+same assumptions (the optimistic cost model), we may
+estimate the DMC cost as C ∝ Z2 eﬀσ2 E(Zeﬀ)τ(Zeﬀ) and
+we ﬁnd scaling relations of C∝Z3.7(5) eﬀ for He core poten-
+tials, and C∝Z3.9(2) eﬀ for Ne core potentials. Our ﬁndings
+100 101
+Zeff
+10 4
+10 3
+10 2
+10 1
+100
+101
+102
+103
+104
+2
+F
+He core (VMC)
+He core (DMC)
+Ne core (VMC)
+Ne core (DMC)
+FIG. 4. Values and scaling ﬁts of the intrinsic variance of
+VMC and DMC ZVZB forces for isolated atoms using pseu-
+dopotentials with either 2 (“He core”, red) or 10 (“Ne core”,
+green) electrons pseudized in the core. VMC and DMC re-
+sults are ﬁtted with power law scaling relations shown in solid
+and dashed lines respectively.
+generally conﬁrm the rationalized scaling relationship of
+Hammond et al.71 for DMC. In the case of VMC, we gen-
+erate the Markov Chain using a number of Monte Carlo
+steps in between the evaluation of observables like the
+total energy and forces. This is commonly done in prac-
+tical calculations speciﬁcally to save computational costs
+in the observable evaluation and it also reduces or elimi-
+nates the autocorrelation, which is already small in VMC
+due to the large walker step distances enabled by the bare
+application of Metropolis Monte Carlo. We conﬁrm that
+this procedure saturates the low auto-correlation limit,
+and we do not observe signiﬁcant autocorrelation in the
+energy regardless of Zeﬀ.
+Quantity Core Method a b
+σ2 He VMC 0.0017 5.5(6)
+He DMC 0.0022 5.9(9)
+Ne VMC 0.00010 5.5(4)
+Ne DMC 0.000096 5.6(4)
+σ2τ He VMC 0.0020 6.2(10)
+He DMC 0.068 4.7(6)
+Ne VMC 0.000073 5.7(5)
+Ne DMC 0.026 4.3(3)
+TABLE II. Fitting parameters to aZb eﬀ of intrinsic σ2 and au-
+tocorrelation renormalized variances σ2τ of ZVZB forces from
+VMC and DMC simulations of isolated atoms with variable
+pseudized cores. 90% conﬁdence intervals of the exponents b
+from Theil-Sen ﬁts are given in parentheses. The prefactors
+a are in the units of (Ha/Bohr)2.
+8
+B. Cost scaling of ZVZB forces
+Having conﬁrmed the expected scaling behavior of the
+QMC energy variance with respect to Zeﬀ, we are now
+in a position to investigate the cost scaling behavior of
+the ZVZB force estimators. We ﬁrst consider only the in-
+trinsic variance of the ZVZB estimator without the space
+warp transformation. Variances are computed using the
+tail regression estimation (TRE) method, although we
+expect these results to closely relate to other methods to
+control the formally inﬁnite variance of the bare ZVZB
+estimator, such as the use of guiding functions.
+In Fig. 4, we show the scaling of the intrinsic vari-
+ance of TRE based ZVZB force estimator as a function
+of Zeﬀ for the same set of atoms used in the total energy
+calculations. It is immediately clear that the slopes of
+the variance versus Zeﬀ curves corresponding to diﬀerent
+pseudopotential core sizes are extremely consistent for
+VMC and DMC, implying that much like the total en-
+ergy, the rate of increase of the force variance with Zeﬀ
+generalizes for the ZVZB estimators. In both cases, the
+exponent of Zeﬀ is at least 5.5(5), which is noticeably
+higher than the Z3 eﬀ observed for the energy variance.
+The scaling prefactor however is noticeably diﬀerent. As
+expected, and similar to the total energy, the force vari-
+ance is highest for He core potentials, while the prefactor
+of the Ne core force variance drops. However, the gain
+in variance reduction for Ne core over He core potentials
+is much larger than for the total energy. While the vari-
+ance reduced by about a factor of three for the energy,
+it is closer to a factor of 20 for the forces. This gain
+is particularly important in the context of 3d transition
+metal elements, as this additional reduction in cost places
+them closer to current aﬀordability. It is worth noting
+that the intrinsic variance scaling of the straightforward
+ZVZB forces will place a cap on the maximum system
+size that can be treated aﬀordably. Even in the absence
+of any signiﬁcant diﬀerence in evaluation costs between
+energies and forces, which is a fair assumption given the
+work described in Refs. 13 and 14, the maximum system
+size will necessarily be smaller than the sizes reachable
+with energy-only QMC.
+To see how aﬀordable force calculations are as the sys-
+tem size, Na, and Zeﬀ are varied, we show the cost iso-
+contours for VMC forces in Figure 5. Red (green) lines
+are obtained from the conservative cost model Eq. (23)
+by using interpolated data of the intrinsic variances of
+He (Ne) core atoms. To facilitate the relative cost dis-
+cussion, we have drawn isocontours through the cost as-
+sociated with pure He-core carbon systems with atom
+counts of Na = 2, 16, 64, 216, 768 (dot, dash-dot, solid,
+dot, dash-dot lines respectively). The partner green Ne-
+core isocontours are calculated using the same respec-
+tive cost reference as the He-core carbon systems, and
+thus any (Na,Zeﬀ) point on the paired contours repre-
+sent identical computational aﬀordability. The contours
+in Fig. 5 demonstrate the strong tradeoﬀ between system
+size and Zeﬀ. For example, if the forces for a 64 atom
+2 4 6 8 10 12 14 16 18 20
+Zeff
+100
+101
+102
+103
+104
+Na
+C2
+C16
+C64
+C216
+C768
+He core
+Ne core
+FIG. 5. Cost isocontours (Eq. 23) as the function of the num-
+ber of atoms Na and Zeﬀ, based on the Zeﬀ scaling behavior
+VMC ZVZB forces of isolated atoms. The cost is interpo-
+lated using Hermite splines using the observed values for He
+core (red) and Ne core (green) potentials separately. The cost
+contour values marked with black circles correspond to 2, 16,
+64, 216 and 768 carbon atoms (He-core), respectively. Ad-
+jacent He core and Ne core curves sharing a line style are
+contoured at identical cost values. Calculations performed at
+any (Na,Zeﬀ) along the paired contours are projected to be
+equally aﬀordable.
+carbon calculation are computationally aﬀordable with
+helium core potentials (solid red line), one could alterna-
+tively obtain forces with equal statistical resolution for a
+system containing several hundred Be atoms (Zeﬀ = 2),
+whereas a system containing more than ten Mg atoms
+(Zeﬀ = 12) might cost more. Switching to a neon core
+potential (solid green curve) for Mg would bring systems
+about twice as large within reach.
+This overall scaling can be better understood by rear-
+ranging Eq. (23) to ﬁnd the dependence of Na on Zeﬀ.
+Assuming a force variance scaling relation aZb eﬀ and satu-
+ration of the autocorrelation time, we can show through
+simple algebra that the equally aﬀordable system size,
+Na, scales like a1/4Z−(3+b)/4 eﬀ for the conservative cost
+model. Using b = 5.5(5) for VMC forces from Table II,
+we see that the aﬀordable system size scales roughly like
+Na ∝ Z−2.1(1) eﬀ . Using an optimistic cost model with
+Ts∝N 2 aZ2 eﬀ instead leads to Na∝a1/3Z−(2+b)/3 eﬀ , which
+for VMC forces is Na∝Z−2.5(2) eﬀ . Interestingly this opti-
+mistic assumption for the Monte Carlo step time gives a
+more pessimistic predicted scaling relation for the system
+size aﬀordability scaling. For diﬀusion Monte Carlo, the
+eﬀects of autocorrelation are much more signiﬁcant with
+the cost scaling like C∝Z6.5(3) eﬀ on average. This slightly
+shifts the projected system size aﬀordability scaling as
+Na ∝ Z−1.9(1) eﬀ and Na ∝ Z−2.2(1) eﬀ for the pessimistic
+and optimistic step time scenarios, respectively. In all
+cases, the aﬀordability with respect to system size falls
+9
+oﬀ rapidly with Zeﬀ with an exponent of two or slightly
+larger.
+This is a diﬃcult scaling to cope with in practice, but
+one that still leaves many systems of modest size at higher
+Zeﬀ likely within reach with current computational re-
+sources. If forces are aﬀordable for a particular system
+size and Zeﬀ, doubling Zeﬀ means we can only aﬀord a
+quarter of the original system size. There are gains to be
+had by reducing the variance prefactor a, but given the
+overall conservative a1/4 scaling, this results in a modest
+gain in system size. An order of magnitude improvement
+to the intrinsic force variance results in being able to sim-
+ulate a system 78% larger in size for example. As we will
+show in the next section, this is possible through use of
+the space warp transformation.
+C. Impact of the space warp transformation on cost
+Most current applications of QMC forces utilize the
+space warp transformation11 to reduce the variance of the
+force estimates. Here we investigate the variance prop-
+erties of the regularized tail regression estimators when
+used on top of force samples obtained with the space
+warp transformation. Since the space warp transforma-
+tion formally reduces the variance of atomic systems to
+zero13, here we obtain force variances and comparative
+statistical costs for a set of covalently bonded homonu-
+clear dimers. The choice of covalent bonding was made to
+mitigate diﬃculties in comparison across diﬀering bond-
+ing types as the variations in bond lengths, e.g. between
+covalent and dispersively bonded atoms, result in varia-
+tions in the space warp force variance. In particular, for
+species that are weakly bonded as dimers (e.g. metal
+atoms), the expanded bond lengths result in a much
+larger variance reduction for space warp forces since they
+are nearer to the formally zero variance atomic limit for
+space warp than would be seen in larger atomic clusters
+or solids. With this in mind, we have chosen the B2, C2,
+N2, O2, Si2, and S2 molecules and He core pseudopoten-
+Quantity Core Method a b
+σ2 He VMC 0.010 4.9(5)
+He VMC-SW 0.0065 4.3(10)
+He DMC 0.022 4.9(7)
+He DMC-SW 0.013 4.2(8)
+σ2τ He VMC 0.029 4.9(10)
+He VMC-SW 0.0053 4.6(11)
+He DMC 1.2 3.9(2)
+He DMC-SW 2.1 3.0(4)
+TABLE III. Fitting parameters to aZb eﬀ of intrinsic σ2 and au-
+tocorrelation renormalized variances σ2τ of VMC and DMC
+forces along the bond of homonuclear Helium-core dimers
+based on tail-regression ZVZB forces with or without space
+warp. 90% conﬁdence intervals of the exponents b from Theil-
+Sen ﬁts are given in parentheses. The prefactors a are in the
+units of (Ha/Bohr)2.
+3 4 5 6 12 14
+Zeff
+100
+101
+102
+103
+104
+2
+F
+VMC Force
+VMC Force (space warp)
+DMC Force
+DMC Force (space warp)
+FIG. 6. Values and scaling ﬁts of the intrinsic variance of
+VMC (solid) and DMC (dotted) forces along the bond di-
+rection of homonuclear dimers with (black) or without (red)
+space warp, using He core pseudopotentials with variable Zeﬀ.
+VMC and DMC results are ﬁtted with power law scaling re-
+lations shown in solid and dashed lines respectively.
+tials (3 ≤ Zeﬀ ≤ 14). In this selected setting, we can
+closely compare VMC forces with or without space warp
+in a fashion that is more representative of larger scale
+condensed phase systems that are the preferred target of
+production force applications.
+Force variances for single atoms in each dimer from
+VMC and DMC simulations are plotted in Fig. 6 as a
+function of Zeﬀ for tail regression estimators both with-
+out (red) and including the space warp transformation
+(black). The forces in the dimers show approximately
+twice the variance as in the atomic setting, consistent
+with the expected extensivity of the force variance70,
+while retaining a similar Zeﬀ scaling exponent (roughly
+4.9(5) for dimers and 5.5(6)-5.9(9) for atoms with VMC
+and DMC respectively) as seen in Table III. The space
+warp force estimates retain a high polynomial scaling
+with Zeﬀ, though possibly with a slightly reduced ex-
+ponent ( ≈ 4.3(1.0) for VMC and ≈ 3.0(4) for DMC),
+demonstrating a consistent improvement over tail regres-
+sion alone, with a growing advantage at higher Zeﬀ. Us-
+ing space warp reduces the statistical variance of the
+ZVZB forces by a factor of three for the lightest elements
+(B,C) and a factor of 7 for the heaviest elements (Si, S).
+Similar to the atomic case, we assess isocontours of the
+projected computational cost for the VMC forces with
+(black) or without (red) space warp now for dimers as
+shown in Fig. 7. As before, ﬁve selected isocontours are
+selected for carbon-based systems of various sizes, since
+a signiﬁcant number of QMC force applications to date
+have featured systems of this type. For example, in the
+recent work by Nakano et al.5, the phonon spectrum of
+diamond was computed via the frozen phonon method
+and space-warp-based forces using 64 atom supercells for
+10
+4 6 8 10 12 14
+Zeff
+100
+101
+102
+103
+104
+Na
+C2
+C16
+C64
+C216
+C768
+VMC Force
+VMC Force (space warp)
+FIG. 7. Cost isocontours similar to Figure 5 are plotted for
+VMC forces with and without space warp. The data are based
+on homonuclear dimers from Zeﬀ = 3 up to Zeﬀ = 14 (He-
+core) as a function of the number of atoms (Na) and Zeﬀ.
+The cost contours for the forces with space warp are shown
+in black. The cost contour values marked with black circles
+correspond to 2, 16, 64, 216 and 768 carbon atoms (with space
+warp). Adjacent black and red curves sharing a line style are
+contoured at identical cost values. Calculations performed at
+any (Na,Zeﬀ) along the paired contours are projected to be
+equally aﬀordable.
+the majority of the calculations as well as a calculation
+of a 216 atom supercell as a convergence check. As can
+be seen in Fig. 7, the addition of space warp is essen-
+tial to reach these system sizes. Without space warp,
+we estimate that system sizes on the order of only 130
+atoms could be aﬀorded instead. The cost advantages of
+space warp carry through to larger Zeﬀ as well. On this
+same cost contour, which is representative of the scale
+accessed in recent works, forces with the same statistical
+resolution for He core systems containing e.g. 64 oxy-
+gen or 22 Mg atoms could be obtained without the space
+warp transformation (conservative cost model). Includ-
+ing space warp, the estimated accessible system sizes for
+increase to 116 oxygen or 42 Mg atoms. This underscores
+the importance of the space warp transformation, and
+also any future variance reduction techniques, in reach-
+ing real applications of QMC forces to higher Zeﬀ systems
+in an aﬀordable manner.
+VI. CONCLUSIONS
+We have calculated VMC and DMC forces on selected
+atoms and dimers using the standard ZVZB force esti-
+mators and Slater-Jastrow trial wavefunctions, with an
+aim to assess the performance and statistical properties
+of these force estimators versus the pseudopotential ef-
+fective charge, Zeﬀ. Our results for VMC, mixed DMC,
+and hybrid DMC ZVZB forces are of similar quality to
+prior works, as judged on the basis of derived molecular
+properties such as bond lengths and vibration frequen-
+cies of dimers. The performance of VMC ZVZB forces
+for mean ﬁeld wavefunctions rapidly degrade in quality
+as Zeﬀ increases, implying that techniques such as or-
+bital optimization will need to become routine to obtain
+accurate VMC forces. Clearly improvements to DMC
+force estimators are desirable to recover forces of similar
+quality to the DMC PES, which is already of suﬃcient
+quality for most applications at the single determinant
+trial wavefunction level. It will be of signiﬁcant interest
+to see if DMC estimators that are more advanced than
+the simple mixed and hybrid DMC estimators considered
+here, perhaps such as those proposed in Refs. 49 and 61,
+can reproduce the quality of the DMC PES for the range
+of Zeﬀ we have studied.
+Through a careful accounting of the statistical vari-
+ance, we have established that the computational cost
+ZVZB QMC forces using recently introduced tail regres-
+sion techniques, and both with and without the space
+warp transformation, approximately obey power laws in
+Zeﬀ. We ﬁnd that the cost of ZVZB forces grows more
+rapidly than that of the total energy, with an overall
+scaling of approximately Z6.5(3) eﬀ for DMC forces versus
+the Z3.8(3) eﬀ for the total energy under optimistic assump-
+tions. We have also established an aﬀordability relation-
+ship between system size and Zeﬀ that is insensitive to
+pseudopotential core size and optimistic or pessimistic
+assumptions about algorithmic time complexity. In gen-
+eral we ﬁnd that, at constant computational cost and
+constant statistical resolution, the accessible system size
+scales approximately as Z−2 eﬀ which serves to inform the
+scope of QMC force applications that may reasonably be
+approached with ﬁxed computational resources available
+either today or in the future. These results underscore
+the challenge of obtaining QMC forces aﬀordably for sys-
+tems containing many high Zeﬀ atoms, such as transition
+metal oxide solids, and the general importance of contin-
+ued development of variance reduction techniques.
+VII. ACKNOWLEDGEMENTS
+RC would like to thank Ye Luo for help with the 3-
+body Jastrow gradient implementation. This research
+has been provided by the US Department of Energy, Of-
+ﬁce of Science, Basic Energy Sciences, Materials Sciences
+and Engineering Division, as part of the Computational
+Materials Sciences Program and Center for Predictive
+Simulation of Functional Materials. This research used
+resources of the Compute and Data Environment for Sci-
+ence (CADES) at the Oak Ridge National Laboratory,
+which is supported by the Oﬃce of Science of the U.S.
+Department of Energy under Contract No. DE-AC05-
+00OR22725.
+This manuscript has been authored in part by UT-
+Battelle, LLC, under contract DE-AC05-00OR22725
+with the US Department of Energy (DOE). The US
+11
+government retains and the publisher, by accepting
+the article for publication, acknowledges that the US
+government retains a nonexclusive, paid-up, irrevoca-
+ble, worldwide license to publish or reproduce the pub-
+lished form of this manuscript, or allow others to do
+so, for US government purposes. DOE will provide
+public access to these results of federally sponsored re-
+search in accordance with the DOE Public Access Plan
+(http://energy.gov/downloads/doe-public-access-plan).
+Sandia National Laboratories is a multimission labo-
+ratory managed and operated by National Technology &
+Engineering Solutions of Sandia, LLC, a wholly owned
+subsidiary of Honeywell International Inc., for the U.S.
+Department of Energy’s National Nuclear Security Ad-
+ministration under contract DE-NA0003525. This paper
+describes objective technical results and analysis. Any
+subjective views or opinions that might be expressed in
+the paper do not necessarily represent the views of the
+U.S. Department of Energy or the United States Govern-
+ment.
+The data that support the ﬁndings of this study are
+openly available in The Materials Data Facility at [link
+to be provided upon acceptance].
+VIII. SUPPLEMENTAL MATERIAL
+Reference to supplemental material.
+IX. REFERENCES
+1J. Vrbik, D. A. Legare, and S. M. Rothstein, “Inﬁnitesimal diﬀer-
+ential diﬀusion quantum monte carlo: Diatomic molecular prop-
+erties,” The Journal of Chemical Physics 92, 1221–1227 (1990).
+2S. Saccani, C. Filippi, and S. Moroni, “Minimum energy path-
+ways via quantum monte carlo,” The Journal of Chemical Physics
+138, 084109 (2013).
+3G. Kresse, J. Furthm¨uller, and J. Hafner, “Ab initio force con-
+stant approach to phonon dispersion relations of diamond and
+graphite,” Europhysics Letters (EPL) 32, 729–734 (1995).
+4F. Ercolessi and J. B. Adams, “Interatomic potentials from
+ﬁrst-principles calculations: The force-matching method,” Eu-
+rophysics Letters (EPL) 26, 583–588 (1994).
+5K. Nakano, T. Morresi, M. Casula, R. Maezono, and S. Sorella,
+“Atomic forces by quantum Monte Carlo: Application to phonon
+dispersion calculations,” Physical Review B 103, L121110 (2021).
+6R. Assaraf and M. Caﬀarel, “Zero-variance zero-bias principle for
+observables in quantum monte carlo: Application to forces,” The
+Journal of Chemical Physics 119, 10536–10552 (2003).
+7R. Assaraf and M. Caﬀarel, “Computing forces with quantum
+monte carlo,” The Journal of Chemical Physics 113, 4028–4034
+(2000).
+8P. L. R´ıos and G. J. Conduit, “Tail-regression estimator for
+heavy-tailed distributions of known tail indices and its applica-
+tion to continuum quantum monte carlo data,” Physical Review
+E 99 (2019), 10.1103/physreve.99.063312.
+9A. Badinski and R. J. Needs, “Accurate forces in quantum monte
+carlo calculations with nonlocal pseudopotentials,” Physical Re-
+view E 76 (2007), 10.1103/physreve.76.036707.
+10A. Badinski and R. J. Needs, “Total forces in the diﬀusion monte
+carlo method with nonlocal pseudopotentials,” Physical Review
+B 78 (2008), 10.1103/physrevb.78.035134.
+11C. Filippi and C. J. Umrigar, “Correlated sampling in quantum
+monte carlo: A route to forces,” Physical Review B 61, R16291–
+R16294 (2000).
+12C. Attaccalite and S. Sorella, “Stable liquid hydrogen at
+high pressure by a NovelAb InitioMolecular-dynamics calcu-
+lation,” Physical Review Letters 100 (2008), 10.1103/phys-
+revlett.100.114501.
+13S. Sorella and L. Capriotti, “Algorithmic diﬀerentiation and the
+calculation of forces by quantum monte carlo,” The Journal of
+Chemical Physics 133, 234111 (2010).
+14C. Filippi, R. Assaraf, and S. Moroni, “Simple formalism for
+eﬃcient derivatives and multi-determinant expansions in quan-
+tum monte carlo,” The Journal of Chemical Physics 144, 194105
+(2016).
+15M. Barborini, S. Sorella, and L. Guidoni, “Structural optimiza-
+tion by quantum monte carlo: Investigating the low-lying excited
+states of ethylene,” Journal of Chemical Theory and Computa-
+tion 8, 1260–1269 (2012).
+16M. Barborini and L. Guidoni, “Reaction pathways by quantum
+monte carlo: Insight on the torsion barrier of 1,3-butadiene, and
+the conrotatory ring opening of cyclobutene,” The Journal of
+Chemical Physics 137, 224309 (2012).
+17E. Coccia and L. Guidoni, “Quantum monte carlo study of the
+retinal minimal model c25h6nh+ 2 ,” Journal of Computational
+Chemistry 33, 2332–2339 (2012).
+18E. Coccia, D. Varsano, and L. Guidoni, “Protein ﬁeld eﬀect on
+the dark state of 11-cis retinal in rhodopsin by quantum monte
+carlo/molecular mechanics,” Journal of Chemical Theory and
+Computation 9, 8–12 (2012).
+19E. Coccia, D. Varsano, and L. Guidoni, “Ab initio geometry and
+bright excitation of carotenoids: Quantum monte carlo and many
+body green’s function theory calculations on peridinin,” Journal
+of Chemical Theory and Computation 10, 501–506 (2014).
+20A. Zen, Y. Luo, S. Sorella, and L. Guidoni, “Molecular properties
+by quantum monte carlo: An investigation on the role of the wave
+function ansatz and the basis set in the water molecule,” Journal
+of Chemical Theory and Computation 9, 4332–4350 (2013).
+21D. Varsano, E. Coccia, O. Pulci, A. M. Conte, and L. Guidoni,
+“Ground state structures and electronic excitations of biologi-
+cal chromophores at quantum monte carlo/many body green’s
+function theory level,” Computational and Theoretical Chem-
+istry 1040-1041, 338–346 (2014).
+22M. Barborini and L. Guidoni, “Ground state geometries of poly-
+acetylene chains from many-particle quantum mechanics,” Jour-
+nal of Chemical Theory and Computation 11, 4109–4118 (2015).
+23A. Zen, Y. Luo, G. Mazzola, L. Guidoni, and S. Sorella, “Ab initio
+molecular dynamics simulation of liquid water by quantum monte
+carlo,” The Journal of Chemical Physics 142, 144111 (2015).
+24F. Mouhat, S. Sorella, R. Vuilleumier, A. M. Saitta, and M. Ca-
+sula, “Fully quantum description of the zundel ion: Combin-
+ing variational quantum monte carlo with path integral langevin
+dynamics,” Journal of Chemical Theory and Computation 13,
+2400–2417 (2017).
+25Y. Luo, A. Zen, and S. Sorella, “Ab initio molecular dynamics
+with noisy forces: Validating the quantum monte carlo approach
+with benchmark calculations of molecular vibrational proper-
+ties,” The Journal of Chemical Physics 141, 194112 (2014).
+26G. Mazzola and S. Sorella, “Accelerating ab initio molecular dy-
+namics and probing the weak dispersive forces in dense liquid
+hydrogen,” Physical Review Letters 118 (2017), 10.1103/phys-
+revlett.118.015703.
+27G. Mazzola, R. Helled, and S. Sorella, “Phase diagram of hydro-
+gen and a hydrogen-helium mixture at planetary conditions by
+quantum monte carlo simulations,” Physical Review Letters 120
+(2018), 10.1103/physrevlett.120.025701.
+28G. K. Reen, A. Kumar, and P. Sharma, “Recent advances on
+the transition-metal-catalyzed synthesis of imidazopyridines: an
+updated coverage,” Beilstein Journal of Organic Chemistry 15,
+1612–1704 (2019).
+12
+29G. F. Hardy and J. K. Hulm, “The superconductivity of some
+transition metal compounds,” Physical Review 93, 1004–1016
+(1954).
+30S. Lany, “Semiconducting transition metal oxides,” Journal of
+Physics: Condensed Matter 27, 283203 (2015).
+31K. Kalantar-zadeh, J. Z. Ou, T. Daeneke, A. Mitchell, T. Sasaki,
+and M. S. Fuhrer, “Two dimensional and layered transition metal
+oxides,” Applied Materials Today 5, 73–89 (2016).
+32T. Yang, T. T. Song, M. Callsen, J. Zhou, J. W. Chai, Y. P.
+Feng, S. J. Wang, and M. Yang, “Atomically thin 2d transition
+metal oxides: Structural reconstruction, interaction with sub-
+strates, and potential applications,” Advanced Materials Inter-
+faces 6, 1801160 (2018).
+33L. K. Wagner, “Transition metal oxides using quantum monte
+carlo,” Journal of Physics: Condensed Matter 19, 343201 (2007).
+34H. Shin, Y. Luo, P. Ganesh, J. Balachandran, J. T. Krogel,
+P. R. C. Kent, A. Benali, and O. Heinonen, “Electronic prop-
+erties of doped and defective NiO: A quantum monte carlo
+study,” Physical Review Materials 1 (2017), 10.1103/physrev-
+materials.1.073603.
+35K. Doblhoﬀ-Dier, J. Meyer, P. E. Hoggan, G.-J. Kroes, and L. K.
+Wagner, “Diﬀusion monte carlo for accurate dissociation energies
+of 3d transition metal containing molecules,” Journal of Chemical
+Theory and Computation 12, 2583–2597 (2016).
+36C. A. Melton, M. Zhu, S. Guo, A. Ambrosetti, F. Pederiva,
+and L. Mitas, “Spin-orbit interactions in electronic structure
+quantum monte carlo methods,” Physical Review A 93 (2016),
+10.1103/physreva.93.042502.
+37M. Dubeck´y, L. Mitas, and P. Jureˇcka, “Noncovalent interactions
+by quantum monte carlo,” Chemical Reviews 116, 5188–5215
+(2016).
+38J. A. Santana, J. T. Krogel, P. R. C. Kent, and F. A. Reboredo,
+“Cohesive energy and structural parameters of binary oxides of
+groups IIA and IIIB from diﬀusion quantum monte carlo,” The
+Journal of Chemical Physics 144, 174707 (2016).
+39I. Kyl¨anp¨a¨a, J. Balachandran, P. Ganesh, O. Heinonen, P. R. C.
+Kent, and J. T. Krogel, “Accuracy of ab initio electron correlation
+and electron densities in vanadium dioxide,” Physical Review
+Materials 1, 065408 (2017).
+40J. Yu, L. K. Wagner, and E. Ertekin, “Fixed-node diﬀusion monte
+carlo description of nitrogen defects in zinc oxide,” Physical Re-
+view B 95 (2017), 10.1103/physrevb.95.075209.
+41P. R. C. Kent, A. Annaberdiyev, A. Benali, M. C. Bennett,
+E. J. L. Borda, P. Doak, H. Hao, K. D. Jordan, J. T. Krogel,
+I. Kyl¨anp¨a¨a, J. Lee, Y. Luo, F. D. Malone, C. A. Melton, L. Mi-
+tas, M. A. Morales, E. Neuscamman, F. A. Reboredo, B. Ruben-
+stein, K. Saritas, S. Upadhyay, G. Wang, S. Zhang, and L. Zhao,
+“QMCPACK: Advances in the development, eﬃciency, and appli-
+cation of auxiliary ﬁeld and real-space variational and diﬀusion
+quantum monte carlo,” The Journal of Chemical Physics 152,
+174105 (2020).
+42M. Burkatzki, C. Filippi, and M. Dolg, “Energy-consistent pseu-
+dopotentials for quantum Monte Carlo calculations,” The Jour-
+nal of Chemical Physics 126, 234105 (2007).
+43M. Burkatzki, C. Filippi, and M. Dolg, “Energy-consistent small-
+core pseudopotentials for 3d-transition metals adapted to quan-
+tum monte carlo calculations,” The Journal of Chemical Physics
+129, 164115 (2008).
+44M. C. Bennett, C. A. Melton, A. Annaberdiyev, G. Wang, L. Shu-
+lenburger, and L. Mitas, “A new generation of eﬀective core po-
+tentials for correlated calculations,” The Journal of Chemical
+Physics 147, 224106 (2017).
+45M. C. Bennett, G. Wang, A. Annaberdiyev, C. A. Melton, L. Shu-
+lenburger, and L. Mitas, “A new generation of eﬀective core po-
+tentials from correlated calculations: 2nd row elements,” The
+Journal of Chemical Physics 149, 104108 (2018).
+46A. Annaberdiyev, G. Wang, C. A. Melton, M. C. Bennett, L. Shu-
+lenburger, and L. Mitas, “A new generation of eﬀective core po-
+tentials from correlated calculations: 3d transition metal series,”
+The Journal of Chemical Physics 149, 134108 (2018).
+47G. Wang, A. Annaberdiyev, C. A. Melton, M. C. Bennett, L. Shu-
+lenburger, and L. Mitas, “A new generation of eﬀective core po-
+tentials from correlated calculations: 4s and 4p main group ele-
+ments and ﬁrst row additions,” The Journal of Chemical Physics
+151, 144110 (2019).
+48(2021), data repository added upon publication.
+49S. Moroni, S. Saccani, and C. Filippi, “Practical schemes for
+accurate forces in quantum monte carlo,” Journal of Chemical
+Theory and Computation 10, 4823–4829 (2014).
+50P. J. Reynolds, R. N. Barnett, B. L. Hammond, R. M. Grimes,
+and W. A. Lester, “Quantum chemistry by quantum monte carlo:
+Beyond ground-state energy calculations,” International Journal
+of Quantum Chemistry 29, 589–596 (1986).
+51J. Kim, A. D. Baczewski, T. D. Beaudet, A. Benali, M. C. Ben-
+nett, M. A. Berrill, N. S. Blunt, E. J. L. Borda, M. Casula,
+D. M. Ceperley, S. Chiesa, B. K. Clark, R. C. Clay, K. T. De-
+laney, M. Dewing, K. P. Esler, H. Hao, O. Heinonen, P. R. C.
+Kent, J. T. Krogel, I. Kyl¨anp¨a¨a, Y. W. Li, M. G. Lopez, Y. Luo,
+F. D. Malone, R. M. Martin, A. Mathuriya, J. McMinis, C. A.
+Melton, L. Mitas, M. A. Morales, E. Neuscamman, W. D. Parker,
+S. D. P. Flores, N. A. Romero, B. M. Rubenstein, J. A. R. Shea,
+H. Shin, L. Shulenburger, A. F. Tillack, J. P. Townsend, N. M.
+Tubman, B. V. D. Goetz, J. E. Vincent, D. C. Yang, Y. Yang,
+S. Zhang, and L. Zhao, “QMCPACK: an open source ab ini-
+tio quantum monte carlo package for the electronic structure of
+atoms, molecules and solids,” Journal of Physics: Condensed
+Matter 30, 195901 (2018).
+52M. Casula, “Beyond the locality approximation in the standard
+diﬀusion monte carlo method,” Physical Review B 74 (2006),
+10.1103/physrevb.74.161102.
+53J. T. Krogel, “Nexus: A modular workﬂow management system
+for quantum simulation codes,” Computer Physics Communica-
+tions 198, 154–168 (2016).
+54M. S. Gordon and M. W. Schmidt, “Ad-
+vances in electronic structure theory,” in
+Theory and Applications of Computational Chemistry (El-
+sevier, 2005) pp. 1167–1189.
+55C. Adamo and V. Barone, “Toward reliable density functional
+methods without adjustable parameters: The PBE0 model,” The
+Journal of Chemical Physics 110, 6158–6170 (1999).
+56J. Toulouse and C. J. Umrigar, “Optimization of quantum monte
+carlo wave functions by energy minimization,” The Journal of
+Chemical Physics 126, 084102 (2007).
+57K. T. Williams, Y. Yao, J. Li, L. Chen, H. Shi, M. Motta, C. Niu,
+U. Ray, S. Guo, R. J. Anderson, J. Li, L. N. Tran, C.-N. Yeh,
+B. Mussard, S. Sharma, F. Bruneval, M. van Schilfgaarde, G. H.
+Booth, G. K.-L. Chan, S. Zhang, E. Gull, D. Zgid, A. Millis, C. J.
+Umrigar, and L. K. Wagner (Simons Collaboration on the Many-
+Electron Problem), “Direct comparison of many-body methods
+for realistic electronic hamiltonians,” Phys. Rev. X 10, 011041
+(2020).
+58M. Casalegno, M. Mella, and A. M. Rappe, “Computing accurate
+forces in quantum monte carlo using pulay´s corrections and en-
+ergy minimization,” The Journal of Chemical Physics 118, 7193
+(2003).
+59S. Chiesa, D. M. Ceperley, and S. Zhang, “Accurate, eﬃcient, and
+simple forces computed with quantum monte carlo methods,”
+Physical Review Letters 94, 036404 (2005).
+60M. W. Lee, M. Mella, and A. M. Rappe, “Electronic quantum
+monte carlo calculations of atomic forces, vibrations, and an-
+harmonicities,” The Journal of Chemical Physics 122, 244103
+(2005).
+61A. Badinski, P. D. Haynes, J. R. Trail, and R. J. Needs, “Methods
+for calculating forces within quantum monte carlo simulations,”
+Journal of Physics: Condensed Matter 22, 074202 (2010).
+62CRC Handbook, CRC Handbook of Chemistry and Physics,
+88th ed. (CRC Press, 2007).
+63R. S. Ram, P. F. Bernath, M. Dulick, and L. Wallace, “The
+a3φ–x3δ system (γ bands) of TiO: Laboratory and sunspot mea-
+surements,” The Astrophysical Journal Supplement Series 122,
+13
+331–353 (1999).
+64M. Allen, L. Ziurys, and J. Brown, “The millimeter-wave spec-
+trum of feo in its X5δi state (v = 0): a study of all ﬁve spin
+components,” Chemical Physics Letters 257, 130 – 136 (1996).
+65W. K. V.K. Shen, D.W. Siderius and H. Hatch, “Nist standard
+reference simulation website,” (2019).
+66E. Miliordos and A. Mavridis, “Electronic structure and bond-
+ing of the early 3d-transition metal diatomic oxides and their
+ions: ScO0,±, TiO0,±, CrO0,±, and MnO0,±†,” The Journal of
+Physical Chemistry A 114, 8536–8572 (2010).
+67C. N. Sakellaris, E. Miliordos, and A. Mavridis, “First principles
+study of the ground and excited states of FeO, FeOplus, and
+FeO−,” The Journal of Chemical Physics 134, 234308 (2011).
+68J. Feldt and R. Assaraf, “Stochastic eﬀective core poten-
+tials, toward eﬃcient quantum monte carlo simulations of
+molecules with large atomic numbers,” Journal of Chemical The-
+ory and Computation 17, 1380–1389 (2021), pMID: 33570955,
+https://doi.org/10.1021/acs.jctc.0c01069.
+69K. Nakano, R. Maezono, and S. Sorella, “Speeding up ab ini-
+tio diﬀusion monte carlo simulations by a smart lattice reg-
+ularization,” Physical Review B 101 (2020), 10.1103/phys-
+revb.101.155106.
+70R. Assaraf and D. Domin, “Calculation of space localized proper-
+ties in correlated quantum monte carlo methods with reweight-
+ing: The nonlocality of statistical uncertainties,” Physical Re-
+view E 89 (2014), 10.1103/physreve.89.033304.
+71B. L. Hammond, P. J. Reynolds, and W. A. Lester, “Valence
+quantum monte carlo with ab initio eﬀective core potentials,”
+The Journal of Chemical Physics 87, 1130–1136 (1987).
+Supplemental material: Towards Quantum Monte Carlo
+Forces on Heavier Ions: Scaling Properties
+Juha Tiihonen,1 Raymond C Clay III,2 and Jaron Krogel1
+1)Materials Science and Technology Division, Oak Ridge National Laboratory, Oak Ridge,
+TN 37831, United States of America
+2)Sandia National Laboratories, Albuquerque, NM 87185, United States of America
+(Dated: 30 March 2021)
+I. TAIL-REGRESSION ESTIMATION
+To analyze heavy-tailed QMC force data, we use a tail-regression estimator toolbox
+(TREAT) from Ref.? . Detailed theoretical foundations and advanced techniques for tail-
+regression are given in the original publication. For the purposes of this work, the task is
+to provide or estimate four essential parameters for left and right tail of the form?
+P (A) =
+N∑
+n=0
+cn|A−A0|−µ−n∆. (1)
+The parameters corresponding to µ, ∆ and N + 1 are called mu, dmu, and nparams, respec-
+tively. A fourth parameter, mlogq, is the negative logarithm of the quantile of input data
+deﬁning the axial cutoﬀ between samples and the ﬁt. With these parameters set, TREAT
+can perform the regression and provide statistical analysis of the data.
+Let us brieﬂy outline three approaches or modes for assessing these parameters: manual,
+automatic and median. In the manual mode, one supplies them by hand, thus enabling
+enforcement of symmetries, asymptotic behavior and other theoretical constraints to the
+numeric data. However, such information is in practice unavailable or diﬃcult to apply to
+QMC data that has been reblocked to eliminate sample autocorrelation, or for other practical
+reasons. Therefore, we mostly use automatic assessment of parameters, which brackets
+common ranges of mu and nparams to provide as accurate regression of the tail as possible,
+requiring minimal expert supervision. The automatic assessment is used exclusively to
+assess isolated atoms and dimers at the equilibrium. For dimers along the binding curve
+we use so-called median mode to increase robustness of the auto-assessment. In the median
+mode TREAT is run three times: ﬁrst to assess median mu and dmu over the binding
+curve, second to assess median mlogq and nparams, and ﬁnally ﬁtting and evaluating the
+tail. The stabilizing eﬀects of automatic and median modes are illustrated in Fig. 1 with
+the VMC net force of TiO. The standard means and error bars have large variability due to
+occasional spikes in the data. Tail-regression estimates in the automatic mode are usually
+more uniform, but sometimes fail the assessment due to insuﬃcient data. The median mode
+has a steadier performance.
+The sample autocorrelation time τ is a measure of how many steps apart the samples be-
+come eﬀectively uncorrelated. Therefore, the true statistical uncertainty, assuming standard
+distribution, is given by
+σe =
+√ τ
+N − 1σ. (2)
+Estimation of τ in complex simulations can be challenging, and while TREAT can diagnose
+τ in terms of the standard estimator of uncertainty, it does not rectify the tail-regression
+uncertainty but assumes uncorrelated samples. In this work we use reblocking technique
+to estimate the autocorrelation. That is, starting from a relatively large set of input data
+(e.g. 1-8 ×106 samples with 36 cores for VMC and 1-5 ×105 samples over 1000 walkers for
+DMC), we produce a series of data sets taking averages of R subsequent samples, where R
+arXiv:2103.12782v2  [physics.comp-ph]  29 Mar 2021
+2
+1.4 1.5 1.6 1.7 1.8
+Separation (Å)
+Force sum
+standard
+automatic
+median
+FIG. 1. Sum of forces in TiO dimer using VMC with PBE0 orbitals and diﬀerent error estimation
+methods: standard, TREAT (automatic) and TREAT (median). Dashed lines indicate the targeted
+zeros of forces.
+have been chosen to be powers of 2. We then ﬁt the uncertainties σe obtained with TREAT
+from the reblocked data as a function of R to a simple form
+σe(R) = a exp(−bR−1/2), (3)
+where a and b are positive coeﬃcients. The ﬁt converges to a with R →∞, as shown
+in Fig. 2, giving the statistically true uncertainty. Estimate of the original sample auto-
+correlation is given by
+τ = a σe(R = 1), (4)
+which is used to estimate intrinsic variances from TREAT uncertainties.
+100 101 102
+Reblocking
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5Force uncertainty (mHa/Bohr)
+Fx
+Fy
+Fz
+FIG. 2. Example of converging the VMC ZVZB-TRE uncertainties of Ti atom with reblocking.
+The exponential form usually ﬁts well the transient region R < τ, but is also resilient to large
+uncertainties of σe at high R.
+3
+II. CURVE FITTING AND INTEGRATED QUANTITIES
+Curve ﬁtting is used to study three integrated quantities based on binding curves of
+dimers: equilibrium bond length r, vibrational frequency ω and self-consistency of the force
+∆, that is, the deviation from the PES gradient. The ﬁrst two are done separately by
+ﬁtting either energies, Eﬁt or forces, Fﬁt. The equilibrium bond length is where Fﬁt = 0
+(dEﬁt/dr = 0). The vibrational frequency depends on the force constant k, which is the
+derivative of Fﬁt or the second derivative of Eﬁt at the equilibrium. The ﬁtted range is
+approximately rexpt ± 20% for each dimer. The range of separations used in the calculation
+of | ¯∆| is rexpt ± 15%, because the residual ﬁtting error of dEfit dr tends to grow near the
+boundaries.
+The functional form of the ﬁt can be important and has been studied in the past, e.g., in
+Refs. ? ? ? . Choosing the optimal ﬁtting procedure depends on many parameters, such
+as the grid point density, spatial range of the grid, and the purpose of the ﬁt. We will use
+order n = 6 polynomials to ﬁt to the PES and n = 5 to forces, although using a diﬀerent
+forms, including the Morse potential, might lead to modest but insubstantial changes in the
+results.
+Error estimation of the integrated quantities is done by using the resampling technique.
+A number of independent random samples (1000) are generated based on the means and
+errorbars at each grid point, and the ﬂuctuation propagated to the integrated quantities
+deﬁnes their statistical uncertainties.
+III. VALIDITY OF SELF-CONSISTENT VMC FORCES
+Two curves of VMC ZVZB self-consistency error ∆ of FeO are presented in Fig. 3. The
+ﬁrst curve (red) is such as elsewhere in this work, where the Jastrow factor of the trial wave-
+function is separately optimized in each geometry. This leads to systematic inconsistencies
+between forces and energies, due to missing implicit derivatives. The second curve (blue) is
+based on a clamped trial wavefunction, i.e., with orbitals and Jastrow parameters optimized
+at equilibrium separation and held ﬁxed in other geometries. The lack of systematic errors
+beyond statistical ﬂuctuation validates the implementation of the forces.
+1.3 1.4 1.5 1.6 1.7 1.8 1.9
+Separation (Å)
+10
+0
+10
+20
+30
+40
+ (mHa/Bohr)
+VMC optimized
+VMC clamped
+FIG. 3. Self-consistency error of the VMC ZVZB forces of FeO based on optimized (red) or clamped
+(blue) trial wavefunctions. The distinct values of the forces on Fe and O are indicated by ◀ and
+▶, respectively.
+4
+LiH Li2 MgO CO TiO FeO
+0
+25
+50
+75
+100
+125
+150
+175
+200| | (cm 1)
+Force (References)
+Force (This work)
+PES (This work)
+LiH Li2 MgO CO TiO FeO
+0
+25
+50
+75
+100
+125
+150
+175
+200| | (cm 1)
+FIG. 4. Absolute deviations from experiment of estimated vibrational frequencies ω from VMC
+(top) and DMC (bottom). Bars for each system from right to left represent QMC PES, QMC
+ZVZB force, and the median value out of available QMC force values from Refs. ? ? ? ? ?
+? . Solid and opaque color bars of the DMC forces correspond respectively to the better and
+worse results out of the left and right ionic forces, highlighting the net force induced. Gray marks
+acceptable accuracy.
+IV. NUMERICAL DATA FOR ESTIMATED BOND LENGTHS AND VIBRATIONAL
+FREQUENCIES
+Table I contains numerical data for the estimated bond lengths r and vibrational frequen-
+cies ω based on VMC and DMC (PBE0 orbitals) energies and ZVZB forces including hybrid
+estimates from this work, but also benchmark CCSD(T) calculations from Refs.? ? ? and
+experimental results from Refs.? ? ? . Deviations of the bond lengths from experiment are
+discussed and presented in Sec. IV of the main article. Deviations of the vibrational fre-
+quencies are presented in Fig. 4, including median estimates from available prior works of
+QMC forces. Detailed comparison of the prior QMC works is given later in the supplemental
+material.
+5
+Method rE rF (left) rF (right) ωE ωF (left) ωF (right)
+LiH CCSD(T)? 1.5963 1412.0
+PBE0 1.61106 1377.1
+VMC 1.6002(2) 1.59750(5) 1.59746(8) 1417(3) 1408.0(0.3) 1408.3(0.4)
+DMC 1.602(2) 1.6026(3) 1.6003(5) 1400(30) 1389(2) 1392(3)
+hybrid 1.6073(6) 1.6036(10) 1366(4) 1375(5)
+Expt? 1.5948994 1405.5
+Li2 CCSD(T)? 2.667 345.0
+PBE0 2.75263 333.9
+VMC 2.7113(3) 2.71630(8) 2.71522(8) 350.5(0.4) 340.56(6) 341.32(7)
+DMC 2.708(3) 2.7145(7) 2.7141(7) 350(6) 340.4(0.5) 338.8(0.5)
+hybrid 2.7123(14) 2.7123(14) 338.3(1.0) 336.8(1.1)
+Expt? 2.6732974 351.41
+MgO CCSD(T)? 1.7536 798.0
+PBE0 1.7308 812.7
+VMC 1.7219(5) 1.71864(11) 1.7185(6) 829(3) 821.7(0.4) 825(2)
+DMC 1.751(2) 1.7395(3) 1.7179(8) 784(13) 765.1(0.9) 805(4)
+hybrid 1.7635(7) 1.720(2) 705(2) 786(7)
+Expt? 1.7481687 785.21
+CO CCSD(T)? 1.1325 2171.0
+PBE0 1.11852 2249.4
+VMC 1.11340(11) 1.11147(9) 1.1113(2) 2289(3) 2292.5(1.3) 2296(3)
+VMC-J3 1.11716(12) 1.11350(10) 1.1137(2) 2268(4) 2272(2) 2270(3)
+VMC-J3+oo. 1.11718(11) 1.11581(9) 1.1156(2) 2259(3) 2240.0(1.2) 2241(3)
+DMC 1.1222(5) 1.1139(2) 1.1111(2) 2270(20) 2258(3) 2279(3)
+DMC-J3 1.1218(6) 1.1143(2) 1.1143(3) 2190(20) 2241(3) 2249(4
+DMC-J3+oo. 1.1220(6) 1.1162(2) 1.1157(3) 2200(20) 2222(3) 2227(4)
+hybrid-J2 1.1159(4) 1.1111(4) 2230(5) 2268(6)
+hybrid 1.1159(4) 1.1111(4) 2230(5) 2268(6)
+Expt? 1.1283199 2169.81
+TiO CCSD(T)? 1.619002 1018.0
+PBE0 1.59687 1067.8
+VMC 1.5874(6) 1.5809(8) 1.5821(7) 1126(8) 1117(5) 1113(4)
+DMC 1.611(3) 1.598(2) 1.5857(12) 1040(30) 1063(8) 1115(6)
+hybrid 1.619(4) 1.589(3) 980(20) 1089(13)
+Expt? 1.6203 1009.18
+FeO CCSD(T)? 1.611001 929.0
+PBE0 1.60126 903.3
+VMC 1.6007(11) 1.583(3) 1.5792(12) 882(10) 962(13) 950(6)
+DMC 1.622(3) 1.603(4) 1.589(3) 900(30) 860(20) 940(12)
+hybrid 1.622(10) 1.610(6) 800(40) 900(30)
+Expt? 1.6193997 882.0
+TABLE I. Equilibrium bond lengths r (˚A) and vibrational frequencies ω (cm−1) calculated in
+this work, benchmark studies? ? ? and experiments? ? ? . All of our results are based on PBE0
+trial wavefunctions with two-body Jastrow factor, except CO contains also results with three-body
+Jastrow factor with (J3+oo.) and without (J3) orbital optimization, which are discussed in later
+sections. Subscript E indicates that the property was obtained from the PES; otherwise the values
+are ﬁtted to ZVZB forces on left or right ions.
+6
+V. SCALING OF SELF-CONSISTENCY ERROR WITH Zeﬀ
+As seen and discussed earlier, the accuracy of both VMC and DMC forces suﬀer from
+inconsistency with the PES due to Jastrow optimization without orbital rotations. Let us
+boil this eﬀect down to mean unsigned self-consistency error
+| ¯∆λ| = 1 λ2 −λ1
+∫ λ2
+λ1
+|∆(λ)| dλ, (5)
+where ∆λ is averaged over an arbitrary range, here rexpt ± 15%. Scaling of | ¯∆λ| with the
+mean Zeﬀ of the selected dimers, ˜Zeﬀ = (Zleft eﬀ +Zright eﬀ )/2, is presented in Fig. 5. Fitting the
+data to aZb eﬀ shows that the self-consistency error of VMC forces is characterized reasonably
+well by the polynomial scaling relationship, behaving like ˜Z1.6(3) eﬀ . Similar exponents for
+UHF-based trial wavefunction yields ˜Z2.1(10) eﬀ , because the eﬀect of Jastrow factor is even
+higher. With DMC forces the PBE0-based self-consistency error scales with 1.7(13).
+The similarity in self-consistency scaling among VMC and DMC forces suggests a com-
+monality in the missing information from implicit wavefunction parameter derivatives which
+cannot be captured by any of these force estimators. Interestingly, the degree of missing
+information trends in a similar fashion to the correlation energy, suggesting that the en-
+ergetics of each physical system sets the scale of the expected self-consistency error. The
+correlation energy, as estimated from the energy diﬀerence between UHF and DMC at the
+equilibrium geometry, is shown according to the axes on the right of Fig. 5. The Jastrow
+factor is designed to take into account the many-body correlation, and the similarity be-
+tween both the self-consistency error of forces and the correlation energy is in harmony with
+the understanding that the eﬀect originates from the Jastrow optimization.
+The rapid growth of self-consistency error with ˜Zeﬀ also highlights the added challenge
+systems with heavier elements are likely to pose for ZVZB force calculations with pseudopo-
+tentials. An increased self-consistency error in the mean-ﬁeld trial wave function suggests
+that the improvement needed from more optimized forms of the wave function also grows
+for these systems. This gives some strong limits on how accurate forces can be with a
+community standard workﬂow.
+101
+Zeff
+10 1
+100
+101
+| | (mHa/Bohr)
+LiH
+Li2
+MgO
+CO
+TiO
+FeO
+VMC ZVZB | |
+10 1
+100
+101
+Correlation energy (Ha)
+DMC Corr. energy
+FIG. 5. Mean unsigned self-consistency error | ¯∆| is plotted as a function of ˜Zeﬀ = (Zleft eﬀ +Zright eﬀ )/2
+for VMC ZVZB dimer forces with PBE0 trial wavefunctions. The correlation energy, as estimated
+from DMC, is plotted on a diﬀerent scale to allow qualitative comparison with | ¯∆|.
+7
+VI. MITIGATING THE FORCE SELF-CONSISTENCY ERROR
+It is therefore imperative to ﬁnd ways of mitigating the self-consistency error of QMC
+forces in ways that are both eﬀective and computationally tractable. In the following we
+shall conﬁne ourselves to getting the most accurate forces out of a single-determinant Slater-
+Jastrow wavefunction. We focus strictly on the CO dimer, because it is the simplest of the
+oxides to demonstrate all characteristics seen in the heavier ones: measurable VMC self-
+consistency error, large DMC self-consistency error, and a noticeable diﬀerence between the
+DMC forces on the diﬀerent atoms in the dimer.
+1.00 1.05 1.10 1.15 1.20 1.25
+Separation (Å)
+10
+5
+0
+5
+10
+15
+ (mHa/Bohr)
+EXX=0.0
+EXX=0.2
+EXX=0.4
+EXX=0.6
+EXX=0.8
+EXX=1.0
+0.0 0.5 1.0 1.5 2.0 2.5 3.0
+Mean energy (mHa)
+4
+2
+0
+2
+4
+6
+8
+10
+ (mHa/Bohr)
+Exx=1.0
+Exx=0.0
+Exx=0.4
+Exx=1.0
+Exx=0.3
+Exx=0.0
+VMC
+DMC
+FIG. 6. (left) Self-consistency error ∆ (mHa/Bohr) of the left force versus dimer separation r (˚A)
+for the CO dimer. The diﬀerent colors represent orbitals generated using diﬀerent EXX fractions.
+(right) Mean signed self-consistency error of VMC (red), and mean net force of DMC (blue) plotted
+against respective mean energy diﬀerences from the minimum.
+A popular way to maximize the QMC performance is to perform a parameter scan of
+the mean-ﬁeld orbitals. In particular, the optimal exact exchange fraction (EXX), scaling
+between pure PBE (EXX=0) and Hartree–Fock (EXX=1), can be sought to minimize the
+local energy for each individual system, and VMC and DMC separately. However, as seen
+in Figure 6, while EXX scans can improve the SC errors, the EXX fraction corresponding
+to minimal self-consistency error does not correspond to a variational energy or discernable
+force variance minimum. The left panel of Fig. 6 shows that ∆ can be minimized by varying
+the EXX fraction between pure UHF (EXX=1.0; pure red) and PBE (EXX=0; pure blue).
+However, based on the right panel, the VMC energy minimum is near EXX=0.4, while the
+minimal ∆ (red circle) is around EXX=0.75. Similar comparison of the DMC energy to
+a measure of self-inconsistency (net force) leads to diﬀerent EXX values. The conclusion
+is that EXX optimization by itself is not an eﬃcient way to improve the performance of
+ZVZB forces.
+Let us instead consider improvements in the forces resulting from improving the Jastrow
+factor and orbital re-optimization in the presence of the Jastrow. We compare the CO
+dimer curve at both the VMC and DMC level using three diﬀerent types of trial wave
+functions: Slater-Jastrow with up to two body Jastrows using PBE0 orbitals (1+2J), Slater-
+Jastrow with up to three-body Jastrows using PBE0 orbitals (1+2+3J), and lastly a Slater-
+Jastrow with up to three-body Jastrows using re-optimized orbitals using the PBE0 set as
+a starting point (1+2+3J+OO). The aug-ccVQZ basis set for CO has 206 basis functions,
+and so a full spin-unrestricted optimization of these orbitals would introduce an additional
+2030 parameters into the linear method optimization procedure? ? ? . In order to reduce
+computational cost, we restrict orbital optimization to the 56 lowest energy orbitals, which
+introduces 510 optimizable parameters. Optimization within this reduced set does not
+guarantee a zero self-consistency error, but we will show that even within this restricted
+active space we are able to dramatically improve the accuracy of the VMC and DMC force
+8
+1.00 1.05 1.10 1.15 1.20 1.25
+Separation (Å)
+5
+0
+5
+10
+15
+20
+25
+30
+35
+ (mHa/Bohr)
+VMC J2
+VMC J3
+VMC J3 orb opt
+1.00 1.05 1.10 1.15 1.20 1.25
+Separation (Å)
+5
+0
+5
+10
+15
+20
+25
+30
+35
+ (mHa/Bohr)
+DMC J2
+DMC J3
+DMC J3 orb opt
+FIG. 7. (Left) VMC self-consistency error ∆ (mHa/Bohr) vs. dimer separation r (˚A) for the
+CO dimer. This was calculated using the following single determinant ans¨atze: (red) 1 and 2-body
+Jastrows, (green) one, 2-body, and 3-body Jastrows, and (blue) one, two, and 3-body Jastrows with
+optimized orbitals in a limited active space (56 orbitals). (Right) Averaged DMC self-consistency
+error (mHa/Bohr) vs. dimer separation r (˚A).
+estimators.
+We consider ﬁrst the VMC self-consistency error. The origin of this problem has been
+recognized for a long time? ? : the parameters deﬁning the mean-ﬁeld orbitals have an
+implicit ion dependence yet are not at a variational minimum of the QMC Hamiltonian.
+Moroni et al.? showed that the solution to this problem is orbital optimization. In the left
+panel of Figure 7, we see that relative to the 1+2J wave function, the inclusion of a three-
+body Jastrow does little to mitigate the self-consistency error of VMC forces, and in fact
+arguably increases it at intermediate separations. However, by performing orbital optimiza-
+tion on the 1+2+3J wave function–even in the restricted active space–we can signiﬁcantly
+reduce the self-consistency error. While this behavior is expected, what is striking is the in-
+credibly small energy diﬀerences between the 1+2+3J and orbital optimized 1+2+3J wave
+functions: across the range of separations, orbital optimization recovers on the order of 0.2
+mHa, but can easily change the self-consistency error by a factor of 2. Consistent with prior
+results, this suggests that orbital optimization remains an appealing route for reduction of
+self-consistency error.
+We now consider the impact of the improved trial wavefunctions on DMC ZVZB forces.
+In the right side of Figure 7, we show the average DMC self-consistency error versus dimer
+separation. It is immediately noticeable that the self-consistency error is larger at the DMC
+level than it is for VMC. The self-consistency error for the 1+2J wave function is between
+between 25-30mHa, 3-5 times larger on average than it is for VMC. However, the DMC
+estimator does appear to be unambiguously improved by improving the wave function. The
+1+2+3J wave function reduces the SC error by 20-25% across the dimer curve relative
+to 1+2J. Upon performing orbital optimization on the 1+2+3J wavefunction, we further
+observe a consistent decrease of the SC error across the range of separations by between
+5-8 mHa/Bohr, which is comparable to the improvement we saw at the VMC level. Despite
+these gains, further improvements to the wavefunction are needed for the DMC forces to
+match the quality of the PES when it comes to derived quantities such as the bond length.
+While both the VMC and DMC forces have improved in accuracy, the DMC forces still
+do not exceed the VMC forces in terms of absolute accuracy, since the deviation from
+experiment for the bond lengths are 0.01251(9) ˚A for VMC forces, 0.0124(3) ˚A for mixed
+DMC forces, versus 0.0063(6) ˚A for the DMC PES.
+In order to assess how the force imbalance depends on quality of trial wave function, we
+computed the net force at each dimer separation and performed an average over the whole
+dimer curve for each of the three considered wave functions. We ﬁnd that, overall, the force
+imbalance is a secondary source of error compared to the overall self-consistency error.
+9
+The mean self-consistency error ranges between 5-18 mHa/Bohr with our best wavefunc-
+tion, while the mean net forces per wavefunction over the dimer separation are only 7.1(3)
+mHa/Bohr for 1+2J, 1.6(4) mHa/Bohr for 1+2+3J, and 3.4(4) mHa/Bohr for 1+2+3J+OO.
+The improvement of the Jastrow has also rectiﬁed the discrepancy in the derived bond length
+from left and right DMC forces, with the two now giving the same bond length to within
+0.0001(4) ˚A. Since the DMC ﬁxed-node wave function is related to the trial wave func-
+tion by a change of Jastrow factor, it is expected that improvements to the Jastrow factor
+within the trial wave function should substantially impact this error. Orbital optimization,
+while bringing down the overall self-consistency error, actually worsens the force imbalance
+a small amount, though still with a minimal impact on imbalanced bond length as they
+remain in agreement to 0.0005(4) ˚A.
+As expected, the Reynolds approximation introduces an extremely strong dependence on
+the quality of the underlying trial wave function, which is not particularly satisfying given
+the greater insensitivity of the DMC PES to the wave function parameters than in VMC.
+While we were able to demonstrate a substantial mitigation of these errors by deploying
+better wave functions and performing orbital optimization, there’s a good chance that in
+cases where the VMC and DMC PES’s are not extremely similar to begin with, forces
+obtained from the Reynolds approximation might not mirror the true DMC PES accurately
+enough to signiﬁcantly improve the force estimate over the one from VMC. On a practical
+side however, as long as the VMC ZVZB and DMC ZVZB with Reynolds forces are better
+than those from DFT, they still have value. In Table I (main text), we see that even for
+single Slater-determinant with two body-jastrow calculations, the VMC and DMC predicted
+bond lengths and vibrational frequencies are often very comparable to those derived from
+PBE0, and they are likely to be improved with orbital optimization and the inclusion of a
+3-body Jastrow. For general applications where the accuracy of DMC is required, however,
+signiﬁcantly better approximations to the left Pulay should be employed.
+VII. BASIS SET CONVERGENCE AND EQUILIBRIUM FORCES
+The basis set convergence is studied in terms of force values at the reference geometry,
+rexpt. Both PBE0 forces and the associated VMC forces are presented in Fig. 8 with three
+basis sets, VTZ, VQZ, and V5Z. Only the left forces are shown, because the VMC forces are
+manifestly symmetric apart from variance. The Jastrow factors of each dimer are optimized
+with V5Z and used with all the bases. Based on the data, we have chosen to use VTZ basis
+for all dimers, except MgO, where VQZ is chosen.
+The data including SCF and DMC forces is tabulated in Table II for UHF determinants
+and Table III for PBE0 determinants. Comparison of mixed and hybrid DMC forces at
+equilibrium is given in Fig. 9 with the V5Q basis set.
+10
+LiH Li2 MgO CO TiO FeO
+100
+75
+50
+25
+0
+25
+50
+75
+Force (mHa/Bohr)
+UHF (VTZ)
+UHF (VQZ)
+UHF (V5Z)
+VMC (VTZ)
+VMC (VQZ)
+VMC (V5Z)
+LiH Li2 MgO CO TiO FeO
+0
+10
+20
+30
+40Force (mHa/Bohr)
+PBE0 (VTZ)
+PBE0 (VQZ)
+PBE0 (V5Z)
+VMC (VTZ)
+VMC (VQZ)
+VMC (V5Z)
+FIG. 8. Estimated ZVZB forces at experimental bond lengths computed with SCF and VMC using
+UHF (above) and PBE0 (below) orbitals with aug-VTZ, aug-VDZ and aug-V5Z basis sets.
+Method F (left) F (right)
+VTZ VQZ V5Z VTZ VQZ V5Z
+LiH UHF -1.1733635 -1.1333974 -1.0311665
+VMC -0.390(11) -0.432(11) -0.405(13) 0.44(2) 0.41(2) 0.40(2)
+DMC -0.99(7) -0.99(7) -0.50(8) 0.62(10) 0.50(11) 0.12(9)
+Li2 UHF -3.1202507 -3.1409551 -3.0274961
+VMC -1.470(7) -1.587(7) -1.688(9) 1.474(7) 1.585(7) 1.685(8)
+DMC -1.37(5) -1.43(5) -1.48(5) 1.45(5) 1.40(5) 1.40(5)
+MgO UHF 9.5078863 11.5212239 13.0436547
+VMC 0.6(0.6) 7.16(9) 12.25(8) -0.7(0.5) -7.2(0.5) -13.2(0.5)
+DMC -6.3(0.3) -0.4(0.3) 5.3(0.3) -1.3(1.0) -9.3(0.8) -11.3(1.3)
+CO UHF 78.3546928 81.5848802 81.7178423
+VMC 32.8(0.4) 36.3(0.4) 32.0(0.4) -35.1(0.8) -37.3(0.8) -32.6(0.8)
+DMC 28.1(0.7) 35.1(0.7) 26.8(0.7) -33.3(1.3) -38.5(1.0) -29.0(1.3)
+TiO UHF -40.9783141 -40.3456662 -40.1295219
+VMC -41(3) -41(3) -40(3) 38(2) 47(2) 39(2)
+DMC -44(5) -47(5) -41(5) 32(3) 39(4) 33(4)
+FeO UHF -106.2975707 -106.0764988 -106.0129389
+VMC -110(6) -103(6) -98(6) 105(3) 100(3) 103(3)
+DMC -105(6) -88(6) -83(6) 91(5) 83(4) 88(5)
+TABLE II. Equilibrium force values in mHa/Bohr using UHF trial wavefunctions and various basis
+sets.
+11
+LiH Li2 MgO CO TiO FeO
+100
+75
+50
+25
+0
+25
+50
+75
+Force (mHa/Bohr)
+UHF
+VMC
+DMC
+hybrid
+LiH Li2
+3
+2
+1
+0
+LiH Li2 MgO CO TiO FeO
+10
+0
+10
+20
+30
+40
+50
+Force (mHa/Bohr)
+PBE0
+VMC
+DMC
+hybrid
+LiH Li2
+2
+1
+0
+FIG. 9. Estimated ZVZB forces at experimental bond lengths computed with SCF, VMC, DMC
+and hybrid ZVZB estimators using UHF (above) and PBE0 (below) orbitals with V5Z basis set.
+Method F (left) F (right)
+VTZ VQZ V5Z VTZ VQZ V5Z
+LiH PBE0 -1.7174509 -1.6366382 -1.5557202
+VMC -0.248(10) -0.358(11) -0.617(14) 0.22(2) 0.34(2) 0.64(2)
+DMC -1.00(6) -0.93(5) -0.98(8) 0.59(10) 0.49(9) 0.47(10)
+Li2 PBE0 -2.3979264 -2.3681756 -2.3448929
+VMC -1.254(6) -1.154(13) -1.460(7) 1.241(6) 1.142(14) 1.472(7)
+DMC -1.19(5) -1.21(13) -1.39(5) 1.24(5) 1.14(13) 1.36(5)
+MgO PBE0 3.9364609 5.7371909 7.0522571
+VMC 9.55(7) 12.0(0.1) 13.17(8) -8.2(0.6) -12.6(0.6) -12.5(0.6)
+DMC -0.5(0.4) 3.0(0.4) 4.2(0.3) -4.5(1.1) -11.9(1.0) -14.7(0.9)
+CO PBE0 20.5586222 23.5869345 23.7307699
+VMC 37.8(0.4) 41.2(0.4) 40.0(0.4) -37.1(0.8) -41.4(0.8) -40.5(0.9)
+DMC 33.3(1.0) 36.6(0.9) 29.7(0.6) -41.6(1.0) -44.4(1.1) -38.7(1.4)
+TiO PBE0 21.3299149 21.8679477 21.9946493
+VMC 39(3) 36(3) 44(3) -36(3) -40(3) -38(2)
+DMC 18(5) 21(6) 26(3) -29(4) -31(5) -34(4)
+FeO PBE0 11.9526571 12.2093923 12.2333751
+VMC 36(6) 23(6) 17(6) -29(3) -25(3) -29(3)
+DMC 8(7) 3(6) 6(5) -22(3) -22(2) -21(4)
+TABLE III. Equilibrium force values in mHa/Bohr using PBE0 trial wavefunctions and various
+basis sets.
+12
+VIII. ENERGY AND FORCE CURVES FOR DIMERS
+Binding curves (PES) for each dimer are presented in Figs. 10 with SCF, VMC and DMC,
+and trial wavefunctions based on UHF and PBE0. The respective ZVZB force curves are
+presented in 11, and self-consistency curves (force plus the PES gradient) in Fig. 12. Coarse
+ﬂuctuations in the self-consistency curves are mostly due to statistical and residual errors
+in ﬁtting to the PES. The basis sets are the following: LiH (VTZ), Li2 (VTZ), CO (VQZ),
+MgO (VQZ), TiO (VTZ) and FeO (VTZ).
+1.3 1.4 1.5 1.6 1.7 1.8
+Separation (Å)
+0.785
+0.780
+0.775
+0.770
+0.765
+Energy (Ha)
+UHF
+PBE0
+VMC (UHF)
+VMC (PBE0)
+DMC (UHF)
+DMC (PBE0)
+Expt.
+1.55 1.60 1.65
+2.2 2.4 2.6 2.8 3.0
+Separation (Å)
+0.430
+0.425
+0.420
+0.415
+Energy (Ha)
+2.65 2.70 2.75 2.80
+0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30
+Separation (Å)
+21.70
+21.65
+21.60
+21.55
+21.50
+21.45
+Energy (Ha)
+1.10 1.12
+1.4 1.5 1.6 1.7 1.8 1.9 2.0
+Separation (Å)
+16.60
+16.65
+16.70
+16.75
+Energy (Ha)
+1.70 1.75
+1.4 1.5 1.6 1.7 1.8
+Separation (Å)
+74.2
+74.1
+74.0
+73.9
+73.8
+73.7
+73.6
+Energy (Ha)
+1.60 1.65
+1.3 1.4 1.5 1.6 1.7 1.8 1.9
+Separation (Å)
+139.4
+139.3
+139.2
+139.1
+139.0
+138.9
+138.8
+138.7
+Energy (Ha)
+1.6 1.7 1.8
+FIG. 10. Binding curves of dimers ranging ±20% around experimental bond length (green marking).
+The solid (PBE0) and dotted (UHF) lines with black (SCF), red (VMC) and blue (DMC) color are
+6-degree polynomial ﬁts and markers are the QMC estimates. The absolute SCF (UHF) energy
+curve is often oﬀ the chart.
+13
+1.3 1.4 1.5 1.6 1.7 1.8
+Separation (Å)
+80
+60
+40
+20
+0
+Force (mHa/Bohr)
+UHF
+PBE0
+VMC (UHF)
+VMC (PBE0)
+DMC (UHF)
+DMC (PBE0)
+Expt.1.55 1.60 1.65 10
+5
+0
+5
+10
+2.2 2.4 2.6 2.8 3.0
+Separation (Å)
+35
+30
+25
+20
+15
+10
+5
+0
+5
+Force (mHa/Bohr)
+2.65 2.70 2.75 2.80
+4
+2
+0
+2
+4
+0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30
+Separation (Å)
+1200
+1000
+800
+600
+400
+200
+0
+200
+Force (mHa/Bohr)
+1.10 1.12
+50
+25
+0
+25
+50
+1.4 1.5 1.6 1.7 1.8 1.9 2.0
+Separation (Å)
+300
+200
+100
+0
+Force (mHa/Bohr)
+1.70 1.75
+20
+0
+20
+1.4 1.5 1.6 1.7 1.8
+Separation (Å)
+600
+500
+400
+300
+200
+100
+0
+100
+Force (mHa/Bohr)
+1.55 1.60 1.65 1.70
+20
+0
+20
+1.3 1.4 1.5 1.6 1.7 1.8 1.9
+Separation (Å)
+600
+500
+400
+300
+200
+100
+0
+100
+200
+Force (mHa/Bohr)
+1.6 1.7 1.8 1.9
+20
+10
+0
+10
+20
+FIG. 11. ZVZB forces for each dimer: LiH (top-left), Li2 (top-right), CO (middle-left), MgO
+(middle-right), TiO (bottom-left), FeO (bottom-right). The solid (PBE0) and dotted (UHF) lines
+with black (SCF), red (VMC) and blue (DMC) color are 5-degree polynomial ﬁts and markers are
+the QMC estimates. The error bars are smaller than the marker size. Green crosses insets are
+located at the experimental bond lengths with slopes of the experimental force constant.
+14
+1.3 1.4 1.5 1.6 1.7 1.8
+Separation (Å)
+2.0
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+2.0
+ (mHa/Bohr)
+VMC (UHF) Left
+VMC (UHF) Right
+VMC (PBE0) Left
+VMC (PBE0) Right
+DMC (UHF) Left
+DMC (UHF) Right
+DMC (PBE0) Left
+DMC (PBE0) Right
+2.2 2.4 2.6 2.8 3.0
+Separation (Å)
+1.00
+0.75
+0.50
+0.25
+0.00
+0.25
+0.50
+0.75
+1.00
+ (mHa/Bohr)
+0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30
+Separation (Å)
+10
+0
+10
+20
+30
+40
+ (mHa/Bohr)
+1.4 1.5 1.6 1.7 1.8 1.9 2.0
+Separation (Å)
+50
+40
+30
+20
+10
+0
+10
+20
+30
+ (mHa/Bohr)
+1.4 1.5 1.6 1.7 1.8
+Separation (Å)
+40
+30
+20
+10
+0
+10
+20
+30
+40
+50
+ (mHa/Bohr)
+1.3 1.4 1.5 1.6 1.7 1.8 1.9
+Separation (Å)
+200
+150
+100
+50
+0
+50
+ (mHa/Bohr)
+FIG. 12. Self-consistency error ∆ for each dimer: LiH (top-left), Li2 (top-right), CO (middle-left),
+MgO (middle-right), TiO (bottom-left), FeO (bottom-right). The solid (PBE0) and dotted (UHF)
+lines with red (VMC) and blue (DMC) color are diﬀerences between 5-degree polynomial ﬁt to
+forces and the derivative of 6-degree polynomial ﬁt to energies. The markers are original QMC
+forces adjusted by the energy derivatives.
+15
+IX. UHF BOND LENGTHS AND VIBRATIONAL FREQUENCIES
+Data for estimated bond lengths and vibrational frequencies from SCF, VMC and DMC
+calculations based on UHF orbitals are presented in Table IV.
+Method rE r (left) r (right) ωE ω (left) ω (right)
+LiH UHF 1.60609 1415.4
+VMC 1.60333(14) 1.59723(5) 1.59728(7) 1383(3) 1406.6(0.2) 1406.5(0.3)
+DMC 1.603(2) 1.6022(3) 1.5995(5) 1330(30) 1385(2) 1399(3)
+Li2 UHF 2.77294 337.9
+VMC 2.7257(3) 2.71943(7) 2.71920(8) 343.6(0.4) 342.83(6) 342.93(6)
+DMC 2.704(3) 2.7161(7) 2.7171(7) 333(5) 341.7(0.5) 341.5(0.5)
+MgO UHF 1.7125 800.9
+VMC 1.7008(3) 1.72821(13) 1.7273(8) 929(2) 711.5(0.5) 715(3)
+DMC 1.722(2) 1.7484(5) 1.7292(13) 894(14) 673(2) 699(5)
+CO UHF 1.09744 2442.8
+VMC 1.11157(11) 1.11356(8) 1.1133(2) 2318(3) 2301.4(1.3) 2304(3)
+DMC 1.1195(5) 1.1145(2) 1.1137(2) 2244(14) 2269(3) 2281(3)
+TiO UHF 1.66688 956.6
+VMC 1.6326(8) 1.6701(10) 1.6669(8) 1000(7) 942(7) 955(5)
+DMC 1.661(4) 1.677(2) 1.6609(13) 920(30) 891(13) 952(10)
+FeO UHF 1.80768 598.9
+VMC 1.737(3) 1.802(6) 1.799(2) 640(20) 670(20) 646(8)
+DMC 1.719(13) 1.781(5) 1.767(3) 660(40) 690(30) 700(14)
+TABLE IV. Equilibrium bond lengths r (˚A) and vibrational frequencies ω (cm−1) calculated in this
+work using UHF, and VMC and DMC with UHF orbitals. Subscript E indicates that the property
+was obtained from the PES; otherwise the values are ﬁtted to ZVZB forces on left or right ions.
+X. COMPARISON TO EARLIER WORKS
+We present comparisons to earlier works on QMC forces? ? ? ? ? ? ? ? , where applicable,
+and selected works on QMC energy surfaces? ? . Comparison of equilibrium force values is
+done in Table V, and binding curves and vibrational frequencies in Table VI.
+Our observations about the quality of VMC forces are consistent with results from prior
+works? ? ? ? ? ? that use equivalent single reference trial wavefunctions. Comparable prior
+force results are available for the LiH, Li2 and CO dimers. For LiH, we ﬁnd a force derived
+bond length of 1.5975(5) ˚A versus 1.5987(6)? -1.610(4)? ˚A from prior works and 1.5948994
+˚A from experiment. Our LiH force derived vibrational frequency is 1408.3(4), which com-
+pares well with prior works (1372(9)? -1407(4)? cm−1) and experiment (1405.5 cm−1). Li2
+is a challenging system from the point of view of obtaining an accurate bond length, largely
+due to the very soft nature of the bond (351.41 cm−1 experimentally). Small errors in
+energy lead to large errors in the bond length, as seen both in our results and those from
+prior works. While the VMC vibrational frequency is well described here (340.9(5) cm−1)
+and elsewhere (366(9) cm−1)? , the bond length is not. Our force derived VMC bond length
+overestimates the experimental value by 0.04246(6) ˚A, while prior works overestimate by
+0.0540(11)? − 0.156(15)? ˚A. Based on the experimental force constant for Li2, errors in
+the PES of about 0.02 eV in the vicinity of the minimum are all that is required to produce
+errors in the bond length both we and others observe. For CO, one prior force based VMC
+estimate for the bond length and vibrational frequency is available? . That work ﬁnds
+a both length −0.0197(6) ˚A smaller than experiment, similar to our underestimation by
+−0.0170(1) ˚A, while overestimating ω by 369(16) cm−1 compared to 125(4) cm−1 currently.
+Other more recent studies, such as Refs.? ? ? , feature improved wave functions and meth-
+ods, although results from those works are not represented here due to lack of overlapping
+data.
+16
+Dimer Reference Method Orbitals F (left) F (right)
+LiH This work VMC SD-PBE0 -0.617(14) 0.64(2)
+DMC -0.98(8) 0.47(10)
+Ref.? VMC SD-HF -26.3(2)
+DMC -12.5(9)
+hybrid -1.3(1.1)
+Ref.? VMC SD-HF -1.9(4)
+DMC -0.2(2)
+Li2 This work VMC SD-PBE0 -1.460(7) 1.472(7)
+DMC -1.39(5) 1.36(5)
+Ref.? VMC SD-HF -196(2)
+DMC -96(3)
+hybrid -4(4)
+Ref.? VMC MD-VB 6.92(9)
+DMC 3.58(19)
+hybrid 0.24(39)
+CO This work VMC SD-PBE0 40.0(0.4) -40.5(0.9)
+DMC 29.7(0.6) -38.7(1.4)
+Ref.? VMC SD-HF 28(5)
+DMC 16(8)
+TABLE V. Comparison of this work (PBE0 with V5Z) and earlier QMC studies on left and right
+forces (mHa/Bohr), when applicable, at experimental equilibrium geometry.
+Our results for LiH and Li2 with mixed DMC forces are more accurate than the mixed
+estimates from Ref.? , but not the improved estimates obtained by hybrid extrapolation.
+Advanced DMC estimators, such as Ref.? , show impressive accuracy with LiH but also
+other dimers outside of this study.
+Similar to the VMC case, the DMC bond length of Li2 is signiﬁcantly overestimated,
+despite its apparent simplicity. In this case the DMC ﬁxed node approximation is exact
+since the wavefunction is nodeless (a two electron singlet following the removal of the He
+core via pseudization). The only source of uncontrolled approximation in the PES enters
+through approximate pseudopotential localization via the T-move scheme. We have con-
+ﬁrmed that the quality of the pseudopotential itself is not at issue, since the CCSD(T)
+binding curve yields an essentially exact bond length. A prior pseudopotential study shows
+a similar overestimation of the PES bond length, while also demonstrating superior perfor-
+mance with multi-reference wavefunctions? . Mixed DMC forces result in a slight increase in
+the overestimation, showing combined eﬀects of self-consistency error and pseudopotential
+localization. A pioneering all-electron DMC force study from Ref.? reproduces Li2 bind-
+ing properties with great accuracy using multi-reference trial wavefunction and correlated
+sampling instead of Pulay corrections.
+For the CO dimer, one previous DMC force study exists? . There, using Hartree-Fock
+based trial wavefunctions and mixed DMC forces, the authors ﬁnd good bond length (ac-
+curate to −0.0086(11) ˚A) and moderate quality frequency of vibration (within 81(26) cm−1
+of experiment). Our mixed force results are somewhat worse, with the bond length and
+vibration frequency deviating from experiment by −0.0161(2) ˚A and 100(2) cm−1, but still
+within the range of variability seen for other systems.
+No earlier DMC force data is available for the metal oxide dimers. Compared to earlier
+benchmark studies? ? of the DMC PES, this present work obtains a similar accuracy for
+the derived bond length and vibration frequencies, but generally with larger error bars due
+the the sensitivities of ﬁtting to polynomials instead of the Morse potential.
+17
+Dimer Reference Method Orbitals r (PES) r (left) r (right) ω (PES) ω (left) ω (right)
+LiH Expt 1.5948994 1405.5
+This work VMC SD-PBE0 1.6002(2) 1.59750(5) 1.59746(8) 1417(3) 1408.3(0.2) 1408.3(0.4)
+DMC 1.602(2) 1.6026(3) 1.6003(5) 1400(30) 1389(2) 1392(3)
+hybrid 1.6073(6) 1.6036(10) 1366(4) 1375(5)
+Ref.? VMC MD-VB 1.646(9) 1559(40)
+DMC 1.617(4) 1549(6)
+hybrid 1.588(8) 1519(31)
+Ref.? VMC SD-HF 1.595(14) 1.610(4)
+DMC 1.609(3) 1.601(3)
+Ref.? DMC SD-HF 1.592(4) 1402(4)
+Ref.? VMC SD-HF 1.6076(6) 1407(4)
+DMC 1.5981(6) 1445(20)
+Ref.? VMC SD-HF 1.5952(4) 1.6063(8) 1.5911(8) 1416(15) 1392(13) 1352(12)
+DMC 1.6000(3) 1.5995(8) 1.5970(12) 1395(20) 1424(24) 1398(22)
+Ref.? VMC SD-B3LYP 1.6007(10)
+VMC MD-MCSCF 1.6116(9)
+DMC SD-PBE 1.6047(10)
+DMC MD-MCSCF 1.6077(10)
+Li2 Expt 2.6732974 351.41
+This work VMC SD-PBE0 2.7113(3) 2.71630(8) 2.71522(8) 350.5(0.4) 340.56(6) 341.32(7)
+DMC 2.708(3) 2.7145(7) 2.7141(7) 350(6) 340.4(0.5) 338.8(0.5)
+hybrid 2.7123(14) 2.7123(14) 338.3(1.0) 336.8(1.1)
+Ref.? VMC MD-MCSCF 2.7273(11)
+DMC 2.663(2)
+Ref.? VMC MD-VB 2.829(15) 366(9)
+DMC 2.752(9) 373(5)
+hybrid 2.682(15) 387(8)
+Ref.? VMC SD-B3LYP 2.6849(40)
+VMC MD-MCSCF 2.6930(8)
+DMC SD-PBE 2.722(6)
+DMC MD-MCSCF 2.6819(20)
+MgO Expt 1.7481687 785.21
+This work VMC SD-PBE0 1.7219(5) 1.71864(11) 1.7185(6) 829(3) 821.7(0.4) 825(2)
+DMC 1.751(2) 1.7395(3) 1.7185(6) 784(13) 765.1(0.9) 805(4)
+hybrid 1.7635(7) 1.720(2) 705(2) 786(7)
+Ref.? VMC SD-B3LYP 1.705(3)
+VMC MD-MCSCF 1.753(2)
+DMC SD-HF 1.708(2)
+DMC MD-MCSCF 1.749(2)
+CO Expt 1.1283199 2169.81
+This work VMC SD-PBE0 1.11343(11) 1.11122(9) 1.1115(2) 2266(3) 2296.9(1.3) 2293(3)
+DMC 1.1225(5) 1.1140(2) 1.1105(2) 2190(20) 2252(3) 2288(3)
+hybrid 1.1164(4) 1.1097(4) 2215(5) 2282(6)
+Ref.? VMC SD-HF 1.1086(6) 2539(16)
+DMC 1.1197(11) 2251(26)
+Ref.? VMC SD-B3LYP 1.11642(50)
+VMC MD-MCSCF 1.12672(40)
+DMC SD-HF 1.12122(40)
+DMC MD-MCSCF 1.12572(30)
+TiO Expt 1.6203 1009.18
+This work VMC SD-PBE0 1.5874(6) 1.5809(8) 1.5821(7) 1126(7) 1117(5) 1113(4)
+DMC 1.611(3) 1.598(2) 1.5857(12) 1040(30) 1063(8) 1115(6)
+hybrid 1.619(4) 1.589(3) 980(20) 1089(13)
+Ref.? DMC SD-LDA 1.614(1) 1019(6)
+DMC SD-LDA 1010(6)
+FeO Expt 1.6193997 882.0
+This work VMC SD-PBE0 1.6007(11) 1.583(3) 1.5792(12) 882(10) 962(13) 950(6)
+DMC 1.622(3) 1.603(4) 1.589(3) 900(40) 860(20) 940(12)
+hybrid 1.622(10) 1.610(6) 800(40) 900(30)
+Ref.? DMC SD-LDA 1.618(1) 894(5)
+DMC SD-LDA 881(6)
+TABLE VI. Comparison of this work (PBE0) and selected values from other QMC studies on bond
+lengths r (˚A) and vibrational frequencies ω (cm−1) based on left or right force, or the PES.
+XI. INTRINSIC VARIANCES AND THEIR SCALING RELATIONS WITH Zeﬀ
+The estimated intrinsic variances of energies and ZVZB-TRE forces are presented in
+Table VII for VMC and DMC simulations of isolated atoms. The intrinsic variances of
+ZVZB-TRE and ZVZB-SW-TRE forces are given in Tables VIII and IX based on VMC and
+DMC simulations of homonuclear dimers, respectively.
+18
+Scaling relations of form aZb eﬀ have studied using Theil-Sen ﬁts of the energies (E) and
+ZVZB-TRE forces (F) in VMC and DMC simulation: intrinsic variances σ2, autocorrelation
+times τ, and the autocorrelation renormalized variance σ2τ. The ﬁtted coeﬃcients are
+presented in Table X, and Figs. 13, 14, and 15.
+Atom Core Zeﬀ E (VMC) E (DMC) F (VMC) F (DMC)
+Li He 1 0.00018 0.0002 0.00013 0.00014
+Be 2 0.016 0.014 0.06 0.056
+B 3 0.041 0.045 1.1 2.3
+C 4 0.069 0.072 3.5 7.2
+O 6 0.25 0.26 35 94
+Ne 8 0.65 0.66 150 410
+S 14 2.9 3.3 2600 5000
+Ar 16 4.9 5.1 6300 14000
+Na Ne 1 0.00015 0.00014 0.0002 0.0003
+Mg 2 0.0095 0.009 0.052 0.024
+Al 3 0.015 0.016 0.11 0.11
+Si 4 0.03 0.029 0.25 0.41
+S 6 0.095 0.098 1.9 2.1
+K 9 0.36 0.38 20 26
+Ca 10 0.5 0.49 38 49
+Ti 12 0.85 0.86 110 200
+Fe 16 2.2 2.4 930 1900
+Zn 20 4.5 4.7 3900 6800
+TABLE VII. Intrinsic variances of energies (E) and ZVZB-TRE forces (F) of isolated atoms with
+VMC and DMC
+Atom Core Zeﬀ ZVZB-TRE (z) ZVZB-SW-TRE (x,y) ZVZB-TRE (x,y) ZVZB-SW-TRE (x,y)
+B He 3 1.9 0.61 1.9 0.056
+C 4 13 4.5 8 0.55
+N 5 33 9 20 0.9
+O 6 60 12 60 1.1
+Si 12 2000 270 2000 0.53
+S 14 5100 700 4400 1.9
+TABLE VIII. Intrinsic variances of ZVZB-TRE and ZVZB-SW-TRE forces of homonuclear dimers
+with Helium core from VMC.
+Atom Core Zeﬀ ZVZB-TRE (z) ZVZB-SW-TRE (x,y) ZVZB-TRE (x,y) ZVZB-SW-TRE (x,y)
+B He 3 3.8 0.77 3.5 0.095
+C 4 24 5.3 23 0.85
+N 5 66 12 47 1.4
+O 6 130 52 140 1.9
+Si 12 3400 320 3200 0.79
+S 14 8900 870 7700 1800
+TABLE IX. Intrinsic variances of ZVZB-TRE and ZVZB-SW-TRE forces of homonuclear dimers
+with Helium core from DMC.
+19
+Quantity Core Method a b
+σ2 E He VMC 0.0012 3.0(5)
+He DMC 0.0011 3.0(4)
+Ne VMC 0.00036 3.1(2)
+Ne DMC 0.00038 3.1(2)
+τE He VMC 0.57 0.5(4)
+He DMC 240 -1.1(0.2)
+Ne VMC 1.0 0.1(1)
+Ne DMC 430 -1.1(2)
+σ2 EτE He VMC 0.00040 3.8(7)
+He DMC 0.35 1.7(5)
+Ne VMC 0.00024 3.3(3)
+Ne DMC 0.19 1.9(2)
+σ2 F He VMC 0.0017 5.5(6)
+He DMC 0.0022 5.9(9)
+Ne VMC 0.00010 5.5(4)
+Ne DMC 0.000096 5.6(4)
+τF He VMC 1.5 0.5(5)
+He DMC 95 -1.6(8)
+Ne VMC 0.47 0.5(3)
+Ne DMC 180 -1.1(2)
+σ2 FτF He VMC 0.0020 6.2(1.0)
+He DMC 0.068 4.7(6)
+Ne VMC 0.000073 5.7(5)
+Ne DMC 0.026 4.3(3)
+TABLE X. Fitting parameters to aZb eﬀ of intrinsic variances of local energy σ2 E and ZVZB-TRE
+forces from VMC and DMC simulations of isolated atoms with variable pseudized cores. 90%
+conﬁdence intervals of the exponents b from Theil-Sen ﬁts are given in parentheses. The prefactors
+a are in the units of Ha2 for energies and (Ha/Bohr)2 for forces.
+100 101
+Zeff
+10 4
+10 3
+10 2
+10 1
+100
+101
+102
+2
+He core (VMC)
+He core (DMC)
+Ne core (VMC)
+Ne core (DMC)
+100 101
+Zeff
+10 3
+10 1
+101
+103
+105
+2
+He core (VMC)
+He core (DMC)
+Ne core (VMC)
+Ne core (DMC)
+FIG. 13. Autocorrection normalized variances σ2τ of DMC and VMC energies and ZVZB-TRE
+forces.
+20
+100 101
+Zeff
+100
+101
+102
+He core (VMC)
+He core (DMC)
+Ne core (VMC)
+Ne core (DMC)
+100 101
+Zeff
+100
+101
+102
+103
+ He core (VMC)
+He core (DMC)
+Ne core (VMC)
+Ne core (DMC)
+FIG. 14. Sample autocorrelation times τ of DMC energies and ZVZB-TRE forces.
+3 4 5 6 12 14
+Zeff
+100
+101
+102
+103
+104
+2
+F
+ZVZB-TRE (VMC)
+ZVZB-SW-TRE (VMC)
+ZVZB-TRE (DMC)
+ZVZB-SW-TRE (DMC)
+FIG. 15. Autocorrection normalized variances σ2τ of DMC and VMC ZVZB-SW-TRE and ZVZB-
+TRE forces.
+21
+XII. SYSTEM SIZES WITH EQUIVALENT STATISTICAL COST
+System sizes with equivalent statistical costs to 64, 126 and 768 Carbon atoms are pre-
+sented based on ZVZB-TRE forces on isolated atoms from VMC (Table XI) or DMC (Ta-
+ble XII) simulations. Similar data is presented based on comparison of ZVZB-TRE forces
+and ZVZB-SW-TRE forces from VMC (Table XIII) and DMC (Table XIV). The cost iso-
+contours for VMC are presented and discussed in Sec. V of the main body, and similar
+presentation for DMC is given in Fig. 16.
+C64 C216 C768
+Zeﬀ He Ne He Ne He Ne
+1 3150 2656 10634 8967 37810 31883
+2 410 536 1385 1810 4926 6436
+3 101 258 342 872 1216 3103
+4 63 168 215 568 767 2022
+5 38 106 131 358 466 1275
+6 27 73 91 249 326 888
+7 20 51 68 173 241 618
+8 15 37 52 127 186 453
+9 12 29 41 100 146 356
+10 9 22 32 76 117 273
+11 7 16 26 56 95 201
+12 6 13 22 44 80 156
+13 5 10 19 34 68 121
+14 4 8 16 27 59 98
+15 3 6 12 23 46 82
+16 3 5 10 20 37 71
+17 - 5 - 17 - 63
+18 - 4 - 15 - 56
+19 - 4 - 14 - 50
+20 - 3 - 12 - 46
+TABLE XI. Numbers of Helium (He) and Neon (Ne) core atoms with variable Zeﬀ that can be
+computed with computational cost equivalent of 64, 216 or 768 Carbon (He) atoms, using ZVZB-
+TRE force estimator for VMC, according to data of isolated atoms.
+2 4 6 8 10 12 14 16 18 20
+Zeff
+100
+101
+102
+103
+104
+Na
+C2
+C16
+C64
+C216
+C768
+He core
+Ne core
+4 6 8 10 12 14
+Zeff
+100
+101
+102
+103
+104
+Na
+C2
+C16
+C64
+C216
+C768
+ZVZB-TRE
+ZVZB-SW-TRE
+FIG. 16. Cost isocontours for DMC simulations with variable system sizes N and Zeﬀ based on
+ZVZB-TRE forces of isolated atoms (left) and ZVZB-TRE and ZVZB-SW-TRE forces on homonu-
+clear dimers (right)
+22
+C64 C216 C768
+Zeﬀ He Ne He Ne He Ne
+1 1124 1191 3796 4020 13499 14295
+2 206 285 695 963 2472 3425
+3 88 146 299 495 1065 1761
+4 63 92 215 312 767 1111
+5 43 60 145 205 517 730
+6 30 44 101 148 362 529
+7 17 33 60 113 215 404
+8 13 26 45 90 161 320
+9 11 22 38 74 138 265
+10 10 18 34 62 123 221
+11 9 15 31 52 111 185
+12 8 12 28 43 101 154
+13 7 10 25 34 91 122
+14 6 8 23 27 81 98
+15 4 6 16 23 59 83
+16 3 6 13 20 46 73
+17 - 5 - 18 - 65
+18 - 4 - 16 - 59
+19 - 4 - 15 - 54
+20 - 4 - 14 - 50
+TABLE XII. Numbers of Helium (He) and Neon (Ne) core atoms with variable Zeﬀ that can be
+computed with computational cost equivalent of 64, 216 or 768 Carbon (He) atoms, using ZVZB-
+TRE force estimator for DMC, according to data of isolated atoms.
+C64 C216 C768
+Zeﬀ ZVZB-TRE ZVZB-SW-TRE ZVZB-TRE ZVZB-SW-TRE ZVZB-TRE ZVZB-SW-TRE
+3 90 118 305 399 1084 1418
+4 38 63 130 215 464 767
+5 28 44 94 151 336 539
+6 19 34 64 116 229 413
+7 13 25 45 86 162 307
+8 10 19 34 65 123 234
+9 8 15 27 52 98 185
+10 6 12 22 42 81 151
+11 5 10 19 35 69 127
+12 5 9 16 30 60 109
+13 4 7 14 23 50 84
+14 3 5 12 19 43 68
+TABLE XIII. Numbers of Helium-core atoms with variable Zeﬀ that can be computed with com-
+putational cost equivalent of 64, 216 or 768 Carbon atoms, using ZVZB-TRE or ZVZB-TRE-SW
+force estimators for VMC, according to data of homonuclear dimers.
+23
+C64 C216 C768
+Zeﬀ ZVZB-TRE ZVZB-SW-TRE ZVZB-TRE ZVZB-SW-TRE ZVZB-TRE ZVZB-SW-TRE
+3 97 107 328 362 1167 1287
+4 57 63 194 215 689 767
+5 39 46 131 156 469 557
+6 29 38 98 129 349 460
+7 20 31 68 105 243 374
+8 15 25 50 85 181 305
+9 12 21 40 71 145 253
+10 10 17 34 60 122 214
+11 8 15 30 51 107 184
+12 8 13 27 45 97 160
+13 7 11 25 38 89 136
+14 6 9 23 32 83 116
+TABLE XIV. Numbers of Helium-core atoms with variable Zeﬀ that can be computed with com-
+putational cost equivalent of 64, 216 or 768 Carbon atoms, using ZVZB-TRE or ZVZB-TRE-SW
+force estimators for DMC, according to data of homonuclear dimers.
+24
+XIII. MAPPING BETWEEN BOND STIFFNESS AND FORCE UNCERTAINTY
+A mapping between the bond stiﬀness (force constant) of the dimers in this study and
+force uncertainty to reach the precision of ∼ 0.01 ˚A is presented in Fig. 17.
+0.0 0.2 0.4 0.6 0.8 1.0 1.2
+k
+0
+5
+10
+15
+20
+25F (mHa/Bohr)
+LiH
+Li2
+MgO
+CO
+TiO
+FeO
+FIG. 17. Mapping between stiﬀness k and the maximum force uncertainty required for spatial
+accuracy of ∼ 0.01 ˚A.
+XIV. IMPLEMENTATION DETAILS OF FORCES FOR NON-LOCAL PSEUDOPOTENTIALS
+QMCPACK uses the following form of the non-local pseudopotential, following the nor-
+malization and quadrature rules of Mitas and Ceperley? :
+ˆVNLΨT
+ΨT
+=
+∑
+I
+∑
+i
+∑
+𝓁
+(
+(2𝓁 + 1)vl(riI)
+∑
+α
+[
+wαP𝓁 (cos θα iI) ΨT (... qα iI...) ΨT (... ri...) ]) (6)
+riI = ri− RI (7)
+riI = |ri− RI| (8)
+qα iI = RI + riIuα (9)
+cos θα iI = (riI· uα)r−1 iI (10)
+Lower case vectors and indices denote electron coordinates, upper case vectors and indices
+denote ionic coordinates. P𝓁(x) is a Legendre polynomial, wα is a weight given by whichever
+quadrature rule is being used, and v𝓁(r) the radial potential for the 𝓁 angular momentum
+channel.
+We now consider the derivative of this expression w.r.t the ion displacement RJ,γ. For-
+mally,
+∂
+∂RJ,γ
+ˆVNLΨT
+ΨT = ∑ I ∑ i ∑ 𝓁(2𝓁+1) ∂ ∂RJ,γ vl(riI) ∑ α
+[
+wαP𝓁(cos θα iI) ΨT (...qα iI...) ΨT (...ri...) ] (11)
++ (2𝓁+1)vl(riI) ∑ α
+[
+wα ∂ ∂RJ,γ P𝓁(cos θα iI) ΨT (...qα iI...) ΨT (...ri...) ] (12)
++ (2𝓁+1)vl(riI) ∑ α
+[
+wαP𝓁(cos θα iI) ∂ ∂RJ,γ ΨT (...qα iI...) ΨT (...ri...) ] (13)
+(14)
+First, note that the ﬁrst two terms vanish unless I = J. The last term can have Pulay like
+contributions coming from explicit ΨT dependence on iJ,γ. Before crunching on evaluating
+25
+this whole expression, lets take some intermediate derivatives. Using Einstein notation,
+with the big caveat that capital indices are not summed over (e.g. I and J):
+∂
+∂RJ,γ
+riI,µ = −δIJδγµ (15)
+∂
+∂RJ,γ
+riI = −δIJ
+riI,γ
+riI
+(16)
+∂
+∂RJ,γ
+riI,µuα µ = −δIJδγµuα µ = −δIJuα γ (17)
+These allow us to evaluate the derivatives of the quadrature points and angles:
+∂
+∂RJ,γ
+qα iI,µ = δIJ
+[
+δγµ− riI,γuα µ riI ] (18)
+∂
+∂RJ,γ
+cos θα iI = ∂ ∂RJ,γ ( riI,µuα µr−1 iI ) = −δIJr−1 iI
+[
+uα γ − cos θα iI riI,γ riI
+]
+(19)
+Now let’s consider what happens to the wavefunction derivative:
+∂
+∂RJ,γ
+ΨT (... qα iI...)
+ΨT (... ri...) =
+∂
+∂RJ,γ ΨT (... qα iI...)
+ΨT (... ri...) − ΨT (... qα iI...) ΨT (... ri...) ∂ ∂RJ,γ ΨT (... ri...) ΨT (... ri...) (20)
+The ion derivative in the second term is a standard Pulay term and is evaluated as
+such. The ﬁrst term is complicated by the potential explicit dependence of ΨT on the
+ion coordinates (as in the second term), but also by the ion dependence of the quadrature
+points. The total derivative of the numerator is:
+d
+dRJ,γ ΨT (...qα iI...) = ∂ ∂RJ,γ ΨT (...qα iI...)+∂i,µΨT (...qα iI,µ...) ∂qα iI,µ ∂RJ,γ (21)
+= ∂ ∂RJ,γ ΨT (...qα iI...)+δIJ∂i,µΨT (...qα iI,µ...)
+[
+δγµ−
+riI,γuα µ
+riI
+]
+(22)
+Now for the radial potential derivative:
+∂
+∂RJ,γ
+vl(riI) = −δIJv′ l(riI)riI,γ riI (23)
+The legendre polynomial...
+∂
+∂RJ,γ
+P𝓁(cos θα iI) = P′ 𝓁(cos θα iI) ∂ ∂RJ,γ cos θα iI (24)
+= −δIJP′ 𝓁(cos θα iI)r−1 iI
+[
+uα γ − cos θα iI riI,γ riI
+]
+(25)
+The Legendre Polynomials in QMCPACK are computed via the recursion relation:
+(n + 1)Pn+1(x) = (2n + 1)xPn(x) −nPn−1(x) (26)
+P0(x) = 1, and P1(x) = x.
+We can take the derivative of the above equation to obtain a recursion relation for the
+derivatives of the Legendre polynomials:
+(n + 1)P′ n+1(x) = (2n + 1) [xP′ n(x) + Pn(x)] −nP′ n−1(x) (27)
+26
+With of course, P′ 0(x) = 0, and P′ 1(x) = 1.
+We now take all these results and plug them in:
+∂
+∂RJ,γ
+ˆVNLΨT
+ΨT = −∑ i ∑ 𝓁(2𝓁+1) v′ l(riJ) riJ,γ riJ
+/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+∑
+α
+[
+wαP𝓁(cos θα iJ) ΨT (...qα iJ...) ΨT (...ri...) ] (28)
+−∑ i ∑ 𝓁(2𝓁+1)vl(riJ) ∑ α
+
+wαP′ 𝓁(cos θα iJ)r−1 iJ
+(
+uα γ−cos θα iJ riJ,γ riJ ) /bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright ΨT (...qα iJ...) ΨT (...ri...)
+
+ (29)
++ ∑ i ∑ 𝓁(2𝓁+1)vl(riJ) ∑ α
+
+wαP𝓁(cos θα iJ) ∂i,µΨT (...qα iJ...) ΨT (...ri...) ( δγµ− riJ,γuα µ riJ )
+/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+
+ (30)
++
+ˆVNL ∂ΨT ∂RJ,γ
+ΨT −
+( ˆVNLΨT
+ΨT
+) ∂ΨT ∂RJ,γ
+ΨT (31)
+I’ve put braces under the terms that need to be computed beyond what’s already com-
+puted for the nonlocal pseudopotential energy evaluation. In the last line, we have ﬁrst
+what’s essentially a Pulay term, and the last is a ZVZB like term.
+XV. ACKNOWLEDGEMENTS
+This research has been provided by the US Department of Energy, Oﬃce of Science, Basic
+Energy Sciences, Materials Sciences and Engineering Division, as part of the Computational
+Materials Sciences Program and Center for Predictive Simulation of Functional Materials.
+This research used resources of the Compute and Data Environment for Science (CADES)
+at the Oak Ridge National Laboratory, which is supported by the Oﬃce of Science of the
+U.S. Department of Energy under Contract No. DE-AC05-00OR22725.
+This manuscript has been authored in part by UT-Battelle, LLC, under contract DE-
+AC05-00OR22725 with the US Department of Energy (DOE). The US government retains
+and the publisher, by accepting the article for publication, acknowledges that the US govern-
+ment retains a nonexclusive, paid-up, irrevocable, worldwide license to publish or reproduce
+the published form of this manuscript, or allow others to do so, for US government purposes.
+DOE will provide public access to these results of federally sponsored research in accordance
+with the DOE Public Access Plan (http://energy.gov/downloads/doe-public-access-plan).
+Sandia National Laboratories is a multimission laboratory managed and operated by
+National Technology & Engineering Solutions of Sandia, LLC, a wholly owned subsidiary
+of Honeywell International Inc., for the U.S. Department of Energy’s National Nuclear
+Security Administration under contract DE-NA0003525. This paper describes objective
+technical results and analysis. Any subjective views or opinions that might be expressed in
+the paper do not necessarily represent the views of the U.S. Department of Energy or the
+United States Government.
+The data that support the ﬁndings of this study are openly available in The Materials
+Data Facility at http://doi.org/[doi], reference number [reference number].
+XVI. REFERENCES

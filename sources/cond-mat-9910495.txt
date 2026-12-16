@@ -1,0 +1,483 @@
+ MULTILEVEL BLOCKING MONTE CARLO SIMULATIONS FOR
+                                     QUANTUM DOTS
+
+
+                                             R. EGGER
+                  Institute for Theoretical Physics, University of California,
+                                 Santa Barbara, CA 93106, USA
+
+                                              C.H. Mak
+                Department of Chemistry, University of Southern  California,
+                               Los Angeles, CA 90089-0482, USA
+
+     This article provides an introduction to the ideas behind the multilevel blocking (MLB)
+     approach to the fermion sign problem in path-integral Monte Carlo simulations, and also
+     gives a detailed discussion of MLB results for quantum dots.  MLB can turn the expo-
+     nential severity of the sign problem into an algebraic one, thereby enabling numerically
+     exact studies of otherwise inaccessible systems.  Low-temperature simulation results for
+     up to eight strongly correlated electrons in a parabolic 2D quantum dot are presented.
+
+
+1   Introduction:  The fermion sign problem
+
+Quantum Monte Carlo (QMC) techniques are among the most powerful methods
+for the computer simulation of strongly correlated many-fermion systems, capable
+of delivering numerically exact results.  This article deals with a ﬁnite-temperature
+QMC  method,  namely  path-integral  Monte  Carlo  (PIMC),  which  is  based  on  a
+discretized  path-integral  formulation  of  the  imaginary-time  many-fermion  propa-
+gator.  Despite  its  promises,  applications of  QMC to many-fermion systems have
+been  severely  handicapped  by  the  infamous  ‘sign  problem’. 1  Exchange  leads  to
+non-positive-deﬁnite fermionic density matrix elements, and the sign cancellations
+arising from sampling fermion paths manifest themselves as a small signal-to-noise
+ratio, η ∼ exp(−NβE0), that vanishes exponentially with both particle number N
+and inverse temperature β = 1/kBT (E0 is a system-dependent energy scale). Apart
+from variational or approximate treatments, such as the ﬁxed-node approximation,
+a solution to the sign problem in QMC simulations had remained elusive.
+     In a recent paper,2 we developed a general scheme for tackling the sign problem
+in  PIMC  simulations.   The  method  has  been  applied  to  interacting  electrons  in
+a quantum  dot 3  and to  the  real-time dynamics  of  simple  few-degrees-of-freedom
+systems.4 This multilevel blocking (MLB) approach is a systematic implementation
+of  a  simple  blocking  strategy.   The  theorem  behind  the  blocking  strategy  asserts
+that by sampling groups of paths (‘blocks’) at the same time, the sign problem can
+always be reduced compared to sampling single paths as would be done normally
+(see  Sec.  2.1  for  details).   By  suitably  bunching  paths  together  into  suﬃciently
+small  blocks,  the  sign  cancellations  among  paths  within  the  same  block  can  be
+accounted for without the sign problem, simply because there is no sign problem for
+a suﬃciently small system.  The MLB approach is then able to turn the exponential
+severity of the sign problem into an algebraic one.  In practice, that implies that
+signiﬁcantly larger systems can be now studied by PIMC.
+     The purpose of this article is twofold.  First, we want to present the basic ideas
+
+                                                   1
+underlying MLB, omitting technical implementation issues discussed in our original
+work. 2  In  particular,  the  reason  why  blocking  paths  together  is  helpful  will  be
+discussed in some detail.  The second aim is to demonstrate the practical usefulness
+of MLB for interesting quantum many-fermion applications.  In Sec. 3, MLB results
+are presented for strongly correlated electrons in a 2D quantum dot.
+
+2   Multilevel blocking approach
+
+2.1    Blocking strategy
+We consider a many-fermion system whose state is described by a set of quantum
+numbers ⃗r denoting, e.g., the positions and spins of all  particles.  These quantum
+numbers may correspond to electrons living on a lattice or in continuous space.  For
+notational simplicity, we focus on calculating the equilibrium expectation value of
+a diagonal operator or correlation function (this can be easily generalized),
+                                               ∑
+                                      ⟨A⟩ =       ∑⃗r A(⃗r)ρ(⃗r,⃗r)
+
+                                                     ⃗r ρ(⃗r,⃗r)     ,                                           (1)
+where ∑⃗r  represents either  a  summation  for  the  case  of a  discrete  system or  an
+integration for a continuous system.  In PIMC applications, imaginary time is dis-
+cretized  into  P  slices  of  length  ǫ  =  β/P .   Inserting  complete  sets  at  each  slice
+m = 1, . . . , P , and denoting the corresponding conﬁguration on slice m by ⃗rm, the
+diagonal elements of the reduced density matrix at ⃗r = ⃗rP  entering Eq.(1) read
+
+                                                      P∏
+                          ρ(⃗rP ,⃗rP ) =  ∑               ⟨⃗rm+1|e−ǫH|⃗rm⟩ .                           (2)
+                                         ⃗r1,...,⃗rP−1m=1
+One can then construct accurate analytical approximations for the short-time prop-
+agator.   This  formulation of  the  problem  excludes  eﬀective  actions  such  as those
+arising from an integration over the fermions using the Hubbard-Stratonovich trans-
+formation, 1, since they generally lead to long-ranged imaginary-time interactions.
+The MLB approach suitable for such systems is described elsewhere. 5
+     In dealing with a many-fermion system, we need to sum over all particle permu-
+tations and the best way to do this is to antisymmetrize the short-time propagators
+explicitly instead of letting the Monte Carlo handle it.  This leads to the appearance
+of fermion determinants.  Strictly speaking, the antisymmetrization has to be done
+only on one time slice, but the intrinsic sign problem is much better behaved if one
+antisymmetrizes on all time slices.
+     Choosing the  absolute  value  of  the  product  of  the  short-time propagators in
+Eq.(2) as the positive deﬁnite MC weight function P [X], one then accumulates the
+sign Φ[X] associated with every path X = (⃗r1, . . . ,⃗rP ) sampled,
+                                           ∑
+                                   ⟨A⟩ =       X P [X]Φ[X]A[X]∑
+
+                                                  X P [X]Φ[X]     .                                      (3)
+Assuming that there are no exclusivity problems in the numerator so that A[X] is
+well-behaved, we can gauge the severity of the sign problem in terms of the variance
+
+                                                    2
+of the denominator,                              (⟨Φ2⟩ − ⟨Φ⟩2)  ,                                         (4)
+                                     σ2 ≈   1Ns
+
+where  Ns  is  the  number  of  MC  samples  taken  and  the  stochastic  averages  are
+calculated  with  P  as  the  weight  function.   For  the  fermion  sign  problem,  where
+Φ = ±1 and hence ⟨Φ2⟩ = 1, the variance of the signal is controlled by the size of
+|⟨Φ⟩|.
+     Remarkably,  one  can  achieve  considerable  progress  by  simply  blocking  paths
+together. 6  By  this  we  mean  instead  of  sampling single  paths  in  the  MC,  we can
+sample sets of paths (“blocks”).  Under such a blocking operation, the stochastic
+estimate for ⟨A⟩ takes the form
+                                      ∑    (∑
+                                         B      X∈B P [X]Φ[X]A[X])
+                             ⟨A⟩ =       ∑    (∑
+                                            B      X∈B P [X]Φ[X])     ,                               (5)
+where one ﬁrst sums over the conﬁgurations belonging to a block B in a way that
+is not aﬀected by the sign problem, and then stochastically sums over the blocks.
+The  summation  within  a  block  must  therefore  be  done  non-stochastically,  or  al-
+ternatively  the  block  size  must  be  chosen  suﬃciently  small.   Of  course,  there  is
+considerable freedom in how to choose this blocking.
+     Let us analyze the variance σ′2  of the denominator of Eq.(5).  We ﬁrst deﬁne
+new sampling functions in terms of the blocks which are then sampled stochastically,
+                        ⏐⏐⏐⏐⏐∑              ⏐⏐⏐⏐⏐  ,    Φ′[B] = sgn(∑                   )
+             P ′[B] =          P [X]Φ[X]                                   P [X]Φ[X]        .            (6)
+                         X∈B                                         X∈B
+Rewriting the average sign in the new representation, i.e., using P ′[B] as the weight,
+then inserting the deﬁnition of P ′ and Φ′ in the numerator,
+                                     ∑                       ∑
+                                        B P ′[B]Φ′[B]           X P [X]Φ[X]
+                       ⟨Φ′[B]⟩ =        ∑                       ∑
+                                           B P ′[B]      =         B P ′[B]     ,
+and comparing to the average sign in the standard representation using P [X] as the
+weight, we obtain                                  ∑
+                                        |⟨Φ′⟩|     ∑X P [X]
+                                        |⟨Φ⟩|  =      B P ′[B] .
+By virtue of the Schwarz inequality,
+            ∑                   ⏐⏐⏐⏐⏐∑               ⏐⏐⏐⏐⏐ ≤∑⏐⏐⏐⏐⏐∑         ⏐⏐⏐⏐⏐ =∑
+                 P ′[B] =∑             P [X]Φ[X]                     P [X]           P [X] ,
+             B               B   X∈B                       B   X∈B                X
+we see that for any kind of blocking, the average sign improves (or stays the same),
+|⟨Φ′⟩| ≥ |⟨Φ⟩|.  Furthermore, since ⟨Φ′2⟩ = ⟨Φ2⟩ = 1, we conclude from Eq.(4) that
+
+                                              σ′ 2 ≤ σ2 ,                                                     (7)
+
+and hence the signal-to-noise ratio is always improved upon blocking conﬁgurations
+together.  Clearly, the worst blocking one could possibly choose would be to group
+
+                                                    3
+the conﬁgurations into two blocks, one with positive sign and the other with negative
+sign.  In this case, blocking yields no improvement whatsoever, and the ‘≤’ becomes
+‘=’  in  Eq.(7).   It  is  apparent  from  Eq.(7)  that  the  blocking  strategy  provides  a
+systematic approach to reduce the sign problem.
+
+2.2    Multilevel blocking approach
+A direct implementation of the strategy described in Sec. 2.1 does indeed improve
+the sign problem but will not remove its exponential severity.  The reason is simply
+that  for  a  suﬃciently  large system,  there  will  be  too  many  blocks,  and  once  the
+signals coming from these blocks are allowed to interfere, one again runs into the sign
+problem (albeit with a smaller scale E0).  The resolution to this problem comes from
+the multilevel blocking (MLB) approach 2 where one applies the blocking strategy in
+a recursive manner to the blocks again.  In a sense, we form new blocks containing
+a suﬃciently small number of elementary ones, and repeat this process until only
+one block is left.
+     Instead  of  allowing  for  an  uncontrolled  interference  of  the  block  signals,  we
+therefore subdivide the block space by forming a hierarchy of ‘levels’ ℓ = 0, . . . , L,
+where  the  Trotter  number  must  be  of  the  form  P  =  2L.   All  elementary  blocks
+are distributed onto these levels, and a MC sweep proceeds from the bottom level
+ℓ = 0 up to the top level ℓ = L.  When sampling on a given level ℓ < L, no sign
+problem is present if suﬃciently small block sizes have been chosen.  The nontrivial
+computational task consists of ﬁnding a controllable way of transferring interference
+information  from  level ℓ  to  ℓ + 1.   It  is  then  indeed  possible  to  proceed  without
+numerical instabilities from the bottom up to the top level, where the expectation
+values of interest are computed.
+     The  blocks  at  the  top  level  still  have  diﬀerent  signs,  but  the  interference  is
+however much weaker than in the original formulation.  Empirically, we found that
+the exponential severity is turned into an only algebraic one.  The algebraic scaling
+can also be derived by a simple argument. 5  For lack of space, we refer the inter-
+ested reader to our original paper 2 for practical implementation issues of the MLB
+algorithm, and now turn to an application.
+
+
+3   Application:  Quantum dots
+
+Quantum dots are solid-state artiﬁcial atoms with tunable properties.  Conﬁning a
+small number of electrons N in a 2D electron gas in semiconductor heterostructures,
+novel eﬀects due to the interplay between conﬁnement and the Coulomb interaction
+have been  observed experimentally. 7  For  small N,  comparison of experiments to
+the generalized Kohn theorem indicates that the conﬁnement potential is parabolic
+and hence quite shallow compared to conventional atoms.  Employing the standard
+electron gas parameter rs  to quantify the correlation strength, a Fermi-liquid-like
+picture  with  the  sequential ﬁlling  of  single-particle orbitals is  applicable  only  for
+small rs.  In the low-density (strong-interaction) limit of large rs, however, classical
+considerations suggest a Wigner crystal-like phase with electrons spatially arranged
+in  shells, 8  termed  Wigner  molecule  due  to  its  ﬁnite  extent.   We  are  particularly
+
+                                                    4
+interested in  the crossover regime between these  two limits,  where single-particle
+or  classical  descriptions  break  down,  and  basically  no  other  suﬃciently  accurate
+method is available. Exact diagonalization is limited to very small N since one oth-
+erwise introduces a huge error due to the truncation of the Hilbert space.  Hartree-
+Fock (and related) calculations become unreliable for large rs and incorrectly favor
+spin-polarized states.   Furthermore,  density  functional  calculations  can introduce
+uncontrolled  approximations.   In  fact,  by  comparing  with  our  numerically  exact
+data, symmetry-broken spin density solutions found in a recent density functional
+study, 9  and later in a Hartree-Fock calculation, 10  are most likely artefacts of the
+approximations involved.  A variational Monte Carlo with a ﬁxed-node approxima-
+tion has been employed by Bolton. 11 Comparing this to our exact calculations, we
+ﬁnd that typical ﬁxed-node errors in the total energy for N  > 5 are of the order
+of  10%.  It  is then  clear  that  one  must  resort to  exact methods,  especially when
+examining spin-dependent quantities.
+
+3.1    Model
+We study a clean 2D parabolic quantum dot with zero magnetic ﬁeld,
+
+                             N∑ ( ⃗pj2                          N∑
+                     H =                                   +              e2
+                            j=1    2m∗ + m∗ω202    ⃗xj2)      i<j=1  κ|⃗xi − ⃗xj| .                      (8)
+
+Here the electron positions (momenta) are given by ⃗xj  (⃗pj), their eﬀective mass is
+m∗, and the dielectric constant is κ.  The MLB calculations are carried out at ﬁxed
+N  and ﬁxed z-component of the total spin, S = (N↑ − N↓)/2.  We have studied the
+energy, E  = ⟨H⟩,  the  radial charge and spin  densities ρ(r)  and sz(r)  normalized
+to ∫ ∞0   dr 2πr ρ(r)  =  N  and ∫ dr 2πr sz(r)  =  S,  and  the  two-particle  correlation
+function                                         ⟨   N∑                     ⟩
+
+                        gS(⃗x) =      2πl20N(N − 1)       δ(⃗x − ⃗xi + ⃗xj)     .                          (9)
+                                                   i⁄=j=1
+gS is isotropic, and with y = r/l0 prefactors are chosen such that∫ ∞0   dy ygS(y) = 1.
+The  conﬁnement  length  scale  l0  = √¯h/m∗ω0  allows  the  interaction  strength  to
+be  parametrized  by  λ  =  l0/a  =  e2/κω0l0,  where  a  is  the  eﬀective  Bohr  radius
+of  the  artiﬁcial atom.   For  any  given N  and λ,  the  parameter rs  =  r∗/a  follows
+by identifying r∗  with the ﬁrst maximum in∑S gS(r).  In the simulations, unless
+noted otherwise, the temperature was set to kBT  = 0.1 ¯hω0.  Data were collected
+from several 104 samples for each parameter set {N, S, λ}, with a typical CPU time
+requirement of a few days (for each set) on a SGI Octane workstation.  To check
+our code, we have accurately reproduced the known exact solution for N = 2.
+
+3.2    Charge and spin densities
+Figure 1 shows the radial charge density ρ(r) of the spin-polarized state S = N/2
+for N = 5 to 8 electrons. For λ = 2, increasing N does not change ρ(r) qualitatively,
+but the situation is diﬀerent for strong interactions (λ = 8), where one can observe
+
+                                                    5
+            4
+                           =2
+
+            3
+
+
+            2
+
+
+             1
+
+
+            0  0             1             2             3             4             5
+
+
+
+
+
+
+
+            4
+                           =8
+
+            3
+
+
+            2
+
+
+             1
+
+
+            0  0             1             2             3             4             5
+
+
+
+
+
+Figure 1:   Density ρ(r) of the spin-polarized state (S = N/2) for λ = 2 and λ = 8.  Dashed, solid,
+dashed-dotted,  and dotted curves correspond to N  = 5, 6, 7, and 8, respectively.  Units are such
+that l0 = 1.
+
+                                                              6
+shell formation in real space.  Such a spatial structure is clear evidence for Wigner
+molecule behavior. The classical shell ﬁlling sequence has been computed recently.8
+For N < 6, the electrons arrange on a ring, but the sixth electron then goes into the
+center (shell ﬁlling 1-5).  Furthermore, electrons 7 and 8 enter the outer ring again.
+These predictions are in accordance with our data.  Clear indications of a spatial
+shell structure at N ≥ 6 can be observed even for λ = 4, albeit quantum ﬂuctuations
+tend to wash them out.  For λ >∼ 4, the charge densities are basically insensitive to
+S.  This is characteristic for a classical Wigner crystal, where the Pauli principle
+and spin-dependent properties are of secondary importance.  Our numerical results
+for the spin density in this regime simply follow the corresponding charge density
+according to  sz(r) ≃  (S/N)ρ(r).   A  signiﬁcant S-dependence  of  charge and  spin
+densities is observed only for weak correlations.
+
+3.3    Crossover from Fermi liquid to Wigner molecule
+To study the crossover from weak to strong correlations, we employ the ‘spin sen-
+sitivity’, normalized to unity for rs = 0,
+                                            ∫  ∞
+                           ξN(rs) ∝∑
+                                       S,S′   0    dy y |gS(y) − gS′(y)| .                            (10)
+
+The correlation function gS(r) in Eq.(9) is a very sensitive measure of Fermi statis-
+tics,  in  particular  revealing  the  spin-dependent  correlation  hole.   As  interactions
+tend  to wash out the  Fermi surface,  the quantity (10) is largest for a Fermi gas,
+rs  =  0.   Since  for  rs  → ∞,  gS(r)  becomes  completely  spin-independent,  ξN(rs)
+decays from unity at rs = 0 down to zero as rs → ∞.  The functional dependence
+of this decay provides insight about the crossover phenomenon under study.
+     Figure 2 reveals that  the  function ξN(rs)  becomes remarkably  universal  and
+depends only very weakly on N.  Its decay deﬁnes a crossover scale rc,  where an
+exponential ﬁt for small rs yields rc ≈ 4.  For rs > 4, the data can be ﬁtted by
+                                                   (            )
+                                    ξ(rs) ∼ exp     −√rs/r′c       ,                                       (11)
+
+where r′c ≈ 1.2.  Remarkably, this is precisely the behavior expected from a semi-
+classical WKB estimate for a Wigner molecule. 3 The crossover value rc ≈ 4 is also
+consistent  with  the  onset  of  spatial  shell  structures  in  the  density,  and  with  the
+spin-dependent ground state energies expected for a Wigner molecule.  Therefore
+the crossover from weak to strong correlations is characterized by the surprisingly
+small value rc ≈ 4, instead of rc ≈ 37 found for the bulk 2D electron gas. 12  The
+stabilization of the Wigner molecule can be ascribed to the conﬁnement potential.
+In the thermodynamic limit, ω0 → 0 with rs ﬁxed, plasmons govern the low-energy
+physics, and hence the bulk value rc ≈ 37 becomes relevant for very large N.  For
+GaAs based quantum dots, we estimate that for N  <∼ 104, the value rc ≈ 4 is valid.
+Remarkably, very recent experiments on vertical quantum dots 13  have found ev-
+idence for an even smaller crossover scale rc ≈ 1.8.  The experimental study was
+carried out in a magnetic ﬁeld, and the dot contained several impurities.  Since both
+eﬀects tend to stabilize a Wigner crystallized phase, our theoretical prediction and
+
+                                                   7
+                   1                  1
+                                                                              N=3
+                                     0.5                                      N=4
+                                                                              N=5
+                                                                              N=6
+               0.75                                                           N=7
+                                                                              N=8
+                                     0.1
+
+                 0.5
+
+                                    0.010         1         2         3         4         5
+
+               0.25
+
+
+                   0 0          5         10        15        20        25        30
+
+
+
+
+
+Figure 2:   Numerical results for ξN (rs).  Statistical errors are of the order of the symbol size.  The
+dotted curve, given by exp(−rs/rc) with rc = 4, is a guide to the eye only.  The inset shows the
+same data on a semi-logarithmic scale as a function of √rs.  The dashed line is given by Eq. (11).
+
+
+the  experimental  observation appear  to  be  consistent  with  each  other,  especially
+since we are concerned with a rather smooth crossover phenomenon.
+
+3.4    Spin-dependent energies
+
+MLB results for the energy at diﬀerent parameter sets {N, S, λ} are listed in Table
+1.  For given N  and λ, if the ground state is (partially) spin-polarized with spin S,
+the simulations should yield the same energies for all S′ < S.  Within the accuracy
+of the calculation, this consistency check is indeed fulﬁlled.  For strong correlations,
+rs > rc, the spin-dependent energy levels diﬀer substantially from a single-particle
+orbital picture.  In particular, the ground-state spin S can change and the relative
+energy of higher-spin states becomes much smaller than ¯hω0.
+     For N  = 3 electrons, as rs  is increased, a transition occurs from S  = 1/2 to
+S = 3/2 at an interaction strength λ ≈ 5 corresponding to rs ≈ 8.  For N  = 4, we
+encounter a Hund’s rule case with a small-rs ground state characterized by S = 1.
+¿From our data,  this standard Hund’s rule covers the full  range of rs.  A similar
+situation arises for N  = 5, where the ground state is characterized by S = 1/2 for
+all rs.  Turning to N = 6, while one has ﬁlled orbitals and hence a zero-spin ground
+state  for  weak  correlations,  for  λ  =  8  we  ﬁnd  a  S  =  1  ground  state.   A  similar
+transition from a S = 1/2 state for weak correlations to a partially spin-polarized
+S = 5/2 state is found for N = 7.  Finally, for N = 8, as expected from Hund’s rule,
+a S  = 1 ground state is observed for small rs.  However, for λ >∼ 4, corresponding
+
+                                                      8
+Table  1:     MLB  data  for  the  energy  for  various {N, S, λ}  parameter  sets.   Bracketed  numbers
+denote statistical errors.
+                         N      S         λ       E/¯hω0           N      S         λ       E/¯hω0
+                         3       3/2     2       8.37(1)           5       5/2     8       42.86(4)
+                         3       1/2     2       8.16(3)           5       3/2     8       42.82(2)
+                         3       3/2     4       11.05(1)          5       1/2     8       42.77(4)
+                         3       1/2     4       11.05(2)          5       5/2     10     48.79(2)
+                         3       3/2     6       13.43(1)          5       3/2     10     48.78(3)
+                         3       3/2     8       15.59(1)          5       1/2     10     48.76(2)
+                         3       3/2     10     17.60(1)           6       3         8       60.42(2)
+                         4       2         2       14.30(5)        6       1         8       60.37(2)
+                         4       1         2       13.78(6)        7       7/2     8       80.59(4)
+                         4       2         4       19.42(1)        7       5/2     8       80.45(4)
+                         4       1         4       19.15(4)        8       4         2       48.3(2)
+                         4       2         6       23.790(12)      8       3         2       47.4(3)
+                         4       1         6       23.62(2)        8       2         2       46.9(3)
+                         4       2         8       27.823(11)      8       1         2       46.5(2)
+                         4       1         8       27.72(1)        8       4         4       69.2(1)
+                         4       2         10     31.538(12)       8       3         4       68.5(2)
+                         4       1         10     31.48(2)         8       2         4       68.3(2)
+                         5       5/2     2       21.29(6)          8       4         6       86.92(6)
+                         5       3/2     2       20.71(8)          8       3         6       86.82(5)
+                         5       1/2     2       20.30(8)          8       2         6       86.74(4)
+                         5       5/2     4       29.22(7)          8       4         8       103.26(5)
+                         5       3/2     4       29.15(6)          8       3         8       103.19(4)
+                         5       1/2     4       29.09(6)          8       2         8       103.08(4)
+                         5       5/2     6       36.44(3)
+                         5       3/2     6       36.35(4)
+                         5       1/2     6       36.26(4)
+
+
+to rs >∼ 10,  the  ground state spin  changes to S  = 2,  implying  a diﬀerent  ‘strong-
+coupling’ Hund’s rule.
+      Let us ﬁnally address the issue of ‘magic numbers’.  For small rs, the ﬁlling of
+orbital shells and Hund’s rule arguments predict that certain N  are exceptionally
+stable.   Results  for  the  energy  per  electron,  EN/N,  in  the  spin-polarized  state
+S  = N/2,  are shown in Figure 3.  Notably,  there are no obvious cusps or breaks
+in  the  N-dependence  of  the  energy.   Our  λ  =  2  data  in  Fig.  3  suggest  that  an
+explanation of the  experimentally observed magic numbers 14  has to involve spin
+and/or  magnetic  ﬁeld  eﬀects.   Remarkably,  the  absence  of  pronounced  cusps  in
+EN/N  for strong correlations (λ = 8) is in accordance with the classical analysis. 8
+Therefore magic numbers seem to play only a minor role in the Wigner molecule
+phase.
+
+
+Acknowledgments
+
+We acknowledge collaborations and discussions with Ray Ashoori, Hermann Grabert,
+Wolfgang  H¨ausler,  Boris  Reusch,  and  Viktor  Sverdlov.   This  research  has  been
+supported  by  the  SFB  276  of  the  Deutsche  Forschungsgemeinschaft  (Bonn),  by
+the  National  Science  Foundation  under  grants  CHE-9528121,  CHE-9970766  and
+PHY94-07194, by the Sloan Foundation, and by the Dreyfus Foundation.
+                                                               9
+                 10
+
+
+
+
+                  5
+
+
+
+
+                  0     2          3          4          5         6          7         8
+
+
+
+
+
+Figure 3:    Energy per electron,  EN/N,  for S  = N/2 and ¯hβω0  = 6,  in units of ¯hω0,  for λ = 2
+(squares) and λ = 8 (diamonds).  Statistical errors are smaller than the symbol size.  Open circles
+are T  = 0 ﬁxed-node QMC results 11  for λ = 2.
+
+
+References
+
+   1.  E.Y. Loh Jr., J. Gubernatis, R.T. Scalettar, S.R. White, D.J. Scalapino, and
+       R.L. Sugar, Phys.  Rev.  B 41, 9301 (1990).
+   2.  C.H. Mak, R. Egger, and H. Weber-Gottschick, Phys.  Rev.  Lett.  81, 4533
+       (1998).
+   3.  R. Egger, W. H¨ausler, C.H. Mak, and H. Grabert, Phys.  Rev.  Lett. 82, 3320
+       (1999); 83, 462(E) (1999).
+   4.  C.H. Mak and R. Egger, J. Chem.  Phys. 110, 12 (1999).
+   5.  R. Egger and C.H. Mak, Phys.  Rev.  E (submitted).
+   6.  C.H. Mak and R. Egger, in:  New Methods in Computational Quantum Me-
+       chanics, Adv.  Chem.  Phys. 93, 39 (1996).
+   7.  R.C. Ashoori, Nature 379, 413 (1996).
+   8.  F.  Bolton  and  U.  R¨ossler,  Superlatt.   Microstruct.   13,  139  (1993);  V.M.
+       Bedanov and F.M. Peeters, Phys.  Rev.  B 49, 2667 (1994).
+   9.  M. Koskinen et al., Phys.  Rev.  Lett. 79, 1389 (1997).
+  10.  C. Yannouleas and U. Landman, Phys.  Rev.  Lett. 82, 5325 (1999).
+  11.  F. Bolton, Phys.  Rev.  Lett. 73, 158 (1994).
+  12.  B. Tanatar and D.M. Ceperley, Phys.  Rev.  B 39, 5005 (1989).
+  13.  N.B. Zhitenev et al., Science 285, 715 (1999).
+  14.  S. Tarucha et al., Phys.  Rev.  Lett. 77, 3613 (1996).
+
+
+                                                    10

@@ -1,0 +1,641 @@
+   Continuum Neural Momentum Eigenstate for Variationally Solving Quasiparticles
+
+                                             David D. Dai1, 2,∗  and Marin Soljačić1, 2,†
+            1Department of Physics, Massachusetts Institute of Technology, Cambridge, Massachusetts 02139, USA
+                          2The NSF AI Institute for Artificial Intelligence and Fundamental Interactions
+                                                           (Dated: June 16, 2026)
+                  We design the first neural quantum state for continuum particles that, for any chosen allowed
+               momentumk, is by construction an exact eigenstate of total momentum with eigenvaluek. Our
+               architecture, EVE, enables off-the-shelf VMC to solve for momentum-sector ground states. We test
+               EVE on 2D bosons with mutual1/rinteractions, finding that a single unified ansatz is capable of
+               describing four qualitatively different states: superfluid, roton, crystal, and phonon. At different
+               densities, we extract the underlying phase of matter from the dispersion’s shape. Atr  s = 20.0, we
+               see the roton minimum at finitekexpected of a superfluid. Atr             s  =  100.0, we see striking zone
+               folding indicative of crystalline order, with periodically spaced minima representing floating crystals
+               connected by phonon arcs in between. Using density-density correlation functions, we confirm the
+               phase diagnoses and probe the excitations’ correlation structures. Finally, we analyze the roton’s
+               phase texture and find unexpected multi-particle phase strings, formed when several vortex dipoles
+               merge, leaving two vortices connected by a phase slip.
+
+
+                    I.  INTRODUCTION                                       naturally translation invariant, and transforms them us-
+                                                                           ing efficientO (N 2)-scaling edge-to-vertex and vertex-to-
+  Understanding the energy-momentum relationship of a                      edge (thus the name EVE, short for edge-vertex-edge)
+system’s quasiparticles is a core pillar of condensed mat-                 updates into rich one- and two-particle representations.
+ter physics. From Landau, Feynman, and Cohen’s work                        The readout step then imparts the desired momentum
+on phonons and rotons in superfluid 4He[1–3], to Nambu                     using a phase factor. EVE integrates directly into off-
+and Goldstone’s bosons in symmetry-breaking phases [4–                     the-shelf VMC without adding hyperparameters, and it
+6], to the modern discovery of fractionalization [7–10]                    sidesteps basis-set truncation error by working directly
+and topological order [11,12], understanding the rich                      in the continuum. EVE brings to bear the full power of
+and often unexpected behavior of low-lying excitations                     NQS—which has been so successful for the ground-state
+has driven much progress in our field. However, compu-                     problem—onto the quasiparticle problem.
+tationally modeling quasiparticles is difficult.                              For the 2D boson gas with1/rinteractions, we find
+  Variational Monte Carlo (VMC) [2, 13–18] with a                          quantitatively accurate results for both ground and ex-
+generic ansatz yields the global ground state, so excited-                 cited states of the superfluid and Wigner crystal using
+state methods [19–24] must constantly suppress con-                        a single EVE model without phase-specific biases. For
+tamination by lower-lying states, such as by adding                        the superfluid, we see the roton minimum and directly
+an overlap penalty to the loss [21–23].  Such methods                      study the roton’s phase texture, finding both the ex-
+add hyperparameters, are more complex, and are less                        pected phase dipoles at particle coalescences but also un-
+reliable than standard VMC. Furthermore, for finding                       expected multiparticle phase-string structures. For the
+momentum-sectorgroundstates, whichinmostcasescor-                          crystal, we see an emergent Brillouin zone and zone fold-
+respond to the lowest quasiparticle branch, even a per-                    ing, with an oscillating dispersion that has minima at
+fect general-excited-state method is not ideal. Due to ir-                 the expected Anderson tower sites. In all situations, we
+relevant vertical excitations and point-group degeneracy                   estimate from zero-variance extrapolation [42] that the
+among symmetry-related momenta, only a small fraction                      relative error in thedispersionis1%or less, with much
+of naive excited states actually yield new points on the                   lower relative error in thetotal  energy.
+dispersion curve. On the other hand, specialized target-
+momentum-sector methods exist [20,25–29] but rely on                            II.  NEURAL MOMENTUM EIGENSTATE
+adding quantum-number penalties to the loss [25], only
+apply to discrete lattice models [20,26], or work in a
+truncated second quantization basis [27–29].                                  We studyNbosons in a 2D periodic box with direct
+  Here, we introduce EVE, a neural quantum state                           lattice vectorsa           i.  The bosons experience mutual1/r
+(NQS) [30–41] for continuum bosons that is an exact                        repulsion and carry no internal degrees of freedom. The
+momentum eigenstate with configurable eigenvalue. Ar-                      Hamiltonian is
+chitecturally, EVE ingests pairwise features, which are                                   H=−        1 ∑    ∇2i + ∑         1
+                                                                                                   2r  s i         i<j  |r i −r   j|,       (1)
+
+                                                                           wherer           s isthedensityparameter, andlargervaluesmean
+∗ dddai@mit.edu                                                            stronger interactions [43]. By translation invariance, we
+† soljacic@mit.edu
+                                                                           can choose energy eigenstates with definite momentak.
+                                                                                                                                                                  2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1. Solid lines show the edge-to-vertex aggregation up-                         FIG. 2. High-level schematic of the EVE architecture.Pool
+date, which pools edgesh            01 toh    05 (solid red arrows) into            denotesEdgeAttnandNormdenotesRMSNorm. Each block
+vertexh           0 (solid blue circle). Dashed lines show the vertex-to-           transforms input vertex and edge features through edge-to-
+edge feedback, where verticesh              3 andh        4 (dashed red circles)    vertex pooling, in-place vertex update, and vertex-perturbed
+modify edgeh          34 (dashed blue arrow).                                       in-place edge update.
+
+
+                          A.  Architecture                                              EVE operates on a fully connected graph with ver-
+                                                                                    ticesh        i and directed edgesh          ij. Our first update is an
+   EVE’s high-level form for momentum sectorkis:                                    attention-like [44–46] edge-to-vertex learned pooling:
+
+
+
+                                                                                                       ij
+              Ψ ({r}) =     ∑eik·r     if (ri;{r   /i})                                whij =      ezh∑
+                              i                                            (2)                     k̸=i    ezhik ,    zhij =b   hL ·h ij,   v hij =W   hVhij,
+                             ×e   J({r})     ∏g (ri;{r   /i}) .                                                                                              (6)
+
+                                           i                                                EdgeAttn                                 ∑whijvhij ,
+                                                                                                  j       (h  ij) =W    O concath      j̸=i
+Throughout,{r}denotes the set of all particle coordi-
+nates, and{r         /i}denotes the same but excludingi. Jis                        wherehindexes among several attention heads. Com-
+a permutation and translation-invariant Jastrow:                                    pared to traditional self-attention, we form logits directly
+                       J({r})≡J(r                     1,r 2 . . .r N)               from edge features instead of aQKdot product.
+                                                                                        For in-place updates, we use feedforwardMLP(h)  =
+                                 =J(r       σ1,r σ2 . . .r σN ),           (3)      W2 GELU(W               1h), whereGELUis an element-wise acti-
+              J({r+ ∆r}) =J({r}).                                                   vation [47]. For normalization, we useRMSNorm(√ h) =
+fandgare translation-invariant generalized orbitals:                                h/     ϵ+∥h∥           22 prior to sublayers [48,49].  In all cases,
+                                                                                    MLPandRMSNormact individually on and do not mix
+                       f (r1;{r   /1 }) ≡f(r        1;r 2 . . .r N)                 between different vertices and edges.
+                                         =f(r        1;r σ2 . . .r σN ),                A full EVE block performs
+                                                                           (4)
+          f (r1 + ∆r;{r         /1  + ∆r}   ) =f   (r1;{r   /1 }) .                            hi ←h    i + EdgeAttnh                       ij)),
+                                                                                                                    j       (RMSNorm(
+In Eqs.3and4,σis a permutation of particle labels and                                         yk,y rowk   ,y colk   = MLP1(RMSNorm (h  k)),                    (7)
+∆ris a displacement applied to all particles. Eq.2is                                                            hi ←h    i +y   i,
+universal and recovers an arbitrary momentum-kΨas                                     hij ←h    ij + MLP2(RMSNorm(h                       ij +y    rowi    +y    colj   )).
+                                        (e−ik·r        iΨ({r}))
+             Ψ({r}) =       ∑   eik·r     i                     .     (5)           In words, EVE first aggregates edges into vertices. Then,
+                             i                    N                                 it performs a vertex MLP that both prepares residual up-
+                                                                                    dates for the vertex stream and row and column updates
+BecauseJ,f, andgare translation-invariant functions,                                fortheedgestream. Finally, therowandcolumnupdates
+we can construct them using only pairwiser               i −r   j.                  perturb the edge MLP’s input, whose output updates the
+                                                                                                                                                               3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3. Top Left: The superfluid’s momentum-sector energies. A pronounced roton minimum exists nearN        x = 5. Top Right:
+The Wigner crystal’s momentum-sector energies. The minima atN    x  =  0,5,10,15correspond to Anderson tower states, in
+this case floating crystals with different center-of-mass momenta, while the arcs are phonon excitations. Bottom Left: Error
+estimation for the superfluid’s highest-variance sector.  Bottom Right: Error estimation for the Wigner crystal’s highest-
+variance sector. We infer dispersions after training using freshly burned-in walkers that the model has never seen before. For
+both extrapolations, the scattered points are training measurements smoothed by taking the median over a25-step window.
+
+
+edge stream. Fig.1shows the two graph interactions,                                bility [39]. The periodified distance follows [50] and is
+and Fig.2shows the overall information flow in the                                                         d∑  (
+EVE architecture. Our approach globally contextualizes                               ∥r∥    2                     [1−cos(ϕ              µ)]S   µν [1−cos(ϕ        ν)]
+the vertex and edge features atO  (N 2) cost.                                            a =     1(2π)       2
+                                                                                                        µ,ν=1                                                (9)
+                                                                                                                                           )
+   The input vertex features areh      0i  =0to preserve trans-                                                   sin(ϕ       µ)S  µν sin(ϕ       ν).
+lation invariance.  Define torus anglesr=         ∑d                  ϕµ
+                                                                 µ=1  2π  aµ
+and metricS            µν =a   µ ·a ν. The input edge features are                 ∥r∥    a is periodic with respect toa    i and asymptotes to the
+                                                                                   minimum-image Euclidean distance at short range.
+                                                                                      We constructJ, f, andgafterLEVE blocks using
+                      (                 √               )                          the final vertex and edge features, which we normalize
+        s(r) = log      1−α      soft +    α2soft +r    2  ,                       before readout.J=J                       N +J    F has a learned and fixed
+                                                                         (8)       component. The learnedJ               N is
+         h0ij =W    E concatµ     [s(∥r∥          a),(cosϕ          µ,sinϕ      µ)].                  JN ({r}) =b            Jastrow · ∑hLij.        (10)
+
+                                                                                                                                   i̸=j
+
+                                                                                   The fixedJ          F uses the same form as Psiformer [39] but
+We rescale the radial feature following Psiformer for sta-                         changes the cusp slope to be for bosons [51,52]. In Eq.
+                                                                                                                                                           4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4. All panels show a density-density correlation function, where the conditioning particle is placed at the origin. Top Left:
+The superfluid’s correlation function, which has a strong correlation hole at short distance surrounded by faint rings. Top Right:
+The Wigner crystal’s correlation function, where conditional density accumulates on a sharp triangular lattice excluding the
+origin’s correlation hole. Bottom Left: The roton’s correlation function minus the superfluid’s correlation function. The vertical
+accumulation and depletion bands represent a compressive excitation. Bottom Right: The phonon’s correlation function minus
+the crystal’s correlation function. Density depletes from the lattice sites and accumulates at the interstitials.
+
+
+2, we expect thatg-orbitals will primarily model ground-                                                    III.  RESULTS
+state correlations, whilef-orbitals will modify the cor-
+relations and imposed phase texturee        ik·r     i for excited
+states. Therefore, because bosonic ground states of real                            We simulateN= 25bosons in the superfluid phase at
+Hamiltonians have uniform sign, we restrictgto be posi-                          rs = 20.0and in the Wigner crystal phase atr           s = 100.0.
+tive but allowfto be an arbitrary complex number [53]:                           We choose theser         s based on previous non-NQS quan-
+              g (ri;{r   /i}) = softplus (b  g ·h i),                            tum Monte Carlo literature [54–56]. The superfluid sim-
+                                                     ) ·h i.      (11)           ulation uses a square supercell, while the crystal simu-
+              f (ri;{r   /i}) = 1 + (bRf  +ib     If                             lation uses a triangular cell commensurate with a5×5
+                                                                                 triangular-lattice crystal.  In both cases, we scan mo-
+For stability, we zero-initializeb                          Jastrow,b g,b Rf ,b If, so thementak=N          x ·b 1 + 0·b    2 along the first reciprocal lat-
+initial wavefunction is just the fixed Jastrow and sector-                       tice direction. The appendices contain details on model
+enforcing phase factor.                                                          configuration and training.
+                                                                                                                                                        5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5. Left: Learned phase off(r         4;{r   /4 })as particle0is dragged around the simulation cell for the roton. The coalescence
+contains two counter-circulating vortices above and below.  Right: Learned phase off(r         0;{r   /0 })as the same particle0is
+dragged around the simulation cell. We can see phase strings formed by merging several vertically stacked vortex pairs. Some
+of these even wind around the torus and are non-contractible. In both panels, crosses mark clamped particles. In both panels,
+note that the plotted phase excludes the fixede         ik·r    i.
+
+
+              A.  Momentum-Sector Energies                                     sinusoid form agrees reasonably with our numerics.
+                                                                                  Finally, we use zero-variance extrapolation [42] to esti-
+   Forr    s = 20.0, shown in Fig.3’s top-left panel, we see                   mate the energy difference to the true momentum-sector
+a pronounced minimum nearN        x  =  5corresponding to                      ground states. Fig.3’s bottom row shows that the rela-
+the roton, exactly as expected for a superfluid. Before                        tive error in thedispersionof the highest-variance points
+the roton minimum,E(k)rises extremely quickly, with                            is about1%for both superfluid and crystal, defining the
+Nx = 2only slightly higher thanN           x = 1andN         x = 3al-          dispersion’s scale to be its maximum value. Each data
+ready starting to decrease. This could be plasmons with                        point is a variational upper bound for the associated sec-
+theirω∼        √qscaling mixing with two-roton states, which                   tor, and because performance is slightly worse for the
+are not much higher in energy. In general, as energy in-                       higher-energy points, we would expect the quasiparticle
+creases, the interpretation of a momentum-sector ground                        energies to be slightly overestimated.  Overall, this ac-
+state as a single quasiparticle becomes less clear.                            curacy level is remarkable, given that the overall energy
+   Forr    s = 100.0, shown in Fig.3’s top-right panel, we                     scale is much higher, and the physically interesting dis-
+see pronounced zone folding indicative of crystalline or-                      persion is a subtraction with large cancellations.
+der. To explain the dispersion, consider a pinned crystal
+ansatz and its translation-equivariant symmetrization
+                                       N∏                                                         B.  Conditional Densities
+   ΨWC                  √       ∑         ϕ(r    i −R   σi),
+     pinned({r}) =           1N!
+                               σ∈S     Ni=1                         (12)          Fig.4shows the density-density correlationn(r;0) =
+                       ∫                                      ]                ⟨n(r)n(0)⟩—the density atrconditioned on one parti-
+      ΨWCk   ({r}) =       dr  ′ [eik·r         ′ΨWCpinned ({r+r        ′}),   cle being clamped at0—to independently diagnose the
+                                                                               ground-state phase. We estimate this efficiently for our
+whereϕissomelocalizedfunctionsuchasaGaussianand                                translation-invariant model by histogramming sampled
+Ri arecrystallatticesites. Eq.12isonlynonzeroifklies                           ri −r   j. Throughout, we will use density-density correla-
+in the reciprocal lattice of the Wigner crystal, explaining                    tion and conditional density interchangeably.
+the low-lying Anderson tower states atN    x = 0,5,10,15.                         Forr    s  = 20.0, the correlation function is mostly cir-
+These states have nearly the same correlations and differ                      cularly symmetric, with a strong short-range hole sur-
+mainly in their center-of-mass motion, so we expect an                         rounded by faint rings, exactly as expected for a liquid.
+overall rise ofk    2/2Nr    s.  Around each tower state, we                   We also verified superfluidity by checking the conden-
+expect phonons, whose wavevectors extend within the                            sate fraction, which is about16%. Forr                  s = 100.0, crys-
+emergent crystal’s Brillouin zone. Such a quadratic-plus-                      tallineorderisapparentandstriking—beyondthecentral
+                                                                                                                                                6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6. Comparison of EVE to a neural-Jastrow and Nosanow-neural-Jastrow (only for the crystal) for the superfluid and
+Wigner crystal’s global ground states.  EVE has much lower energy and energy variance than the Jastrow and Nosanow-
+Jastrow. The plots show training measurements smoothed by taking the median over a25-step window.
+
+
+hole, density accumulates cleanly on a triangular lattice.                    In Fig.5’s right panel, the dragged and boosted par-
+The density between lattice peaks is suppressed but not                    ticles are the same, so the learned phase is significant
+vanishing, demonstrating that quantum effects are still                    near every coalescence, and the vortex polarities reverse.
+active.  We emphasize that the plot is of a correlation                    The separationbetweenthetwovorticesis comparable to
+function; the unconditional density would be constant.                     the interparticle distance, and we can see groups of ver-
+  To probe the excited states’ correlation structure, we                   tically stacked particles whose dipoles merge into con-
+alsoplottheirn(r;0)withtheglobalground-staten(r;0)                         tinuous phase strings.  This partial cancellation of the
+subtracted off for contrast. For the roton, there are clear                vortices, which only leaves a vortex at each end of the
+bands of density accumulation and depletion oriented                       string connected by a phase slip (or just a phase slip if
+perpendicular to the wavevector, indicating a longitudi-                   the string wraps around the torus), may lower energy.
+nal compressive excitation.  For thek=  2b            1 phonon,               Thus, while the phase dipole intuition has an element
+there is again a banded pattern perpendicular to the                       of truth, it does not account for the finite spatial separa-
+phonon wavevector, but also significant variation along                    tion between the phase vortices or the higher-order struc-
+the perpendicular direction. In general, density depletes                  tures formed by cooperating groups of particles.  This
+from the triangular lattice sites and accumulates at the                   demonstrates the value of a fully generic momentum-k
+interstitials. The pattern is consistent with a transverse                 ansatz not bound by excessive backflow priors.
+excitation and certainly looks different from the roton,
+but we cannot make a definitive diagnosis.
+                                                                                  D.  Comparison to Jastrow Wavefunction
+
+                  C.  Roton Visualization                                     WecompareresultstoaJastrowandNosanow-Jastrow
+                                                                           wavefunction as a sanity check.  We parameterize the
+  Wevisualizetheroton’sphasestructureandassesshow                          Jastrow as a neural network to approach the best en-
+well the “microscopic vortex ring” intuition [3] describes                 ergy over all pair-product-type wavefunctions, loosely in-
+it. In anN-particle system forN≫1, on average most                         spired by [57]. We use the same input features, model
+particles are not participating in the quasiparticle, so ex-               dimension, and number of blocks as EVE. Each block
+amining the many-body wavefunction itself is not fruit-                    ish   ij  ←h    ij + MLP (RMSNorm (h  ij)). After the final
+ful. Instead, we visualize the orbitalf        (ri;{r   /i}), which        block, we use the same learned-plus-fixed readout as the
+is the learned phase imparted to particleiwhen it is the                   main EVE model. For the solid, we also test including a
+particle boosted by the exponential phase factor.                          Nosanow factor, which is a distinguishable product over
+  To form a 2D visualization, we sample a configuration                    orbitals [58,59]. The Nosanow breaks permutation sym-
+ofNparticles, clampN−1ofthem, anddragtheremain-                            metry but cannot cheat the energy lower, because the
+ing particle around the simulation cell. In Fig.5’s left                   true ground state is permutation-symmetric anyway.
+panel, the dragged particle is not the same as the boosted                    For bothr      s = 20.0andr              s = 100.0, the Jastrow’s en-
+particle. Here, the learned phase is only significant when                 ergy and energy variance are significantly higher than
+the dragged particle nears the boosted particle, at which                  EVE’s as shown in Fig.6. Furthermore, atr             s = 100.0,
+point it experiences a pair of opposite-circulation vor-                   probing the conditional density finds that the Jastrow it-
+tices, the 2D analog of the 3D vortex ring.                                self fails to find crystalline order. Including the Nosanow
+                                                                                                                                             7
+
+factor improves results significantly over a pure Jastrow                                  ACKNOWLEDGMENTS
+but is still very far from EVE.
+                                                                            DDD was supported by the National Science Foun-
+                                                                          dation Graduate Research Fellowship under Grant No.
+                                                                          2141064. TheauthorsacknowledgetheMITSuperCloud,
+                                                                          LincolnLaboratorySupercomputingCenter(LLSC),and
+                                                                          MITOfficeofResearchComputingandData(ORCD)for
+                     IV.  DISCUSSION                                      providing high-performance computing resources.  This
+                                                                          material is based upon work supported in part by the
+                                                                          MIT Institute for Soldier Nanotechnologies. This work
+  In this work, we proposed EVE, the first NQS archi-                     is supported by the National Science Foundation under
+tecture for continuum particles that is also a momentum                   Cooperative Agreement PHY-2019786 (The NSF AI In-
+eigenstate with configurable momentum. Using EVE, we                      stitute for Artificial Intelligence and Fundamental Inter-
+probed the momentum-sector ground states of 2D bosons                     actions, http://iaifi.org/).
+with mutual1/rrepulsion, finding that a single unified
+ansatz with minimal human biases can capture four qual-
+itatively different wavefunctions: liquid, roton, crystal,                               Appendix A: Training Details
+and phonon. In both the superfluid regime atr    s = 20.0
+and Wigner crystal regime atr    s = 100.0, we diagnosed                    For sampling,  we implemented a rotating refresh
+the underlying phase of matter throughE(k)’s striking                     carousel to improve the Markov chain’s global mixing
+shape—a single roton minimum for the superfluid, and a                    and decorrelation.  In addition to the primary walker
+periodic-plus-tower structure for the crystal. By measur-                 batch that we use for gradient updates, we maintain a
+ing density-density correlation functions, we both con-                   parallel auxiliary batch.  After every training step, we
+firmed the ground-state phase diagnoses and probed the                    randomly select and discard a small fraction of the pri-
+excitations’ correlation structure.                                       marybatchandreplaceitwithwalkersretrievedfromthe
+  In future work, we plan to explore extending EVE to                     auxiliary batch. In the auxiliary batch, retrieved walk-
+fermionic systems. Here, we choose bosons primarily be-                   ers are replaced by re-initialized walkers sampled from
+cause of the famous roton minimum, which provides a                       the uniform distribution.  The retrieved portion of the
+natural test of the architecture. For fermions, we antic-                 auxiliary batch rotates, such that between an auxiliary
+ipate that the main change would be the output head;                      walker being initialized and retrieved, exactlyt              burn gra-
+prior to orbital projection, the equivariant backbone can                 dient updates pass.  Furthermore, each primary batch
+probably remain the same.  Given our success on the                       walker lives for on averaget           refresh gradient updates be-
+floating crystal, we also plan to test EVE’s competitive-                 fore refresh. The refresh carousel prevents walkers from
+ness against non-invariant architectures on ground-state                  trapping at local minima in the probability distribution
+problems. We see two potential advantages. First, be-                     and helps defend against spurious modes [61–63].
+cause EVE treats two-particle features as “first-class”, it                 We train using stochastic reconfiguration (SR) [64,65],
+may be capable of learning correlations faster than ar-                   also known as natural gradient descent [66], using the ef-
+chitectures which use only one-particle inputs. Second,                   ficient sample-space formulation [67,68]. We use Ewald
+the model does not need to learn the ground state’s sym-                  summation and a neutralizing background to handle the
+metries because they are directly built in, which may                     1/rinteraction’s long-range tail, and we use forward
+further accelerate convergence, especially for observables                Laplacian to accelerate local energy calculation [69]. We
+other than the energy.                                                    use the same local energy clipping as Psiformer [39]. Af-
+                                                                          ter SR-preconditioning, we only use simple stochastic
+  By building in the target momentum sector in the ar-                    gradient descent without momentum or norm constraint.
+chitecture rather than in training, EVE makes quasipar-
+ticles as easy as the ground state. Conceptually, EVE in-                           Appendix B: Detailed Configuration
+troducesanewparadigminNQSthatreconcilesarchitec-
+tural flexibility with known physical constraints. On one
+hand, EVE’s flexible and unbiased design reflects modern                    We use vertex dimensiond                    1  =  128, edge dimension
+deep learning practice [60], which has observed empiri-                   d2  =  32, n      heads  =  4edge-attention heads, MLP width
+cally that as compute grows, flexible and scalable models                 factors of1.0(the MLP’s hidden dimension is the same
+outperform models encumbered by excessive human pri-                      as the input feature dimension), andL= 4EVE blocks.
+ors. On the other hand, by strictly enforcing known and                   The total parameter count is a modest198 850and is
+provablepropertiesofenergyeigenstates, EVEcompletes                       independent of particle number. For the ground state,
+qualitatively new tasks, such as targeting momentum-                      thef-orbital is disabled, because bosonic ground states
+sector ground states.  We predict that EVE will open                      have uniform sign everywhere.  Following the observa-
+many doors in NQS, both among the physical problems                       tions in [70], we freeze the Jastrow’sα(see the original
+that NQS can solve and in the design of NQS themselves.                   Psiformer [39]) and featureα                    soft to0.1for the superfluid
+                                                                                                                                                        8
+
+atr    s = 20.0and0.2for the Wigner crystal atr                       s = 100.0.we started pretraining atN    x = 13. N     x = 13used peak
+Results are not particularly sensitive toα’s exact value,                      learning rate0.05,N                x = 14used peak learning rate0.03,
+so clamping them reduces the number of parameters with                         andN       x = 15used peak learning rate0.03.
+disproportionate influence on the wavefunction.
+   Sampling uses a batch size of2048,  50propose-                                 Appendix C: Comparison to Other Architectures
+accept/reject steps between gradient updates,t            refresh  =
+100, andt              burn  =  100.  The proposal distribution is an             EVE’soverallsetupisinspiredbyFermiNet[35], which
+isotropic Gaussian over all particles, where the proposal                      also uses parallel one-body (vertex) and two-body (edge)
+width is adjusted every50proposals by multiplying or                           streams and a two-body to one-body aggregation update.
+dividing by1.01to keep the acceptance probability near                         However, FermiNet’s aggregation is a nonselective mean-
+0.234.  After completing training, we infer results us-                        pool, while we use learned edge attention, and unlike
+ing freshly burned-in walkers that the model has never                         FermiNet we also allow vertices to update edges.  The
+seen before.  Inference burn in uses500×50propose-                             idea of using pairwise features to control aggregation was
+accept/reject steps.  To eliminate autocorrelation, we                         inspired by SchNet [72,73], but they are convolution-like
+only average across the inference batch of2    14  = 16 384                    instead of attention-like.
+walkers and not over time.  We do not clip or discard                             Other architectures that operate on fully connected
+outliers during inference. We estimate uncertainties us-                       graphs include the message-passing NQS (MP-NQS) [74]
+ing jackknife resampling [71].                                                 and GemiNet [75]. MP-NQS has anO      (N 3) forward pass
+   For all simulations, we use an SR diagonal shift of10   −4                  due to a contraction-over-particles in their particle atten-
+and clipping factor of64.0.  Our learning rate sched-                          tion mechanism (see Eq. 8 in  [74]), while ours is only
+ule consists of a linear warmup over500steps to the                            O(N 2), and MP-NQS is a backflow architecture using
+peak learning rate followed by a linear anneal over9500                        hand-chosen orbitals. MP-NQS has about one-tenth the
+steps down to zero. Results can be modestly improved                           parametercountofEVEduetoitsmorespecificpriors, so
+by training for longer, but10 000steps reduced cost and                        it is a much more compact representation, but parameter
+already achieved acceptable results. A peak learning rate                      count and runtime cost are not necessarily related, and
+of0.1worked for all but the largest momenta, for which                         modernoptimizationtechniquessuchasminSR[67]mean
+we had to reduce learning rate, likely due to the increas-                     that large parameter counts are no longer the bottlenecks
+ing kinetic energy scale.                                                      that they once were. The MP-NQS authors mention the
+   Except for the aforementioned high momenta, all sec-                        possibility of modeling the homogeneous electron gas at
+tors were trained independently; the highest-momenta                           fixed momentum [74], but this requires backflow around
+sectors used pretraining, i.e.  starting the training us-                      plane-waveorbitalsspecifically, andtheirreportedresults
+ing the final parameters of a completed lower-momentum                         for the Wigner crystal use site-centered Gaussians.  In
+run. For the liquid, we started pretraining atN    x  = 9,                     any case, even if the possibility exists, the MP-NQS pa-
+i.e. theN      x = 9run was warm-started withN          x = 8’s final          per only reports ground state results. GemiNet isO  (N 2)
+checkpoint.N   x = 0.9used peak learning rate0.03, and                         like us, but both the actual update designs and physical
+Nx  = 10.0used peak learning rate0.01. For the solid,                          settings are very different.
+
+
+
+
+
+ [1]L.Landau,TheoryofthesuperfluidityofheliumII,Phys.                                statistics and the quantum hall effect,Phys. Rev. Lett.
+     Rev.60, 356 (1941).                                                             53, 722 (1984).
+ [2]R. P. Feynman, Atomic theory of the two-fluid model of                     [10]G. Moore and N. Read, Nonabelions in the fractional
+     liquid helium,Phys. Rev.94, 262 (1954).                                         quantum hall effect,Nuclear Physics B360, 362 (1991).
+ [3]R. P. Feynman and M. Cohen, Energy spectrum of the                         [11]X. G. Wen, Topological orders in rigid states,Interna-
+     excitationsinliquidhelium,Phys.Rev.102,1189(1956).                              tional Journal of Modern Physics B04, 239 (1990).
+ [4]Y. Nambu, Quasi-particles and gauge invariance in the                      [12]X. G. Wen and Q. Niu, Ground-state degeneracy of the
+     theory of superconductivity,Phys. Rev.117, 648 (1960).                          fractional quantum hall states in the presence of a ran-
+ [5]J. Goldstone, Field theories with «superconductor» solu-                         dom potential and on high-genus riemann surfaces,Phys.
+     tions,Il Nuovo Cimento19, 154–164 (1961).                                       Rev. B41, 9377 (1990).
+ [6]J. Goldstone, A. Salam, and S. Weinberg, Broken sym-                       [13]W. L. McMillan, Ground state of liquidHe                    4,Phys. Rev.
+     metries,Phys. Rev.127, 965 (1962).                                              138, A442 (1965).
+ [7]D. C. Tsui, H. L. Stormer, and A. C. Gossard, Two-                         [14]D. Ceperley, G. V. Chester, and M. H. Kalos, Monte
+     dimensional magnetotransport in the extreme quantum                             Carlo simulation of a many-fermion study,Phys. Rev. B
+     limit,Phys. Rev. Lett.48, 1559 (1982).                                          16, 3081 (1977).
+ [8]R. B. Laughlin, Anomalous quantum hall effect: An in-                      [15]D. M. Ceperley and B. J. Alder, Ground state of the
+     compressible quantum fluid with fractionally charged ex-                        electron gas by a stochastic method,Phys. Rev. Lett.
+     citations,Phys. Rev. Lett.50, 1395 (1983).                                      45, 566 (1980).
+ [9]D. Arovas, J. R. Schrieffer, and F. Wilczek, Fractional                    [16]B. Tanatar and D. M. Ceperley, Ground state of the two-
+                                                                                                                                                         9
+
+     dimensional electron gas,Phys. Rev. B39, 5005 (1989).                      [33]K. Choo, T. Neupert, and G. Carleo, Two-dimensional
+[17]W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Ra-                              frustratedJ                      1−J    2 model studied with neural network
+     jagopal, Quantum Monte Carlo simulations of solids,                             quantum states,Phys. Rev. B100, 125124 (2019).
+     Rev. Mod. Phys.73, 33 (2001).                                              [34]O.Sharir,Y.Levine,N.Wies,G.Carleo,andA.Shashua,
+[18]R. J. Needs, M. D. Towler, N. D. Drummond, and                                   Deep autoregressive models for the efficient variational
+     P.LópezRíos,Continuumvariationalanddiffusionquan-                               simulation of many-body quantum systems,Phys. Rev.
+     tum Monte Carlo calculations,Journal of Physics: Con-                           Lett.124, 020503 (2020).
+     densed Matter22, 023201 (2009).                                            [35]D. Pfau, J. S. Spencer, A. G. D. G. Matthews, and
+[19]L. Zhao and E. Neuscamman, An efficient variational                              W.M.C.Foulkes,Abinitiosolutionofthemany-electron
+     principle for the direct optimization of excited states,                        Schrödinger equation with deep neural networks,Phys.
+     Journal  of  Chemical  Theory  and  Computation12,                              Rev. Res.2, 033429 (2020).
+     3436–3440 (2016).                                                          [36]J. Hermann, Z. Schätzle, and F. Noé, Deep-neural-
+[20]K. Choo, G. Carleo, N. Regnault, and T. Neupert, Sym-                            network solution of the electronic Schrödinger equation,
+     metries and many-body excitations with neural-network                           Nature Chemistry12, 891–897 (2020).
+     quantum states,Phys. Rev. Lett.121, 167204 (2018).                         [37]J. S. Spencer,  D. Pfau,  A. Botev, and W. M. C.
+[21]S. Pathak, B. Busemeyer, J. N. B. Rodrigues, and L. K.                           Foulkes,Better, faster fermionic neural networks(2020),
+     Wagner, Excited states in variational Monte Carlo using                         arXiv:2011.07125 [physics.comp-ph].
+     a penalty method,The Journal of Chemical Physics154,                       [38]L.L.Viteritti, R.Rende,andF.Becca,Transformervari-
+     034101 (2021).                                                                  ational wave functions for frustrated quantum spin sys-
+[22]M. T. Entwistle, Z. Schätzle, P. A. Erdman, J. Hermann,                          tems,Phys. Rev. Lett.130, 236401 (2023).
+     and F. Noé, Electronic excited states in deep variational                  [39]I. von Glehn, J. S. Spencer, and D. Pfau, A self-attention
+     Monte Carlo,Nature Communications14, 274 (2023).                                ansatz for ab-initio quantum chemistry, inThe Eleventh
+[23]W. A. Wheeler, K. G. Kleiner, and L. K. Wagner, En-                              International Conference on Learning Representations
+     semble variational Monte Carlo for optimization of corre-                       (2023).
+     lated excited state wave functions,Electronic Structure                    [40]J. Hermann, J. Spencer, K. Choo, A. Mezzacapo, W. M.
+     6, 025001 (2024).                                                               Foulkes, D. Pfau, G. Carleo, and F. Noé, Ab initio quan-
+[24]D. Pfau, S. Axelrod, H. Sutterud, I. von Glehn, and                              tum chemistry with neural-network wavefunctions,Na-
+     J. S. Spencer, Accurate computation of quantum ex-                              ture Reviews Chemistry7, 692–709 (2023).
+     cited states with neural networks,Science385, eadn0137                     [41]H.Lange, A.VandeWalle, A.Abedinnia,andA.Bohrdt,
+     (2024).                                                                         From architectures to applications: a review of neural
+[25]H. Lange, F. Döschl, J. Carrasquilla, and A. Bohrdt,                             quantum states,Quantum Science and Technology9,
+     Neural network approach to quasiparticle dispersions                            040501 (2024).
+     in doped antiferromagnets, Communications Physics7,                        [42]W. Fu, W. Ren, and J. Chen, Variance extrapola-
+     10.1038/s42005-024-01678-7(2024).                                               tion method for neural-network variational Monte Carlo,
+[26]I. Romero, J. Nys, and G. Carleo, Spectroscopy of two-                           Machine Learning:  Science and Technology5, 015016
+     dimensionalinteractinglatticeelectronsusingsymmetry-                            (2024).
+     aware neural backflow transformations, Communications                      [43]To stabilize the overall energy scale in the low-density
+     Physics8,10.1038/s42005-025-01955-z(2025).                                      regime, we choosea     i such that the area per particle is
+[27]N.  Yoshioka,  W.  Mizukami,  and  F.  Nori,  Solving                            alwaysπ. In other words, we scan the phase diagram by
+     quasiparticle band spectra of real solids using neural-                         changingthekineticenergy’scoefficientinsteadofscaling
+     network quantum states, Communications Physics4,                                the system area.
+     10.1038/s42005-021-00609-0(2021).                                          [44]D. Bahdanau, K. Cho, and Y. Bengio, Neural machine
+[28]L. Fu, Y. Wu, H. Shang, and J. Yang, Transformer-                                translation by jointly learning to align and translate,
+     based neural-network quantum state method for elec-                             CoRRabs/1409.0473(2014).
+     tronic band structures of real solids,Journal of Chemical                  [45]T. Luong, H. Pham, and C. D. Manning, Effective ap-
+     Theory and Computation20, 6218–6226 (2024).                                     proaches to attention-based neural machine translation,
+[29]L. Zhang and D. Luo,Neural transformer backflow for                              ArXivabs/1508.04025(2015).
+     solving momentum-resolved ground states of strongly                        [46]A. Vaswani,  N. Shazeer,  N. Parmar,  J. Uszkoreit,
+     correlated  materials(2025),arXiv:2509.09275  [cond-                            L. Jones, A. N. Gomez, L. Kaiser, and I. Polosukhin,
+     mat.str-el].                                                                    Attention is all you need, inAdvances in Neural Infor-
+[30]G. Carleo and M. Troyer, Solving the quantum many-                               mation Processing Systems, Vol. 30, edited by I. Guyon,
+     body problem with artificial neural networks,Science                            U.V.Luxburg, S.Bengio, H.Wallach, R.Fergus, S.Vish-
+     355, 602 (2017).                                                                wanathan, and R. Garnett (Curran Associates, Inc.,
+[31]Y. Nomura, A. S. Darmawan, Y. Yamaji, and M. Imada,                              2017).
+     Restricted  Boltzmann  machine  learning  for  solving                     [47]D. Hendrycks and K. Gimpel,Gaussian error linear units
+     strongly correlated quantum systems,Phys. Rev. B96,                             (GELUs)(2023),arXiv:1606.08415 [cs.LG].
+     205152 (2017).                                                             [48]B. Zhang and R. Sennrich, Root mean square layer nor-
+[32]G.Carleo, K.Choo, D.Hofmann, J.E.Smith, T.Wester-                                malization, inAdvances in Neural Information Process-
+     hout, F. Alet, E. J. Davis, S. Efthymiou, I. Glasser, S.-H.                     ing Systems,Vol.32,editedbyH.Wallach, H.Larochelle,
+     Lin,M.Mauri,G.Mazzola,C.B.Mendl,E.vanNieuwen-                                   A. Beygelzimer, F. d'Alché-Buc, E. Fox, and R. Garnett
+     burg, O. O’Reilly, H. Théveniaut, G. Torlai, F. Vicen-                          (Curran Associates, Inc., 2019).
+     tini, and A. Wietek, NetKet: A machine learning toolkit                    [49]R. Xiong, Y. Yang, D. He, K. Zheng, S. Zheng, C. Xing,
+     for many-body quantum systems,SoftwareX10, 100311                               H.Zhang, Y.Lan, L.Wang,andT.Liu,Onlayernormal-
+     (2019).                                                                         ization in the Transformer architecture, inProceedings
+                                                                                                                                                          10
+
+     of the 37th International Conference on Machine Learn-                      [63]H. Zhang, R. J. Webber, M. Lindsey, T. C. Berkelbach,
+     ing,ProceedingsofMachineLearningResearch, Vol.119,                                and J. Weare, Understanding and eliminating spurious
+     edited by H. D. III and A. Singh (PMLR, 2020) pp.                                 modes in variational Monte Carlo using collective vari-
+     10524–10533.                                                                      ables,Phys. Rev. Res.5, 023101 (2023).
+[50]G. Cassella, H. Sutterud, S. Azadi, N. D. Drummond,                          [64]S. Sorella, Green function Monte Carlo with stochastic
+     D. Pfau, J. S. Spencer, and W. M. C. Foulkes, Discov-                             reconfiguration,Phys. Rev. Lett.80, 4558 (1998).
+     ering quantum phase transitions with fermionic neural                       [65]S. Sorella, Generalized Lanczos algorithm for variational
+     networks,Phys. Rev. Lett.130, 036401 (2023).                                      quantum Monte Carlo,Phys. Rev. B64, 024512 (2001).
+[51]T. Kato, On the eigenfunctions of many-particle systems                      [66]S.-i.Amari,Naturalgradientworksefficientlyinlearning,
+     in quantum mechanics,Communications on Pure and                                   Neural Computation10, 251 (1998).
+     Applied Mathematics10, 151 (1957).                                          [67]A. Chen and M. Heyl, Empowering deep neural quantum
+[52]N. D. Drummond, M. D. Towler, and R. J. Needs, Jas-                                states through efficient optimization,Nature Physics20,
+     trow correlation factor for atoms, molecules, and solids,                         1476 (2024).
+     Phys. Rev. B70, 235119 (2004).                                              [68]R. Rende, L. L. Viteritti, L. Bardone, F. Becca, and
+[53]The addition of1is structurally a bias. We fix this be-                            S. Goldt, A simple linear algebra identity to optimize
+     cause the wavefunction’s overall scale is pure gauge, so                          large-scale neural network quantum states,Communica-
+     the linear kernel could always be rescaled to make the                            tions Physics7, 260 (2024).
+     bias1.                                                                      [69]R. Li, H. Ye, D. Jiang, X. Wen, C. Wang, Z. Li, X. Li,
+[54]S. De Palo, S. Conti, and S. Moroni, Monte Carlo simu-                             D. He, J. Chen, W. Ren, and et al., A computational
+     lations of two-dimensional charged bosons,Phys. Rev. B                            framework for neural network-based variational Monte
+     69, 035109 (2004).                                                                Carlo with forward laplacian,Nature Machine Intelli-
+[55]B. K. Clark, M. Casula, and D. M. Ceperley, Hexatic                                gence6, 209–219 (2024).
+     andmesoscopicphasesina2Dquantumcoulombsystem,                               [70]D. D. Dai and M. Soljačić,Essentially no energy bar-
+     Phys. Rev. Lett.103, 055701 (2009).                                               rierbetweenindependentfermionicneuralquantumstate
+[56]M. Boninsegni, Bose one-component plasma in two di-                                minima(2026),arXiv:2601.06939 [cond-mat.dis-nn].
+     mensions:  A Monte Carlo study, Phys. Rev. B113,                            [71]B. Efron and R. Tibshirani,An introduction to the boot-
+     094508 (2026).                                                                    strap(Chapman et Hall/CRC, 1994).
+[57]M. Geier, K. Nazaryan, T. Zaklama, and L. Fu, Self-                          [72]K.  T.  Schütt,  P.-J.  Kindermans,  H.  E.  Sauceda,
+     attention neural network for solving correlated electron                          S. Chmiela, A. Tkatchenko, and K.-R. Müller, Schnet: a
+     problems in solids,Phys. Rev. B112, 045119 (2025).                                continuous-filter convolutional neural network for model-
+[58]L. H. Nosanow and G. L. Shaw, Hartree calculations for                             ing quantum interactions, inProceedings of the 31st In-
+     the ground state of solid He and other noble gas crystals,                        ternational Conference on Neural Information Processing
+     Phys. Rev.128, 546 (1962).                                                        Systems, NIPS’17 (Curran Associates Inc., Red Hook,
+[59]W. R. Magro and D. M. Ceperley, Ground-state prop-                                 NY, USA, 2017) p. 992–1002.
+     erties of the two-dimensional bose coulomb liquid,Phys.                     [73]L. Gerard, M. Scherbela, P. Marquetand, and P. Grohs,
+     Rev. Lett.73, 826 (1994).                                                         Gold-standard solutions to the Schrödinger equation us-
+[60]R.  S.  Sutton,  The  bitter  lesson,http://www.                                   ing deep learning: How much physics do we need?, inAd-
+     incompleteideas.net/IncIdeas/BitterLesson.html                                    vances in Neural Information Processing Systems, edited
+     (2019), accessed: 2026-06-09.                                                     by A. H. Oh, A. Agarwal, D. Belgrave, and K. Cho
+[61]I. Goodfellow, Y. Bengio, and A. Courville,Deep Learn-                             (2022).
+     ing(MIT Press, 2016)http://www.deeplearningbook.                            [74]G. Pescia, J. Nys, J. Kim, A. Lovato, and G. Carleo,
+     org.                                                                              Message-passing neural quantum states for the homoge-
+[62]T. Westerhout, N. Astrakhantsev, K. S. Tikhonov, M. I.                             neous electron gas,Phys. Rev. B110, 035108 (2024).
+     Katsnelson, and A. A. Bagrov, Generalization properties                     [75]D. Luo, D. D. Dai, and L. Fu, Pairing-based graph neural
+     of neural network approximations to frustrated magnet                             network for simulating quantum materials,Phys. Rev. B
+     ground states,Nature Communications11, 1593 (2020).                               113, 165107 (2026).

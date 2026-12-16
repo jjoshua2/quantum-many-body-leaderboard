@@ -1,0 +1,1065 @@
+          Finite-size scaling for quantum criticality using the ﬁnite-element method
+
+                               Edwin  Antillon,1  Birgit  Wehefritz-Kaufmann,1, 2  and  Sabre  Kaisa1, 3
+                                1Departments  of  Physics,  Purdue  University,  West  Lafayette,  IN  47907
+                             2Departments  of  Mathematics,  Purdue  University,  West  Lafayette,  IN  47907
+                               3Department  of  Chemistry,  Purdue  University,  West  Lafayette,  IN  47907
+
+                   Finite size scaling for the Schr¨odinger equation is a systematic approach to calculate the quantum
+                critical parameters for a given Hamiltonian.  This approach has been shown to give very accurate
+                results  for  critical  parameters  by  using  a  systematic  expansion  with  global  basis-type  functions.
+                Recently,  the  ﬁnite  element  method  was  shown  to  be  a  powerful  numerical  method  for  ab  initio
+                electronic structure calculations with a variable real-space resolution.  In this work, we demonstrate
+                how to obtain  quantum critical  parameters  by combining the ﬁnite element  method (FEM)  with
+                ﬁnite  size  scaling  (FSS)  using  diﬀerent  ab  initio  approximations  and  exact  formulations.    The
+                critical  parameters  could  be  atomic  nuclear  charges,   internuclear  distances,   electron  density,
+                disorder,  lattice  structure,  and  external  ﬁelds  for  stability  of  atomic,  molecular  systems  and
+                quantum phase transitions of extended systems.  To illustrate the eﬀectiveness of this approach we
+                provide detailed calculations of applying FEM to approximate solutions for the two-electron atom
+                with varying nuclear charge; these include Hartree-Fock, density functional theory under the local
+                density  approximation,  and  an  “exact”  formulation  using  FEM.  We  then  use  the  FSS  approach
+                to determine its critical nuclear charge for stability;  here, the size of the system is related to the
+                number of elements used in the calculations.  Results prove to be in good agreement with previous
+                Slater-basis set calculations and demonstrate that it is possible to combine ﬁnite size scaling with
+                the  ﬁnite-element  method  by  using  ab  initio  calculations  to  obtain  quantum  critical  parameters.
+                The combined approach provides a promising ﬁrst-principles approach to describe quantum phase
+                transitions for materials and extended systems.
+
+                PACS numbers:  02.70.Dh 64.60.an 05.70.Jk 82.60.-s
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+a  kais@purdue.edu
+                                                                                                                                                2
+
+                                                         I.    INTRODUCTION
+
+  The theory of ﬁnite size scaling (FSS) in statistical mechanics can provide us with numerical methods [1–8] capable
+of obtaining accurate results for inﬁnite systems by studying the corresponding small systems.  In the past, basis set
+approximation to many-body systems have been combined with FSS to obtain critical parameters, where calculations
+for these systems were done by expanding the wave function in Slater-type basis sets or Gaussian-type basis functions.
+However, a generalization of larger atomic and molecular systems proved itself diﬃcult using these type of functions
+[9, 10].
+  More recently, we have combined FSS with the ﬁnite element method (FEM) in order to obtain critical parameters in
+a potential that admits a ﬁnite number of bound states and we obtained excellent results by using both ﬁnite-element
+and  Slater-type basis  functions  [11].   For  this  potential  we  also established  that  the  ﬁnite-diﬀerence  (FD)  method
+can be combined with FSS. The ﬁnite diﬀerence method, however, is not a variational method since it approximates
+the operators (i.e.  the derivative) and therefore can result in errors of either sign [12].  As a result, we observed non
+monotonic behavior of the  calculated critical parameters with  respect to  the  number (N)  of grid points used  [13].
+Nevertheless, for a large enough number of grid points N one can recover the correct asymptotic behavior in the large
+N limit.  For this particular example we used FD to fourth order and in FEM we used C1-continuous basis.
+  In this paper, we present a method to combine FEM with FSS for electronic-structure calculations near regions of
+criticality.  We note that  any  method where the wavefunction can be expanded in a complete basis (or set of grid
+points) should also work, provided that in the inﬁnite basis limit (N → ∞) it becomes arbitrarily close to the the
+exact wavefunction.  The main advantage of ﬁnite element methods, over other global basis methods, resides in the
+fact that matrices obtained by these numerical methods are often banded and tend to be sparse since variables are not
+coupled over arbitrarily large distances. This is ideal for describing extended systems since it facilitates parallelization
+[14].  Moreover, due  to the  polynomial nature of the basis set most integrals involved can be evaluated easily and
+accurately with a better convergence with respect to the basis set size.
+  We examine the two electron system with diﬀerent levels of approximations to the ground state energy, by solving
+the system using FEM both exactly and using mean-ﬁeld equations and demonstrate that this formalism is general and
+that it has potential for more complex systems by solving Hartree-Fock equations or Kohn-Sham equations in density-
+functional theory.  The paper is organized as follows:  In Sec.  (II) we discuss FEM formalism, in Sec.  (III) we discuss
+the FSS approach to quantum systems, in Sec.  (III) and (IV) we combine FSS with FEM to compute calculations of
+critical parameters for two electron atoms, ,and, lastly in Sec.  (V) we discuss the results and applications to extended
+systems.
+
+
+
+             II.    FINITE ELEMENT METHOD IN ELECTRONIC STRUCTURE CALCULATIONS
+
+  Computational methods in quantum chemistry typically make use of Slater or Gaussian basis sets to approximate
+solutions in atomic or molecular systems.  The advantages of these methods are that some of the integrals involved
+in the calculations are analytical and very accurate results can be obtained for these integrals.  However, there are
+problems in extrapolating to the complete basis limit.  Plane wave methods, having a complete basis, present some
+diﬃculties if non-periodic boundary conditions are to be used such as in molecule calculations.  A common trait of
+all these methods is that they employ global basis, which can result in some diﬃculties for the formulation of large
+problems.  First, the matrix formulation becomes dense using global basis and therefore ill-conditioned for parallelism
+[14].  While for some complex objects, convergence issues may arise if there are large variations of potential terms in
+small regions which cannot be captured by the traditional Gaussian basis set that are centered on the nuclei.
+  The  FEM  presents  an  alternative  solution  to  these  problems.   This  method  uses  a  variational  method  to  solve
+diﬀerential  equations by discretizing a  continuous solution to  a set  of values in  sub-domains,  called  elements,  and
+employs a local  basis expansion in terms of polynomials with variable real-space resolution, allowing for convergence
+to be controlled systematically.  The locality of the bases in real space results in sparse and banded matrices, where
+the number of operations for matrix-vector multiplication can be reduced from O(N Log N) for dense matrices to
+O(N)  for  sparse  matrices,  where  N  is  the  dimension  of  the  matrix  [14].   Some  of  the  ﬁrst  applications  of  FEM
+in  engineering  date  back  to  1950,  in  problems  such  as  elasticity  and  structural  analysis  in  civil  engineering  and
+aeronautical engineering, respectively.  In the 1970s, some applications to quantum mechanical problems appeared,
+but  were  limited  to  small  systems  due  to  the  storage  limitation  [15,  16]  Recently,  advances  in  high-performance
+computing make FEM a viable alternative to the traditional approaches of electronic-structure calculations [17, 18].
+The sparsity of the global matrices resulting from the FEM makes the parallel formulation more aﬀordable. Alizadean
+et al, have recently applied a divide-and-conquer method to the FEM-Hartree-Fock approach for electronic calculations
+showing a facilitation on parallelization and reduced scaling for larger systems [19].
+                                                                                                                                                      3
+
+  We brieﬂy describe the FEM formulation for a given Hamiltonian to be used in later sections.  Let us consider the
+following one-particle Hamiltonian:
+
+                                                            −12∇2Ψi +V Ψi =ǫiΨi                                                                     (1)
+
+where ǫi  and  Ψi  are  the  energy  eigenvalue  and  eigenvector respectively,  and  V  is  an  arbitrary potential  that  will
+represent a sum of terms such as the electron-nuclear potential (Ven), Hartree potential (VH) and exchange-correlation
+potentials (Vxc).  We can reformulate this problem into a weak form  by taking an inner product of an arbitrary “test
+function” Φ with Eq (1):
+                                                       ∫
+
+                                                        Ω Φ[−12∇2 +V −ǫi] ΨidΩ = 0                                                              (2)
+
+This relaxes the problem into a variational form where instead of ﬁnding an exact solution in the domain Ω, we ﬁnd a
+solution that satisﬁes Eq.(1) in an average sense everywhere.  We then arrive at an equivalent equation by integrating
+by parts (in real space):
+                       ∫   1                             ∫   1                            ∫
+
+
+                        Ω  2∇Φ(r) · ∇Ψi(r) dΩ −            Γ 2Φ(r)∇Ψi(r) · ˆn dΓ +          Ω Φ(r)(V −ǫi) Ψi(r)dΩ = 0                       (3)
+
+where Γ is a boundary term and ˆn is the outward unit normal at r.  In the absence of external ﬂuxes we can employ
+Neumann boundary conditions [∇Ψi(r) · ˆn = f(r) r ∈ Γ].  Furthermore, in radial coordinates (dΩ = r2dr) we can
+write the surface term in the following form:
+                                              ∫   1
+
+                                                Γ 2Φ(r)∇Ψi(r) · ˆn dΓ = [12Φ(r) f(r) r2]rcut0                                                        (4)
+
+
+  This  surface  term  vanishes  trivially  at r  =  0,  while  for r  = rc,  it  can  be  removed if  we  choose a  test  function
+Φ(r) that vanishes at r = rcut.  Since Eq (3) is satisﬁed for any Φ(r), we can choose Φ = Ψ∗  and in this manner it
+reduces the problem to an eigenvalue problem.  The wavefunction Ψi(r) can be then discretized using the  Garlekin
+approximation [15, 16]:
+
+                                                       |Ψ(r)⟩ ≈ NT|ψ⟩ = ∑           Ni(r)|ψi⟩                                                              (5)
+                                                                                 i
+
+where Ni(r) are piecewise-linear C0  continuous functions (i.e.  continuous but not necessarily smooth) and |ψi⟩ are
+the nodal degrees of freedom.  Smoother bases can be constructed by using higher order polynomial (Cn continuous,
+n ≥  1)  and  by  extending  the  nodal  space  to  include  the  derivative  of  the  wavefunction  at  the  node,  viz, |Ψ⟩  =
+∑
+   iNi(r)|ψi⟩ +∂xNi(r)|∂xψi⟩; this ensues continuity of the wavefunction between the nodes.  In the nodal basis, the
+generalized eigenvalue problem reads
+
+
+                                                      ∑
+                                                          ⟨ψi|Hij|ψj⟩ =ǫ ∑⟨ψi|Sij|ψj⟩                                                             (6)
+                                                       ij                       ij
+
+where the above terms can be written in terms of local basis representation, viz
+                                                           ∫
+                                                   Hij =        2∇Ni · ∇NTj  +VNiNTj ]dΩ
+                                                             Ω[1
+
+                                                                       ∫
+                                                               Sij =
+                                                                         ΩNiNTj dΩ
+
+  The  ﬁnite  element  method  takes  advantage  of  the  strict  locality  of  its  basis  to  yield  matrices  that  are  sparse
+and structured and  due to  the polynomial nature of the basis most integrals can be  easily evaluated,  as in global
+basis approaches.  Moreover, since the method  is variational, all errors are of the same sign, leading to monotonic
+convergence often from below [20].
+                                                                                                                                                     4
+
+                                                      III.    FINITE SIZE SCALING
+
+  We now discuss the role of ﬁnite size scaling in systems exhibiting critical behavior. Phase transitions are associated
+with singularities of the free energy that occur only in the thermodynamic limit [21, 22].  Near criticality, ﬂuctuations
+in the system become correlated over distances of the order of the correlation length ξ, while for second order phase
+transitions, this correlation length ξ diverges.
+  The theory of ﬁnite size scaling can be used to extract universal parameters describing the transition by studying
+systems of ﬁnite size [1, 2, 4–8].  Any physical quantity (P ) that would diverge in the thermodynamic limit, becomes
+now “rounded oﬀ” in the ﬁnite systems (of size L) by a scaling function f(x) [1, 2]
+
+                                                               PL(t)
+                                                                P∞   =f(  Lξ∞(t)),                                                                        (7)
+
+wheret = (T −Tc)/Tc is a reduced critical parameter describing the phase transition andξ∞ is the correlation length
+of the system in the thermodynamic limit.
+  While  classical phase transitions are governed by the  ﬂuctuation  of temperature that  tend  to  minimize  the  free
+energy, at zero temperature, these ﬂuctuations are driven by Heisenberg’s uncertainty principle [23].  A signature of a
+phase transition is non-analyticity of the ground state energyE(λ) with respect to a parameterλ in the Hamiltonian.
+The non-analyticity can be the result of avoided crossing, or actual level crossing.  In the ﬁrst case, the conﬁguration
+of the system that minimizes the energy maintains the energy gap (∆Eλ) between the ﬁrst excited energy state and
+the ground state as the parameter λ is varied.  In the latter case, the energy levels cross so that the energy is now
+minimized by a conﬁguration that previously corresponded to the ﬁrst excited state of the system.
+  To pin down the transition point involves computing the energy accurately near the critical point.  However, this can
+be quite a challenge since most real systems lack an analytical solution to the ground state energy and approximation
+methods, such as perturbation theory or mean-ﬁeld methods (Hartree-Fock , DFT) which are viable options in stable
+systems, in general are not well deﬁned or become ill-conditioned near critical points.
+  This  is  where the  theory of ﬁnite  size  scaling can be  recast in  the  context  of the  Hilbert  space.   Any  given ap-
+proximation to the ground state energy will result in a “rounding” eﬀect from the “true” critical behavior, since any
+approximation to a wavefunction can be expanded in some basis and truncated to some order N; that is,
+
+
+
+                                                                          N∑
+                                                                 |Ψ⟩ =        ai|φi⟩                                                                           (8)
+                                                                           i
+
+  FSS  has been used  in quantum  systems [24–33].  In  this approach,  the ﬁnite  size corresponds not to the  spatial
+dimension but to the  number  of  elements  (N) in a complete basis set used to expand the exact eigenfunction of a
+given Hamiltonian [34–38].  In the variational approach singularities in diﬀerent mean values will occur only in the
+limit of inﬁnite number basis function, viz.,
+
+                                                               ⟨O⟩∞λ  ∼ (λ −λc)µo                                                                        (9)
+
+  The FSS  ansatz  in the Hilbert space takes the following form (for expectation values of operators acting on the
+Hilbert space).  There is a scaling function F (x) such that
+
+                                                       ⟨O⟩(N)λ   ∼ ⟨O⟩∞λ FO(N|λ −λc|ν)                                                             (10)
+
+where λ is a critical parameter in the Hamiltonian, O is a quantum mechanical operator near criticality, andFO is a
+scaling function for each diﬀerent operator but with a unique scaling exponent.  At the critical point, the expectation
+value  is related to N  as a power law, ⟨O⟩(N) ∼ N−µo/ν.   In  this  manner the  scaling function FO  will  remove the
+divergence as it is computed in the ﬁnite basis.
+  The asymptotic behavior of operators near the critical point, in this case the ground state energy, can be expressed
+using critical exponents similarly to classical phase transitions, viz
+
+
+                                                                ∆Eλ ∼ (λ −λc)α                                                                        (11)
+
+whereα is a universal critical exponent.  In addition to the vanishing energy scale, a diverging length scale also occurs
+which is associated with the exponential decay of equal-time correlations in the ground state of the system [23].  For
+                                                                                                                                                    5
+
+our case, we focus on the behavior of the wavefunction at threshold, where the correlation length is deﬁned by:
+
+                                                                 ξ ∼ |λ −λc|−ν                                                                          (12)
+
+In order to apply ﬁnite size scaling method to quantum system, we assume a Hamiltonian of the form
+
+                                                                  H =Ho +Vλ                                                                           (13)
+
+where λ  is  the  coupling parameter showing a  phase transition at λ  = λc.   For potentials  linear in λ ( Vλ  = λV ),
+Simon [39] showed that the critical exponent is equal to one if and only if the HamiltonianH(λc) has a normalizable
+eigenfunction with eigenvalue equal to zero.  The existence or absence of a bound state at the critical point is related
+to the type of singularity in the energy.  Using statistical mechanics terminology, we can associate a“ﬁrst order phase
+transition” with the existence of a normalizable eigenfunction at the critical point.  The absence of such a function
+could be related to a “continuous phase transition.” To obtain the critical parameters, we deﬁne the following function
+that will remove the N-dependence at a critical point:
+
+                                                     △O(λ;N,N′) = ln(⟨O⟩Nλ /⟨O⟩N ′λ  )
+                                                                               ln(N′/N)                                                                 (14)
+
+For the energy operatorO =H, and using the customaryα Greek letter for the corresponding exponent µo we have
+
+                                                              △H(λc;N,N′) = αν                                                                      (15)
+
+To  arrive  at  an  expression  that  isolates  the  critical  exponent α  from  numerical  calculations,  we  make  use  of  the
+Hellmann-Feynman theorem [40]
+                                                                 dEλ      ⟨dHλ    ⟩
+                                                                 dλ   =       dλ                                                                (16)
+
+At this point it becomes convenient to deﬁne another function that will be used in the following sections.
+
+
+                                           Γα(λ,N,N′) =             △H(λ;N,N′)△H(λ;N,N′) − △ ∂Hλ                                                (17)
+
+                                                                                         ∂λ  (λ;N,N′)
+
+At the critical point this function is independent ofN  and N′ and takes the value of α.  Namely, for λ =λc and any
+values of N  and N′ we have
+
+                                                               Γα(λc,N,N′) =α                                                                       (18)
+
+
+
+
+
+                                                        IV.    IMPLEMENTATION
+
+
+  In the following, we illustrate the combined approach (FEM+FSS) for the two-electron atom, but emphasize that
+the method is general and can be applied to more complex atomic and molecular systems.  We seek the minimum
+charge (critical  charge) needed to bind both electrons to the nucleus with charge Z. It is well known that ignoring
+the electron-electron energy correlation will not predict the stability of H−  [41],  since the  critical  charge  obtained
+by such assumption is Zc ≈ 1.02.  Stillinger (1974) [42] took into account the e-e correlation by using a non-linear
+wavefunctione−ar1−br2 +e−ar1−br2 in order to ﬁnd the minimum energy as the nuclear charge Z was varied.  He found
+a critical charge aroundZc ≈.9537. Baker et al  (1990) [43] performed a thorough 401-order perturbation calculation
+to resolve the controversy for the critical charge; they obtained a critical charge of Zc ≈ .91103.  This is the value
+we use as reference.  In the following sections we illustrate the mean-ﬁeld equations and exact formulations for the
+ground state of the two-electron system, while in the next section we apply FSS to these approximations. Let us start
+with the Hamiltonian for the two-electron atoms; it is given by
+
+                                              H = −12∇21 − 12∇22 +   e2|r1 −r2| − (Zr1 + Zr2 ),                                                   (19)
+                                                                                                                                                         6
+
+where r1 and r2 are the coordinates of the two electrons referenced from the nuclei.  We use Hartree units (ℏ =m =
+e = 1) throughout in our calculations.
+   Hartree Fock (HF) Approximation:
+
+   In the Hartree approximation the total wavefunction is approximated as a product of single particle wavefunctions
+is Ψ(r1,r2) =ψ1(r1)ψ2(r2).  We can arrive at a self-consistent form by multiplying the Hamiltonian by the complex
+conjugate of the aforementioned wavefunction and integrating one coordinate out, we arrive at
+                                                           ∫
+                                       [−12∇21 − Zr1 +         d3r2      1|r1 −r2||ψ2(r2)|2]ψ1(r1) =ǫψ1(r1)                                        (20)
+
+Using the FEM (see Sec.  II) this expression can be reduced to a generalized eigenvalue problemHklψl =ǫSklψl.  The
+Hamiltonian Hkl  is written in terms of the single electron energy term hkl  (i.e.  − 12∇2 −  Zr ) and a  direct  coulomb
+term Jkl deﬁned below, viz
+                                                 ∫   /bracehtipdownlefthkl/bracehtipupright/bracehtipupleft/bracehtipdownright/bracehtipdownleftJkl/bracehtipupright/bracehtipupleft/bracehtipdownright
+                                        Hkl =       [1                                   ∑    Qklijψiψj]d3r1                                          (21)
+                                                     2∇Nk ∗ ∇NTl   + 1rNkNTl  +            ij
+
+                                                                        ∫        1
+                                          Qklij ≡Nk(r1)∗Nl(r1)              |r1 −r2|Ni(r2)∗Nj(r2)d3r2
+
+
+                                                                        ∫
+                                                                Skl =      NkNTl d3r1
+
+
+   Since electrons are fermions, the product of the single particle states needs to be antisymmetric with respect to
+exchange of the coordinates on the electrons. This can be achieved by writing the wave function as a Slater determinant
+[44]:
+                                                                          ⏐⏐⏐⏐ψ1(r1) ψ2(r1)⏐⏐⏐⏐                                                                (22)
+                                                           Ψ(r1,r2) =      ψ1(r2) ψ2(r2)
+
+
+   Searching  for  the  best  Slater  determinant  self-consistently  in  the  Hamiltonian  [Eq.19]  leads  to  the  Hatree-Fock
+equations [44–46].
+∫                                                  ∫  ∫
+   ψ∗1(r1)(−12∇21−Zr1−ǫ)ψ1(r1)d3r1+12                     {|ψ1(r1)|2      1|r1 −r2||ψ2(r2)|2−ψ∗1(r2)ψ∗2(r2)      1|r1 −r2|ψ1(r1)ψ2(r1)}d3r1d3r2 = 0
+                                                                                                                                                     (23)
+where the additional term on the right is known as the exchange  Coulomb term, denoted by Kkl, and tends to repel
+states of the same (parallel) spin.  We can write this term in the local basis form by looking at the direct Coulomb
+term and noting that the indices (i,j) ∈ψ2 and similarly indices (k,l) ∈ψ1.  The operator Kkl is obtained from Jkl
+by switching indices (j ↔ l), which eﬀectively switches the coordinates r1  and r2  on two of the wavefunctions and
+makes this operator non-local.
+   The ground state energy (forNe electrons) is determined by solving for the ground state eigenfunction |ψg⟩ for the
+eigenvalue problem (Eq.23) and computing the expectation value below (to avoid double-counting terms),
+
+                                                                Ne∑
+                                                     EHF  =         ⟨ψg|hj − 12(Jj −Kj)|ψg⟩                                                         (24)
+                                                                 j
+
+   Note that for our case, the exchange term does not arise since the ground state of the helium atom does not have
+parallel spins.  In order to improve upon the Hartree-Fock approximation we can take into account the correlation
+energy  from  an  approximation  to  the  free  electron  gas  due  to  Wigner.   Here  the  “correlation”  potential  can  be
+obtained from Refs.  [47, 48].  Note that the references cited use Rydbergs units, and reference [47] additionally uses
+e2 = 2, ℏ/2m = 1.  In Hartrees the correlation potential is given by:
+                                                                                                                                                            7
+
+
+
+
+                                                                 Vc(r) =       0.295.1 +rs(r)                                                                      (25)
+
+where rs is the local density parameter for the atom, that is
+
+                                                                 ρ(r) =    14
+                                                                           3πr3s                                                                                  (26)
+                                                                 ρ(r) =ρ(r)↑ +ρ(r)↓                                                                     (27)
+
+The last expression follows for helium since in the ground state the two electrons have opposite spin, but share the
+same spatial orbital.  In this manner the correlation potential is included self-consistently and the density is obtained
+from the sum of the densities for each electron i.e., ρ(r) = 2|ψ(r)|2.  Finally, the correlation energy is obtained as
+
+                                                                Ecorr = ⟨ψg|Vc(r)|ψg⟩
+
+and the value for the total energy is given by:
+
+                                                                Etotal =EHF +Ecorr                                                                    (28)
+
+
+
+   Density Functional Theory
+
+   In the Hartree-Fock approximation, the  many-body wavefunction is written in the form of a Slater determinant
+while the correlation energy is treated separately.  This can be done for small systems, but for larger systems this is
+not an easy task.  The theory of Kohn and Sham developed in 1965 simpliﬁes both the exchange and correlation eﬀect
+of electrons by reducing their eﬀect to a eﬀective potentialVKS that is in principle exact.  In their seminal paper [49],
+they showed that to determine the ground state energy it is suﬃcient to determine the ground state electron density
+ρ(r).  By constructing a simple system of non-interacting electrons which yields the same density as the “real” fully
+interacting system, the ground state energy can be obtained.
+   The Kohn-Sham equations for two electrons are:
+                                                         ∫
+                                     [−12∇21 − Zr1 +         d3r2      1|r1 −r2|ρ(r2) +Vxc(ρ)]ψi(r1) =ǫψi(r1)                                     (29)
+
+These equations are self-consistent in the density and diﬀer from the Hartree-Fock equations only in the exchange-
+correlation potentialVxc[ρ] which is a function of the total local density: ρ(r) = ∑Ni  |ψi(r)|2
+
+                                                             Vxc[ρ(r)] =  δδρ(r)Exc[ρ(r)]                                                                (30)
+
+While the exact form of the exchange-correlation functional Exc[ρ] is not known, the simplest approximation is the
+local density approximation (LDA)
+
+                                                        ELDAxc    [ρ(r)] =Ex[ρ(r)] +Ec[ρ(r)]                                                           (31)
+
+
+                                                      Ex[ρ(r)] = −(34)( 3π )1/3 ∫        ρ(r)4/3d3r                                                         (32)
+
+
+                                                                          ∫  −0.29ρ(r)
+                                                           Ec[ρ(r)] =         5.1 +rs(r)d3r                                                               (33)
+
+It follows from Eq.(30) that the potentials are given by:
+
+                                                             Vx[ρ(r)] = −( 3π )1/3ρ(r)1/3                                                                 (34)
+                                                                                                                                               8
+
+
+TABLE  I.  Comparison  of  various  components  to  the  Kohn-Sham  and  Hartree-Fock  energies  in  Hartrees  for  helium.   The
+reference values (Perdue-Wang, Exact) are correct to all digits quoted [50, 51], while the accuracy of the FEM estimates
+on Etot is expected to be on the order of two digits (0.01) for N=100 and three digits (0.003) for N=200 for both LDA and
+Total Energy, refer to the discussion on the text for details.
+                                                               LDA                                        Total Energy
+                                             FEM           FEM       Perdue-Wang                  FEM           FEM          Exact
+                                           (N=100)     (N=200)         [50, 51]                (N=100)     (N=200)         [50]
+   Etot = EKin + Een + EH + Exc           -2.813 661   -2.821 852      -2.834 455             -2.886 297   -2.904 925   -2.903 724
+   EKin                                    2.703 352    2.726 064       2.767 389              2.806 848    2.855 856    2.867 082
+   Een                                    -6.538 681   -6.571 185      -6.624 884             -6.664 319   -6.737 783   -6.753 267
+   EH                                      1.973 543    1.978 456       1.995 861              1.020 329    1.026 754    1.024 568
+   Ex                                     -0.850 814   -0.854 086      -0.861 740              0.000 000    0.000 000    0.000 000
+   Ec                                     -0.101 061   -0.101 092      -0.111 080             -0.049 135   -0.049 814   -0.042 107
+   ǫ                                      -0.563 621   -0.565 805      -0.570 256             -0.957 555   -0.963 991   -0.903 724
+
+
+                                               Vc[ρ(r)] =    −0.29                 0.29rs(r)
+                                                            5.1 +rs(r) − 13     (5.1 +rs(r))2                                                      (35)
+
+and the ground state energy of the system is obtained from [44]:
+
+                                   Ne∑         ∫  ∫                                                   ∫
+                       EDFT  =         ǫi − 12        d3r2d3r1ρ(r1)      1|r1 −r2|ρ(r2) +Exc[ρ] −         d3rVxc[ρ(r)]                        (36)
+                                    i
+
+  The Kohn-Sham equations are in general simpler than HF equations, while including correlation eﬀects beyond the
+HF approximation.  Furthermore their computing time grows as a power of the number of the N-electrons, whereas
+the exact solution for the N-electron Schrodinger equations is exponential in N [46].
+
+  Let us comment on the diﬀerence between the two approaches, even though both Hartree-Fock and Kohn-Sham
+equations have similar potential terms: VKIN,Ven,VH,Vxc  [see Eqs.(23) and (29)].  In HF the energy is calculated
+using the  wavefunction explicitly,  whereas in  DFT  the  energy is  a functional of the  density.  For example,  for the
+correlation energy we have in the HF approximation:
+                                                                  ∫
+                                                        EHFc     =   |ψ(r)|2Vc(r)dr3
+
+while for the DFT approximation we have:
+                                                                   ∫
+                                                       EDFTc       =  ρ(r)Vc[ρ(r)]dr3
+
+  Care should be exercised when computing the LDA exchange potential since this term is non-linear in the density
+and as a result the normalization does not trivially cancel out when solving the eigenvalue problem.  For example,
+in this work we use the normalization ∫ |ψ(r)|2r2dr = 1 so that a factor of √(4π) is absorbed into the wavefunction
+ψ(r) → ψ(r)/√(4π).  This in turn changes the density to ρ = 2|ψ(r)|2 → 2ψ(r)2/4π, and therefore the exchange-
+potential in LDA becomes
+
+
+                                             Vx[ρ(r)] = −( 3π )1/3ρ(r)1/3 → −(3ψ(r)22π2   )1/3
+
+  In  order  to  satisfy  the  boundary  conditions ψ(r) →  0  as r → ∞,  we  use  a  uniform  mesh  with  a  cutoﬀ  radius
+at rcut  = 10 a.u.  The radial equations where solved using C0-continuous polynomials, that is, NL→R(x) = x and
+NL←R(x) = 1 −x; where the function NL→R(x) interpolates the wavefunction from the left node to the right node
+and similarly forNL←R(x).  We solved all the integrals numerically using 10-point Gaussian quadratures and in order
+to solve the generalized eigenvalue problem we have used a fortran subroutine EWEVGE [52].
+  In Table I we show the energy components of the Kohn-Sham equations under LDA approximation and the Hartree-
+                                                                                                                                              9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  example of an adaptive mesh [56] used in approximating the solution in three dimensions.  In this case the number
+of elements is Nelements = 15 × 15 × 3 = 675, while the size of the element progressively increases by a factor of 1.3 as r1,2 is
+increased
+
+
+Fock equations using the Wigner correlation potential for the helium atom.  We note that the reference values for
+the Total Energy (HF+Wigner correlation) are exact, therefore even in the inﬁnite basis limit the expression will not
+converge to the value shown.  We also point out that the Perdue-Wang values on the correlation energy are obtained
+by using the random-phase approximation (RPA) for the free electron gas [51].  Our convergence value is be limited
+by  how  well  we  can  approximate this  value.   We  have checked  our  level  of  convergence by  increasing the  number
+of elements  to  N=1000 in  a  linear  mesh  of size rcut  =  10 a.u  with C0-continuous basis (linear  polynomials).   We
+obtain a total energy of EFEMtotal   = 2.824596 and correlation energy of EFEMc        = −0.101103, and when compared to
+the values by Perdue-Wang (see Table I ), the errors areδEtotal = 0.009859 andδEc = 0.009977 respectively.  We see
+that the error in the total energy is dominated by the correlation term arising from using Wigner correlation rather
+than RPA description.  However, taking this diﬀerence into account we can get an estimate for the error of all other
+terms, viz δEKin +δEen +δEH +δEx ≈ δEtotal −δEc = 0.000118.  In FEM, the error on L2  integrals such as the
+energy is O(h(p+1)), where h is the element width and p is the order of the polynomial used.  Thus, for our example
+using N=1000 in a uniform grid size with rcut = 10 a.u.  we have h = 0.01 , and since we employ a linear basis, the
+error we expect is O(h(1+1)) = 0.0001. In this manner, if we take into account the intrinsic error due to the diﬀerent
+energy-correlation terms we can recover the level of convergence expected by using FEM.
+
+  Exact Formulation
+
+  We can compare the one-particle formalism above with an exact formulation of the system.  In 1930 Breit showed
+that the Schr¨odinger equation for the two-electron atom becomes separable if one of the coordinate axes is aligned
+with one of the radius vector [53].  For the s state, the exact wavefunction depending on six total variables Ψ(⃗r1,⃗r2)
+can be reduced to only three variables:  the positions of the two electronsr1 andr2, and the angle between themθ12,
+viz
+ ∫  ∫  ∫   1 ∂Ψ∗   ∂Ψ       ∂Ψ∗   ∂Ψ                                 ∂Ψ
+
+           2  ∂r1  ∂r1 + 12  ∂r2  ∂r2 + 12( 1r21 + 1r22 )  ∂Ψ∂ cosθ12∂ cosθ12 +Ψ∗(−Zr1 −Zr1 +  1r12 −E)Ψr21r22dr1dr2d cosθ12 = 0  (37)
+
+where
+                                                             √
+                                                      r12 =     r21 +r22 −r1r2 cosθ12
+
+  We approximate the solution to the above Hamiltonian using FEM by discretizing each variable above independently
+as in [54].  The boundary conditions implemented make the wavefunction vanish at a cutoﬀ radius of r1,2 = 40 a.u,
+and the angular range is between −1 ≤ cosθ12 ≤ 1.  Furthermore an adaptive grid was reﬁned closer to the nuclei
+as shown in Fig.(1)  to speed  up  calculations.  In our implementation  we use C1-continuous basis,  that  is Hermite
+                                                                                                                                                        10
+
+polynomials NL→R(x)  =  1 − 3x2 + 2x3  and NL←R(x)  =  3x2 − 2x3  to  interpolate  the  left  and  right  nodal  values
+of the wavefunction and additionally  ¯NL→R(x) = hx(x − 2x2 +x3) and  ¯NL←R(x) = hx(x3 −x2) to interpolate the
+derivatives of the wavefunction, wherehx is the element width andx = {r1,r2,cosθ12}. In this manner, the continuity
+of the wavefunction is enforced by using this basis.  All the integrals involved in constructing the matrices were solved
+numerically using 10-point Gaussian quadratures, and in order to solve the generalized eigenvalue we used a sparse
+matrix solver in ARPACK++ [55].
+   For the mesh shown in Fig. 1, we obtain a ground state energy ofE0exact = −2.7578 usingC0-continuous basis and
+E1exact = −2.8994 usingC1-continuous basis.  The latter value is close to the energy obtained by Levin using the same
+approachE(He) = −2.9032 [54], which is very close given that we perform all integrals numerically.
+
+
+                                                    V.    RESULTS AND DISCUSSION
+
+   In order to ﬁnd the critical parameter we approximate the energy gap in the ground state numerically as
+
+                                                         ∆E0(Z) ≈E2e0  (Z) −E(e)0   (Z),
+
+where E(2e)0     is the binding energy obtained for two electrons and E(e)0    is binding energy for a single electron.  The
+theory of ﬁnite size scaling is applied to a helium-like Hamiltonian of the form,
+
+                                                H = −12∇21 − 12∇22 +       1|r1 −r2|     − (Zr1 + Zr2 ),                                                   (38)
+                                                       /bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+                                                                      Ho                         VZ
+wherer1 andr2 are the coordinates of the two electrons referenced from the nuclei, and Z is the charge of the nucleus,
+this will play the role of the critical parameter.  For reference, we note that the transformation r → r/Z  takes Eq.
+(38) into:
+
+                                      H(r →r/Z) =Z2[−1                                            + 1        1      ]                                       (39)
+                                                               /bracehtipupleft2∇21 − 12∇22 − ( 1/bracehtipdownright/bracehtipdownleftr1 +  1r2 )/bracehtipupright/bracehtipupleftZ|r1 −r2|/bracehtipdownright/bracehtipdownleft/bracehtipupright
+
+                                                                               H′o                         V  ′Z
+
+this form is often used in the literature to obtain the critical parameter λc = 1/Zc (see [42, 43]).  Below we outline
+a general procedure that can be used to combine FSS with numerical methods that expand a given wavefunction in
+the Hilbert space in any complete basis at a truncated level N.
+
+   General Procedure:
+
+    1. Compute the expectation value of ⟨H⟩(N) and ⟨ dHZ                     ⟩(N) for various values of N (number of elements).  In this
+                                                                         dZ
+       case the Hellmann-Feynman theorem (see Eq. 38) becomes useful since in this case HZ  is linear in Z  and the⟩(N) → ⟨ dVZ⟩(N).
+       derivative is quite simple ⟨ dHZdZ                    dZ
+    2. Construct the gamma function Γα(Z,N,N′) (see Eq.  17) for several values of (N,N′) vs Z.  At criticality, the
+       gamma function Γα(Z,N,N′) becomes independent of N and N’ and the curves will cross.  In Fig.2 we show
+       the  gamma function  we obtain by  using diﬀerent  number of elements and  how it  begins  to cross for various
+       approximations to the energy.
+    3. In order to go to the complete basis set limit ⟨H⟩∞, we have to let (N,N′) → ∞.  The best choice is to keep
+       N −N′  minimal [1, 6].  Then, we proceed as follows:  We solve ⟨H⟩(N)  for (N-1, N , N+1).  This provides us
+       with two gamma curves:  Γα(Z,N − 1,N) and Γα(Z,N,N + 1), with minimum N −N′.  The Crossing of these
+       two curves gives us the pseudo-critical parameters α(N) and Z(N)c     with a truncated basis set number N. Fig. 3
+       illustrates the N dependence of the crossing.
+
+    4. In order to extrapolate the values α(N)  and Z(N)c     to the inﬁnite N limit, we use the algorithm of Burlish and
+       Stoer [57].  Fig.s 4 and 5 show their behavior by systematically increasing N for the mean-ﬁeld approximations
+       and exact formulation, respectively.
+                                                                                                                                                       11
+
+
+
+       1.1       Γ(99,100)                                                              1.002      Γ(149,150)
+                Γ(199,200)                                                                         Γ(199,200)
+      1.08      Γ(299,300)                                                                         Γ(249,250)
+                Γ(399,400)                                                            1.0015       Γ(299,300)
+                Γ(499,500)                                                                         Γ(399,400)
+      1.06      Γ(599,600)                                                                         Γ(499,500)
+                Γ(599,600)                                                              1.001      Γ(559,600)
+                Γ(699,700)                                                                         Γ(699,700)
+      1.04      Γ(799,800)                                                                         Γ(799,800)
+
+                                                                                      1.0005
+      1.02
+
+         1                                                                                  1
+
+
+      0.98 1.028 1.03   1.032   1.034  1.036   1.038   1.04   1.042  1.044            0.9995 0.91          0.911         0.912         0.913          0.914
+                                        Z                                                                                 Z
+                                        (a)                                                                                           (b)
+
+                 Γ(145,150)                                                            1.2                                       Γ(192,243)
+      1.015      Γ(195,200)                                                                                                      Γ(243,300)
+                 Γ(295,300)                                                           1.15                                       Γ(300,363)
+                 Γ(395,400)                                                                                                      Γ(363,432)
+       1.01      Γ(495,500)                                                                                                      Γ(432,507)
+                 Γ(595,600)                                                                                                      Γ(507,588)
+                 Γ(695,700)                                                            1.1                                       Γ(588,675)
+                                                                                                                                 Γ(675,768)
+      1.005                                                                                                                      Γ(768,867)
+                                                                                      1.05
+           1
+
+                                                                                          1
+      0.995
+
+       0.99                                                                           0.95
+           0.91        0.92        0.93       0.94        0.95        0.96                0.915       0.916       0.917       0.918       0.919       0.92
+                                         Z                                                                               Z
+                                        (c)                                                                                           (d)
+
+FIG. 2.  (Color online) Plot of Γα (Eq.   17) obtained by using FSS method as a function of the charge Z for increasing number
+of elements (N) for:  (a) Hartree-Fock only, (b) Total Energy (HF + correlation energy), (c) LDA approximation, and (d) exact
+formulation
+
+
+   While  ﬁnding  values α(N)  and Z(N)  and  extrapolating  to  the  1/N  →  0  limit  some  numerical  ﬂuctuations  can
+arise depending  on  the  approximation used.   We  discuss  some  ways of dealing  with  these  ﬂuctuations.   First,  one
+can improve the basis used fromC0-continuous polynomials to C1-continuous polynomials in order to obtain greater
+accuracy in the calculations, however, matrices double in size increasing the memory cost as well as the computing
+time.  Second,  one can construct a gamma function  from a potential in  the Hamiltonian that  explicitly takes into
+account all variables. For example in the three dimensional (3D) case we found that it is better to use the transformed
+Hamiltonian (Eq.39) where the perturbationVλ is given byV1/Z =                  1/Z√                                                     r1 +  Zr2 .  This
+                                                                                           r21+r22−r1r2 cos θ12  rather thanVZ =  Z
+does not change the physics of the system since both expressions can be used to ﬁnd the critical value:  either 1/Zc or
+Zc, which corresponds to one of the electrons going from a bound state into the continuum.  The ﬁrst perturbation
+V1/Z  takes into account all three variables when the expectation value is computed whereas the latter VZ  introduces
+numerical errors in the expectation value.
+   Last,  another  method  is  to  increase  the  minimum  diﬀerence |N −N′| ≥ δ  used  in  ﬁnding  a  crossing  between
+Γα(Z,N −δ,N) and Γα(Z,N,N +δ) until a systematic crossing is obtained for all values of N; in the LDA approxi-
+mations we used |N −N′| = 5, since the Gamma curves change very little as the number of elements increases (see
+Fig.2-c),  whereas in  the  3D formulation we used |√N/3 − √N′/3| = 1 since in this  case the  number of elements
+                                                                                                                                                12
+
+
+
+
+                                    1.03     Γ(99,100)
+                                            Γ(100,101)
+                                   1.025    Γ(199,200)
+                                            Γ(200,201)
+                                            Γ(499,500)
+                                            Γ(500,501)
+                                    1.02
+
+
+                                   1.015
+
+
+                                    1.01
+
+
+                                   1.005
+
+
+                                       1
+
+
+                                   0.995
+
+
+                                    0.99
+                                               0.91            0.915           0.92            0.925           0.93
+                                                                           Z
+
+FIG. 3.  The crossing of Γα(Z, N − 1, N) and Γα(Z, N, N + 1) as N is increased using Total Energy approximation in HF. The
+crossing has been slightly enhanced in order to demonstrate the dependence of N.
+
+
+
+                          TABLE II. Critical parameters extrapolated from Fig.(4) and Fig.(5)
+                                             HF          LDA    Total Energy    Exact                Reference [10, 43]
+                    critical charge
+                            Zc             1.03114    0.92808      0.90946      0.91857                      0.91103
+                  critical exponent
+                            α              0.99971    1.00011      1.00009      1.00082                      1.00000
+
+
+increases asNelements =Nr1 ×Nr2 ×Ncos θ, andNcos θ was kept ﬁxed at three.  In solving the self-consistent equations
+[ Eqs.(23) and (29)], we found that the region below Z < 1 became problematic when updating the self-consistent
+equations.  This is because as the nuclear charge decreases, the wavefunction decay becomes slower with respect to
+r and the cutoﬀ radius might lead to unphysical solutions (i.e.  solutions which depend on rcut).  To get around this
+problem, we found it is useful to perturb the wavefunction with the arithmetic average of the current and predicted
+wavefunctions, rather than just the predicted wavefunction. In this manner, we can avoid converging to a local minima
+that corresponds to an unphysical solution.
+  In  phase transition theory it  is  well known that  using mean  ﬁeld  theory (for dimensionality ≤  4) does not  give
+correct values near a critical point.  This is indeed the case by using only the Hartree-Fock approximation (see Table
+II  ),  however  we  see  that  incorporating  the  exchange-correlation energy  within  the  LDA  approximation  improves
+substantially the critical charge within 2% of the accepted value and within 1% using Total Energy approximation
+and exact formulation. It is interesting to note that all approaches give a consistent estimate for the critical exponent,
+regardless of the approximation used.  This study demonstrates that Finite-element method is a viable tool that can
+be applied in combination with ﬁnite size scaling in order to obtain good estimates of critical parameters starting
+with ab initio calculations for electronic calculations such as DFT and HF and compare well with other methods that
+are deemed more precise.
+  We now check the consistency of our approach.  In the theory of continuous phase transitions, a quantity diverging
+in the thermodynamic limit (N → ∞), becomes a regular function for ﬁnite N, viz ⟨O⟩(N) ∼N−µo/ν.  We can check
+that this assumption is indeed satisﬁed for any value N. In the inﬁnite basis limit we have the following form near
+criticality: ⟨O⟩(∞) ∼ (Z −Zc)µo  (Eq.11).  In this manner, can obtain the mth derivative of the energy near criticality
+given that we have a limiting expression for the energy, viz
+
+                                              EZ ∼ (Z −Zc)α ⇒ dmEZdZm  ∼ (Z −Zc)α−m                                                    (40)
+                                                                                                                                                                                       13
+
+
+
+
+
+
+        1.08                                                                                                                               1.022
+        1.07                                                              1.014                                                             1.02
+
+        1.06                                                              1.012                                                            1.018
+                                                                                                                                           1.016
+        1.05                                                               1.01                                                            1.014
+
+        1.04                                                              1.008                                                            1.012
+  α     1.03                                                        α     1.006                                                      α      1.01
+        1.02                                                                                                                               1.008
+                                                                          1.004                                                            1.006
+        1.01
+                                                                          1.002                                                            1.004
+           1                                                                                                                               1.002
+        0.99                                                                 1                                                                 1
+
+        0.98                                                              0.998                                                            0.998
+                   0.002   0.004   0.006    0.008   0.01    0.012                      0.002    0.004     0.006     0.008     0.01                     0.002   0.004   0.006   0.008    0.01   0.012
+                                  1/N                                                               1/N                                                               1/N
+
+
+
+
+
+
+        1.042                                                             0.955                                                             0.93
+                                                                                                                                           0.928
+         1.04                                                              0.95                                                            0.926
+
+                                                                                                                                           0.924
+                                                                          0.945                                                            0.922
+        1.038
+                                                                           0.94                                                             0.92
+  Zc    1.036                                                      Zc                                                                Zc    0.918
+                                                                          0.935                                                            0.916
+        1.034                                                                                                                              0.914
+                                                                           0.93                                                            0.912
+        1.032                                                                                                                               0.91
+                                                                          0.925                                                            0.908
+
+         1.03                                                              0.92                                                            0.906
+                    0.002   0.004   0.006   0.008    0.01   0.012                      0.002    0.004     0.006     0.008     0.01                     0.002   0.004   0.006   0.008    0.01   0.012
+                                   1/N                                                              1/N                                                               1/N
+                                    (a)                                                            (b)                                                            (c)
+
+
+FIG. 4.  Extrapolated values for the critical exponent α (top) and Zc  (bottom) for:  (a) HF approximation, (b) LDA approxi-
+mation, and (c) Total energy.  The ﬁlled dots are the extrapolated values for the 1/N → 0 limit
+
+
+
+
+                             0.92                                                                       1.03
+
+                                                                                                       1.025
+
+                           0.9195                                                                       1.02
+
+                                                                                                       1.015
+                   Zc       0.919                                                               α       1.01
+
+                                                                                                       1.005
+
+                           0.9185                                                                          1
+
+                                                                                                       0.995
+
+                            0.918 0.001    0.002      0.003      0.004      0.005      0.006            0.99 0.001    0.002      0.003       0.004      0.005      0.006
+                                                          1/N                                                                         1/N
+
+FIG. 5.  Extrapolated values for the critical exponent Zc  and α in the 1/N → 0 limit solving the system exactly in 3D. We
+construct the Γα function using Hermite  interpolation polynomials for two potentials:  VZ = −Z(  1r1 +   1r2 ) (denoted by □) and
+VZ  =                   1/Z√
+            r21+r22−r1r2 cos θ12  (denoted by ©); the latter is obtained by making the transformation r → r/Z  in the Hamiltonian.
+We checked that the ﬂuctuations seen in the ﬁgure vanish by replacing the numerical approximation to the binding energy with
+the analytical form, E(e) = Z2/2, while the extrapolated value remains unchanged.
+
+
+
+In a ﬁnite basis the above expression becomes a power law in the number of basis with the following characteristic
+exponents.
+
+                                                        E(N)                                         Z
+                                                           Z   ∼N−α/ν  and  dmE(N)dZm   ∼N−(α−m)/ν                                                 (41)
+                                                                                                                                                   14
+
+  Excluding the trivial case N=0, one can therefore use Taylor expansion around |Z −Zc| ≤ 1.
+
+                                                   E(N)            dmE(N)Z
+                                                     Z    = ∑        dZm   · (Z −Zc)mm!                                                                     (42)
+                                                               m
+                                                          = ∑     N (−α+m)/ν (Z −Zc)mm!                                                                   (43)
+                                                               m
+                                                          =N−α/ν ∑          [N 1/ν(Z −Zc)]m                                                      (44)
+
+                                                                        m            m!
+                                                                       /bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+                                                          =N−α/νG0(N 1/ν(Z −Zc))                                                              (45)
+
+  In  this  manner we  obtain  a  universal scaling function G0.   Plotting E(N)Nα/ν  vs the  argument of the  function
+G0 would conﬁrm whether the scaling function depends on N or not.  Fig. 6 shows that all quantities obtained from
+diﬀerent  N  values  do  in  fact  collapse  into  one  curve,  and  this  conﬁrms  the  scaling  hypothesis  for  FSS  with  FEM
+(Eq.10).   In  order  to  make  the  data  collapse,  it  should  be  emphasized  that  the  values α  and Zc  used  to  produce
+Fig.6 correspond to those obtained in Table II.  If other values are used, the curves will  not  collapse  and they will
+be distributed in a family of curves (N dependent) all deviating away from the unique curve shown in Fig.6.  The
+correlation length exponent was varied until the best collapse curve was found.  This occurred around ν ≈ .85 ±.05
+for all implementations.
+  The solution to  a set of Hartree-Fock or Kohn-Sham equations for large number of atoms becomes the  limiting
+step,  and it  is here that  the FEM can extend the  range of sizes that  can be  investigated by other current means.
+The eﬃciency of FEM in the context of large-scale calculations derives from the strict locality of the FEM basis in
+real space, thus minimizing the need for extensive interprocessor communications on massively parallel computational
+architectures  [14,  20].   The  work  of  Pask  et  al  [14,  20]  has  formulated  a  real-space  DFT  approach  for  condensed
+matter  applications  without  the  need  of  using  expensive  Fourier  transforms.   Impressive  results  are  obtained  for
+GaAs calculations using this approach on DFT+FEM that systematically converges, as the number of elements is
+increased, to the values obtained using the conventional plane wave calculations, employing Fourier transforms and
+Ewald summations.
+  The  scope  of  the  dimension  attainable  with  FEM  has  also  been  demonstrated  by  Sterne  et  al  [58].   They  have
+employed FEM to compute positron distributions and lifetimes for various defect structures.  Because the distribution
+is non-electron-like (concentrating away from the nuclei rather than around them), the generality of the FEM basis
+makes it particularly well suited for such problems.  In order to study defects they have modeled a 5488 atom cell; as
+far as we know, this is one of the largest such calculations reported by any method to date.
+  Another  applications  of  FEM  to  large-scale  ab  initio  calculations  is  the  work  of  Tsuchida  et  al  on  molecular
+dynamics simulations of liquids  [59].   They  apply FEM  study  of liquid  formamide (HCONH2)  using a  generalized
+gradient approximation to the exchange and correlation terms to improve the modeling of hydrogen bonds.  The use
+of adaptive coordinate transformations helped to double the resolution of the basis at the C, N and O centers.  The
+liquid was modeled by 100 molecules in a cubic supercell of side 35.5 a.u.,  for a total of 600 atoms.  The scope of
+this simulation is of the order of the largest one performed by standard PW methods to date and demonstrates the
+capacity of FEM for such large-scale computations already.
+  A  new  promising  approach developed  recently  by  Mazziotti  [60]  is  the  large-scale semideﬁnite  programming for
+many-electron  quantum  mechanics.   In  this  approach,  the  energy  of  a  many-electron  quantum  system  can  be  ap-
+proximated by a  constrained optimization of the  two-electron reduced density matrix (2-RDM)  that  is solvable in
+polynomial  time  by  semideﬁnite  programming  (SDP).  The  developed  SDP  method  for  computing  strongly  corre-
+lated 2-RDMs is 10-20 times faster than previous methods [61].  This approach was illustrated for metal-to-insulator
+transition of H50, with about 107 variables.
+  These examples along with our current work, suggest that we can combine the Finite-element method with ﬁnite
+size scaling to obtain critical parameters in extended systems.  One possibility is to calculate the phase transition at
+zero temperature in the 2-dimensional electron gas.  The ground state energy of the system favors a crystallize state
+as the density of the electrons is lowered.  Tanatar and Ceperey [62] performed a variational Monte Carlo simulations
+to the total energy using Hartree-Fock approach
+
+                                                         E0(rs) =EHF (rs) +Ec(rs)                                                                (46)
+
+They ﬁnd the gas-to-crystal transition atrs = 37± 5.  This system would be ideal to test FEM with ﬁnite size scaling
+for quantum criticality in extended systems.
+                                                                                                                                                   15
+
+
+            0                                          N=100                                                                  N=100
+           -1                                          N=200                                                                  N=200
+                                                       N=300                                                                  N=300
+           -2                                          N=400                        1                                         N=400
+                                                       N=500                                                                  N=500
+           -3                                          N=600                                                                  N=600
+                                                       N=700                                                                  N=700
+           -4                                                                       0
+
+           -5
+           -6                                                                     -1
+
+           -7
+
+           -8 2      4      6      8      10     12     14     16     18          -2   -4       -2        0        2        4         6        8
+                                  (Z-Zc)N1/ν                                                             (Z-Zc)N1/ν
+
+                                         (a)                                                                                   (b)
+             6                                         N=150                        4                                         N=300
+                                                       N=200                        3                                         N=363
+             4                                         N=300                                                                  N=432
+                                                       N=400                                                                  N=507
+             2                                         N=500                        2                                         N=588
+                                                       N=600                                                                  N=675
+             0                                         N=700                        1                                         N=768
+            -2
+            -4                                                                      0
+
+            -6                                                                    -1
+
+            -8                                                                    -2
+           -10                                                                    -3
+
+                -20  -15   -10   -5     0    5    10    15   20    25               -20    -16   -12    -8     -4     0      4     8     12
+                                  (Z-Zc)N1/ν                                                             (Z-Zc)N1/ν
+
+                                         (c)                                                                                   (d)
+
+FIG. 6.  (Color online) Data collapse for various values of N using:  (a) HF, (b) Total Energy, (c) LDA approximation, and (d)
+exact formulation.  The value from this collapse study that give us the best correlation length exponent ν ≈ .85± .05, it should
+be emphasized that the values α and Zc used in making these ﬁgures are the corresponding values for each approximation (i.e.
+those shown in Table  II)
+
+
+
+                                                            VI.    CONCLUSION
+
+
+  The theory of ﬁnite size scaling (FSS) has been demonstrated to be of great utility in analyzing numerical data
+of ﬁnite systems [1–8].  Moreover, it has been demonstrated that the theory also works for quantum systems, where
+the formalism applies to a complete basis expansion in the Hilbert space [24–33].  In this study we implemented the
+ﬁnite-element method which uses a local basis expansion consisting of arbitrary polynomials in real space and with
+variable resolution.  It  was demonstrated that  this  method can be  used  to compute matrix elements ⟨O⟩(N)  (used
+in the ﬁnite size scaling formalism) accurately and with monotonic convergence with respect to the system size N.
+We have implemented the combined approach on diﬀerent approximations to electronic calculations such as Hartree-
+Fock approximation (+  electron-electron correlation) and density-functional theory (DFT)  under  the  local density
+approximation and found that even at the simplest level in DFT, the results we have obtained are in good agreement
+with other more accurate estimates such as large order perturbation theory [43].
+  The ﬁnite-element method has already shown great promise for extended systems since it uses local basis expansion
+to yield sparse matrices that lend the methodology easily to parallel architectures [14, 19].  Furtermore, the Khon-Sham
+equations in DFT provides a general method for extended system.  Therefore we expect this combined approach can
+be applied to electron structure in atoms, molecules, and extended systems without loss of generality.  Nevertheless,
+more studies need to be done to conﬁrm the applicability of FSS with FEM for larger systems, where this combined
+approach can be used to shed some light into the nature of phase transitions.
+                                                                                                                                                       16
+
+                                                           ACKNOWLEDGMENTS
+
+   We would like to acknowledge the ﬁnancial support of ARO and B. W.-K. thankfully acknowledges support form
+the  NSF  under  the  grant PHY-0969689.  We  would  also like  to  thank  the  referee  for his  helpful  feedback  and  for
+pointing out the form for the convergence error in FEM.
+
+
+
+
+
+ [1]  M.P. Nightingale, Physica 83A, 561 (1976).
+ [2]  J.L. Cardy, Finite-Size Scaling, (Elsevier Science Publishers B.V. New York 1988).
+ [3]  M.E. Fisher, in Critical Phenomena, Proceedings of the 51st enrico Fermi Summer School, Verena’s, Italy, edited by M.S.
+     Green (Academic Press, New York, 1971); M.E. Fisher and M.N. Barber, Phys. Rev. Lett. 28, 1516 (1972)
+ [4]  B. Widom, Critical Phenomena in Fundamental Problems in Statistical Mechanics Ed: E.G.D. Cohen, (Elsevier Publishing
+     Company, NY 1975).
+ [5]  M.N.  Barber,  Finite-size  Scaling,  in  Phase  Transitions  and  Critical  Phenomena  Vol.  8.  C.  Domb  and  J.L.  Labors  eds.
+     (Academic Press, London 1983).
+ [6]  V. Privman, Finite Size Scaling and Numerical Simulations of Statistical Systems, ( World Scientiﬁc,Singapore 1990).
+ [7]  P. J. Reynolds, H. E. Stanley, and W. Klein, J. Phys. A 11, L199 (1978).
+ [8]  P. J. Reynolds, H. E. Stanley, and W. Klein, Phys. Rev. B 21, 1980 (1223).
+ [9]  W. Moy, S. Kais, and P. Serra, Molecular Physics 106, 203 (2008).
+[10]  J. P. Neirotti, P. Serra, and S. Kais, Phys. Rev. Lett. 79, 3142 (1997).
+[11]  E. Antillon, W. Moy, Q. Wei and S. Kais, J. Chem. Phys. 131, 104105 (2009).
+[12]  E. Tsuchida and M. Tsukada, Phys. Rev. B 54, 7602 (1996).
+[13]  D. Stiles (private communication).
+[14]  J.E. Pask and P.A. Sterne, Modelling Simul. Mater. Sci. Eng. 13, R71 (2005).
+[15]  L.  R.  Ram-Mohan,  Finite  Element  and  Boundary  Element  Applications  in  Quantum  mechanics,  (Oxford  Uinv.  Press,
+     2002).
+[16]  D.W. Pepper and J.C. Heinrich, the Finite element method, (Taylor and francis group, New York 2006).
+[17]  O. Taisuke; T. Masayuki, Comp. Phys. Commun., 182, 1245 (2011).
+[18]  J.E. Bylaska; M. Holst; J.H. Weare. J. Chem. Theor. Comp. 5, 937 ( 2009).
+[19]  R. Alizadegan, K. J. Hit, and T. J. Martinez J. Chem. Phys. 132, 034101 (2010).
+[20]  J.E Pask, B.M. Klein, C.Y. Fong, P.A Sterne, Phys Rev B 59 12352 (1999).
+[21]  C.N. Yang and T.D. Lee Phys. Rev. 87 404 (1952).
+[22]  T.D. Lee and C.N. Yang Phys. Rev. 87 410 (1952).
+[23]  S. Sachdev, Quantum Phase Transitions (Cambridge University Press, Cambridge, 1999).
+[24]  J.P. Neirotto, P. Serra, and S. Kais,Phys. Rev. Lett., 79, 3142 (1997).
+[25]  P. Serra, J.P. Neirotti, and S. Kais, Phys. Rev. Lett. 80, 5293 (1998).
+[26]  S. Kais, J.P. Neirotti, and P. Serra, Int. J. Mass Spectrometry 182/183, 23 (1999).
+[27]  P. Serra, J.P. Neirotti, and S. Kais, Phys. Rev. A 57, R1481 (1998).
+[28]  P. Serra, J.P. Neirotti, and S. Kais J. Phys. Chem. A, 102 47, 9518 (1998)
+[29]  J.P. Neirotti, P. Serra, and S. Kais, J. Chem. Phys. 108, 2765 (1998).
+[30]  Q. Shi and S. Kais, Mol. Phys. 98, 1485 (2000)
+[31]  S. Kais and Q Shi, Phys. Rev. A62,60502 (2000).
+[32]  S. Kais, and P. Serra, Int. Rev. Phys. Chem. 19, 97 (2000).
+[33]  S. Kais, and P. Serra, Adv. Chem. Phys., 125, 1 (2003).
+[34]  P. Serra, and S. Kais, Chem. Phys. Lett. 372, 205-209 (2003).
+[35]  A. Ferron, P. Serra and S. Kais, J. Chem. Phys. 120, 8412-8419 (2004).
+[36]  Q. Shi, and S. Kais, Mol. Phys. 98, 1485-1495 (2000)
+[37]  Q. Shi, and S. Kais, Int. J. Quantum Chem. 85, 307-314 (2001).
+[38]  A. Ferron, P. Serra, and S. Kais, J. Chem. Phys. 128, 044307 (2008).
+[39]  B. Simon J. Functional Analysis 25, 338 (1977).
+[40]  L.D. Landau and E.M. Lifshitz, Quantum Mechanics:  Non-Relativistic Theory. Vol. 3 (3rd ed.) (Butterworth-Heinemann,
+     London, 1981).
+[41]  S. Chandrasekhar, Astrophysical Journal, 100, 176 (1944).
+[42]  F. H. Stillinger and D. K. Stillinger, Phys. Rev. A 10, 1109 (1974).
+[43]  J. D. Baker, D. E. Freund, R. D. Hill, and J. D. Morgan, III. Phys. Rev. A 41, 1247 (1990)
+[44]  J.M. Thijssen, Computational Physics. (Cambride University Press 1999).
+[45]  W. Schweizer. Numerical Quantum Dynamics (Kluwer Academic Publishers, Dordrecht, 2001).
+[46]  G. Giuliani, G. Vignale, Quantum Theory of the Electron Liquid. (Cambride University Press 2005)
+[47]  H. Mitler, Phys. Rev. 99, 1835 (1955).
+[48]  C. W. Uﬀord,J.G. Thomas Phys. Rev. 133, A121 (1964).
+[49]  W. Kohn, L. Sham, Phys. Rev. 140, A1133 (1965).
+                                                                                                                                                      17
+
+[50]  C. J. Umrigar and X. Gonze, Phys. Rev. A 50, 3827 (1994)
+[51]  J.P. Perdew, Y. Wang, Phys. Rev. B 45, 13244 (1992)
+[52]  D. Porezag, <http://beam.acclab.helsinki.ﬁ/∼akrashen/escalc/mathsub.f>
+[53]  G. Breit, Phys. Rev. 35, 569 (1930)
+[54]  F. S. Levin and J. Shertzer, Phys. Rev. A 32, 3285 (1985).
+[55]  F. M. Gomes <http://www.ime.unicamp.br/∼chico/arpack++>
+[56]  C. Geuzaine and J. Remacle. <http://geuz.org/gmsh/>
+[57]  R. Bulirsch, J. Stoer, Num. Math, 6, 413 (1964)
+[58]  P.A. Sterne, J.E. Pask and B.M. Klein Appl. Surf. Sci. 149, 238 (1999).
+[59]  E. Tsuchida , J. Chem. Phys. 121, 4740 (2004).
+[60]  D. A. Mazziotti, Phys. Rev. Lett. 106, 083001 (2011).
+[61]  D. A. Mazziotti, Phys. Rev. Lett. 93, 213001 (2004).
+[62]  B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005 (1989).

@@ -1,0 +1,442 @@
+                              A coordinated wavefunction for the ground state of liquid 4He
+
+                                                                       Y.  Lutsyshyn∗
+                                          Institut  f¨ur Physik,  Universit¨at  Rostock,  18051  Rostock,  Germany
+                                                                  (Dated: October 3, 2018)
+                    We present a variational ansatz for the ground state of a strongly correlated Bose system.  This ansatz goes
+                 beyond the Jastrow-Feenberg functional form and explicitly enforces coordination shells in the structure of the
+                 wavefunction.  We apply this ansatz to liquid helium-4 with a simple three-variable parametrization of the pair
+                 functions.  The optimized wavefunction is found to give an excellent description of the mid-range correlations
+                 in the ﬂuid. We also demonstrate the possibility to use this ansatz to study inhomogeneous systems. The phase
+                 separation and free surface emerge naturally in this wavefunction, even though it is constructed of short-range
+                 two-body  functions and does  not  contain one-body  terms.   Because no explicit  description of  the surface  is
+                 necessary, this provides a powerful description tool for cluster states.
+
+                 PACS numbers: 67.25.-k,67.25.D-,31.15.xt,02.70.Ss
+                 Keywords:  4He, variational Monte Carlo, cluster
+
+
+                         I.    INTRODUCTION                                         of long-range terms in the two-body function u2  that allows
+                                                                                    to account for the long-wavelength zero-point phonons22,23;
+   The interest in the microscopic nature of the ground state                       the computation of u2  based on the maximum overlap with
+of liquid  4He has drawn attention for over half a century and                      the true ground-state24,25; and ﬁnally, a detailed optimization
+has shaped the development of many aspects of the quantum                           of  the  pair  factors  expanded in  terms  of  the  pair  scattering
+many-body theory1.   The question continues to be on inter-                         eigenstates26,27  which along with the inclusion of the three-
+est, especially as new correlated bosonic systems are becom-                        body factors allowed to account for nearly all the correlation
+ing the subject of an experiment, including the cold atomic                         energy.  The success of the above works came at the expense
+gases2–5. An explicit and numerically efﬁcient expression for                       of the increased complexity and and the number of variational
+the many-body wavefunction also has a practical use in com-                         parameters that  are  needed to  accurately describe  the  func-
+puter calculations. A good approximation to the ground state                        tions uk.  The general functional form of Eq. (1), though, re-
+reduces the numerical costs and improves the statistical accu-                      mained unchanged28.
+racy of the true ground state results obtained with the diffusion
+Monte Carlo6,7 as well as the path-integral ground state Monte
+Carlo8–11 methods.
+   The   variational   ansatz   for   liquid    4He   has   followed                   The  development  of  the  shadow  wavefunction  (SWF)
+the  path  of  improving  the  Jastrow-Feenberg  form  of  the                      methods29,30 has to a large degree overtaken the development
+wavefunction12,13,                                                                  of the wavefunction for liquid helium. The SWF allows to ac-
+                                                                                    count for the correlations missed by the Jastrow function, and
+                           1                    1                                   results in an excellent description in terms of both energy and
+ψ(rrr1,...,rrrN) = ∏e2 u2(rrri−rrr j)  ∏      e2 u3(rrri−rrr j,rrr j−rrrk,rrrk−rrri)...,
+                      i< j             i< j<k                                       structure31,32  of  4He.   Relevant to this work,  we notice that
+                                                                          (1)       SWF can support self-bound states of liquid  4He33.  Shadow
+where N  is the number of atoms, and the k-body correlation                         wavefunction accounts for correlations via integrals on auxil-
+factors uk must have proper symmetry under the exchange of                          iary (shadow) variables. The inclusion of the shadow variables
+particles.  Because each successive term in Eq. (1) increases                       may be seen as going beyond the Jastrow-Feenberg form of
+the the numerical complexity by an additional factor of N, one                      Eq. (1). However, the integrals on the shadow variables must
+is in practice limited to two- and three-body terms.  Limiting                      be taken numerically by a Monte Carlo scheme, and in this
+Eq. (1) to two-body factors results in the Jastrow function14,15.                   sense shadow wavefunction is not explicit, partially limiting
+In an early work, McMillan16 and Schiff and Verlet17 used a                         its adoption in quantum Monte Carlo.
+Jastrow function with the two-body function u2 = −(b/r)5.
+Parameter  b  was  determined  variationally.    The  McMillan
+function captures the most signiﬁcant features of the system
+caused by  the core  of the  interparticle potential and it  con-                      We  will  present  a  variational ansatz  for  the  ground state
+tinues to be used successfully as a guiding function for pro-                       of liquid  4He which is build upon the Jastrow wavefunction
+jector Monte Carlo11,18,19.   Successive improvements in  the                       but goes beyond the general functional form of Eq. (1).  This
+ground state of helium reﬁned the two- and, later, three- body                      ansatz allows to explicitly control the mid-range structure of
+factors in  the  form (1).   Published progress on this  topic is                   the liquid and results in a stark improvement of the atomic pair
+too  numerous to  cover  in  any  detail  here.   Relevant  to  this                distribution already with a three-parameter wavefunction. The
+work, we note the addition of the mid-range correlation20,21                        wavefunction is presented in Section II and the computational
+which among other things allowed to replicate the ﬁrst corre-                       results are shown in Section III.  Section IV presents results
+lation peak of the pair distribution function g(r); the addition                    for inhomogeneous systems, followed by a discussion.
+                                                                                                                                                                     2
+
+         II.    THE COORDINATED WAVEFUNCTION                                          Ref. 34 can be seen as a generalized symmetrical form of the
+                                                                                      one-body factor; the coordination part of Eq. (2), however, is
+                         A.    Variational ansatz                                     by the same criterion a full N-body term.
+
+   Our proposed wavefunction consists of a product of the Jas-                                                      C.    Separability
+trow function (limiting Eq. (1) to two-body terms) and of the
+additional term to which we refer as the “coordination term”.                            If  the  particles  of  the  system  are  divided  into  subgroups
+The wavefunction has the following form,                                              separated by a large distance, the wavefunction ought to re-
+
+
+                                  1                                                   duce to  the  product of the  wavefunctions for the individual
+    ψJC(rrr1,...,rrrN) = ∏e2 u2(|rrri−rrr j|)∏          y2(|rrri − rrr j|).     (2)   subgroups40.  While such cluster property is obviously satis-
+                            i< j                 i  ∑j⁄=i
+                                                                                      ﬁed by the Jastrow function, it is less transparent for the co-
+The factors y2(r) must vanish at large distances. At short dis-                       ordination term.   Suppose all  particles are  divided into  two
+tances, y2 is expected to raise to a constant.                                        groups, or clusters, A and B.  Let the corresponding number
+   The effect of the coordination term in (2) can be seen by in-                      of particles be NA  and NB,  NA + NB = N.   The distance be-
+spection.  Suppose the function y2(r) vanishes for distances r                        tween these clusters is sufﬁciently large such that the func-
+beyond the mean interparticle distance.  In this case,  y2(ri j)                      tion y2 vanishes for any pair of particles from across the two
+will  have  signiﬁcant  value  only  for  the  pairs  of  immediate                   groups,
+neighbors ⟨i, j⟩.  On the other hand, the number of neighbors                                            ∀i ∈ A, j ∈ B : y2(|rrri − rrr j|) = 0.
+for each atom is limited by the presence of the repulsive core
+and by the Jastrow part of the wavefunction.  Thus the over-                          In this case,  the coordination sum for any particle in a sub-
+all  number of  non-vanishing terms  y2(ri j)  in  the  system  is,                   group reduces to the sum on that subgroup only, and the coor-
+roughly speaking, ﬁxed.  Under such a restraint, the product                          dination term separates,
+of sums in the coordination part of Eq. (2) is maximized when
+all sums are equal to each other.  That is, the non-vanishing                            ψC(rrr1,...,rrrN) = ∏           y2(|rrri − rrr j|)
+values of y2(ri j) are distributed equally between the products.                                                  i  ∑j⁄=i
+The  wavefunction  ψJC,  while  constructed  only  of  pairwise                                  (                          )     (                         )
+functions, has a “global” property in that it explicitly demands                              =     ∏       y2(|rrri − rrr j|) ×    ∏        y2(|rrri − rrr j|)
+that each atom in the system has an equal expected number of                                        i∈A∑j⁄=i                         i∈B∑j⁄=i
+immediate neighbors.  As we will see, this allows to improve                                                                                              
+the mid-range properties of the system independently of the                                     ∏                         ×∏                           
+Jastrow factor.                                                                              =              y2(|rrri − rrr j|)                y2(|rrri − rrr j|)
+                                                                                                   i∈A ∑j⁄=i                         i∈B ∑j∈Bj⁄=i
+                                                                                                        j∈A
+                       B.    Inspiration and origin                                                   = ψC(rrri′1,...,rrri′NA)× ψC(rrri′′1,...,rrri′′NB)
+                                                                                                              /bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+   The  inspiration  for  the  coordinated  wavefunction  ψJC                                                      i′∈A                     i′′∈B
+comes  from  the  symmetrized  Bose-solid  wavefunction pro-                                                                                  = ψC(A)ψC(B).
+posed  by  Cazorla  et  al.34.    This  symmetrical  solid  wave-                     Thus a wavefunction for the two clusters reduces to the prod-
+function  does  an  excellent  work  describing  quantum  Bose                        uct of the wavefunctions for the individual clusters.
+solid, both variationally35 and as a guiding function for im-
+portance  sampling  in  quantum  Monte  Carlo  simulations  of
+Bose solids36–39. In fact, one will recognize that Eq. (2) is the                                          D.    Computational complexity
+wavefunction of Cazorla et al., except that the site locations
+of a crystalline structure are here replaced by the positions of                         The evaluation of the coordinated wavefunction of Eq. (2)
+atoms themselves.                                                                     requires the computation of O(N2) interparticle distances, and
+   The solid wavefunction of Ref. 34 forces atoms to be lo-                           the overall computational cost also scales as the second order
+cated in the vicinity of one of the externally speciﬁed lattice                       in the number of particles.  The scaling holds for the applica-
+sites, while at the same time imposing the global restraint by                        tion of the Hamiltonian and other relevant operators.  To see
+favoring single site occupancy. In the liquid, the translational                      this, we write Eq. (2) as
+symmetry is not broken and there are no preferred positions;
+instead, the atoms in (2) are “localized” around their neigh-                                                              1
+bors. As the overlap of atomic cores is prohibited by the Jas-                               ψJC(rrr1,...,rrrN) = ∏e2 u2(|rrri−rrr j|)∏Si(rrr1,...,rrrN),
+trow term, this creates the coordination shells.                                                                     i< j                 i
+   An important distinction between ψJC  of Eq. (2) and the                           with
+symmetrized Nosanow-Jastrow wavefunction of Ref. 34 is in
+the nature of the sum-factors. As discussed in Ref. 35, factors                                          Si(rrr1,...,rrrN) = ∑     y2(|rrri − rrr j|).
+that bind atoms to the lattice sites in the solid wavefunction of                                                              j⁄=i
+                                                                                                                                                                   3
+
+In  order  to  compute  all  N  sums  Si,  one  needs  to  compute                                                            b (Å)
+N(N − 1)/2 values of y2(|rrri − rrr j|),  so long as the sums are                         -5.75    2.96          3.00         3.04          3.08          3.12
+stored in memory. This is not a taxing requirement, given one
+must in any case store 3N atomic coordinates. Once the sums                               -5.80
+are computed, the computation of the product ∏i Si only re-
+quires N operations.                                                                      -5.85
+   Similar  considerations  apply  to  the  computation  of  the                          -5.90
+Hamiltonian  and  other  relevant  expressions.    For  quantum
+Monte Carlo, one generally needs to compute the contribution                              -5.95
+to the local kinetic energy ∑i        ∇2i ψ                                               -6.00
+                                       ψ   and the “quantum velocity”
+vector  2∇∇∇iψψ   . The relation                                                          -6.05
+                    ∇2ψ                                                                   -6.10      1.16    1.17     1.18     1.19     1.20    1.21     1.22
+                      ψ    = ∇2 logψ + (∇∇∇logψ)2,                    (3)                                                      b/σ
+
+allows us to separate the contributions from the Jastrow and
+the coordination terms.  The later is labeled below as ψc.  We                       FIG. 1.  Variational energy (per particle) for the coordinated wave-
+also use a label (·)s,t for the t-th spatial dimension correspond-                   function given by Eqs. (2), (8)-(10) (bullets) and the Jastrow func-
+ing to particle s; that is, 1 ≤ t ≤ D and s spans from 1 to N. It                    tion with the McMillan pair factor given by Eq. (8) (triangles). Both
+is convenient to deﬁne vectors vvv and uuu,                                          energies  are  shown  as  a  function  of  parameter  b  which  enters  the
+                                                                                     two-body correlation factors.  For each value of b,  the coordinated
+                     vs,t =  1       y′2(rsi)xs,t − xi,t                             function was optimized with respect to its parameters m and δ.  For
+                             Ss ∑                rsi  ,                      (4)     the unit of distance,  we use σ  = 2.556 ˚A. The energies were com-
+                                 i⁄=s                                                puted  for  512-particle  systems  interacting  with  Aziz-II42  pairwise
+                     us,t = ∑y′2(rsi) 1      xs,t − xi,t                             potential. Statistical errors are smaller than the symbol size.
+                             i⁄=s         Si     rsi  .                       (5)
+
+The quantum velocity is obtained by                                                          E.    The form of the pair and coordination factors
+
+                        ∇s,t logψc = (uuu + vvv)s,t.                          (6)       To test the coordinated wavefunction of Eq. (2), we have de-
+                                                                                     cided to limit the Jastrow term to the simple McMillan form16
+The second derivative, summed on the spatial dimension, can                          with u2 = −(b/r)5.  As this term aims to capture the short-
+be written as                                                                        range correlations in the ﬂuid, the mid-range correlations are
+                            {[                               ]                       left  to  be  treated  with  the  coordination term.   Having  only
+    D∑                                                                               one  variational  parameter  in  the  Jastrow  product  simpliﬁes
+       ∇2s,t logψc = ∑          y′′2(rsi) + D− 1rsi   y′2(rsi) ×                     the parametrization of the wavefunction.  However, the sim-
+   t=1                  i⁄=s                                                         ple form of the McMillan factor misses over 1 K of the cor-
+                         ( 1          )     [y′2(rsi)]2}                             relation energy, most of it due to its imperfection at short dis-
+                      ×     Ss +  1Si    −       Si          −∑                      tances.  One should not hope to recover this energy with any
+                                                                 t  v2s,t.    (7)    improvement to the mid-range correlations.
+Notice the cancellation between v2 terms from (7) and (6) sug-                          For calculations, we used the following form of the pairwise
+gested by Eq. (3).                                                                   functions,
+   Written in the above form, it is clear that the relevant cal-                                               (b)5          (     b      )5     ( b   )5
+culations involve the order of N2 operations with storage re-                                  u2(r) = − 12       r     − 12    2Lc − r       +     Lc           (8)
+quirement of only the ﬁrst order in N.  The calculation may                                                        [    (   δ    )m]
+proceed as follows. First, one loops through N(N − 1)/2 pairs                                  y2(r) = 1 − exp       −                                           (9)
+of particles and computes the sums S.   Then the loop is re-                                                               R(r)
+peated, this time summing the contributions to the vectors vvv                                  R(r) =          r
+and uuu given by Eqs. (4–5) and the contribution to the second                                            1 − (r/Lc)4,                                              (10)
+derivative given by the ﬁrst sum on the r.h.s. of Eq. (7).  To
+complete the calculation of the kinetic energy, one needs to                         where b, m,  and δ  are the three variational parameters, and
+perform N  additional operations to compute the second sum                           Lc  is the cutoff distance of the calculation given by half the
+in the r.h.s. of Eq. (7) and to sum the square of the gradient                       dimension of the simulation box.
+vector according to Eq. (3)41. Thus the computations with the                           The coordination function y2 was chosen to provide a rea-
+coordinated wavefunction of Eq. (2) scales only as the second                        sonably sharp cutoff beyond a certain distance δ. At the same
+order in the number of particles, although the usual loop over                       time, we found it quite important to have a “ﬂat” y2 at small
+the particle pairs needs to be repeated twice.                                       distances, as otherwise the derivative of y2 interferes with the
+                                                                                                                                                                  4
+
+energy terms produced by the derivatives of the pair factors                                                                  r  (Å)
+u2.  Because of this effect , using y2  of a Gaussian or expo-                             1.4  0       2        4       6        8       10      12       14
+nential form results in wide ﬂat energy plateaus in the space                                                                              pure-dmc ψ0
+of variational parameters.  Instead, the form given by Eq. (9)                             1.2                                                     ψJ−M
+assures that y2 reaches a constant at small distances. The rel-                                                                                  ψJC−M
+evant small distances are given by the parameter b,  and the                                 1
+condition can be formulated as                                                             0.8                                            4    r  (Å)     6
+                          exp[−(δ/b)m] ≪ 1.                                                                               1.4
+                                                                                           0.6                            1.2
+Satisfying the above condition effectively decouples the op-                               0.4                              1
+timization of u2 and y2, allowing for a clear interpretation of
+both terms and for a straight-forward variational optimization.                            0.2                            0.8  1         r/σ       2
+Indeed, we found that variationally optimized parameters b,δ                                 0
+and m fulﬁll the above condition to about 10−3.                                                 0          1          2          3          4         5          6
+   As is beneﬁcial for a variational calculation, both Jastrow                                                                 r/σ
+and the coordination terms are symmetrized to result in zero
+gradient of the wavefunction at the computational cutoff Lc.
+The pair term in Eq. (8) is symmetrized in the traditional man-                     FIG. 2. Pair distribution function g(r) as a function of the interparti-
+ner, while the coordination factor y2 employs a scaling func-                       cle distance, obtained for a 512-atom system. For the unit of distance,
+tion R(r) to assure that y2 vanishes smoothly at the cutoff dis-                    we use σ = 2.556 ˚A. Unconnected black errors bars: unbiased (pure)
+tance r = Lc.   The  use  of  the  scaling  function allows for  a                  estimator obtained with DMC, as described in the text.  Connected
+robust implementation of the cutoffat Lc, yet introduces mini-                      green triangles:  Jastrow function with the McMillan pair factor as
+mal disturbance to y2 at the relevant distances r ≈ δ, as in our                    speciﬁed in Eq. (8).  Connected red bullets: energy-optimized three-
+case (δ/Lc)4 < 10−2.  We found that using scaling function                          parameter coordinated wavefunction ψJC with the McMillan factor,
+provides a  convenient way  for symmetrizing the  wavefunc-                         given by Eqs. (2),(8)-(10).  Errors bars for both VMC calculations
+tion.                                                                               are smaller than their corresponding symbol sizes.  The inset shows
+                                                                                    the details of the ﬁrst correlation peak.
+
+
+                             III.    RESULTS                                        The coordinated wavefunction of Eq. (2) was taken in three-
+                                                                                    parameters form given by Eqs. (8–10).  The system Hamilto-
+                     A.    Variational optimization                                 nian
+
+   We   carried   the   variational   optimization   with   three-                                         ˆH = − ¯h22m ∑∇2i  +∑V (ri j)
+dimensional   512-atom    4He   system   at   the   equilibrium                                                          i         i< j
+density43 of liquid  4He, ρ0 = 0.365σ−3 = 21.8 nm−3.  Here
+and below,  we  use the reduced unit of length equal to σ  =                        was used with the pair potential by Aziz42.
+2.556 ˚A.  All observables where computed on Markov chains                              The  three  variational  parameters  b,  m,  and  δ  were  opti-
+generated by the Metropolis method44 with single-particle up-                       mized on a grid. Figure 1 shows variational energy as a func-
+dates. We used a GPU cluster to speed up the calculations us-                       tion of parameter b, given optimal m and δ  for each value of
+ing a modiﬁcation of the QL quantum Monte Carlo package45.                          b. The results are compared to the (non-coordinated) Jastrow
+                                                                                    function with the McMillan factor given by Eq. (8).  Optimal
+                                                                                    value of the parameter b for for the coordinated function was
+TABLE  I.  Optimized  parameters   of  the   coordinated   and  non-                found to be b = 1.19σ, slightly below the optimal value of the
+coordinated Jastrow wavefunctions with the McMillan factor.  Dis-                   non-coordinated function, b = 1.20σ. As expected, we found
+tances are speciﬁed in units of σ  = 2.556 ˚A. Lowest line shows the                little  variation in optimal value of δ  with respect to chang-
+thermodynamic  limit extrapolation  of the per-particle energy,  with               ing the value of parameter b.  In the range shown in Figure 1,
+up to 1920  particles used for  the calculation.   The interaction was              optimal δ  varies less than two percent.  We also notice rela-
+modeled with the Aziz pair potential from Ref. 42.                                  tively weak correlation between parameters δ  and m near the
+                                                                                    variational minimum.
+                              Coordinated      Non-coord.                               The optimized values of variational parameters are shown
+                 b/σ           1.19                             1.20                in Table I. The table also shows the value of optimized energy
+                 δ/σ           1.60                                 —               extrapolated to the thermodynamic limit. For comparison, Ta-
+                 m               6.55                                 —             ble  I also  lists  the energy for the  Jastrow function with  the
+                                                                                    McMillan factor. This energy differs slightly from the one ob-
+                                                                                    tained by McMillan16, which can be prescribed to the differ-
+                 E/N (K)   −6.05(1)           −5.88(1)                              ence in the interaction potential. As expected, one will notice
+                                                                                    that the gain in the correlation energy is mild,  and amounts
+                                                                                                                                                                5
+
+to just under 200 mK. This is in part due to the fact that the                                     IV.    INHOMOGENEOUS SYSTEMS
+missing mid-range correlations are not responsible for a large
+amount of energy, but also because the presence of the coordi-                        Jastrow wavefunctions based on a short-range pair factors
+nation term ever so slightly offsets the correlation hole which                    cannot support the formation of a self-bound state.  That is,
+in turn carries an energy penalty.                                                 a simulation in a sufﬁciently large box will result in a low-
+                                                                                   density uniform gas with near-zero potential and kinetic en-
+                                                                                   ergy.  Helium liquid, however, is self-bound.  To describe in-
+                                                                                   homogeneous systems,  one generally adds one-body factors
+                                                                                   which  bind  the  liquid  phase  to  a  desired  shape48–51.   This
+      B.    Structural properties of the coordinated function                      has  obvious disadvantages if  the  surface  shape  is  complex,
+                                                                                   and may pose additional challenges when one needs to main-
+   As both the potential energy and the wavefunction are built                     tain the translational symmetry in the system52.  Parametriza-
+from the pairwise functions, the properties of the system are                      tion of the surface adds to the required number of the varia-
+captured  by  the  pair  distribution  function.    The  computed                  tional variables.  Self-binding may also be enforced through
+pair  distribution  function  g(r)  is  shown  in  Figure  2,  along               the  use  of  long-range  terms  in  the  two-body  factors,  such
+with the results for the McMillan function and an unbiased                         as  introduced in  Ref.  53,  with  additional term  in  two-body
+(pure) estimate for the g(r) obtained with the diffusion Monte                     function u2(r) proportional to the distance between the parti-
+Carlo (DMC). The unbiased DMC estimator for g(r) was ob-                           cles r.  Such a wavefunction serves well as a trial wavefunc-
+tained with the ancestry tracking algorithm of Casulleras and                      tion  for  a  projector  Monte  Carlo  calculation,  yet  variation-
+Boronat46.  Such an unbiased estimator is computed from the                        ally,  kinetic per-particle energy of a system with u2 ∼ −αr
+projected ground state  and  can  be  expected to  reﬂect  accu-                   for large r is divergent with the increasing number of particles
+rately on the experimental values46–48. In properly converged                      N as ∼ (¯h2/m)ρ1/30   N2/3α, where ρ0 is the bulk density. This
+calculations, pure DMC results do not depend on the DMC                            presents a number of challenges, as at the very least α  must
+guiding function.  However, it is worth pointing out that the                      be N-dependent.
+guiding function for the DMC calculation was in fact the Jas-                         The coordinated wavefunction has  an  unexpected feature
+trow function with the McMillan factor and it did not contain                      in that by design it supports a self-bound state of the atoms.
+the coordination factor.  In all three cases shown in Figure 2,                    Upon inspection, one will notice that the coordination sum-
+the calculations were performed with 512-particle systems at                       factors in  Eq. (2) in  fact vanish in  the limit  of low-density,
+the  equilibrium  density  of  4He,  ρ  = 0.365σ  = 21.8 nm−3.                     uniformly distributed gas. Thus the coordination term requires
+The variational parameters were chosen by energy optimiza-                         that atoms form clusters, so far as function y2(r) falls off suf-
+tion, as speciﬁed above, and are given in Table I.                                 ﬁciently rapidly with distance.   The size and number of the
+   It is notable that the coordinated wavefunction reproduces                      clusters is determined by the variational parameters and parti-
+accurately  the  ﬁrst  correlation  peak  in  the  pair  distribution              cle density. For instance, a gas of dimers already has non-zero
+function.    The  inset  in  Figure  2  shows  the  detail  of  the                coordination term.  Increasing the range of y2  (which in our
+ﬁrst maximum.  The ﬁrst correlation minimum is reproduced                          case translates to increasing δ  or decreasing m) increases the
+slightly less accurately. The following oscillations in the pair                   size of the clusters. The parameters also provide control over
+distribution function are also reproduced better by the coordi-                    the structure of the surface.
+nated wavefunction, albeit with decreasing accuracy. The po-                          We  have  carried  variational  calculation  with  the  coordi-
+sition of the maxima and minima in the pair distribution was                       nated wavefunction with 1000 atoms in a simulation box that
+also considerably improved by the coordination term. The de-                       resulted in particle density 10−3 σ−3 ≈ 0.06 nm−3.  The Jas-
+tails  are  given  in  Table  II.   However,  the  absolute  value  of             trow wavefunction results in a ground state of dilute gas with
+these  successive  oscillations is  minute,  and  they  are  at  dis-              close to zero energy. However, the coordinated wavefunction
+tances where the pair potential is vanishing rapidly. Thus their                   resulted in a bound state for a wide range of parameters m and
+inﬂuence to the overall energy is nonsigniﬁcant.                                   δ.   Only small δ  resulted in  the  unbound states  albeit with
+                                                                                   positive energy.  We also ﬁnd that the extent of function y2
+                                                                                   controls the average cluster size and thus the energy.  Varia-
+                                                                                   tional optimization of m and δ  results in a state with a single
+TABLE II. The degree to which the computed pair distribution func-                 liquid droplet.
+tions g(r) capture the unbiased estimate g∗(r).  The values are com-                  To demonstrate the robustness of the inhomogeneous sim-
+puted as |g(rm) − g∗(rm)|/|1 − g∗(rm)|, where rm  are the locations                ulation, we carried Monte Carlo sampling of the coordinated
+of extrema of g∗(r). The simulation conditions are described in Fig-               wavefunction with parameters m = 6.55 and δ  = 4.50σ (i.e.,
+ure 2.                                                                             with  y2  having larger extent than  for the  bulk).   The  initial
+                                                                                   coordinates of the 1000 particles were randomly distributed
+                  1st max  1st min  2nd max  2nd min  3rd max  3rd min             in the simulation box.   The sampling sequence is presented
+  Coordinated    1.0        0.9        0.7         0.6         0.4         0.4     in Figure 3.  Soon after the start, the Markov chain arrives at
+                                                                                   conﬁgurations with multiple small clusters.   As the clusters
+  Non-coor.       0.8        0.6        0.5         0.3         0.2         0.2    merge, a single droplet is eventually formed.  The center of
+                                                                                   mass of the system is not ﬁxed, and the droplet continues to
+                                                                                                                                                                6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.   Progression of  Markov  chain during Metropolis  sampling of a system with N = 1000  atoms with the coordinated  wavefunction.
+The size of the cubic box is equal to L = 100σ  = 256 ˚A, which would correspond to a very dilute homogeneous system.  Top row, left to
+right, shows the initial state of the system (with atoms distributed randomly and uniformly), and the system correspondingly after 103, 104,
+and 105 macroupdates.  After 105 updates, the Markov chain reaches droplet conﬁguration which is then sampled throughout the (periodic)
+simulation  cell.   The  bottom  row,  left  to  right,  shows  conﬁgurations  after  2 · 105,  3 · 105,  106,  and  2 · 106  macroupdates.   Wavefunction
+parameters b = 1.19σ, δ = 4.60σ, m = 6.55. Metropolis sampling was carried via single-particle updates, with a ﬁxed Gaussian-distribution
+of displacements which resulted in the acceptance ratio of above 20% in the homogeneous phase to below 35% in the condensed phase. Each
+“macroupdate” equals N single-particle Metropolis attempts.
+
+
+sample the entire simulation cell.                                                 with quantum Monte Carlo.
+   The  inner  structure  of  the  droplets  and  clusters  depend                     To demonstrate the coordination effect, we have studied the
+strongly on the two-body function u2. However, Jastrow func-                       wavefunction with the one-parameter McMillan factor for the
+tion with the McMillan factor underestimates the equilibrium                       Jastrow term, and a two-parameter coordination function. The
+density of the bulk 4He. Without the ﬁxed density constraint,                      resulting three-parameter wavefunction was straight-forward
+it is to be expected that the inhomogeneous simulation should                      to  optimize  variationally.     The  short-range  nature  of  the
+result in lower densities of the condensed phase. This was in-                     McMillan  factor  allowed  to  directly  observe  the  effects  of
+deed observed.  For example, the droplet shown in Figure 3                         the coordination terms on the mid-range structure of the liq-
+has inner density that is less than 70% of the bulk equilibrium                    uid.  Indeed, the optimized wavefunction results in superior
+helium density.  Thus the droplet calculation presented here                       description of mid-range correlations in the system. Compar-
+should be seen as a demonstration of principle.  The details                       ing with unbiased estimate for the pair distribution function
+of their structure, which require a more detailed Jastrow term,                    obtained with the diffusion Monte Carlo, we ﬁnd that the ﬁrst
+will be the subject of further investigation.                                      correlation peak is reproduced almost exactly.  Moreover, the
+                                                                                   structure of the pair distribution function is improved consis-
+                                                                                   tently throughout larger distances as well.
+                          V.    CONCLUSION                                             As was ﬁrst demonstrated in Ref. 20,  the ﬁrst correlation
+                                                                                   peak can be reproduced rather exactly with the Jastrow func-
+   We have considered a wavefunction ansatz for strongly cor-                      tion. However, this required eight variational parameters, and
+related Bose system that goes beyond the Jastrow-Feenberg                          already the description of the ﬁrst minimum was signiﬁcantly
+expansion.  Originating from a symmetrical solid wavefunc-                         lacking.   Other  approaches to  accurately  describe  the  mid-
+tion proposed by Cazorla  et al.34,  it  is a  Bose-liquid wave-                   range structure with the Jastrow factors alone have also been
+function which explicitly promotes the creation of the coor-                       reported54.  In our case, the addition of the coordination term
+dination shells around atoms.  The function is translationally                     allows to  separate  the  short- and middle-range correlations,
+and exchange symmetric.  It is fully explicit and is computa-                      which can be accounted for correspondingly by the Jastrow
+tionally hard as O(N2), making it well suitable for treatment                      and the coordination terms.
+                                                                                                                                                                            7
+
+   By construction, the coordinated wavefunction supports a                               helium requires improvements in the Jastrow pair term, which
+self-bound  state.   Consequently,  the  simulation  of  inhomo-                          was here limited to the McMillan form for simplicity.
+geneous systems  does  not require the  addition of  one-body                                The separation of the  mid-range correlations into  the co-
+terms. Moreover, inhomogenuity and surface formation at low                               ordination term which was demonstrated here means that the
+densities result directly from the variational optimization of                            Jastrow pair term in the coordinated wavefunction only needs
+the bulk wavefunction.  Since the variational ansatz does not                             to account for the short-range correlations and possibly for the
+require knowledge of the surface geometry, this also provides                             well-understood  long-range  correlations  arising  from  zero-
+a powerful tool for cluster states of matter.  However, we ﬁnd                            point  phonons.    This  makes  it  promising  that  an  accurate
+that a satisfactory description of the inhomogeneous phase of                             short-range pair term can be designed in future with a sim-
+                                                                                          ple parametrization.
+
+
+
+
+
+
+ ∗  QTMPS group: http://www.physik.uni-rostock.de/qtmps/                                      433 (1992).
+   ; email:yaroslav.lutsyshyn@uni-rostock.de                                              32  T. MacFarland, S. A. Vitiello, L. Reatto, G. V. Chester,  and M. H.
+ 1  R. F. Bishop, K. A. Gernoth,  and N. R. Walet, eds., 150 Years of                         Kalos, Phys. Rev. B  50, 13577 (1994).
+   Quantum  Many-Body  Theory  (World Scientiﬁc Publishing  Co.,                          33  S. Zhang, M. Kalos, G. Chester, S. Vitiello,  and L. Reatto, Phys.
+   Singapore, 2000).                                                                          B: Cond. Mat.  194–196, 523  (1994).
+ 2  W. Vassen, C. Cohen-Tannoudji, M. Leduc, D. Boiron, C. I. West-                       34  C. Cazorla, G. E. Astrakharchik, J. Casulleras,   and J. Boronat,
+   brook, A. Truscott, K. Baldwin, G. Birkl, P. Cancio,  and M. Trip-                         New J. Phys. 11, 013047 (2009).
+   penbach, Rev. Mod. Phys.  84, 175 (2012).                                              35  Y. Lutsyshyn, G. E. Astrakharchik, C. Cazorla,   and J. Boronat,
+ 3  W. Ketterle, Rev. Mod. Phys.  74, 1131 (2002).                                            Phys. Rev. B 90, 214512 (2014).
+ 4  D. S. Greywall, Phys. Rev. B  47, 309 (1993).                                         36  Y.    Lutsyshyn,    C.    Cazorla,        and    J.    Boronat,    J.    Low
+ 5  Y. Nakashima, T. Matsushita, M. Hieda, N. Wada, H. Nishihara,                             Temp. Phys.  158, 608 (2010).
+   and T. Kyotani, J. Low Temp. Phys.  162, 565 (2011).                                   37  Y. Lutsyshyn, R. Rota,  and J. Boronat, J. Low Temp. Phys.  162,
+ 6  J. B. Anderson, J. Chem. Phys.  73, 3897 (1980).                                          455 (2011).
+ 7  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett.  45, 566 (1980).                     38  Y. Lutsyshyn, C. Cazorla, G. E. Astrakharchik,   and J. Boronat,
+ 8  A. Sarsa, K. E. Schmidt,  and W. R. Magro, J. Chem. Phys.  113,                           Phys. Rev. B  82, 180506 (2010).
+   1366 (2000).                                                                           39  C.  Cazorla,  Y.  Lutsyshyn,    and  J.  Boronat,  Phys.  Rev.  B   87,
+ 9  D. Galli and L. Reatto, Mol. Phys.  101, 1697 (2003).                                     214522 (2013).
+10  J.  Cuervo,  P.  Roy,    and  M.  Boninsegni,  J.  Chem.  Phys.   122,                40  A. Fabrocini, S. Fantoni,   and E. Krotscheck, eds., Introduction
+   114504 (2005).                                                                             to  Modern  Methods  of  Quantum  Many-body  Theory  and  Their
+11  R.   Rota,    J.   Casulleras,    F.   Mazzanti,       and   J.   Boronat,                Applications (2002).
+   Phys. Rev. E  81 (2010).                                                               41  Notice that the (∇∇∇logψ)2 term in non-linear; contributions from
+12  E. Feenberg, Ann. Phys.  84, 128 (1974).                                                  the Jastrow term have to be added before squaring the vector.
+13  C. C. Chang and C. E. Campbell, Phys. Rev. B  15, 4238 (1977).                        42  R. A. Aziz, F. R. W. McCourt,   and C. C. K. Wong, Mol. Phys.
+14  A. Bijl, Physica, 7, 869 (1940).                                                          61, 1487 (1987).
+15  R. Jastrow, Phys. Rev.  98, 1479 (1955).                                              43  R. D. B. Ouboter and C. N. Yang, Physica 144, 127 (1987).
+16  W. L. McMillan, Phys. Rev.  138, A442 (1965).                                         44  N. Metropolis and S. Ulam, J. Am. Statist. Assoc. 44, 335, (1949).
+17  D. Schiff and L. Verlet, Phys. Rev. 160, 208 (1967).                                  45  Y. Lutsyshyn, Comp. Phys. Comm. 187, 162 (2015).
+18  L. Vranjeˇs, J. Boronat, J. Casulleras,  and C. Cazorla, Phys. Rev.                   46  J. Casulleras and J. Boronat, Phys. Rev. B  52, 3654 (1995).
+   Lett.  95, 145302 (2005).                                                              47  R. N. Barnett, P. J. Reynolds,  and W. A. Lester Jr, J. Comp. Phys.
+19  C.  Cazorla,  Y.  Lutsyshyn,    and  J.  Boronat,  Phys.  Rev.  B   85,                   96, 258  (1991).
+   024101 (2012).                                                                         48  J.  M.  Marin,  J.  Boronat,   and  J.  Casulleras,  Phys.  Rev.  B   71,
+20  C. D. Michelis and L. Reatto, Phys. Lett. A 50, 275  (1974).                              144518 (2005).
+21  L. Reatto, Nucl. Phys. A 328, 253 (1979).                                             49  J. L. Valles and K. E. Schmidt, Phys. Rev. B  38, 2879 (1988).
+22  L. Reatto and G. V. Chester, Phys. Rev. 155, 88 (1967).                               50  K. S. Liu, M. H. Kalos,  and G. V. Chester, Phys. Rev. B  12, 1715
+23  W. P. Francis, G. V. Chester,  and L. Reatto, Phys. Rev. A  1, 86                         (1975).
+   (1970).                                                                                51  J. L. Epstein and E. Krotscheck, Phys. Rev. B  37, 1666 (1988).
+24  G. L. Masserini and L. Reatto, Phys. Rev. B  30, 5367 (1984).                         52  Y. Lutsyshyn and J. W. Halley, Phys. Rev. B  83, 014504 (2011).
+25  G. L. Masserini and L. Reatto, Phys. Rev. B  35, 6756 (1987).                         53  J.   Navarro,    D.   Mateo,    M.   Barranco,        and    A.   Sarsa,
+26  S. A. Vitiello and K. E. Schmidt, Phys. Rev. B  46, 5442 (1992).                          J. Chem. Phys.  136, 054301 (2012).
+27  S. A. Vitiello and K. E. Schmidt, Phys. Rev. B  60, 12342 (1999).                     54  S. A. Chin, “A new Jastrow wavefunction for simulating liquid
+28  A    prominent    exception,     the    Feynman-Cohen    backﬂow                          helium,”  (1996), unpublished.
+   wavefunction55,   is  in  fact  not  designed  for  a  ground  state                   55  R. P. Feynman and M. Cohen, Phys. Rev. 102, 1189 (1956).
+   of  bosonic  many-body  system,  but  is  instead  commonly  used                      56  D. E. Galli, L. Reatto,   and M. Rossi, Phys. Rev. B  89, 224516
+   for   the   excited   states   of   4He18,55,56   and   for   the   fermionic              (2014).
+   systems57–61.                                                                          57  R. M. Panoff and J. Carlson, Phys. Rev. Lett.  62, 1130 (1989).
+29  S. Vitiello, K. Runge,  and M. H. Kalos, Phys. Rev. Lett.  60, 1970                   58  Y. Kwon, D. M. Ceperley,   and R. M. Martin, Phys. Rev. B  48,
+   (1988).                                                                                    12037 (1993).
+30  L. Reatto and G. L. Masserini, Phys. Rev. B  38, 4516 (1988).                         59  F.  Arias  de  Saavedra,  F.  Mazzanti,  J.  Boronat,    and  A.  Polls,
+31  T. MacFarland, S. Vitiello,  and L. Reatto, J. Low Temp. Phys.  89,                       Phys. Rev. A  85, 033615 (2012).
+                                                                                                                                                                                     8
+
+
+60  N.  D.  Drummond  and  R.  J.  Needs,  Phys.  Rev.  B   88,  035133                           Comm. 190, 62  (2015).
+    (2013).
+61  M.  Motta,  G.  Bertaina,  D.  Galli,   and  E.  Vitali,  Comp.  Phys.

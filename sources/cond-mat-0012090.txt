@@ -1,0 +1,728 @@
+Self-Consistent Calculation of Total Energies of the Electron Gas
+
+                      Using Many-Body Perturbation Theory
+
+
+                                P. Garc´ıa-Gonz´alez and R. W. Godby
+
+  Department of Physics, University of York, Heslington, York YO10 5DD, United Kingdom.
+
+                                            (November 10, 2018)
+
+
+
+                                                  Abstract
+
+
+            The performance of many-body perturbation theory for calculating ground-
+
+           state  properties  is  investigated.   We  present  fully  numerical  results  for  the
+
+           electron  gas  in  three  and  two  dimensions in  the  framework  of  the GW  ap-
+
+           proximation.  The overall agreement with very accurate Monte Carlo data is
+
+           excellent,  even  for  those  ranges  of  densities  for  which  the GW  approach  is
+
+           often supposed to be unsuitable.  The latter seems to be due to the fulﬁlment
+
+           of general conservation rules.  These results open further prospects for accu-
+
+           rate calculations of ground-state properties circumventing the limitations of
+
+           standard density functional theory.
+           71.10.-w, 71.10.Ca, 05.30Fk
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                    Typeset using REVTEX
+
+                                                        1
+                                          I. INTRODUCTION
+
+
+    Many-body perturbation theory (MBPT), particularly in Hedin’s GW  approximation1,
+
+has been used extensively to calculate quasiparticle (QP) energies and spectra of a wide vari-
+
+ety of electron systems2.  The GW  method oﬀers a simple way to determine the one-electron
+
+Green’s  function,   ˆG,  from  which  the QP properties  can  be easily  extracted.   However,   ˆG
+
+also contains information about ground-state properties:  the expectation value of any one-
+
+particle operator can be expressed in terms of  ˆG, and by using the Galitskii-Migdal formula3
+
+the total energy may also  be obtained.  Nonetheless,  the capability  of a Green’s function
+
+MBPT to provide reliable ground-state energies has not been fully explored so far.  The few
+
+available results are restricted to the spin-unpolarized homogeneous electron gas (HEG) in
+
+the range of metallic densities (i.e., rs = 2 ∼ 5 a.u.)4–6.  These investigations suggest that the
+
+GW  approach could produce accurate electron total energies, but a deeper study is needed
+
+to provide an overall assessment of this issue.  This is an important question because many
+of  the  limitations  of the  usual  implementations  of  density  functional  theory  (DFT)7,  can
+
+be circumvented by using MBPT total-energy calculations.  Indeed, well-recognized failures
+
+of the DFT in its usual approximations (for instance when studying van der Waals forces8,
+
+chemical  reactions9,  defects  in  semiconductors10,  or  quasi-two  dimensional  systems11)  are
+
+mainly due to the limited  account of non-local eﬀects that,  on the contrary,  are included
+
+in the GW  approximation.  On the other hand, quantum Monte Carlo (QMC) methods are
+
+being applied to more and more systems12, but they require a large computational eﬀort.
+
+In this context, MBPT has to be regarded as a good candidate to supersede standard DFT
+
+schemes [like the local density (LDA) and the generalized gradient approximations] without
+
+implying  a  prohibitive  computational  task.   To  provide  insights  into  the  above  points,  in
+this Paper we present GW  results for the ground-state properties of the three-dimensional
+
+HEG (covering a broad range of densities in both spin-unpolarized and fully spin-polarized
+
+phases) and of the two-dimensional HEG. To do so we have used the  space-time numerical
+
+procedure developed by Rojas  et  al.13.  This method permits eﬃcient and stable computa-
+
+
+                                                        2
+tion of the full self-energy operator  ˆΣ and the corresponding Green’s function  ˆG14, with the
+
+precision needed for a converged evaluation of the total energy.
+
+
+
+                                                   II. THEORY
+
+
+    In MBPT, the Green’s function and the self-energy of a system of N  electrons under a
+
+external potential vext (r) are linked through the Dyson equation
+
+                            ˆG−1 (ω) =  ˆG−10   (ω) −   [ˆΣ (ω) + (∆v − ∆µ) ˆ1]  ,                                  (1)
+
+
+where the usual matrix operations are implied.   ˆG0 (ω) is the Green’s function of a ﬁctitious
+
+system of N non-interacting electrons under the potential v0 (r)+∆µ, ∆v = vH+vext−v0 (vH
+
+being the exact Hartree potential), and ∆µ is a constant that aligns the chemical potential
+
+of the ﬁctitious system with the actual one, µ.15.  In the GW  framework,  ˆΣ is approximated
+
+by
+
+                                                       (1, 2+) W (1, 2)  ,                                             (2)
+                                     Σ (1, 2) = i G
+
+where the labels 1,2 symbolize space-time coordinates.  ˆW is the screened Coulomb potential
+
+which is related to the bare Coulomb interaction w and the polarizability  ˆP  by
+
+
+                                      ˆW (ω) =  ˆw +  ˆw  ˆP (ω)  ˆW (ω)  .                                              (3)
+
+
+Finally, under the GW  approach we have16
+
+                                     ˆP (1, 2) = −2i G (1, 2) G      (2, 1+)  .                                           (4)
+
+
+Eq.  1-4 may be solved iteratively to self-consistency.  We note that the choice of the ﬁctitious
+
+non-interacting system in (1) is arbitrary because the diﬀerences arising from diﬀerent  ˆG0s
+
+are cancelled out by the terms ∆v and ∆µ.  Also, by including the shift ∆µ we guarantee
+
+that at any step of the iteration,  ˆG veriﬁes several exact properties that have to be veriﬁed by
+
+any realistic Green’s function17, ensuring a smooth and stable convergence of the iterative
+
+process.   Furthermore,  the  Hartree  potential  has  to  be  updated  after  each  iteration,  and
+
+                                                           3
+this is done by calculating the electron density n (r) from  ˆG.  To evaluate ∆µ we need to
+
+obtain the chemical potential that is, by deﬁnition, the energy of the highest occupied QP
+energy, calculated at each iteration in terms of the self-energy by solving the QP Schr¨odinger
+
+equation.
+
+    The  above  set  of equations  deﬁnes  a  conserving  approximation in  the  Baym-Kadanoﬀ
+
+sense18.  One consequence is that the total number of particles given by the self-consistent
+
+GW  Green’s function does not change when an external perturbation acts on the system.
+
+Besides, it gives the right number of particles for the HEG19.  The correctness of the num-
+
+ber of particles for an arbitrary inhomogeneous system  can thus be inferred by regarding
+
+the system as the result of an adiabatic transform of the HEG. Another characteristic of a
+
+conserving approximation is the absence of ambiguities among diﬀerent expressions for cal-
+
+culating the total energy.  This suggests that a MBPT evaluation of ground-state properties
+should employ a conserving approximation such as self-consistent GW .
+
+    However, routine GW  calculations are mainly concerned with the QP properties of real
+
+materials and do not attempt self-consistency.  Indeed, self-consistency implies a worsening
+
+in the description of the QP spectrum rather than an improvement6,20,21.  Hence, the usual
+
+non  self-consistent  (and  non-conserving)  GW  approach  (that  we  shall  denoted  as  G0W0,
+
+whereas GW  will stand for the fully self-consistent solution of Hedin’s equations) is clearly
+
+preferred in a spectral context.  This failing of GW can be understood in terms of the spectral
+
+properties of  ˆG, but our present interest is very diﬀerent:  issues as those described in the
+
+previous paragraph are by far more important than the concrete shape of  ˆG.  Of course these
+
+two aspects are not independent, but the development and application of a conserving theory
+
+giving at the same time an accurate description  of QP spectra is an unsolved  formidable
+
+challenge.
+    In  G0W0,  the self-energy  is approximated  by  Eq.   2  supposing  that   ˆG  =   ˆG0,  whereas
+
+the  screened  Coulomb  potential  was  obtained  from  (4)  and  (3)  once  (i.e.,   ˆW  has  been
+
+calculated in a RPA fashion).  Eventually, the Dyson equation is solved taking into account
+
+
+
+                                                        4
+that ∆v ≃ vLDA, where vLDA is the LDA exchange-correlation (XC) potential.  Although the
+
+term ∆µ is often neglected  at this stage,  in  this Paper  we will  keep  this contribution  for
+
+the reasons explained above.  Partial self-consistency (denoted as GW0) may be achieved by
+
+keeping the screened Coulomb potential  ˆW0 obtained from a G0W0 procedure and, hence, by
+
+solving only (1) and (2) iteratively5,20.  Although the GW0 is not a conserving approximation,
+
+it gives the right number of particles for the HEG (so meeting an important physical point
+
+of the GW  scheme)6.  On the other hand, its description of QP properties seems to be only
+
+marginally worse than G0W020.  Finally, there are many other schemes for implementation of
+
+the GW equations, but essentially they are focused on the choice of  ˆG0 for non self-consistent
+
+calculations, and so are meaningless in an homogeneous system.
+    As mentioned above, we will apply the space-time method13 to solve the GW  equations.
+
+Each  one  is  written  in  the  most  favorable  spatial  representation  (reciprocal  or  real),  go-
+
+ing from one to other using Fourier transforms.  However the most important issue is the
+
+evaluation of the dynamical dependence on imaginary time or frequency domain.  To cal-
+
+culate ground-state properties, a contour deformation avoids the need to obtain  ˆG for real
+
+frequencies.  Concretely, the expectation value of any one-particle operator ˆb is given by
+
+                                     ⟨ˆb⟩ =  2      ∫          [ˆb ˆG (ω)] ,                                              (5)
+                                              π Im   C dω Tr
+
+where the frequency is measured from the chemical potential µ, and C is the integral path in
+
+the complex frequency plane equal to the circular arc γ from ω = −∞ to ω = −i∞ together
+
+with the negative imaginary axis.  In the same notation,  the Galitskii-Migdal formula for
+
+the total energy reads
+
+                                             ∫          [(ω + ˆh0)  ˆG (ω)] ,                                         (6)
+                                 E =  1π Im    C dω Tr
+
+
+ˆh0 being the one-electron hamiltonian with potential v = vext−µ. To deal with the evaluation
+
+of (5) and (6) we write the Green’s function as  ˆG =  ˆGX + δ ˆG,  ˆGX being the solution of the
+
+Dyson’s equation (1), but substituting the full self-energy ˆΣ (ω) by its frequency-independent
+
+part ΣX (1, 2) =  iG (1, 2+) w (1, 2).  Hence,  the frequency  integrals can  be split  up  in  two
+
+                                                         5
+parts.  The contribution due to  ˆGX is evaluated analytically, whereas for the remainder the
+
+only non-zero contribution arises from the imaginary axis, which is amenable for numerical
+calculation.  We have used Gauss-Legendre (GL) grids for imaginary times and frequencies,
+
+and the contributions due to points outside the GL grids are treated in an analytical fashion
+
+in accordance with the overall numerical procedure given in Ref.14.  Usually, GL grids with
+
+128  points  suﬃce  for  well-converged  results  (better  than  1  mHa).   For  the  HEG,  matrix
+
+inversions are not needed, and a fully self-consistent resolution of the GW  equations only
+
+takes typically a few seconds on a standard workstation.
+
+
+
+                                 III. RESULTS AND DISCUSSION
+
+
+    Using diﬀerent GW  schemes, we have obtained the XC energy per particle, εXC (deﬁned
+
+as the diﬀerence  between  the energies  of the interacting  and  non-interacting systems)  for
+the spin-unpolarized (ζ  = 0) HEG (Table I and Fig.  1).  We ﬁrst compare our numerical
+
+results with the two of von Barth and Holm6.  A small discrepancy (1 ∼ 2 mHa) appears,
+
+but it is consistent with the error bar (about 3%) of the semi-analytical procedure carried
+
+out by these authors22.  Focusing on the accuracy of the MBPT procedure, we can see that
+
+the agreement between the essentially exact diﬀusion Monte Carlo (QMC)23,24 and the self-
+
+consistent GW  is almost perfect in the limit of high densities.  This is not a surprise because
+
+the exchange  is treated  exactly by the GW  and it is dominant  in this range of densities.
+
+However,  the  quality  of  the  GW  energies  is  striking  for  intermediate  and  low  densities,
+
+where the many-body eﬀects not included in the GW  framework might be expected to be
+
+evident.  Partial self-consistency (GW0) yields slightly inferior results, though the diﬀerences
+are no more than a few mHa.  The worst results (but, in any case, with errors no greater
+
+than 10 mHa for metallic densities) are provided by the non-self-consistent G0W0 procedure.
+
+G0W0 underestimates the total energy, and by achieving partial self-consistency, the spectral
+
+weight in the Green’s function is blue-shifted, so increasing the total energy.  After full self-
+
+consistency, such shift is slightly larger, but the kinetic energy is smaller than in GW0.  The
+
+
+                                                        6
+presence of these two opposite trends explains the small diﬀerences between GW  and GW0.
+
+We have also included (for comparison) the corresponding RPA values25.  Note that the RPA
+
+dielectric function is the same than the G0W0 one, and the huge discrepancies between them
+
+arise from the diﬀerent ways in which the evaluation of the total energy is performed.
+
+    All the above trends also apply for the fully spin-polarized (ζ  = 1) HEG (see Fig.  2),
+
+but in this case the errors in the GW  energies are marginally greater.  (Although not at all
+
+the objective of this Paper, it is interesting to note that using the self-consistent GW , the
+
+paramagnetic phase is more stable than the ferromagnetic one up to rs = 15 ∼ 20, in fair
+
+agreement with the QMC value24 of rs = 25 ∼ 30, despite the low density of the system).
+
+    Our results for the two-dimensional (2D) HEG are also shown.  In 2D systems, correlation
+eﬀects are much more important; in other words, the diagrams that are neglected in the GW
+
+scheme play a relevant role in these low-dimensional problems.  As a consequence we cannot
+
+expect here extremely accurate results using the GW approximation.  However, as we can see
+
+in Fig.  3, the GW  gives energies near the QMC values26, resolving partially the inaccuracy
+
+of the G0W0 approach and greatly improving the RPA energies.  We note that in the limit
+
+of low densities, GW0 ﬁts the QMC results slightly better than GW .
+
+    Finally, it is now very well known that G0W0 does not give the right number of particles
+
+for an inhomogeneous system17,27.  However there were certain doubts whether it recovers
+
+the right density of the HEG or not.  The use of the space-time method allows us to aﬃrm
+
+that  G0W0  does  not  give  exactly  the  number  of  particles  also  in  the  homogeneous  limit.
+
+Whereas the exact density and the G0W0 one are indistinguishable up to rs = 4, for rs = 5
+
+the G0W0 overestimates the density by 0.3%.  The deviation increases when going into the
+low density region, being 1.7% for rs = 10, and 6.1% for rs = 20.
+
+    In summary, we have studied the performance of the GW  approximation for the evalua-
+
+tion of ground-state properties.  The accuracy of the results is correlated with the fulﬁllment
+
+of conservation rules (that can be achieved by using a self-consistent GW  scheme), and the
+
+approximations inherent in the GW  scheme have much  less importance than when calcu-
+
+lating QP properties.  The dynamical dependences in the GW  equations are easy to handle
+
+                                                       7
+using a representation in imaginary time and frequency, that may be straightforwardly gen-
+
+eralized to arbitrary inhomogeneous systems.  Hence, the results presented here can be the
+
+point  of  departure  for  future  accurate  evaluations  of  ground-state  properties  of  electron
+
+systems without the limitations of DFT and the complexity of QMC.
+
+
+
+                                       ACKNOWLEDGMENTS
+
+
+    We  acknowledge  illuminating  discussions  with  P.  S´anchez-Friera,  A.  Schindlmayr,  R.
+
+Needs, U. von Barth, C.O. Ambladh, and L. Reining.  P.G.-G. thanks the Spanish Education
+
+Ministry for providing ﬁnancial support through a post-doctoral grant.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       8
+                                           REFERENCES
+
+
+
+1 L. Hedin, Phys. Rev. 139, A796 (1965); L. Hedin and S. Lundqvist, in Solid State Physics
+
+  23, ed. by H. Ehrenreich, F. Seitz, and D. Turnbull (Academic, New York, 1969).
+
+
+2 e.g.:  M.S. Hybertsen and S.G. Louie, Phys. Rev. Lett. 55, 1418 (1985); R.W. Godby, M.
+
+  Schl¨uter, and L.J. Sham, ibid, 56, 2415 (1986); F. Aryasetiawan and O. Gunnarsson, Rep.
+
+  Prog. Phys. 61, 237 (1998).
+
+
+3 V. Galitskii and A. Migdal, Soviet Phys-JEPT 7, 96 (1958).
+
+
+
+4 B.I.  Lundqvist,   Phys.   Kondens.   Materie  6,   206  (1967);   B.  I.  Lundqvist   and  V.
+
+  Samathiyakatanit, ibid, 9, 231 (1969).
+
+
+5 E.L. Shirley, Phys. Rev. B 54, 7758 (1996).
+
+
+
+6 B. Holm, Phys. Rev. Lett. 83, 788 (1999); B. Holm and U. von Barth, Phys. Rev. B 57,
+
+  2108 (1998).
+
+
+7 W. Kohn and L.J. Sham, Phys. Rev. 140, A1133 (1965).
+
+
+
+8 W. Kohn, Y. Meir,  and D. E. Makarov, Phys. Rev. Lett. 80, 4153 (1998); J.F. Dobson
+
+  and J. Wang, ibid, 82, 2123 (1999).
+
+
+9 J. Grossman and L. Mitas, Phys. Rev. Lett. 79, 4353 (1997).
+
+
+
+10 W. Leung, R.J. Needs, and G. Rajagopal, Phys. Rev. Lett. 83, 2351 (1999).
+
+
+
+11 Y. Kim, I. Lee, S. Nagaraja, J.P. Leburton, R.Q. Hood, and R.M. Martin, Phys. Rev. B
+
+  61, 5202 (2000); P. Garc´ıa-Gonz´alez, ibid 62, 2321 (2000).
+
+
+12 W.M.C. Foulkes, L. Mitas, G. Rajagopal, and R.J. Needs, Rev. Mod. Phys. (to be pub-
+
+  lished).
+
+
+13 N.H. Rojas, R.W. Godby, and R.J. Needs, Phys. Rev. Lett. 74, 1827 (1995).
+
+
+
+14 M.M. Rieger, L. Steinbeck, I.D. White, N.H. Rojas, and R.W. Godby, Comput. Physics
+
+
+                                                      9
+  Commun. 117, 211 (1999); L. Steinbeck, A. Rubio, L. Reining, M. Torrent, I.D. White,
+
+  and R.W. Godby, ibid, 125, 105 (2000).
+
+
+15 Note that ∆µ = µ − µ0, where µ0 is the chemical potential of the ﬁctitious system under
+
+  the potential v0 alone.
+
+
+16 The factor 2 in Eq.  4 comes out after a sum  over  the spin  variable in spin-unpolarized
+
+  systems. For spin-polarized systems such sum has to be done explicitly.
+
+
+17 A. Schindlmayr, Phys. Rev. B 56, 3528 (1997).
+
+
+18 G. Baym and L.P. Kadanoﬀ, Phys. Rev. 124, 287 (1961).
+
+
+
+19 G. Baym, Phys. Rev. 127, 1391 (1962).
+
+
+
+20 U. von Barth and B. Holm, Phys. Rev. B 54, 8411 (1996).
+
+
+
+21 W.D. Sch¨one and A.G. Eguiluz, Phys. Rev. Lett. 81, 1662 (1998).
+
+
+
+22 M. Hindgren, Ph.D. Thesis, University of Lund, 1997 (unpublished); U. von Barth (private
+
+  communication).
+
+
+23 D.M. Ceperley and B.J. Adler, Phys. Rev. Lett. 45, 566 (1980)
+
+
+24 G. Ortiz, M. Harris, and P. Ballone, Phys. Rev. Lett. 82, 5317 (1999); G. Ortiz and P.
+
+  Ballone, Phys. Rev. B 50, 1391 (1994).
+
+
+25 R.F. Bishop and K.H. L¨uhrmann, Phys. Rev. B 26, 5523 (1982).
+
+
+
+26 B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005 (1989); Y. Kwon, D. M. Ceperley
+
+  and R. Martin, ibid, 48, 12037 (1993).
+
+
+27 M.M. Rieger and R.W. Godby, Phys. Rev. B 58, 1343 (1998).
+
+
+
+
+
+
+
+
+
+                                                     10
+                                                                TABLES
+
+
+
+
+   rs                   1                       2                       4                       5                      10                    20
+
+QMC          0.5180              0.2742              0.1464              0.1197              0.0644              0.0344
+
+                 0.5127              0.2713                                       0.1201                                       0.0344
+
+GW             0.5160(2)          0.2727(5)          0.1450(5)          0.1185(5)          0.0620(9)          0.032(1)
+
+                                       0.2741              0.1465
+
+GW0           0.5218(1)          0.2736(1)          0.1428(1)          0.1158(1)          0.0605(4)          0.030(1)
+
+G0W0          0.5272(1)          0.2821(1)          0.1523(1)          0.1247(1)          0.0665(2)          0.0363(5)
+
+RPA           0.5370              0.2909              0.1613              0.1340              0.0764              0.0543
+
+−εX            0.4582              0.2291              0.1145              0.0916              0.0458              0.0229
+
+    TABLE I.   Minus XC energies per particle (in Hartrees) for the spin-unpolarized phase of the
+
+3D homogeneous electron gas obtained through several GW  schemes.  The second row in the GW
+
+entry corresponds to Ref.  [6].  Also shown are the RPA results,  and the QMC values from Ref.
+
+[23] (ﬁrst row) and from Ref.  [24] (second row).  Parenthesis indicates the numerical uncertainty
+
+in the last signiﬁcant ﬁgure.  For reference, the exchange energy per particle, εX, is included.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                     11
+                                                      FIGURES
+    FIG. 1.      XC  energy  per  particle,  εXC,  for  the  spin-unpolarized  3D  homogeneous  electron
+
+gas.  The essentially exact Monte Carlo results (symbols) are compared with several GW  schemes
+
+(lines).  The excellent performance of the self-consistent GW  and (to a lesser extent) the partially
+
+self-consistent GW0, is evident.  Note that the diﬀerences between several Monte-Carlo results are
+
+less than the symbols size.
+
+
+
+        FIG. 2.   As Fig.  1, for the fully spin-polarized (χ = 1) phase of the 3D electron gas.
+
+
+
+                     FIG. 3.   As in Fig.  1, for the spin-unpolarized 2D electron gas.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            12
+   1                                                             0.30
+
+
+ 0.5                                                             0.25
+
+
+
+                                                                 0.20
+              QMC
+              GW
+ 0.1          GW                                                 0.15
+                  0
+              G0W0
+              RPA
+0.050.5    1              5     10  2        3        4        5 0.10
+              rs (a.u.)                      rs (a.u.)
+0.4
+                                            QMC
+                                            GW
+0.3                                         GW0
+                                            G0W0
+                                            RPA
+0.2
+
+
+
+0.1  2             3              4              5
+                      rs (a.u.)
+0.8
+                                            QMC
+                                            GW
+0.6                                         GW0
+                                            G0W0
+                                            RPA
+
+0.4
+
+
+
+0.2  1             2              3             4
+                       rs (a.u.)

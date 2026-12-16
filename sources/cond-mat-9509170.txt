@@ -1,0 +1,1917 @@
+        An exchange-correlation energy for a two-
+
+       dimensional electron gas in a magnetic ﬁeld
+
+
+                        Rodney Price and S. Das Sarma
+
+     Dept. of Physics, University of Maryland,  College Park MD 20742
+
+
+
+                                      Abstract
+
+
+ We  present  the  results  of  a  variational  Monte  Carlo  calculation  of  the
+
+exchange-correlation energy for a spin-polarized two-dimensional electron gas
+
+in a perpendicular magnetic ﬁeld.  These energies are a necessary input to the
+
+recently developed current-density functional theory.  Landau-level mixing is
+
+included in a variational manner, which gives the energy at ﬁnite density at
+
+ﬁnite ﬁeld, in contrast to previous approaches.  Results are presented for the
+
+exchange-correlation energy and excited-state gap at ν = 1/7, 1/5, 1/3, 1, and
+
+2.  We parameterize the results as a function of rs and ν in a form convenient
+
+for current-density functional calculations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                        Typeset using REVTEX
+
+                                            1
+                                          I. INTRODUCTION
+
+
+    Two-dimensional  electron systems  have  been a subject  of great interest  for some  time
+
+now, as fascinating phenomena such as the fractional quantum Hall eﬀect and the Wigner
+
+solid have  been studied  intensively.   More recently,  technological  progress  has allowed  ex-
+
+perimenters to fabricate extremely small structures,  quantum dots, wires, and so on, that
+
+function as external  potentials imposed on the 2-D electron gas.  An extension  of density
+
+functional theory, current density functional theory (CDFT) [1,2], has been used to study
+
+these phenomena [3,4].  The use of CDFT in this context is attractive, but the calculations
+
+to date have been hampered by the lack of an accurate exchange-correlation energy.  The
+
+ones in use have relied on an interpolation between results at zero magnetic ﬁeld as a func-
+
+tion of  density  [7,8],  and  at inﬁnite  magnetic  ﬁeld  and  inﬁnite  density  [9];  i.e.  the  lowest
+
+Landau level approximation.  The CDFT uses derivatives of the exchange-correlation energy
+
+with respect to density and magnetic ﬁeld, so these interpolations will reﬂect only zero- and
+inﬁnite- magnetic ﬁeld and density properties of the system.  In addition, since the lowest
+
+Landau level approximation requires that the density n and magnetic ﬁeld B go to inﬁnity
+
+with the ratio √n/B held constant, a degree of freedom in the theory is lost.
+
+    In this paper, we report the results of variational quantum Monte Carlo calculations of
+
+ground-state energies at various integer and fractional magnetic ﬁlling factorsν.  Our results
+
+include an estimate of Landau-level mixing, which allows us to calculate these quantities at
+
+ﬁnite density and magnetic ﬁeld.  In addition, we ﬁnd the quasielectron-quasihole  gaps at
+
+fractional ﬁlling factors, including the eﬀect of Landau level mixing here as well.  Using both
+
+these quantities yields a picture of the true exchange-correlation potential nearν at varying
+
+density, including the FQHE-induced cusp.
+    The CDFT generalizes the usual density functional theory by including the coupling of
+
+orbital currents to a magnetic ﬁeld.  The functionals in the theory depend not only on the
+
+particle density n(⃗r) but on the paramagnetic current density⃗jp(⃗r) as well.  (The physical
+
+current density⃗j(⃗r) is obtained using the continuity equation.)  Solving the CDFT Kohn-
+
+
+                                                        2
+Sham  equations  [2] for the  single-particle  orbitals ψ(⃗r) then  lets  us  deﬁne n(⃗r) and ⃗jp(⃗r)
+
+self-consistently,
+
+                                        ∑
+                             n(⃗r) =
+                                         i  |ψi(⃗r)|2                                                                              (1)
+                            ⃗jp(⃗r) = −i¯h    ∑
+                                         2m     i  [ψ∗i (⃗r)∇ψi(⃗r) −ψi(⃗r)∇ψ∗i (⃗r)].                                   (2)
+
+    The Kohn-Sham equations involve two exchange-correlation potentials:  a scalar poten-
+
+tial Vxc(⃗r) and a vector potential ⃗Axc(⃗r).  These potentials, in turn, are functionals of the
+exchange-correlation energy Exc as follows,
+
+
+                                 Vxc(⃗r) = δExc[n(⃗r),⃗v(⃗r)]δn(⃗r)                                                                       (3)
+                                                             (δExc[n(⃗r),⃗v(⃗r)]      )
+                                 ⃗Axc(⃗r) = − c                                         ,                                       (4)
+                                                n(⃗r)∇ ×               δ⃗v(⃗r)
+
+where we have deﬁned the vorticity
+                                                               (⃗jp(⃗r))
+                                              ⃗v(⃗r) = ∇ ×        n(⃗r)     .                                                     (5)
+
+
+The fact that⃗jp(⃗r) enters in only through the vorticity⃗v(⃗r) ensures that the potentials are
+
+gauge-invariant.  In addition, a local current density approximation (LCDA) can be deﬁned
+
+in terms of the density n(⃗r) and the vorticity⃗v(⃗r):
+
+                                                        ∫
+                                Exc[n(⃗r),⃗v(⃗r)] =        d2rn(⃗r)εxc(n(⃗r),⃗v(⃗r)).                                     (6)
+
+
+    As with the LDA, this local energy εxc is the exchange-correlation energy of a uniform
+state, in this case the FQHE liquid state.  Because the magnetic ﬁeld in this state is uniform,
+
+translational invariance requires that the physical current density⃗j(⃗r) must be uniform and
+
+therefore zero.  Then
+
+                                          ⃗j(⃗r) =⃗jp(⃗r) − en0mc ⃗A(⃗r) = 0,                                                (7)
+
+
+where ⃗A(⃗r) is the physical vector potential and n0  is the density.  Taking the curl of both
+
+sides yields
+
+                                                               3
+                                      (⃗jp(⃗r))
+                                ∇ ×       n0      = emc∇ × ⃗A(⃗r) = emc⃗B.                                        (8)
+
+
+The left-hand side of (8) is just the vorticity, so using the deﬁnition of the magnetic ﬁlling
+
+factor ν = 2πn0¯hc/eB, we have
+
+                                               ⃗v(⃗r) = 2π¯hn0mν .                                                          (9)
+
+
+    The vorticity in the uniform liquid state is then a function of the density n0 and ﬁlling
+
+factorν.  Then in order to use the LCDA, we need only ﬁnd the exchange-correlation energy
+
+of the uniform system
+
+
+                                       ¯εxc(rs,ν) =εxc(n(⃗r),⃗v(⃗r))                                                (10)
+
+
+as a function of density (or equivalently ion-disk radius rs = (πn0)−1/2) and ﬁlling factor ν.
+
+
+
+                        II. VARIATIONAL MONTE CARLO METHOD
+
+
+    We  calculate  the  exchange-correlation  energy  ¯εxc  using  a  variational  quantum  Monte
+
+Carlo  method.   The  method  uses  the  Metropolis  algorithm  to  evaluate  the  energy  of  a
+
+given wavefunction at various values of a variational parameterα.  Since we are interested in
+
+including Landau-level mixing in the wavefunction only at certain ﬁxed values ofν, where the
+
+liquid state is incompressible, we would like to use wavefunctions with suitable correlations
+
+built in already.  The parameter α will be used to vary the amount of Landau-level mixing
+
+in the wavefunction.  We can do this if we use lowest Landau level (LLL) wavefunctions for
+
+the incompressible states which are well-known:  i.e.  the Laughlin states for fractional ν  or
+
+Slater determinants for integerν.  We obtain our variational wavefunctionψα by multiplying
+
+the LLL wavefunction by a Jastrow factor Jα which lifts the wavefunction partially out of
+
+the LLL:
+                                                                     
+                                       Jα = exp    −α∑               ,                                                (11)
+                                                          i<ju(Rij)
+
+
+                                                          4
+where Rij is the distance between the electrons i and j, andu(r) is the so-called pseudopo-
+
+tential.
+
+    Now, sinceψα =ψ0Jα, whereψ0 is the LLL wavefunction, varyingα varies the amount of
+
+Landau-level mixing.  (The Jastrow factor forcesψα out of the LLL since it is non-analytic.)
+
+When α = 0 we recover the LLL wavefunction.
+
+    The pseudopotential u(r) is chosen to reproduce the zero-point motion of the plasmon
+
+modes in two dimensions [8]; then
+
+                                                 u(r) ∼   1√r                                                             (12)
+
+
+at large r.  This pseudopotential has a singularity at the origin.  In order to minimize the
+                                                                                                            ( 1 )3/2
+kinetic  energy of the wavefunction  we should require u(r) → 1/√F  and  dudr  → − 13                         F
+as r →  0,  where F  is  another  variational  parameter.   A  pseudopotential  satisfying  these
+
+constraints is given by
+
+                                              [          (    √  r         )]
+                                u(r) =   1√r   1 − exp     −    F − r2F        .                                       (13)
+
+                                                                                       ( 1 )3/2 = −1 minimizes
+In practice, we have found that choosingF ≈ 0.5 such that  dudr → − 13                   F
+
+the energy at arbitraryα, and thusrs, quite well.  In all the calculations that follow, we have
+
+usedF  = 0.5, and varied only the parameterα.  A comparison of pseudopotentials (12) and
+
+(13) is shown in Figure 1.
+
+    Whether our variational wavefunction is the ground state or an excited state, we wish
+
+to ﬁnd its total energy
+
+                                      Eα = ⟨α|H|α⟩                                                                    (14)
+
+                                          =  1r2s ⟨α|K|α⟩ +  2rs ⟨α|V |α⟩,
+
+where H  is  the  Hamiltonian, K  is  the  kinetic  energy  operator, V  is  the  potential energy
+
+operator and |α⟩ is the many-particle state.  The ion-disk radiusrs factors completely out of
+
+both kinetic and potential parts.  These two energies, ⟨α|K|α⟩ and ⟨α|V |α⟩, are computed
+
+for a range of α.  The energy E(rs) is found at any given rs by minimizing Eα with respect
+
+                                                         5
+to α.  This allows us to ﬁnd E(rs) in a corresponding range of rs without recomputing Eα
+
+for each new rs.
+
+    The potential energy ⟨α|V |α⟩ is easy to calculate by Monte Carlo.  We write
+
+                                                      ∫
+                                       ⟨α|V |α⟩ =       dΩ|ψα|2V (Ω)                                                (15)
+
+
+where  Ω ≡ {Ω1,· · ·, ΩN}  and  Ωi  is  the  position  of  the ith  electron  on  the  sphere.   The
+
+integral  is  taken  over  all  Ωi.   We  sample  from  the  probability  density |ψα|2  and  sum  the
+
+potential energy
+
+                                                         N∑   1
+                                              V (Ω) =        Rij.                                                        (16)
+                                                         i<j
+
+    The kinetic energy sum is also straightforward, but more computationally demanding.
+
+The integral becomes
+
+                                                     ∫
+                                       ⟨α|K|α⟩ =        dΩ|ψα|2Kψαψα .                                               (17)
+
+
+As ψα will sometimes involve a projection of an already complex wavefunction to the LLL,
+
+we will have to take pains to make this computation eﬃcient.  If the projection is necessary,
+
+the cost of computing (Kψα)/ψα  is of order N 3, the most computationally expensive part
+
+of the code.
+
+
+
+                                A. Single-particle states and operators
+
+
+    Our calculations are done on the sphere [11] rather than in the plane, as there are no
+
+boundaries and the calculations are more eﬃcient.  Since the calculations involve Landau-
+level  mixing,  which  makes  the  particle  density  ﬁnite,  we  choose  the  radius  of  the  sphere
+
+R  = √N/2,  where N  is  the  number  of  particles,  to  keep  the  area  per  particle  constant.
+
+The magnetic monopole at the center of the sphere has magnetic chargeS.  We use units of
+
+lengtha = (πn0)−1/2 and units of energye2/ǫaB, whereaB = ¯h2ǫ/m∗e2 andrs =a/aB.  The
+
+position of an electron on the sphere is described in spinor coordinates χ = (u,v), where
+
+
+                                                          6
+                                                                     
+                                          u   = e−iφ/2 cos θ2                                                   (18)
+
+                                             v            eiφ/2 sin θ2
+
+and (θ,φ) is the electron position in spherical coordinates.
+
+    The  kinetic  energy  of  a  single  particle  on  the  sphere  can  be  described  in  terms  of  its
+
+angular momentum [10,11]
+
+                                                 K = L2 −S2R2  .                                                          (19)
+
+If we choose the gauge
+
+                                                ⃗A = −S
+                                                         R cotθ ˆφ,                                                        (20)
+we ﬁnd that the single-particle states are the monopole harmonics [12]
+
+                           YS,l,m =MS,l,muS−mvS+mP S+m,S−ml−s         (u¯u −v¯v),                                  (21)
+                                      [2l + 1                          ]1/2
+                          MS,l,m =               (l −S)!(l +S)!             .
+                                          4π     (l −m)!(l +m)!
+Here l ≥ S  is the Landau-level index,  and P α,βn   (x) is a Jacobi polynomial.  (A bar over a
+
+variable denotes conjugation.)  If we set l =S we recover the LLL states given in [11].
+
+    The angular momentum operators given in [11] are valid only in the LLL. Operators valid
+
+for all Landau levels must include the conjugate variables ¯u and ¯v.  The angular momentum
+
+operators then become
+
+                                  L+ =u ∂∂v − ¯v ∂∂¯u
+
+                                  L− =v ∂∂u − ¯u ∂∂¯v                                                                      (22)
+                                             (                                      )
+                                  Lz  = 12     −u ∂∂u +v ∂∂v + ¯u ∂∂¯u − ¯v ∂∂¯v      .
+
+These operators acting on the single-particle states YS,l,m  behave in the expected  fashion;
+
+that is, L+ raises m by one, L− lowers m by one, and Lz has eigenvalue m:
+                                              √
+                              L+YS,l,m =        (l −m)(l +m + 1)YS,l,m+1
+                                              √
+                              L−YS,l,m =        (l +m)(l −m + 1)YS,l,m−1                                      (23)
+
+                               LzYS,l,m =mYS,l,m.
+
+                                                            7
+    Another set of operators exists on the sphere when a magnetic monopole is introduced:
+
+                                  T+ = −u ∂∂¯v +v ∂∂¯u
+
+                                  T− =    ¯u ∂∂v − ¯v ∂∂u                                                                 (24)
+                                            (                                  )
+                                  Tz  = 12    u ∂∂u +v ∂∂v − ¯u ∂∂¯u − ¯v ∂∂¯v   .
+
+These operators obey the commutation relations for angular momentum (SU(2)) just as the
+L operators do; i.e. [Ti,Tj] =ǫijkTk.  They commute with theL operators:  [⃗L,⃗T] = 0, where
+⃗L = (Lx,Ly,Lz), ⃗T  = (Tx,Ty,Tz).  Rather than changing the angular momentum quantum
+
+number m, however, they change the monopole charge S,
+
+                                            √
+                              T+YS,l,m =       (l −S)(l +S + 1)YS+1,l,m
+                                            √
+                              T−YS,l,m =       (l +S)(l −S + 1)YS−1,l,m                                       (25)
+
+                              TzYS,l,m =SYS,l,m.
+
+Note that Tz = ˆΩ ·⃗L, where  ˆΩ is a unit vector indicating a position on the sphere.
+
+    Because the monopole harmonics YS,l,m form a complete basis for a ﬁxed S, any wave-
+
+function ψ  which describes a particle moving on the sphere in the presence of a magnetic
+
+monopole of charge S must satisfy
+
+                                                 Tzψ =Sψ.                                                            (26)
+
+    Now we can calculate the kinetic energyK in (19) more eﬃciently using theT operators.
+
+We use the facts that T 2 =L2 and [T+,T−] = 2Tz to get
+
+                                    L2 =T 2 = 12 (T−T+ +T+T−) +T 2z
+
+                                               =T−T+ +T 2z  +Tz                                                  (27)
+
+                                               =T−T+ +S2 +S.
+
+Then the kinetic energy operator becomes
+
+                                             K = T−T+ +SR2   ,                                                        (28)
+
+                                                         8
+andT−T+ acting on a wavefunctionψ is enough to give us the kinetic energy.  A wavefunction
+
+entirely in the LLL has T−T+ψ0 = 0.
+
+    These two sets of operators are analogous to the inter-Landau level operators a,a† and
+
+intra-Landau level operators b,b† in the planar geometry.  This is easily seen by comparing
+
+the  eﬀects  of  these  operators on  the  single-particle  states  in  the  plane  to the T∓  and L∓
+
+operators acting on YS,l,m on the sphere.
+
+
+
+                                     B. Integer quantum Hall states
+
+
+    The integer quantum Hall eﬀect (IQHE) wavefunctions are commonly written as a Slater
+
+determinant  in  which  all  single-particle  states  up  to the νth  Landau  level  are  ﬁlled.   Any
+excitation  of  this  state  must  involve  raising  one  or  more  particles  up  one  Landau  level,
+
+producing an energy gap in the spectrum.  This energy gap causes the many-particle state
+
+to be incompressible and creates the quantum Hall eﬀect.  There is no Landau-level mixing
+
+in this wavefunction, since each Landau level is either completely ﬁlled or completely empty.
+
+This wavefunction  is strictly valid only at inﬁnite magnetic ﬁeld and inﬁnite density.  We
+
+introduce  Landau-level  mixing,  and  thus  ﬁnd  the  dependence  of  the  total  energy  on  the
+
+density, by attaching a Jastrow factor
+
+
+                                                 ψα =DJα,                                                            (29)
+
+
+where D is the Slater determinant.  The Landau-level mixing costs some kinetic energy but
+
+the  cost  is  more  than  oﬀset  by  a  gain  in  potential  energy,  as  correlations  in  the  Jastrow
+
+factor allow the electrons to stay farther apart.
+    The  ground  state  is  a  uniform  liquid,  but  excited  states  will  create  regions  of  charge
+
+excess and charge deﬁcit.  In order to create a free electron and hole in the excited state, we
+
+move these regions of charge excess and deﬁcit as far apart as possible.  On the sphere, this
+
+is best done by keeping the hole near the north pole and the electron near the south pole.
+
+We do this by removing an electron from theYS,l,−l state and placing it in theYS,l+1,l+1 state
+
+
+                                                          9
+in  the  ﬁrst  empty  Landau  level.   The  remaining  interaction  between  hole  and  electron  is
+
+removed by subtracting from the potential energy the interaction between an electron ﬁxed
+
+at the south pole and a hole ﬁxed at the north pole.
+
+    The  Monte  Carlo  algorithm  proceeds  by  moving  a  single  particle,  chosen  at  random,
+
+then calculating the ratio of the new probability density |ψ′α|2 to the old |ψα|2.  (Primes on
+
+a symbol indicate that it has been computed after the move.)  If the new conﬁguration Ω′ is
+
+more likely than the old Ω, then the move is always accepted; if it is less likely, the move is
+
+accepted with probability
+                                              |ψ′α|2           J′α2
+                                              |ψα|2  = D′2D2   J2α .                                                        (30)
+
+Because the Jastrow factor is a pair product, the computational cost of an update after a
+single move is of order N.  At ﬁrst glance, the cost of an update to the Slater determinant
+
+is also of order N, since we can write
+
+                                           D′ =∑
+                                                   m φm(Ω′n) ˜Dmn,                                                    (31)
+where  we  have  moved  the nth  particle, φm(Ω′n)  is  the mth  single-particle  state  after  the
+
+move,  and  ˜Dmn  is the appropriate cofactor.  If the move  is rejected,  we need  do no more
+
+computation.  However,  if the move  is accepted,  we  now have  to update  all the cofactors
+
+with index n.
+
+    Fahy et al [13], and earlier Ceperley et al [14] have given an algorithm which computes
+
+these cofactors at a cost of order N 2.  They begin the calculation by computing the inverse
+
+of the transposed Slater matrix, which gives the cofactors divided by the determinant
+
+                                                  ¯Djk =  ˜Djk
+                                                            D .                                                            (32)
+
+The ratio of the new determinant to the old is
+
+                                        q = D′D  =∑
+                                                      m φm(Ω′n) ¯Dmn.                                                (33)
+The cofactors  ˜Djk are never calculated explicitly – they are kept in memory as the elements
+
+of the matrix  ¯Djk.  These numbers are updated according to
+
+                                                          10
+                                      
+                              ¯D′jk =     ¯Djk/q              k =n
+                                                ¯Djn∑                                                              (34)
+                                          ¯Djk −    q     mφm(Ω′n) ¯Dmk k ⁄=n.
+
+Computing the potential energy is now straightforward using (16).
+
+    The kinetic energy is computed by applying∑iT −i T +i   toψα and using (28).  Because the
+
+T ±n  are ﬁrst-order diﬀerential operators, both the product rule and the chain rule apply, and
+
+we ﬁnd
+
+                            ∑                           ∑
+                               iT −i T +i ψα
+                                   ψα         =    1DJα[T −i Jαi T −i T +i  (DJα)
+                                              =∑                T +i D
+
+                                                   i     Jα       D    + T −i T +i DD                                         (35)
+                                                              T +i Jα                 ]
+                                                  + T −i DD     Jα    + T −i T +i JαJα  .
+
+
+The action of T ±n  on the determinant is easily found,
+
+                                        T ±nD
+                                          D    =∑m T ±nφm(Ωn) ¯Dmn                                                 (36)
+                                    T −nT +nD
+                                        D      =∑m T −nT +nφm(Ωn) ¯Dmn                                            (37)
+
+The second quantity (37), when summed over all n, is just the excess kinetic energy of the
+
+determinant D,  a constant  independent  of the  electron positions.  The  ﬁrst  quantity  (36)
+
+can be also be computed quickly, since the single-particle states are the monopole harmonics
+
+YS,l,m(Ωn), and we have already computed the matrix elements  ¯Dnm.
+
+    The  action  of T ±n   on  the  Jastrow  factor  is  found  most  conveniently  by  deﬁning  two
+
+rotationally-invariant quantities on the sphere,
+
+
+                                              rij ≡uivj −viuj                                                          (38)
+
+                                              sij ≡ ¯uiuj + ¯vivj.                                                        (39)
+
+Here |rij|  is  proportional  to  the  chord  distance  on  the  sphere  between  particles i  and j,
+
+and sij  is related to the particle’s center of mass.  Their property of rotational invariance is
+
+veriﬁed by applying an arbitrary rotation
+
+                                                            11
+                                                                        
+                                  ¯u0    ¯v0u  = ¯u0u + ¯v0v  ,                                        (40)
+
+                                    −v0 u0          v           u0v −v0u
+
+substituting for u and v in (38) and (39), and using the identity u¯u +v¯v = 1.
+
+    The T ±n  operators have a particularly simple eﬀect on rij  and sij,
+
+               T −i rij  = −sij       T −i  ¯rij  =  0     T −i sij  =  0          T −i  ¯sij  =  ¯rij            (41)
+
+               T +i rij  =  0         T +i  ¯rij  =  ¯sij  T +i sij  = −rij        T +i  ¯sij  =  0
+
+Other  identities  are found  using rji  = −rij  and sji  =  ¯sij.  Then  the action  of T ±i   on the
+
+Jastrow factor is
+                                                                       
+                          T ±nJα                   −α∑                                                                 (42)
+                            Jα    =  1JαT ±n  exp         i<jc(rij¯rij)
+                                              ′[(T ±nrni)¯rni +rni(T ±n ¯rni)]c′(rni¯rni),
+                                   = −α∑
+                                            i
+
+where c′(x) ≡ ∂c/∂x,  the prime on the sum indicates that the sum is over all i ⁄= n, and
+
+we have deﬁned a new pseudopotential function c(r2) ≡ u(r) equivalent to the old with a
+
+diﬀerent argument.  Applying (41) gives explicit expressions.  The quantity (T −nT +nJα)/Jα is
+evaluated in a similar fashion.
+
+
+
+                                   C. Fractional quantum Hall states
+
+
+    It is well-known that the FQHE occurs at certain fractional ﬁlling factorsν.  In contrast
+
+to the IQHE, which  is a single-particle phenomenon,  the FQHE is caused  by interactions
+
+between the particles.  At these fractional ﬁllings the particles can avoid each other best by
+
+staying in high angular momentum states relative to each other.  Excitations in this state
+
+must have a gap, since any excitation has to lower at least one particle’s angular momentum
+
+with respect to the others, using a ﬁnite amount of energy.
+
+    The excitations appear as quasihole-quasielectron pairs, each carrying a fractional charge.
+The energy required to create the pair, the gap energyEg, determines the magnitude of the
+
+cusp that appears in the ground-state energy with respect toν, since the states just oﬀ the
+
+                                                          12
+FQHE ﬁlling factors ν  must have a ﬁnite number of quasiparticles.  The magnitude of the
+
+cusp is related to the gap [15] by
+                                              [∂E    ⏐⏐⏐⏐⏐ν=ν+      ⏐⏐⏐⏐⏐ν=ν−]
+                                   Eg =ν2        ∂ν         − ∂E∂ν                                               (43)
+
+    In this paper we will consider only the principal states at ν  = 1/(p + 1),p even.  The
+
+Laughlin wavefunctions ψL  describing the states on the sphere [10] are written ψL = Lp+1
+
+where
+
+                                           L ≡∏
+                                                 i<j(uivj −viuj).                                                     (44)
+We need an explicit wavefunction for the quasihole-quasielectron state as well.  In order to
+
+do so we turn to the composite fermion picture, where
+
+                                                ψCF  =DLp.                                                           (45)
+
+Here the Slater determinant D is a full Landau level when describing the principal states.
+
+Since  at  this  ﬁlling D  is  a  Van  der  Monde  determinant, D  = L  and  the  two  forms  are
+
+equivalent.
+
+    In the composite fermion picture, however, we think ofD as describing the particles, and
+
+the remaining factor Lp as attaching p magnetic ﬂux quanta to each particle.  To complete
+
+the picture we must then project the new wavefunction onto the LLL
+
+                                              ψ0CF  = P [DLp],                                                        (46)
+
+where P  is  the  projection  operator.   To  excite  a  quasiparticle  pair,  we  follow  the  IQHE
+
+example by moving an electron in D from the LLL to the second Landau level.  We again
+want the quasiparticles as far apart as possible, so we put the quasihole on the north pole
+
+and  the  quasielectron  on  the  south  pole.   As  before,  we  do  this  by  moving  the  electron
+
+in YS,S,−S  to YS,S+1,S+1.   We  then  subtract  from  the  potential  energy  the  interaction  of
+
+fractionally-charged particles on opposite poles to model a free quasihole and quasielectron.
+
+    Unfortunately,  projecting  the  composite  fermion  wavefunction  to  the  LLL  is,  to  the
+
+authors’ knowledge, an unsolved problem.  It has been done for a small (up to 12) number
+
+                                                         13
+of particles only by explicitly decomposing the wavefunction in the Slater determinant basis
+
+and keeping only those terms in the LLL [16].  There is, however, a trick recently used by
+
+Bonesteel [17] which can project a wavefunction with a single electron, or perhaps two or
+
+three, in the second Landau level to the LLL. If the occupancy of the second Landau level
+
+is at most one, for example, ψCF  can be decomposed as
+
+
+                                            ψCF  =ψ0CF +ψ1CF,                                                      (47)
+
+
+where ψ0CF  is entirely in the LLL, and ψ1CF  has exactly one electron in the second Landau
+
+level.  Letting the excess kinetic energy operator∑nT −nT +n  act on ψCF , then
+
+                                      ∑
+
+                                       n T −nT +nψCF  = 0ψ0CF + ∆ψ1CF
+                                  ⇒ (∑
+                                        n T −nT +n  − ∆)ψCF  = −∆ψ0CF                                           (48)
+
+is all in the LLL. Here ∆ = 2S + 2 is the separation between Landau levels, and we have
+
+shifted the zero of the kinetic energy to ignore zero-point motion.  Remembering the deﬁni-
+
+tion in (38), and normalizing by the unprojected wavefunction, we ﬁnd
+                                                  [∑                 ]
+                               ψ0CF                                    (DLp)
+                               ψCF  =     1ψ0CF ∆   n T −nT +n  − ∆
+                                            ∑    T −nL  T +nD      (∆D         )
+                                     = p∆          L      D    +      ∆  − 1                                     (49)
+                                             n
+
+where we have used the fact that T +nL = 0 and
+
+
+                                           ∆DD =∑
+                                                       n T −nT +nD.                                                     (50)
+
+We have already found (T +nD)/D.  Writing L =∏i<jrij  and using (41), we ﬁnd
+
+                                             T −nL            ′sni
+                                               L    = −∑i      rni.                                                       (51)
+
+    In  order  to  introduce  Landau-level  mixing  into  the  wavefunction,  we  again  attach  a
+
+Jastrow factor
+
+
+                                             ψα = P [DLp]Jα.                                                       (52)
+
+                                                         14
+The  potential  energy,  as  before,  can  be  found  by  averaging  (16)  over  all  conﬁgurations
+
+generated in the Monte Carlo code by |ψα|2.
+
+    The kinetic energy for the ground state can be found in a straightforward manner, since
+
+the ground-state variational wavefunction is
+
+
+                                               ψα =Lp+1Jα.                                                          (53)
+
+
+To calculate the kinetic energy, we use
+
+                       T −nT +nψα               ∑
+                           ψα      =      1Lp+1Jαn T −nT +n (Lp+1Jα)
+                                   = (p + 1)∑       T −nL  T +nJα          T −nT +nJα
+
+                                                 n    L      Jα    +∑n         Jα  ,                              (54)
+
+where we have used the fact thatT +nL = 0.  We have previously shown how to compute each
+
+of these terms.
+
+    Computing the kinetic energy for the quasihole-quasielectron state is more involved, due
+
+to the presence of the projection operator P.  The complexity arises from the fact that our
+
+implementation  of P  involves  a  product  of  two T  operators,  and  the  kinetic  energy  uses
+another product of two T  operators.  We need to calculate the quantity
+
+                 ∑                               T −mψ0CF   T +mJα           ∑    T −mT +mJα
+                    mT −mT +m(ψ0CFJα)
+                         ψCFJα           =∑m       ψCF        Jα    + ψ0CFψCF m       Jα  .                     (55)
+
+The only term we have not yet found is (T −mψ0CF )/ψCF.  We have
+
+                   T −mψ0CF
+                     ψCF    = T −mP[DLp]DLp {[p                                               }
+                                                   ∑   T −nL  T +nD      (∆D         )]
+                              =    1DLpT −m    ∆         L      D    +      ∆  − 1      DLp
+                                                    n
+                              = p(p − 1)    T −mL  ∑   T −nL   T +nD
+                                     ∆   [T −mT −nLLn    L       D    +                                                (56)]
+                                  p  ∑                T +nD             T −mT +nD   +
+                                 ∆    n       L         D    + T −nLL]     D
+                                 (∆D         )[T +mD
+                                    ∆  − 1         D    +pT −mLL     .
+
+
+The two terms not yet computed are (T −mT −nL)/L and (T −mT +nD)/D.
+
+                                                        15
+    We can ﬁnd (T −mT −nL)/L in a straightforward manner, by applying (41) and (51).  First
+
+we note that
+
+                                 (sni  )          (sni)2 − (1 −δmn)δmi
+                             T −m  rni    =δmn      rni                   r2ni,                                     (57)
+
+
+where we assume that n ⁄=i and we use the identity sij¯sij +rij¯rij = 1.  Then we have
+                                                                    
+                              T −mT −nL     ∑      sni  ∑       smi  +                                         (58)
+                                  L      =    i,i⁄=nrni     i,i⁄=m rmi
+                                            1 −δmn              ∑    (smi  )2.
+                                               r2mn    −δmn    i,i⁄=m  rmi
+
+The ﬁrst two sums have been computed earlier,  and the sum in the last term enters only
+
+when n =m.
+
+    The second term (T −mT +nD)/D is computed easily when m =n,
+
+                                   T −nT +nD
+                                      D      =∑i T −nT +nφi(Ωn) ¯Din.                                            (59)
+
+When m ⁄=n we use the identity (derived in the appendix)
+                   T −mT +nD      (∑                    )(∑                       )
+                       D      =                                                      −                           (60)
+                                  (∑i T +nφi(Ωn) ¯Din    )(∑i T −mφi(Ωm) ¯Dim)
+                                                                                     ,
+                                     i T +nφi(Ωn) ¯Dim        i T −mφi(Ωm) ¯Din
+
+where  the φi(Ωj) are again the single-particle  wavefunctions.  The N 3  scaling  of the time
+
+required to compute the kinetic energy ofψ0CF arises from (60), since (60) has to be computed
+
+for all N 2 pairs (m,n) and each computation scales as N.
+
+
+
+                 III. IMPLEMENTATION OF MONTE CARLO METHOD
+
+
+    The implementation of the Monte Carlo procedure described above requires some adjust-
+ment in practice.  The pseudopotential u(r), (13), if put directly on the sphere, will cause
+
+wild ﬂuctuations in the kinetic energy calculation.  The cause is found in the cusp atr = 2R,
+
+introduced in the pseudopotential by the mapping to the sphere.  In eﬀect, a δ-function in
+
+
+                                                       16
+the second derivative of the trial wavefunction appears if ∂u/∂r ⁄= 0 at r = 2R.  We remove
+
+the cusp by making a linear combination of u(r)’s with diﬀerent arguments,
+
+
+                                        ˜u(r) =u(r) +u(4R −r).                                                 (61)
+
+Then
+                                     ⏐⏐⏐⏐⏐r=2R      ⏐⏐⏐⏐⏐r=2R     ⏐⏐⏐⏐⏐4R−r=2R
+                                  ∂˜u        = ∂u          − ∂u              ,                                         (62)
+                                  ∂r            ∂r             ∂r
+
+∂u/∂r = 0 at r = 2R, and the cusp is removed.  The Jastrow factor is now
+                                                                     
+                                      Jα = exp    −α∑                ,                                                (63)
+                                                         i<j ˜u(|rij|)
+
+where we have used the deﬁnition (38).  With the variational parameter α appearing only
+
+outside the pseudopotential, we can compute potential and kinetic energies for a range ofα,
+
+then do the minimization with respect toα for any number of values forrs without repeating
+
+the Monte Carlo calculation.
+
+    Calculating the IQHE ground-state potential and kinetic  energies by the Monte Carlo
+
+procedure  in  section  II B  is  straightforward,  since  the  trial  wavefunction  is  simple.   The
+
+variance in the result is small and scales as √N.  The energy gap to the ﬁrst excited state
+
+is more problematic, however.  If we move an electron up to the next Landau level, creating
+
+an  electron-hole  pair,  we  must  evaluate  the  pair  energy  by  subtracting  the  ground  state
+
+total energy from the excited state total energy.  The variance in the Monte Carlo results for
+
+either state is then of the same order as the energy gap, and the results of the calculation are
+
+obscured by the statistical noise.  Increasing N  only worsens the problem, since the energy
+gap remains approximately constant with N, but the variance in the energies gets larger.
+
+    We circumvent this diﬃculty in the manner recommended by Ceperley in [19], by sam-
+
+pling from the ground-state wavefunction and computing the excited state energy and ground
+
+state energy simultaneously.  The two energies are then correlated:  an upward ﬂuctuation
+
+in the ground state energy always correlates with a nearly equivalent upward ﬂuctuation in
+
+the excited state energy, for example, and the variance of the diﬀerence is small.
+
+                                                         17
+    The computation of the excited state energy is implemented in the following way:  the
+
+ground state energy is calculated in the Monte Carlo code as
+
+                                                           ∫      ⏐⏐⏐ψgnd⏐⏐⏐2Hψgnd
+                                       ⟨α|H|α⟩gnd  =          dΩ                 α
+                                                                     α        ψgnd
+                                                                                α
+                                                        =∑      Hψgndα
+
+                                                            n    ψgndα  ,                                                    (64)
+
+since  the  sample  conﬁgurations  are  drawn  from ψgndα   (Ω).    (As  before,  we  deﬁne  Ω  =
+
+{Ω1,· · ·, ΩN},  where  Ωi  is  the  position  of  the ith  electron.)   We  write  the  excited  state
+
+energy as
+
+                                                 ∫
+                              ⟨α|H|α⟩ex  =         dΩ|ψexα |2Hψexαψexα
+                                                   ∫      ⏐⏐⏐ψgnd⏐⏐⏐       ⏐⏐⏐⏐⏐2Hψexα
+                                                                  2⏐⏐⏐⏐⏐ψexα
+                                             =κ       dΩ     α       ψgnd      ψexα
+                                                                       α
+                                                       ⏐⏐⏐⏐⏐ψexα (Ωn)⏐⏐⏐⏐⏐2Hψexα (Ωn)
+                                             =κ∑        ψgnd             ψexα (Ωn) ,                                     (65)
+                                                    n     α   (Ωn)
+
+where the normalization κ is no longer 1,
+                                                    ∫      ⏐⏐⏐ψgnd⏐⏐⏐       ⏐⏐⏐⏐⏐2
+                                                                   2⏐⏐⏐⏐⏐ψexα
+                                           κ−1 =       dΩ     α       ψgnd
+                                                         ⏐⏐⏐⏐⏐        ⏐⏐⏐⏐⏐α
+                                                           ψexα (Ωn)   2
+                                                 =∑       ψgnd           .                                                    (66)
+                                                     n      α   (Ωn)
+
+    Calculating the ground state energy for the FQHE states is comparatively straightforward
+
+as  well,  using  (64).   The  FQHE  ground  state  energies  in  this  paper  were  all done  in  this
+
+manner.  Because of the complexity of the excited state wavefunction, however, it is diﬃcult
+
+to follow the recipe in (65).  Instead, we sample from the unprojected wavefunction
+
+
+                                                  ψunα   =DLpJα.                                                          (67)
+
+We compute  both excited  state  and ground state  wavefunctions  similarly  to (65).  Deﬁne
+
+ψgndα    = P [DgndLp]Jα =Lp+1Jα and ψexα  = P [DexLp]Jα.  For the ground state,
+
+                                               ∫      ⏐⏐⏐ψgnd⏐⏐⏐2Hψgnd
+                           ⟨α|H|α⟩gnd  =         dΩ                 α
+                                                         α       ψgnd
+                                                                   α
+
+                                                             18
+                                                   ∫              ⏐⏐⏐⏐⏐ψgnd⏐⏐⏐⏐⏐2Hψgnd
+                                          =κgnd      dΩ|ψunα |2      α           α
+                                                       ⏐⏐⏐⏐⏐       ψunα⏐⏐⏐⏐⏐ ψgndα
+                                                   ∑    ψgnd         2Hψgnd
+                                          =κgnd           α   (Ωn)          α   (Ωn)
+                                                    n    ψunα  (Ωn)      ψgndα   (Ωn) ,                                 (68)
+
+and for the excited state
+                                              ∫
+                             ⟨α|H|α⟩ex  =        dΩ|ψexα |2Hψexαψexα
+                                                   ∫              ⏐⏐⏐⏐⏐ ⏐⏐⏐⏐⏐2Hψexα
+                                           =κex      dΩ|ψunα |2    ψexα
+                                                                   ψunα     ψexα
+                                                   ∑   ⏐⏐⏐⏐⏐       ⏐⏐⏐⏐⏐2Hψexα (Ωn)
+                                           =κex         ψexα (Ωn)
+
+                                                    n   ψunα  (Ωn)      ψexα (Ωn) .                                    (69)
+
+The normalizations κgnd and κex are calculated in the same way as (66).
+
+    We checked the results of this calculation by comparing the ground state energies found
+
+using  (68)  to  the  ground  state  energies  found  using  (64).   The  energies  were  identical  to
+within the statistical variations.
+
+    The initial electron conﬁguration for each Monte Carlo run must be chosen carefully to
+
+avoid underﬂow of the computer’s arithmetic.  The probability of generating a conﬁguration
+
+from the trial wavefunction  identical to that made by placing electrons at random on the
+
+sphere  is  so  low  that  the  initial  calculation  of  the  Slater  determinant D  will  invariably
+
+underﬂow.   To work  around  this  problem  we  use  an  initial  conﬁguration  which  keeps  the
+
+particles as far apart as possible.  The probability of drawing this conﬁguration from the trial
+
+wavefunction is much higher than that of a random conﬁguration, so the initial computation
+
+of D will not underﬂow.
+
+    This conﬁguration is generated using some code borrowed from Jon Leech [18].  It begins
+with  six  electrons;  two  on  the  north  and  south  poles  and  four  evenly  distributed  around
+
+the equator, forming the vertices of an octahedron.  Each face is a triangle, which can be
+
+subdivided  into four smaller triangles,  as in Figure 2.  Placing electrons at the vertices  of
+
+these new triangles generates a conﬁguration of 18 electrons.  Repeating the process generates
+
+another conﬁguration of 66 electrons, and so on.  The electrons are, of course, not directly
+
+on the vertices of the new triangles, but lie on the surface of the sphere, on a line joining
+
+                                                          19
+each triangle vertex to the origin.  A few electrons can be removed from this conﬁguration,
+
+as needed, without underﬂowing the computer arithmetic.
+
+
+
+                                                 IV. RESULTS
+
+
+    We  have  obtained exchange-correlation  energies  ¯εxc  and  gap energies  ∆eh  at ν  =  1/7,
+
+1/5, 1/3, 1, and 2 as a function ofrs, using a model [20] of the electron-electron interaction
+
+                                             V (r) =        1√r2 +λ2.                                                       (70)
+
+
+Setting λ = 0 recovers  the Coulomb interaction.  The softer interactions  modeled by (70)
+
+more closely approximate the interaction experienced by electrons in a GaAs-AlGaAs het-
+erojunction.  We have calculated  ¯εxc and ∆eh for λ = 0, 0.2, 0.5, and 1.0.
+
+    Numerical ﬁts for our computed exchange-correlation energies are given in Tables I-IV.
+
+The Monte Carlo results are modeled using an order (2,2) rational function ﬁt,
+
+
+                                          ¯εxc = a0 +a1rs +a2r2s1 +b1rs +b2r2s .                                                   (71)
+
+
+This  form ensures  that the  energy  ¯εxc  remains  ﬁnite  as rs → ∞.  The  Monte  Carlo code
+
+produced  good results  from rs  = 0 to rs  = 50 in most cases,  although when  ¯εxc  changed
+
+rapidly,  the  code  gave  results  only  up  to rs  =  35.   This  was  true  only  for  the  Coulomb
+
+interaction atν = 1 and 2, with ﬁtting parameters given in Table I.  A typical set of results
+
+is shown in Figure 3.
+
+    The  uncertainty  in  the  numbers  from  the  Monte  Carlo  code  are  given  in  the  tables
+
+by  showing  the  standard  deviation  in  the  values  of  the  last  digit  in  the  parameter a0  in
+parentheses.   The  errors in  ¯εxc  for higher λ are much  smaller  than for the Coulomb  case,
+
+since for a given change in inter-electron spacing, the softer interactions produce a smaller
+
+(sometimes  much  smaller)  change  in  the  total  energy  of  the  system.   The  ﬂuctuations  in
+
+the instantaneous energy in the Monte Carlo code are then smaller, and the corresponding
+
+results more accurate.
+
+
+                                                          20
+    Numerical ﬁts for the gap energies ∆eh  are given in Tables V-VIII.  Here we also use a
+
+rational function ﬁt, but since the uncertainty in the gap energies are relatively large we use
+
+only an order (1,1) ﬁt,
+
+
+                                             ∆eh = a0 +a1rs1 +b1rs .                                                       (72)
+
+
+Gap energies for ν = 1/3 and 1/7 are shown in Figures 4 and 5, respectively.
+
+    These  energies  were calculated with an 18-particle system,  rather than the 66-particle
+
+system used to calculate the exchange-correlation energies.  Fluctuations in the larger system
+
+tend to overwhelm the gap energy, since only one particle (or composite particle) is involved
+
+in creating the excitation whose energy we are measuring.
+    The quasihole-quasielectron (or in the case of integerν, hole-electron) interaction between
+
+particles  of  opposite  charge  on  the  north  and  south  poles  is  removed  by  subtracting  the
+
+interaction of point charges of appropriate magnitude at the same places.  The uncertainty
+
+in the results is given, as before, in the numbers in parentheses beside the values for a0 in
+
+Tables V-VIII.  We keep three digits in the ﬁtting parameters other thana0 to remove errors
+
+in the ﬁt caused by truncation.
+
+
+
+                                                V. SUMMARY
+
+
+    We have calculated exchange-correlation energies and energy gaps between ground state
+
+and  ﬁrst  excited  state  for  quantum  Hall  states  at  various  ﬁlling  factors ν  using  a  model
+
+electron-electron  interaction  which  is  realistic  for  electrons  in  GaAs-AlGaAs  heterostruc-
+
+tures.  Including Landau-level mixing in the calculation allows us to present results at ﬁnite
+magnetic ﬁeld and electron density.  Our results are presented in the form of numerical ﬁts
+
+to simple rational functions, convenient for use in current-density functional theory calcu-
+
+lations.   Calculating  energy  gaps  as  well  as  ground  state  energies  allows  us  to  model  the
+
+energy near the quantum Hall state realistically.  This work has been supported by the ONR
+
+and the NSF.
+
+
+                                                         21
+      APPENDIX A: TWO SINGLE-PARTICLE OPERATORS ACTING ON A
+
+                                        SLATER DETERMINANT
+
+
+    Let the  two single-particle  operators be  ˆOi  and  ˆOj,  where i and j  are particle  indices
+
+and i ⁄= j.  We  wish  to calculate  ( ˆOi ˆOjD)/D  where D  is a Slater determinant  composed
+
+of single-particle states φi(Ωj).  In the following  ˜Dij  will be the i,jth cofactor of the Slater
+
+matrix.  Transposing and taking the inverse of the Slater matrix, we ﬁnd  ¯Dij =  ˜Dij/D.  The
+
+ﬁrst operator acting on D gives
+
+                                         ˆOjD =∑       ˆOjφk(Ωj) ˜Dkj.                                                 (A1)
+                                                   k
+
+The new object  ˆOjD  can be thought of as a new Slater determinant D′.  The new Slater
+
+matrix  is  identical  to  the  old  Slater  matrix  with  the  exception  of  the jth  column,  which
+
+changes from φm(Ωj) to  ˆOjφm(Ωj), 1≤m≤N.  Given the old inverse matrix elements  ¯Dij,
+
+we  would  like  to  ﬁnd  the  new  elements   ¯D′ij.   The  Sherman-Morrison  formula  (equations
+
+(2.7.4) and (2.7.5) of [21]) gives
+
+                                            ¯D′ki =  ¯Dki − ziwk1 +zj                                                      (A2)
+
+
+where we deﬁne (following the notation in [21])
+
+                                            uk =  ˆOjφk(Ωj) −φk(Ωj)
+
+                                            vk =δjk
+
+                                            zk =∑      ¯Dmkum                                                           (A3)
+                                                   m
+                                           wk =∑       ¯Dkmvm =  ¯Dkj.
+                                                   m
+Substituting, we ﬁnd that
+
+                                   zj =∑      ˆOjφk(Ωj) ¯Dkj −∑       φk(Ωj) ¯Dkj
+                                          k                        k
+
+                                      =  ˆOjDD   − 1.                                                                       (A4)
+
+Now let the second operator  ˆOi act on the new Slater determinant
+
+                                                          22
+               ˆOiD′        ∑    ˆOiφk(Ωi)  ( ¯D′kiD′)
+                D    =  1D   k
+                                                                           ( ˆOjD)−1
+                      = D′   ∑    ˆOiφk(Ωi) ¯Dki −∑       ˆOiφk(Ωi)zi ¯Dkj              ,                     (A5)
+                         D      k                      k                        D
+
+where we have used (A2) and (A3).  Recognizing that D′/D = ( ˆOjD)/D and using (A1),
+we rewrite (A5) as
+                            ˆOi ˆOjD             ˆOiD       ∑    ˆOiφk(Ωi) ¯Dkj.                                   (A6)
+                               D     =  ˆOjDD     D   −zi     k
+
+Here, using (A3) and the fact that  ¯Dki is an inverse matrix element
+                                    zi =∑      ¯Dki[ ˆOjφk(Ωj) −φk(Ωj)]
+
+
+                                            k
+                                       =∑      ˆOjφk(Ωj) ¯Dki −δij,                                                (A7)
+                                            k
+but i ⁄=j by assumption, so we obtain the result,
+                      ˆOi ˆOjD    (∑                    )(∑                      )
+                        D     =          ˆOjφk(Ωj) ¯Dkj           ˆOiφk(Ωi) ¯Dki   −                             (A8)
+                                  (∑k                   )(∑k                     )
+                                         ˆOjφk(Ωj) ¯Dki          ˆOiφk(Ωi) ¯Dkj    .
+
+                                     k                        k
+
+
+        APPENDIX B: SPLINE INTERPOLATION BETWEEN QHE STATES
+
+
+    Interpolation between energiesEj of adjacent quantum Hall states in ﬁlling factorν can
+
+be conveniently accomplished using cubic splines.  The energy cusp at each state is included
+
+in the interpolation by requiring that the discontinuity in derivative of energyE be given by
+
+(43), rather than requiring that it be zero, as normally done.  If the ﬁlling factor (energy) of
+
+the jth state is given as νj  (Ej), and the discontinuities in derivative are ∆j, the equations
+
+deﬁning the spline parameters E′′j , following (3.3.7) of [21], are
+
+    νj −νj−1
+        6   E′′j−1 + νj+1 −νj−13    E′′j  + νj+1 −νj6   E′′j+1 = Ej+1 −Ejνj+1 −νj  − Ej −Ej−1νj −νj−1  + ∆j     (B1)
+
+Solving this system of equations for theE′′j  parameters, and using them following [21] section
+
+3.3, the interpolation in energy between states at a given rs is easily found.  Figure 6 is an
+
+                                                        23
+example,  showing the cusps at rs  = 0.  Of course, this interpolation ignores the heirarchy
+
+states completely.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                        24
+                                           REFERENCES
+
+
+ [1] G. Vignale and Mark Rasolt, Phys. Rev. Lett. 59, 2360 (1987).
+
+ [2] G. Vignale and Mark Rasolt, Phys. Rev. B 37, 10685 (1988).
+
+ [3] G. Vignale, Phys. Rev. B 47, 10105 (1993).
+
+ [4] M. Ferconi and G. Vignale, Phys. Rev. B 50, 14772 (1994).
+
+ [5] P. Skudlarski and G. Vignale, Phys. Rev. B 48, 8547 (1993).
+
+ [6] Mark Rasolt and F. Perrot, Phys. Rev. Lett. 69, 2563 (1992).
+
+ [7] B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+
+ [8] D. Ceperley, Phys. Rev. B 18 3126 (1978).
+
+ [9] D. Levesque, J. J. Weis, and A. H. MacDonald, Phys. Rev. B 30, 1056 (1984).
+
+[10] F. D. M. Haldane, Phys. Rev. Lett. 51, 605 (1983).
+
+[11] G. Fano, F. Ortolani, and E. Colombo, Phys. Rev. B 34, 2670 (1986).
+
+[12] T. T. Wu and Chen Ning Yang, Nucl. Phys. B 107, 365 (1976).
+
+[13] S. Fahy, X. W. Wang, and Steven G. Louie, Phys. Rev. B 42, 3503 (1990).
+
+[14] D. Ceperley, G. V. Chester, and M. H. Kalos, Phys. Rev. B 16, 3081 (1977).
+
+[15] A. H. Macdonald and S. M. Girvin, Phys. Rev. B 33, 4414 (1986).
+
+[16] J.K. Jain, Phys. Rev. Lett. 63 (1989) 199; Phys. Rev. B 40, 8079 (1989); ibid. 41, 7653
+
+     (1990).
+
+[17] N.E. Bonesteel, Phys. Rev. B 51, 9917 (1995).
+
+[18] personal communication, Jon Leech (leech@cs.unc.edu) (1989).
+
+[19] K. Binder,
+
+
+                                                     25
+     Ed.,  Monte  Carlo  methods  in  statistical  physics, 2nd Ed. (Springer-Verlag, New
+
+     York, 1986).
+
+[20] F. C. Zhang and S. Das Sarma, Phys. Rev. B  33, 2903 (1986).
+
+[21] W. H. Press  et  al,  Numerical  Recipes  in  C:  The  Art  of  Scientiﬁc  Computing, 2nd
+
+     Ed., (Cambridge University Press, New York, 1992).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                   26
+                                               FIGURES
+
+   FIG. 1.  Pseudopotential u(r) for various α with cusp condition satisﬁed (13) and not satisﬁed
+
+(12).  The solid lines correspond to (13) and the dashed lines to (12).
+
+      1.4                                       pseudopotential
+      1.2
+         1
+      0.8                                               α = 1
+
+     0.6                                   α = .5
+      0.4                    α = .2
+      0.2
+         0     0.25    0.5    0.75      1    1.25    1.5   1.75      2
+
+                                     r
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                    27
+    FIG. 2.  Subdivision of a triangular octahedron face into smaller triangles as part of the initial-
+
+ization procedure for the Monte Carlo code.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            28
+    FIG. 3.  Correlation  energy  ¯εxc  as  a  function  of  rs  at  various  ﬁlling  factors  ν.   Landau-level
+
+mixing is more pronounced at higher ﬁlling factors, as expected.
+
+
+           -0.9                                                                    λ = 0
+
+       -0.925
+
+         -0.95
+
+       -0.975                                         ν = 1
+
+              -1                         ν = 1/3
+
+       -1.025                 ν = 1/5
+         -1.05       ν = 1/7
+                   0             10            20            30            40             50
+                                                      rs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       29
+           FIG. 4.  Quasiparticle gap ∆eh at ν = 1/3 as a function of rs.
+
+0.25        λ = 0                                       ν = 1/3
+
+ 0.2
+
+0.15        λ = 0.2
+
+ 0.1
+0.05        λ = 0.5
+            λ = 1.0
+     0 0          10         20          30         40         50
+
+                                  rs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                             30
+    FIG. 5.  Quasiparticle gap ∆eh at ν = 1/7 as a function of  rs.  Landau-level mixing continues
+
+to have an eﬀect here, although the eﬀect on total energy is miniscule.
+
+        0.04                  λ = 0                                ν = 1/7
+
+
+        0.03
+                              λ = 0.2
+        0.02
+
+        0.01                  λ = 0.5
+
+                              λ = 1.0
+             0  0          10          20          30          40          50
+
+                                            rs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                        31
+   FIG. 6.  Spline interpolation between energies at ν = 1/3, 1/5, and 1/7, showing cusps in energy
+
+at principal FQHE  states.  Here  rs  = 0.  The dotted  line is a smooth cubic spline interpolation
+
+between FQHE states.
+
+
+
+        -0.9                                              1/3
+
+                    1/7        1/5
+      -0.95
+
+
+           -1
+
+
+      -1.05
+                    0.15      0.2      0.25       0.3      0.35       0.4
+                                          ν
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       32
+                                                      TABLES
+
+    TABLE I.  Parameters  for  a  (2,2)  rational  function  ﬁt  to  the  correlation  energy  ¯εxc  for  the
+
+Coulomb interaction (λ = 0).
+
+         ν                 a0       a1       b1     a2 × 103   b2 × 103
+
+         2           -0.864(2)     -0.3883       0.4221         -19.85         18.97
+         1           -0.888(2)     -0.7518       0.8281         -41.28         39.52
+
+        1/3          -1.004(1)     -0.01561      0.01466
+
+        1/5          -1.0355(8)   -0.007768    0.007241
+
+        1/7          -1.0507(5)   -0.004958    0.004602
+
+TABLE II.  Parameters for a (2,2) rational function ﬁt to the correlation energy ¯εxc with λ = 0.2.
+
+         ν                  a0       a1       b1     a2 × 103   b2 × 103
+
+         2           -1.7220(1)     -0.2843         0.4221          -4.081           2.327
+
+         1           -1.7322(1)     -0.093231      0.053603       -0.21638       0.12166
+
+        1/3          -1.75085(5)   -0.00677
+
+        1/5          -1.75623(5)   -8.2 × 10−6
+
+        1/7          -1.75891(5)   -3.9 × 10−6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                           33
+    TABLE III.  Parameters  for  a  (1,1)  rational  function  ﬁt  to  the  correlation  energy  ¯εxc  with
+
+λ = 0.5.
+
+         ν                  a0        a1         b1
+
+         2           -3.22068(1)     -0.0460183      0.0142792
+
+         1           -3.22281(1)     -4.458 × 10−6
+
+        1/3          -3.22492(1)     -2.133 × 10−7
+
+        1/5          -3.22540(1)     -5.4 × 10−8
+
+        1/7          -3.22562(1)     -2.0 × 10−8
+
+         TABLE IV.  Parameters for a linear ﬁt to the correlation energy ¯εxc with λ = 1.0.
+
+         ν                  a0        a1
+
+         2           -4.81968(1)     -6.26 × 10−7
+
+         1           -4.82005(1)     -8.45 × 10−8
+
+        1/3          -4.82034(1)     -2.73 × 10−9
+
+        1/5          -4.82040(1)     -6.5 × 10−10
+
+        1/7          -4.82042(1)     -2.3 × 10−10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                         34
+    TABLE V.  Parameters for a (1,1) rational function ﬁt to the gap energy ∆eh for the Coulomb
+
+interaction (λ = 0.0).
+
+          ν                   a0        a1         b1
+
+          2           0.43(4)            0.047               0.321
+
+          1           0.80(8)            0.0239             0.176
+        1/3           0.27(3)            0.00317           0.0674
+
+        1/5           0.076(8)          -6.15 × 10−6    0.0107
+
+        1/7           0.040(5)          3.62 × 10−4     0.0187
+
+   TABLE VI.  Parameters for a (1,1) rational function ﬁt to the gap energy ∆eh with λ = 0.2.
+
+          ν                   a0        a1         b1
+
+          2           0.32(5)            0.0213             0.164
+
+          1           0.56(8)            0.00735           0.0711
+
+        1/3           0.13(2)            0.000847         0.0239
+
+        1/5           0.046(7)          -0.000177        0.0
+
+        1/7           0.025(4)          0.000251         0.0155
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            35
+TABLE VII.  Parameters for a (1,1) rational function ﬁt to the gap energy ∆eh with λ = 0.5.
+
+       ν                   a0        a1         b1
+
+       2           0.20(4)            0.00568           0.0472
+       1           0.30(6)            0.00233           0.0185
+
+      1/3          0.049(9)          0.000545         0.0152
+
+      1/5          0.018(4)          -1.12 × 10−5    0.0
+
+      1/7          0.009(2)          -6043 × 10−6   0.0
+
+TABLE VIII.  Parameters for a (1,1) rational function ﬁt to the gap energy ∆eh with λ = 1.0.
+
+       ν                   a0        a1         b1
+
+       2           0.14(3)            0.00248           0.0196
+
+       1           0.17(4)            0.00118           0.00819
+
+      1/3          0.022(5)          -3.7 × 10−6      0.0
+
+      1/5          0.008(2)          -4.4 × 10−7      0.0
+
+      1/7          0.004(1)          -1.9 × 10−7      0.0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                         36

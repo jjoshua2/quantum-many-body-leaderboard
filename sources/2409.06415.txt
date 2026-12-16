@@ -1,0 +1,1231 @@
+         Simulating continuous-space systems with quantum-classical wave functions
+
+                                 Friederike  Metz,1, 2, ∗  Gabriel  Pescia,1, 2  and  Giuseppe  Carleo1, 2
+           1Institute of Physics,  ´Ecole Polytechnique F´ed´erale de Lausanne (EPFL), CH-1015 Lausanne, Switzerland
+                                  2Center  for  Quantum  Science  and  Engineering,  ´Ecole  Polytechnique
+                                    F´ed´erale  de  Lausanne  (EPFL),  CH-1015  Lausanne,  Switzerland
+                                                          (Dated:  September 11, 2024)
+                   Most non-relativistic interacting quantum many-body systems, such as atomic and molecular en-
+                sembles or materials, are naturally described in terms of continuous-space Hamiltonians.  The simu-
+                lation of their ground-state properties on digital quantum computers is challenging because current
+                algorithms require discretization, which usually amounts to choosing a finite basis set, inevitably
+                introducing errors.  In this work, we propose an alternative, discretization-free approach that com-
+                bines classical and quantum resources in a global variational ansatz, optimized using the framework
+                of variational Monte Carlo.  We introduce both purely quantum as well as hybrid quantum-classical
+                ansatze and benchmark them on three paradigmatic continuous-space systems that are either very
+                challenging or beyond the reach of current quantum approaches: the one-dimensional quantum rotor
+                model, a system of 3He particles in one and two dimensions, and the two-dimensional homogeneous
+                electron gas.  We embed relevant constraints such as the antisymmetry of fermionic wave functions
+                directly into the ansatz.  Many-body correlations are introduced via backflow transformations repre-
+                sented by parameterized quantum circuits.  We demonstrate that the accuracy of the simulation can
+                be systematically improved by increasing the number of circuit parameters and study the effects
+                of  shot  noise.   Furthermore,  we  show  that  the  hybrid  ansatz  improves  the  ground-state  energies
+                obtained using the purely classical wave function.
+
+
+                     I.    INTRODUCTION                                           Another possible route are first-quantized  approaches
+                                                                               that are based on, for example, a discrete real-space grid
+  The ability to efficiently and accurately simulate quan-                     and  the  split-operator  method  [12–15],  a  configuration
+tum many-body systems impacts a variety of scientific ar-                      interaction representation [16,17], the qubitization tech-
+eas such as condensed matter physics, materials science,                       nique [18,19], or an interaction picture algorithm [20,21].
+and quantum chemistry [1–6].  It has led to the develop-                       Although  still  intrinsically  discretized,  these  provide  a
+ment of several specifically tailored computational meth-                      more  favorable  asymptotic  scaling  in  both  the  number
+ods [7–10].  The majority of these methods leverage clas-                      of  particles  and  the  number  of  orbitals  than  second-
+sical computing resources to predict physical and chem-                        quantized techniques, but require fault tolerance, which
+ical  properties  from  the  system’s  Hamiltonian.    How-                    is still beyond the reach of near-term hardware [20–22].
+ever, the exponentially growing Hilbert-space dimension                           To harness the currently available quantum devices for
+of quantum many-body systems inevitably hinders an ex-                         large-scale quantum simulations, a possible remedy is the
+act classical treatment.  To mitigate this curse of dimen-                     combination of quantum and classical techniques [23–46].
+sionality, it is advantageous to utilize quantum resources,                    For example, approaches such as circuit knitting [23–27]
+such as digital quantum computers,  which have signifi-                        and entanglement forging [28–30] enable the simulation
+cant potential due to the availability of quantum simula-                      of large quantum systems on smaller devices at the ex-
+tion algorithms that scale polynomially with the size of                       pense of a measurement overhead.  In quantum embed-
+the system [1,11].                                                             ding methods the system is split into strongly and weakly
+  Since  the  natural  description  of  most  systems  of  in-                 correlated parts ((in-)active spaces), such that the quan-
+terest include continuous degrees of freedom [2,3] (e.g.                       tum resources can be utilized to simulate strong interac-
+particle positions), the usage of (discrete) quantum com-                      tions while the inactive space is handled classically using,
+puting resources poses a challenge, that is subject to se-                     for example, a mean field or a density functional theory
+vere  bottlenecks.   Typically,  one  reformulates  the  con-                  approach  [31–34].    Similarly,  hybrid  quantum-classical
+tinuous  problem  in  second  quantization  by  introducing                    wave function ansatze [35–41] allow a distribution of re-
+an (infinite) set of basis functions, such as plane waves                      sources between a variational quantum circuit and a clas-
+or Gaussian functions, that is truncated to a finite size.                     sical model.   However,  it is often challenging to choose
+The  truncation  inevitably  introduces  errors,  which  can                   the optimal partition for a given system, and, in the case
+only be quantified by systematically studying the effects                      of  strong  interactions,  such  a  partition  might  not  exist
+of extending the set of basis functions and, therefore, in-                    at all.  Moreover,  all hybrid quantum-classical methods
+creasing the number of qubits and measurements on the                          currently proposed are formulated in second quantization
+quantum device.                                                                and are thus subject to basis truncation errors, as stated
+                                                                               above.
+                                                                                  In this work, we introduce a hybrid method based on
+∗ friederike.metz@epfl.ch
+                                                                               variational Monte Carlo [47,48] that efficiently combines
+                                                                                                                                                  2
+
+classical  and  quantum  resources  in  a  global  variational              R = (r1, r2, . . . , rN).
+ansatz to simulate the ground state of continuous-space                        We  approximate  |Ψgs⟩  by  defining  a  parameterized
+systems in first quantization.  Our method allows us to                     ansatz state Ψγ(R) = ⟨R|ψγ⟩ and subsequently optimize
+harness  quantum  computers  without  the  need  for  dis-                  its parameters γ ∈ R such that the expected value of the
+cretization.   As  a  result,  we  eliminate  basis  truncation             energy becomes minimal
+errors and expensive extrapolations to the infinite basis
+set.                                                                                      γ∗ = arg min
+  The variational ansatz is based on parameterized quan-                                             γ      E[Ψγ] = ⟨Ψγ|H|Ψγ⟩⟨Ψγ|Ψγ⟩  .            (2)
+tum circuits [49,50] adapted to the two considered cases                    The  variational  principle  guarantees  that  min E[Ψγ] ≥
+of  distinguishable  and  fermionic  particles.   In  the  lat-             Egs  and thus, |Ψγ⟩ = |Ψgs⟩ iff E[Ψγ] = Egs.  The vari-
+ter case, we enforce the antisymmetry of the wave func-                     ational  principle  is  exploited  in  several  numerical  tech-
+tion  using  a  Slater  determinant  of  single-particle  or-               niques for ground state optimizations of quantum many-
+bitals. Many-body correlations are captured via so-called                   body  systems  such  as  the  density  matrix  renormaliza-
+backflow transformations [51–54], also parameterized by                     tion group (DMRG) [56], variational Monte Carlo (VMC)
+quantum  circuits.   Furthermore,  we  extend  the  purely                  [47, 48],  Hartree-Fock  [58],  or  the  variational  quantum
+quantum ansatz to hybrid quantum-classical ansatze, al-                     eigensolver (VQE) [59].  In the following,  we show how
+lowing for a more efficient optimization scheme and im-                     the continuous-space wave function Ψγ(R) can be param-
+proved ground-state energies compared to purely classi-                     eterized using a quantum circuit that respects its general
+cal wave functions. Independent of the chosen variational                   permutation symmetries, and we introduce a scheme to
+ansatz, the number of qubits on the quantum device de-                      optimize it with a VMC-based approach.
+pends linearly on the number of particles and the spatial
+dimension.
+  We apply our method to three paradigmatic continu-                          A.    Parameterized quantum circuit (PQC) ansatz
+ous space systems:  the one-dimensional quantum rotor                                        for distinguishable particles
+model, a gas of Helium-3 particles in one and two spatial
+dimensions, and the two-dimensional homogeneous elec-                          For distinguishable particles, we define the variational
+tron  gas.   Note  that  simulating  the  latter  two  systems              ansatz as
+with conventional techniques is still significantly beyond
+the  reach  of  quantum  devices,  considering  the  current                               Ψγ(R) = exp(ϕγ(R) + iϕγ′(R)),              (3)
+and foreseeable hardware developments [21,55]. We show
+that the accuracy of the ground-state energy,  and thus                     where the real and imaginary parts of the log-amplitude,
+the expressivity of the ansatz, can be controlled by the                    ϕγ(R), ϕγ′(R)  ∈ R,  are  represented  by  the  output  of
+number of circuit parameters.                                               parameterized  quantum  circuits  (PQC),  with  γ, γ′  the
+  For the quantum rotor model we compare our results to                     respective  circuit  parameters.    In  particular,  the  log-
+matrix product state (MPS) calculations [9,56,57] and                       amplitudes are given by the expectation value of an ob-
+other typical classical wave function ansatze and demon-                    servable  ˆO computed on a quantum state Uγ(R)|0⟩ that
+strate competing accuracies.  We additionally study the                     depends on both, the particle coordinates R and the vari-
+effect  of  shot-noise,  which  is  inevitably  present  in  real           ational parameters γ:
+quantum hardware experiments.  For the fermionic sys-                                       ϕγ(R) = ⟨0|U†γ(R) ˆOUγ(R)|0⟩ .               (4)
+tems, we compare to the Slater-Jastrow ansatze and show
+improved  accuracy  with  the  quantum  circuit  ansatz.                    This expectation value is evaluated by first preparing the
+Hence,  our  framework  opens  the  door  to  ground  state                 quantum state on the quantum computer via the unitary
+simulations  of  first-quantized  Hamiltonians  on  small-                  Uγ(R) followed by repeated measurements of the qubits.
+scale, near-term hardware.                                                     The exponential form of Eq. (3) is typically adopted in
+                                                                            VMC. Working with a log-space parameterization helps
+     II.    VARIATIONAL WAVE FUNCTIONS                                      avoid numerical instabilities, since the wave function am-
+                                                                            plitudes can span several orders of magnitude.  Also note
+  Throughout  this  work  we  aim  to  find  the  ground                    that we do not require the ansatz to be normalized.
+state |Ψgs⟩ of a system of N  interacting particles in d-                      The  expressivity  of  the  resulting  ansatz  is  controlled
+dimensional continuous space (e.g.  Euclidean space Rd                      by the unitary Uγ(R).  Typically one constructs Uγ(R)
+or the unit sphere Sd) governed by a Hamiltonian of the                     by  repeated  applications  of  an  encoding  unitary  E(R)
+form                                                                        and a variational unitary V (γ) [see Fig.1]:
+
+                                       N∑                                                                    L∏
+            H = T + V  = − ℏ22m           ∇2ri + V (R),           (1)                           Uγ(R) =          V (γl)E(R),                    (5)
+                                      i=1                                                                   l=1
+with T, V  being the kinetic and potential energies respec-                 where L is the total number of layers, i.e., repetitions of
+tively.  The ensemble of particle positions are denoted by                  the encoding and variational gates.  E(R) is responsible
+                                                                                                                                                        3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  Overview of our framework to find ground states of continuous-space systems (e.g. quantum rotor model or Helium-3
+gas).   We  represent  the  variational  wave  function  ansatz  in  terms  of  a  parameterized  quantum  circuit  (PQC).  The  circuit
+unitary Uγ(R) depends on optimizable parameters γ through a variational unitary V (γ), and on the degrees of freedom R of
+the system (e.g. rotor angles or Helium particle positions) through the encoding unitary E(R).  The expressivity of the ansatz
+can be increased by repeating the encoding and variational unitaries.  For distinguishable particles (e.g. quantum rotors) we
+directly define the log-amplitudes of the wave function as the expectation value of a suitably chosen observable  ˆO computed
+on the quantum state.  For fermionic systems (e.g. Helium-3) the wave function is expressed as a classical Slater determinant
+of single-particle orbitals.  To increase expressivity, we modified the single-particle orbitals by backflow transformations, which
+are again represented as expectation values of the observables  ˆO.  We optimize the ansatze using VMC, i.e., we sample particle
+configurations from the squared wave function amplitudes via Markov Chain Monte Carlo (MCMC) and use them to compute
+the gradient of the energy and the quantum geometric tensor (QGT). We then update the parameters and repeat the steps
+until convergence to the minimal energy is achieved.
+
+
+for encoding the physical positions of the particles into                      improve  convergence.   This  scenario  could  be  useful  if
+the quantum state, while V (γ) can be optimized to corre-                      the quantum computation is subject to noise and errors
+late the inputs.  Repeating the encoding and variational                       or  the  ansatz  has  limited  expressivity  due  to  hardware
+unitaries enhances the expressivity of the overall ansatz,                     limitations, and hence the exact ground state cannot be
+similarly  to  increasing  the  number  of  hidden  layers  in                 reached  by  the  PQC  alone.   In  this  case,  the  classical
+a classical neural network [60,61].  To adhere to hard-                        model can be used to improve over the quantum results.
+ware  requirements  of  current  quantum  computers,  the                      (iii) Finally, the hybrid ansatz allows us to use a quan-
+unitaries typically consist of products of parameterized                       tum resource efficient sampling technique which is further
+single-and  two-qubit  gates.   We  provide  specific  exam-                   discussed in SectionIII C.
+ples of such circuits in SectionIV.
+
+
+          B.    Hybrid quantum-classical ansatz                                         C.    PQC ansatz for fermionic particles
+
+   We  can  further  combine  classical  and  quantum  re-                        To  model  indistinguishable  fermionic  particles,  the
+sources  into  a  hybrid  ansatz  by  representing  the  wave                  wave  function  ansatz  is  required  to  be  anti-symmetric
+function as                                                                    w.r.t.  particle  permutations.     For  Mean-Field  states
+                Ψγ(R) = exp(ϕqγ(R) + ϕcγ(R)),               (6)                (MF), this is typically enforced by using a Slater deter-
+where ϕqγ(R) constitutes the previously discussed PQC                          minant of single-particle orbitals ϕµ (ri) as an ansatz
+model,  and  ϕcγ(R)  is  a  purely  classical  ansatz  such  as                   ΨMF(R) =ΦD(R)                                                   (7)
+a mean-field, Jastrow, or neural network wave function.                                                 ⏐⏐⏐⏐⏐⏐⏐⏐⏐                                 ⏐⏐⏐⏐⏐⏐⏐⏐⏐
+Note  that  each  model  has  a  distinct  set  of  variational                                            ϕ1 (r1)   ϕ1 (r2)   . . .   ϕ1 (rN)
+parameters.  However, for brevity of notation, we refer to                                                 ϕ2 (r1)   ϕ2 (r2)   . . .   ϕ2 (rN)
+both parameter sets as γ.                                                                     =   1√N!         ...             ...         ...         ...(8)
+   A hybrid quantum-classical ansatz has several advan-                                                   ϕN (r1)  ϕN (r2)  . . .  ϕN (rN)
+tages:  (i)  When  quantum  resources  are  scarce,  we  can
+pre-optimize  the  classical  ansatz  Ψγ(R)  =  exp(ϕcγ(R))
+independently, to obtain an approximation to the ground                        To   go   beyond   the   MF   form,   particle   correlations
+state.  Afterwards, we add the quantum ansatz, initial-                        are  built  into  the  ansatz  by  using  many-body  back-
+ized  close  to  ϕqγ(R) ∼  0,  and  continue  optimization  to                 flow  transformations  (BF)  [51–54],  i.e.,  permutation-
+reach  the  desired  ground  state  with  a  higher  accuracy.                 equivariant   coordinate   transformations:     Q(R)    =
+In this case, the quantum model is used to improve over                        (q1(R), q2(R), . . . , qN(R)). Q(·) takes as input all origi-
+classical results.  (ii) Vice versa,  one can start by opti-                   nal particle positions R and outputs correlated quasipar-
+mizing the PQC ansatz and add the classical model to                           ticle positions qi.  The permutation equivariance condi-
+                                                                                                                                                    4
+tion, i.e.                                                                   where Eloc(R) = − ℏ2          ∑
+                                                                                                       2m     i Ψ−1γ  (R)∇2riΨγ(R) + V (R) is
+ qj(R) = qi(TijR),    qk(R) = qk(TijR)   ∀i ̸= j ̸= k,                       the  so-called  local  energy.   Monte  Carlo  integration  is
+                                                                    (9)      used  to  estimate  these  expectation  values  via  a  set  of
+where Tij  denotes the exchange of particles i and j, en-                    particle position configurations {R[1], . . . , R[M]} sampled
+sures that the anti-symmetry,  enforced by the determi-                      from the probability distribution Π(R):
+nant, is preserved.  We then replace the original particle                                                          M∑
+positions ri with their corresponding quasiparticle posi-                                    ⟨Eloc(R)⟩Π ∼  1M           Eloc(R[j]).             (15)
+tions qi                                                                                                           j=1
+  ΨBF(R) = ΦD(Q(R))                                            (10)⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐In  this  work,  we  sample  configurations  from  the  tar-
+               ϕ1 (q1(R))   ϕ1 (q2(R))   . . .   ϕ1 (qN(R))                  get distribution Π(R) using conventional Markov Chain
+               ϕ2 (q1(R))   ϕ2 (q2(R))   . . .   ϕ2 (qN(R))                  Monte Carlo, i.e., using the Metropolis algorithm with a
+  =    1√N!          ...                   ...            ...             ...Gaussian proposal distribution.
+              ϕN (q1(R))  ϕN (q2(R))  . . .  ϕN (qN(R))                         To enhance convergence to the ground-state wave func-
+                                                                  (11)       tion, we employ stochastic reconfiguration (SR) [48,63].
+                                                                             SR involves estimating the gradient of the energy with
+It has been shown that the resulting wave function can, in                   respect to each parameter γα
+principle, represent any fermionic wave function [62].  In                       Fα ≡ ∂γαE = 2(⟨ElocO†α⟩Π − ⟨Eloc⟩Π ⟨O†α⟩Π) ,     (16)
+practice, the exact form of the backflow transformation
+is  unknown,  and  hence  found  by  minimizing  the  total                  and the quantum geometric tensor (QGT)
+energy via VMC.                                                                                                           ⟩
+  In this work, we parameterize the backflow coordinate                                    Sα,β = ⟨O†αOβ⟩Π − ⟨O†α          Π ⟨Oβ⟩Π ,           (17)
+transformations via PQCs. Specifically, the particle posi-
+tions ri are modified by the expectation value of observ-                    where Oα(R) = ∂γα log Ψγ(R).  Both the gradient and
+ables  ˆOi  measured  on  a  parameterized  quantum  state                   the quantum geometric tensor can be fully expressed in
+Uγ(R)|0⟩:                                                                    terms of expectation values over the probability distribu-
+            qi,γ(R) = ri + ⟨0|U†γ(R) ˆOiUγ(R)|0⟩.         (12)               tion Π(R) and thus, efficiently approximated via Monte
+                                                                             Carlo integration.
+  To  ensure  permutation  equivariance  [Eq.  (9)],   we                       The  parameter  update  δγα  at  each  iteration  is  com-
+require   that   the   observables    ˆOi   and   the   unitary              puted as
+Uγ(R)   in   Eq.   (12)   satisfy      ⟨0|U†γ(R) ˆOjUγ(R)|0⟩    =                                     δγα = −ηS−1
+                                                                                                                    α,βFβ,                        (18)
+⟨0|U†γ(TijR) ˆOiUγ(TijR)|0⟩ [see AppendixC 2].  Specific
+examples  of  equivariant  PQC  ansatze  are  discussed  in                  where η is the learning rate.  Numerical instabilities aris-
+SectionIV B.                                                                 ing  in  the  inversion  of  the  QGT  can  be  alleviated  by
+  Following  Eq.  (6),  we  extend  this  quantum  backflow                  adding a small diagonal shift ϵ ∼ 10−3 to the QGT, i.e,
+wave function to a hybrid ansatz by multiplying with a                       Sα,β + ϵδα,β.
+classical, permutation-symmetric Jastrow term J(R):                             Note  that  the  SR  approach  is  formally  equivalent  to
+                 ΨJ-BF(R) = J(R)ΦD(Q(R))               (13)                  performing the shifted power method in the variational
+                                                                             manifold, and reduces to imaginary time evolution in the
+In  this  case,  the  classical  Slater-Jastrow  wave  function              limit of continuous updates (η → 0) [48].
+can be pre-optimized and later improved upon by adding
+the quantum backflow transformations.
+                                                                                             B.    VMC with PQC ansatz
+
+                   III.    OPTIMIZATION                                         Given a set of samples {R[1], . . . , R[M]} ∼ Π(R),  we
+                                                                             need to evaluate the energy gradient Fα  and the quan-
+          A.    Variational Monte Carlo (VMC)                                tum geometric tensor Sαβ  to update the parameters γα.
+                                                                             This requires us to compute Eloc(R) = Tloc(R)+Vloc(R)
+  We  optimize  the  variational  wave  function  ansatz                     and  Oα(R)  =  ∂γα log Ψγ(R)  for  each  sample.   Using
+using  variational  Monte  Carlo  (VMC)  [47, 48].     To                    Ψγ(R)  =  exp(ϕγ(R))  as  the  ansatz,  the  local  energy
+that  end,  we  rewrite  the  expectation  values  of  observ-               Tloc(R) becomes
+ables,  such  as  the  Hamiltonian,  as  statistical  averages                                      ∑
+over  the  normalized  probability  distribution  Π(R)  =                      Tloc(R) = − ℏ22m          (∇riϕγ(R))2 + (∇2riϕγ(R)) .   (19)
+|Ψγ(R)|2/∫ dR |Ψγ(R)|2                                                                                i
+  ⟨Ψγ|H|Ψγ⟩          ∫
+                        dR Π(R)Eloc(R) ≡ ⟨Eloc(R)⟩Π   (14)                   If the log-amplitudes, ϕγ, are given by expectation values
+    ⟨Ψγ|Ψγ⟩    =                                                             of PQCs, i.e., ϕγ(R) = ⟨0|U†γ(R) ˆOUγ(R)|0⟩, we compute
+                                                                                                                                                     5
+
+their first- and second-order derivatives using a (gener-
+alized)  parameter  shift  rule  [64–66]  [see  AppendixA 1
+for details].  Similarly, the derivative with respect to the
+variational parameters, Oα(R) = ∂γαϕγ(R), can be ex-
+pressed as a parameter shift rule as long as the parame-
+ters enter via angles of (multi-qubit) rotation gates.
+  For   hybrid   quantum-classical   ansatze   or   quantum
+backflow transformations, we instead use the chain and
+product rules to simplify the derivatives. Gradients of pa-
+rameters entering in the unitaries of the quantum circuit
+are again computed via parameter shift rules; derivatives
+of classical parameters are calculated via conventional au-
+tomatic differentiation.  In this work, we use the Python
+libraries Pennylane [67] for obtaining gradients on quan-
+tum circuits and NetKet [68,69] for an implementation
+of VMC. The full algorithm underlying the optimization
+is outlined in Algorithm1in AppendixA. The code is
+available on GitHub [70].
+                                                                              FIG. 2.  Quantum rotor model — PQC ansatze consisting of
+         C.    Quantum resource-efficient VMC                                 L repeated layers of alternating applications of an encoding
+                                                                              unitary E(θ) and a variational unitary V (γ).  The variational
+                                                                              unitary is comprised of two layers of arbitrary single-qubit ro-
+  As previously described, the samples of the particle po-                    tations parameterized by three angles and a hardware-efficient
+sition configurations are generated using Markov Chain                        layer of two-qubit RY Y  gates. (a) In PQC1 the rotor angles θi
+Monte Carlo.  Each Metropolis step involves evaluating                        are encoded via the angles of single-qubit rotation RX  gates.
+the amplitudes of the wave function Ψγ(R′) in the candi-                      (b) In PQC2 the two-body features cos(θi − θj) between ro-
+date configuration R′  to calculate the acceptance ratio.                     tors i and j are encoded via the angles of two-qubit rotation
+Thus,  for  every  step  of  the  chain,  we  have  to  compute               RXX  gates acting on the respective qubits (rotors).  We im-
+the  respective  expectation  values  on  the  PQC  ansatz.                   pose  reflection  symmetry  across  the  center  of  the  chain  by
+Overall, the number of resulting circuit evaluations can                      fixing the corresponding parameters in a given layer to be the
+                                                                              same (indicated by different color shadings).
+become high as (i) not all candidate positions R′ are ac-
+cepted, (ii) a number of subsequent samples are usually
+correlated  and  have  to  be  discarded,  and  (iii)  the  first             to  first  pre-optimize  the  classical  wave  function  ansatz
+few samples of the Markov chain generally don’t follow                        ψcγ(R)  to  obtain  a  good  approximation  to  the  ground
+the correct distribution and thus have to be discarded.                       state. The PQC wave function is then initialized to unity
+  To reduce the use of quantum resources in our frame-                        and  regarded  as  a  small  correction  such  that  we  have
+work,  we  introduce  a  quantum  resource-efficient  VMC                     wqγ(R) ≈ 1, throughout the optimization.
+scheme  that  is  applicable  to  hybrid  quantum-classical
+ansatze  of  the  form  Ψγ(R)  =  ψqγ(R)ψcγ(R)  and  does
+not require any circuit evaluations for the sampling sub-                                              IV.    RESULTS
+routine.  We achieve this by using importance sampling,
+which allows us to sample from the classical distribution                                      A.    Quantum rotor model
+Πc(R) = |ψcγ(R)|2/∫ dR |ψcγ(R)|2 only, rather than the
+target probability distribution Π(R).  To correct for any
+deviations between the distributions, we include an ad-                          As  a  first  example,  we  consider  the  one  dimensional
+ditional  weight  factor  wqγ(R)  = |ψqγ(R)|2/⟨|ψqγ(R)|2⟩Πc                   quantum rotor model on a chain [see Fig.1] which can
+in  the  computations  of  all  expected  values.   Thus,  the                be used to model bosons in optical lattices [71] or arrays
+energy gradient becomes                                                       of  superconducting  Josephson  junctions  [72].   Each  ro-
+           (                                                  )               tor is confined to the unit circle and characterized by a
+ Fα = 2      ⟨wqγElocO†α⟩Πc − ⟨wqγEloc⟩Πc ⟨wqγO†α⟩Πc            ,  (20)       single angle θi ∈ [0, 2π], i = 1, . . . , N.  We consider open
+                                                                              boundary  conditions  and  nearest  neighbor  interactions
+and similarly for the quantum geometric tensor Eq. (17).                      only.  Thus, the corresponding Hamiltonian is given by
+  Importance  sampling  can  lead  to  an  increase  in  the                                          N∑   ∂2     N−1∑
+variance of the quantities to be estimated.  To counteract                               H = −1                         cos (θi − θi+1) ,       (21)
+this effect, we require a larger number of samples for the                                        2  i=1  ∂θ2i  −  i=1
+Monte Carlo integration which can render the scheme in-
+efficient.   However,  the  variance  is  expected  to  remain                where the mass and interaction strength have been set to
+small  as  long  as  wqγ(R)  ≈  1.   Therefore,  we  propose                  unity, and we work in units where ℏ = 1.
+                                                                                                                                                       6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.  Quantum rotor model — (a) Training curve for the hybrid quantum-classical ansatz with N  = 4 rotors employing
+noise-free statevector simulations.  The estimated energy at each training iteration is shown together with the exact ground
+state energy (black dotted line).  For the first 500 iterations a classical Jastrow ansatz is optimized (gray).  Afterwards, a PQC2
+with L = 4 layers is introduced, initialized to unity, and optimized further (red).  The hybrid ansatz is able to quickly improve
+on the pre-optimized Jastrow wave function achieving energies close to the exact ground state energy.  (b) The relative error
+to the exact ground state energy δE  = |(E − Eexact)/Eexact| as a function of the number of layers for different PQC ansatz
+choices.  The PQC1  (single-qubit encoding) has the lowest expressivity, only reaching accuracies comparable to the classical
+Jastrow (gray dashed line).  The PQC2 (two-qubit uploading) and the hybrid ansatz (PQC2 + Jastrow) yield similar energies
+that can be systematically improved by adding more circuit layers.  Black dotted lines indicate the accuracy obtained via MPS
+simulations of the discretized rotor model with varying Hilbert space cutoffs  M.  Error bars denote the estimated standard
+deviation arising from the finite number of samples used for the Monte Carlo integration.  (c) The relative error to the exact
+ground state energy attained with PQC2 for different system sizes N  and number of layers L.  Jastrow (gray stars) and MPS
+energies (black crosses) are shown as a benchmark.
+
+
+   A classical VMC ansatz for the rotor model is the Jas-                      unitary  which  increases  the  overall  expressivity  of  the
+trow wave function, which will also serve as a benchmark                       ansatz [75].  We compare this two-qubit embedding ap-
+in the following                                                               proach (referred to as PQC2) with a simple single-qubit
+                    (nmax∑                                          )          encoding scheme (PQC1) where the bare rotor angles are
+                            N−n∑  kmax∑                                        directly  uploaded  as  the  angles  of  single-qubit  rotation
+ ΨJas(θ) = exp                         cn,i,k cos(k(θi − θi+n))        .       gates, i.e., E(l)(θ) = ∏
+                       n=1   i=1  k=1                                                                        i RXi(θi), while keeping the vari-
+                                                                    (22)       ational circuit the same [see Fig.2(a)].
+In the expression above, the index n determines the in-                           The variational unitary is given by
+teraction range, i indexes the rotors in the chain, k corre-                                [  N∏                        N−1∏
+sponds to the frequency of the cosine series, and the co-                          V (l) =         Ri(γ(l)1,i, γ(l)2,i, γ(l)3,i)RYiYi+1(γ(l)4,i)     (24)
+efficients cn,i,k  denote the variational parameters.  Note                                   i=1                         i=1                ]
+that  for  N  =  2  rotors  the  Jastrow  wave  function  ex-                                                      N∏
+actly represents the true ground state wave function in                                                                Ri(γ(l)5,i, γ(l)6,i, γ(l)7,i),     (25)
+the limit of kmax → ∞.  However, for N  > 2 rotor sys-                                                            i=1
+tems the Jastrow ansatz is not exact and more expressive
+parameterizations have to be considered such as neural                         and composed of two layers of arbitrary single-qubit ro-
+networks [73,74].                                                              tations  Ri  parameterized  by  three  Euler  angles,  and  a
+   We  use  ΨPQC(θ)  =  exp(⟨0|U†γ(θ) ˆOUγ(θ)|0⟩)  as  the                     layer of parameterized two-qubit gates applied to nearest-
+quantum  ansatz.   The  circuit  comprises  N  qubits  such                    neighbor qubits only.
+that each qubit can be associated with one rotor in the                           The parameters γ are different for every layer l.  How-
+chain  [see  Fig.2].   The  encoding  unitary  at  layer         l  is         ever,  we  enforce  reflection  symmetry  across  the  center
+chosen as                                                                      of the chain by fixing the respective parameters within
+                                                                               each layer to be the same [see Fig2].  Finally, we choose
+            E(l)(θ) = ∏      RXiXj(γ(l)ij  cos(θi − θj)),        (23)          a weighted sum of Pauli- ˆZ operators  ˆO = ∑i ci ˆZi as the
+                         i<j                                                   observable to measure, where the coefficients ci represent
+where RXiXj(α) = exp(−i α                                                      additional, fully classical and trainable parameters [76].
+                                    2 XiXj) is a two-qubit rota-                  We  first  consider  the  case  of  N  =  4  rotors  and  op-
+tion gate applied to the qubits (rotors) i and j.  Thus,                       timize  the  wave  function  ansatze  with  the  single-qubit
+we effectively encode the two-body interactions between                        (PQC1)  and  the  two-qubit  (PQC2)  encodings,  using
+each rotor pair into the quantum circuit.  Note that we                        noise-free  statevector  simulations.   Fig.3(b)  shows  the
+also include variational parameters, γ(l)ij , in the encoding                  achieved relative error to the exact ground-state energy,
+                                                                                                                                                   7
+
+δE = |(E − Eexact)/Eexact|, as a function of the number
+of layers L.  As a benchmark, we also plot the energies
+obtained from optimizing a Jastrow ansatz (gray dashed
+line)  and  from  MPS  calculations  with  varying  Hilbert
+space cutoffs M (black dashed lines). The PQC1 achieves
+a comparable accuracy to the Jastrow wave function for
+L ≥  4.   However,  increasing the number of layers does
+not provide systematically improved accuracies, suggest-
+ing that this ansatz choice has only limited expressivity.
+In  contrast,  PQC2  outperforms  the  Jastrow  ansatz  al-
+ready for L = 2 layers and the accuracy further improves
+with  increasing  circuit  depth.   For  example,  the  PQC2
+with L = 8 layers yields results comparable to an exact
+MPS simulation with a local Hilbert space cutoff M = 3.
+Simulating this discrete system on a quantum computer                        FIG. 4.  Quantum rotor model — Testing the performance of
+would require at least 12 qubits instead of the 4 qubits                     the  optimized  PQC2  ansatz  with  L  =  1  layers  in  the  pres-
+considered here [see AppendixB 1].                                           ence  of  measurement  shot  noise.   The  relative  error  to  the
+  The enhanced performance of PQC2 over PQC1 can be                          exact  ground  state  energy  is  plotted  against  the  number  of
+attributed to the correlated embedding of the rotor angle                    shots used per expectation value computation.  Different col-
+features and the additional parameters in the encoding                       ors indicate the number of Monte Carlo (MC) samples that
+unitaries.  The latter allow the parameterized circuit to                    are used for estimating the energies.  Dashed lines show the
+represent  a  larger  space  of  Fourier  series  with  variable             results from statevector simulations in which expectation val-
+(learnable) frequencies [61, 77].   On the other hand,  in                   ues of the quantum circuit are calculated exactly.
+the  simple  PQC1  encoding  the  Fourier  frequencies  are
+not learnt.  In AppendixB 2we examine the expressivity                       additional qubits.  Thus,  our method can be viewed as
+of different coupling maps (e.g. nearest-neighbor or all-                    a means of trading a larger number of qubits for an in-
+to-all) for the variational and encoding unitaries in the                    creased circuit depth and additional circuit evaluations.
+PQC2 circuit and study their effects on the final precision                     Finally,  we  analyze  the  effects  of  shot  noise  that  is
+of the simulation.                                                           caused by the finite number of measurements to evaluate
+  Next, we turn to hybrid quantum-classical models and                       expectation values on quantum devices.  To that end, we
+represent the wave function as a product of the classical                    calculate the energy of the already optimized PQC2 wave
+Jastrow and the PQC2 ansatz Ψγ(θ) = ΨJas(θ)ΨPQC(θ).                          function with L = 1 layers as a function of shots per ex-
+We pre-optimize the Jastrow factor using standard VMC.                       pectation value estimation and number of Monte Carlo
+Once it is converged, the PQC ansatz is added and ini-                       samples.   Fig.4displays  the  average  achieved  error  to
+tialized  close  to  unity.   The  subsequent  optimization  is              the exact ground state energy (each line corresponds to a
+carried  out  using  the  quantum  resource-efficient  VMC,                  different number of Monte Carlo samples).  As expected,
+i.e.,  we  only  sample  from  the  optimized  classical  Jas-               the  accuracy  can  be  enhanced  both,  by  increasing  the
+trow  wave  function.    The  resulting  learning  curve  of                 number of Monte Carlo samples or the number of shots
+the two-stage training is depicted in Fig.3(a).  The hy-                     per expectation value.  Note that the total number of re-
+brid ansatz is able to improve on the pre-optimized Jas-                     quired circuit evaluations scales with the product of the
+trow wave function and quickly converges to the ground                       number of shots and the number of samples and the opti-
+state.  Fig.3(b) shows the achieved accuracy of the hy-                      mal distribution of resources is not immediately evident.
+brid ansatz (red dashed line) for different number of lay-                   For example, given a fixed budget of circuit evaluations,
+ers.  We observe comparable results as obtained with the                     Fig.4suggests that beyond 10          3  shots it is favorable to
+PQC2  ansatz  alone.   However,  the  hybrid approach  re-                   increase the number of samples whereas the opposite is
+quires  fewer  quantum  circuit  evaluations  as  the  Monte                 the case in other regimes. A more detailed analysis of the
+Carlo sampling step is fully classical.                                      effects of sampling noise are provided in AppendixA 2.
+  To study the scaling of our method with system size,
+we repeat the simulations with the PQC2 ansatz for dif-
+ferent numbers of rotors N and plot the achieved relative                                              B.    Helium-3
+errors in Fig.3(c).  As a benchmark, we also show the re-
+sults from the discretized MPS simulations with Hilbert                         To  showcase  the  applicability  of  our  approach  to
+space cutoffs M = 2, 3.  As expected the errors in energy                    fermionic models, we consider a system of  3He particles
+increase as more rotors are added to the chain.  Hence,                      in  one  and  two  spatial  dimensions  subject  to  periodic
+to  maintain  a  certain  accuracy  across  different  system                boundary  conditions.   The  effective  interactions  of  the
+sizes,  we  need  to  increase  the  number  of  layers  of  the             Helium particles are modeled by the Aziz potential [78]
+ansatz circuit.  In contrast,  to improve the accuracy of                    which resembles a Lennard-Jones hard-core potential for
+a discretized simulation we would inevitably also require                    short distances and quickly decays at large distances [see
+                                                                                                                                                         8
+
+                                                                                is  parameterized  by  a  PQC  [see  SectionII C].  In  the
+                                                                                case  of  one  spatial  dimension,  we  can  again  associate
+                                                                                each  helium  particle  with  one  qubit  in  the  circuit.
+                                                                                The  encoding  unitary  has  a  similar  structure  and  el-
+                                                                                ementary  gates  as  in  the  previously  discussed  rotor
+                                                                                model  example  [cf.  Fig.2(b)].    Specifically,  we  have
+                                                                                E(l)(R) = ∏i<j RXiXj(γ(l)s   ˜d (xi, xj)2 + γ(l)b  ).  The scale
+                                                                                γ(l)s    and  bias  γ(l)b    are  optimizable  parameters  that  are
+                                                                                each  shared  across  all  qubits  per  layer  in  order  to  ful-
+                                                                                fil  the  equivariance  condition  of  the  backflow  transfor-
+                                                                                mation.    The  variational  unitary  is  chosen  as  V (l)  =
+                                                                                ∏
+                                                                                   i Ri(γ(l)1  )∏i<j RYiYj(γ(l)2  )∏i Ri(γ(l)3  ),  where  parame-
+                                                                                ters are again shared within a layer.  Furthermore, we re-
+FIG. 5.  Helium-3 — PQC ansatz used for the quantum back-                       quire that all two-qubit gates are applied to every pair of
+flow  transformation  in  d  =  2  dimensions.   Two  qubits  are               qubits to obtain a permutation equivariant circuit ansatz.
+associated  to  every  particle,  one  qubit  for  each  dimension.                Finally, we define the backflow-transformed coordinate
+The periodic surrogate distances  ˜d (xi, xj),  ˜d (yi, yj) between             of  quasiparticle  i  in  terms  of  the  Pauli- ˆZ  expectation
+different particle coordinates are encoded as the angles of two-                value measured on qubit i
+qubit  rotation  RXX  gates  acting  on  the  respective  qubits.
+The variational unitary consists of two layers of parameter-                      qi,γ(R) = xi + creal⟨ ˆZi⟩R,γreal + icimag⟨ ˆZi⟩R,γimag,   (28)
+ized  single-qubit  rotations  R  and  a  layer  of  parameterized
+two-qubit RY Y  gates connecting qubits associated to differ-
+ent particles and/or dimensions.  The distinct color shadings                   where we defined ⟨ ˆZi⟩R,γ  = ⟨0|U†γ(R) ˆZiUγ(R)|0⟩.  Con-
+indicate which parameters are shared between two-qubit gates                    sequently,  we  train  two  circuits  with  different  parame-
+such that the backflow transformation is equivariant with re-                   ter sets γreal and γimag and add their respective outputs
+spect to particle exchanges.                                                    as the real and imaginary parts to the original particle
+                                                                                positions,  which  allows  the  backflow  transformation  to
+AppendixC 1for its exact form].  The full Hamiltonian                           modify both the real and imaginary parts of the single-
+is defined as                                                                   particle orbitals independently.  The coefficients creal and
+                                                                                cimag in the expression above represent additional classi-
+                        N∑                                                      cal parameters.
+           H = −12          ∇2ri + ∑      VAziz (d (ri, rj)),       (26)           For  d  >  1  dimensions,  we  can  employ  quantum  cir-
+                       i=1           i<j                                        cuits  with  dN  qubits  and  associate  a  different  set  of  d
+where d (ri, rj) = ∥ri − rj∥ is the Euclidean distance be-                      qubits  to  each  particle.   For  the  encoding,  we  choose∏d
+tween Helium particles which is calculated using the min-                       E(l)(R)  =  ∏i<j           r=1 RXirXjr(γ(l)s   ˜d (xir, xjr)2 + γ(l)b  ))
+imum image convention to adhere to the periodic bound-                          where  i, j  indexes  particles,  and  r  the  spatial  dimen-
+ary conditions [79].                                                            sion of the Cartesian coordinates [see Fig.5].  Similarly,
+   We consider N =3 Helium particles and set the density                        we  adjust  the  variational  unitary  to  include  additional
+to ρ = 0.3 ˚A−1  in d = 1 dimensions and to ρ = 0.03 ˚A−2                       two-qubit  gates  that  connect  qubits  associated  to  dif-
+for  d  =  2.    To  benchmark  our  results  we  optimize  a                   ferent spatial dimensions.   We then generalize the defi-
+classical Slater-Jastrow wave function ansatz ΨS-J(R) =                         nition  of  the  1d  backflow  transformation  to  qir,γ(R)  =
+J(R)ΦD(R) where the symmetric Jastrow factor is given                           xir + creal⟨ ˆZir⟩R,γreal + icimag⟨ ˆZir⟩R,γimag.   We  show  in
+by                                                                              AppendixC 2that the obtained backflow transformation
+                                    [                                           is indeed equivariant with respect to particle transposi-
+               J(R) = ∏        exp   − c2 ˜d (ri, rj)−5]  ,            (27)     tions.
+                          i<j                                                      We again use the hybrid quantum-classical scheme and
+                                                                                pre-optimize  the  classical  Slater-Jastrow  ansatz  using
+with  c  being  a  trainable  parameter  and   ˜d (ri, rj)   =                  VMC.  Once  converged,  we  replace  the  Helium  particle
+‖‖ L                                                                            positions ri in the Slater determinant with the quantum
+  2 sin( πL(ri − rj))‖‖  representing  a  periodic  surrogate
+of  the  Euclidean  distance.    L  is  the  size  of  the  sim-                backflow transformed coordinates qi,γ(R) and continue
+ulation  cell.    The  form  of  the  Jastrow  is  imposed  by                  training.  Representative learning curves for the 1d and
+Kato’s  cusp  condition  [80]  which  ensures  that  the  en-                   2d cases are shown as insets in Fig.6.  In both instances,
+ergy  stays  finite  at  short  inter-particle  distances  where                the quantum backflow transformation is able to improve
+the potential diverges. Finally, for the Slater determinant                     on the classical Slater-Jastrow ansatz reaching lower en-
+ΦD(R) we choose plane waves as single-particle orbitals                         ergies.   Similarly  to  the  previous  rotor  model  example,
+ϕµ (ri) = exp(ikµ · ri) with kµ =  2πL n, n ∈ Zd.                               we can systematically reduce the variational energies by
+   To  increase  the  expressivity  of  the  simple  Slater-                    increasing the number of layers, and thus the expressiv-
+Jastrow  ansatz  we  add  a  backflow  transformation  that                     ity of the PQC ansatz [see Fig.6].  For         d = 1, the energy
+                                                                                                                                                    9
+
+                                                                             finding a suitable set of basis functions for a given prob-
+                                                                             lem is not always feasible.  For example for the Hamilto-
+                                                                             nian of Eq. (26), plane waves are a natural choice due to
+                                                                             the  periodic  boundary  conditions.   However,  additional
+                                                                             constraints on the wave function, such as an asymptotic
+                                                                             decay to zero amplitude for vanishing distance between
+                                                                             particles  caused  by  a  diverging  interaction  energy,  are
+                                                                             difficult  to  fulfill  using  plane  waves.   In  fact,  we  found
+                                                                             that a prohibitively large number of plane-wave orbitals
+                                                                             is required to faithfully represent this decay. Even though
+                                                                             there might be more suitable basis sets for this particular
+                                                                             problem, the above stresses the general difficulty of sim-
+                                                                             ulating continuous-space systems on near-term quantum
+                                                                             computers using discretization approaches.  In contrast,
+                                                                             we can embed the necessary constraints directly into the
+                                                                             ansatz, eliminating all issues arising from a bad choice of
+                                                                             basis functions.
+                                                                                Similarly,  simulating  the  homogeneous  electron  gas
+                                                                             (HEG) [AppendixD] in a discrete basis on a quantum de-
+                                                                             vice would require a significantly larger number of qubits
+                                                                             than the dN  qubits needed by our scheme.   For exam-
+                                                                             ple, employing the classical full configuration interaction
+                                                                             quantum  Monte  Carlo  (FCIQMC)  approach,  Shepherd
+                                                                             et  al.  [55]  performed  simulations  with  up  to  2838  or-
+FIG. 6.  Helium-3 — Achieved energies of the PQC backflow                    bitals  in  order  to  extrapolate  the  energy  of  a  N  =  54
+ansatz as a function of the number of circuit layers for a d = 1             electron gas to the continuum limit.  Hence, a quantum
+(a) and d = 2 (b) dimensional system using noise-free stat-                  simulation reaching similar accuracy would require 2838
+evector  simulation.   Error  bars  indicate  the  estimated  stan-          qubits whereas our scheme would involve only 162 qubits,
+dard  deviation  originating  from  the  stochastic  Monte  Carlo            a nearly 18-fold reduction.  This discrepancy is expected
+integration.   Insets:  Learning  curves  for  the  case  of  L  =  4        to be further enhanced for larger HEG interactions than
+layers.  For the first 500 (1000) iterations a classical Slater-             the  ones  considered  by  Shepherd  et  al.  [55].   In  terms
+Jastrow  ansatz  is  pre-optimized  (gray).   Upon  convergence,             of  fault-tolerant  quantum  algorithms  operating  in  first
+the PQC backflow transformation is added, initialized to zero,
+and optimized (red).  The quantum backflow ansatz is able to                 quantization, Su et al. [21] estimated that roughly 2000
+lower the energy further, beating the classical Slater-Jastrow               logical (error corrected) qubits are required to simulate a
+wave function.                                                               N  = 50 HEG within chemical accuracy using a method
+                                                                             based on qubitization.  Thus, simulations of the electron
+                                                                             gas with conventional, non-variational techniques will be
+converges already for a small number of layers as we ob-                     out-of-reach for near-term devices featuring only a hand-
+serve only small improvements for L > 1.  In contrast,                       ful  of  error-corrected  qubits.   We  therefore  expect  our
+the ground state for the d = 2 system is more difficult                      framework to be especially beneficial in the interim pe-
+to represent and learn, requiring a larger number of op-                     riod  until  large-scale  fault-tolerant  quantum  computers
+timization iterations and deeper variational circuits.                       have been realized.
+
+
+
+     C.    Difficulty of simulating continuous-space                                     V.    CONCLUSION & OUTLOOK
+       systems with existing quantum algorithms
+                                                                                In this work,  we proposed a VMC based method for
+  In the following we will estimate the quantum resource                     finding  ground  states  of  continuous-space  systems  that
+requirements  of  existing  quantum  algorithms  and  com-                   leverages quantum resources for parameterizing the wave
+pare them to our approach, showcasing the merit of the                       function  ansatz.   We  presented  two  general  choices  of
+hybrid method for near- and intermediate-term quantum                        ansatze: (i) Representing the log-amplitudes of the wave
+hardware.                                                                    function as an expectation value computed on a param-
+  Simulating  continuous  space  systems  using  existing                    eterized quantum circuit.  This ansatz can be applied to
+quantum  algorithms  requires  discretization  of  the  sys-                 systems  composed  of  distinguishable  particles.   (ii)  For
+tem’s state space, such that it can be mapped to qubits.                     fermionic systems we employed a classical Slater deter-
+Following a second quantized approach, this amounts to                       minant of single-particle orbitals in combination with pa-
+choosing a finite set of basis functions, which then dic-                    rameterized backflow transformations, represented as ex-
+tates  the  computational  resources  required.   However,                   pectation  values  computed  on  variational  quantum  cir-
+                                                                                                                                                 10
+
+cuits.    Finally,  we  also  provided  examples  of  hybrid                by the NCCR MARVEL, a National Centre of Compe-
+quantum-classical ansatze with a scheme for reducing the                    tence in Research, funded by the Swiss National Science
+required quantum resources for optimization.                                Foundation (grant number 205602).
+  We applied our method to the quantum rotor model
+[Sec.IV A], a system of Helium-3 particles in one and two
+dimensions [Sec.IV B], and the homogeneous electron gas
+[App.D]. We studied how the accuracy in the ground-
+state energy depends on the choice of ansatz, the number
+of circuit layers,  and the size of the system.  In partic-
+ular,  we  demonstrated  that  if  the  encoding  of  particle
+position features into the quantum circuit is sufficiently
+expressive, the precision of the ground-state energy can
+be tuned by adjusting the number of circuit parameters.
+Finally,  using  shot-based  simulations,  we  analyzed  the
+effect of sampling noise on the final results.
+  Our approach avoids errors introduced by discretiza-
+tion.    Furthermore,  the  required  number  of  qubits  in
+our scheme is fixed by and scales linearly with the total
+number of particles,  in contrast to discretization based
+methods, where the qubit count depends on the accuracy
+of the discretization.  For many continuous-space prob-
+lems of interest, in particular the electronic structure of
+molecules and materials, the required number of qubits
+is still significantly out of reach for near-term quantum
+computers [21,22,81–83], making our approach a valu-
+able near-to-intermediate term tool.
+  A  potential  bottleneck  in  the  optimization  of  varia-
+tional quantum algorithms are barren plateaus [84,85],
+i.e.,  the  exponential  concentration  of  the  loss  function
+with  increasing  system  size.   However,  we  can  readily
+incorporate strategies from existing research to mitigate
+their effects, should they start to appear at larger system
+sizes, within our framework.  These include using shallow
+quantum circuits and local observables [86], equivariant
+ansatze [87], or smart initialization strategies [88–90].
+  An important next step of this work would be to run
+the parameterized quantum circuits on actual quantum
+hardware, allowing us to access larger system sizes and
+investigate the scaling of the algorithm with the number
+of particles.  Furthermore, we could analyze the effects of
+hardware noise which still largely limits the capabilities of
+current devices.  However, given the ongoing advances in
+reducing hardware noise, we anticipate that our approach
+will  soon  become  advantageous,  enabling  us  to  achieve
+system  sizes  of  practical  interest.   Another  interesting
+direction for future research would be to generalize the
+ideas presented in this work to the problem of real-time
+evolution [91,92].  This would allow simulating the non-
+equilibrium properties of continuous-space systems using
+quantum resources without the need for discretization.
+
+
+
+                  ACKNOWLEDGMENTS
+
+  We would like to thank Gian Gentinetta, Stefano Bari-
+son,  Jannes  Nys,  Supanut  Thanasilp,  David  Linteau,
+Markus Holzmann, Zakari Denis, and Clemens Giuliani
+for  insightful  discussions.   This  research  was  supported
+                                                                                                                                                 11
+
+                                               Appendix A: Details on the algorithm
+
+  The pseudocode of the VMC optimization routine is shown in Algorithm1, with Ψ                     γ(R) = exp(⟨0|U†γ(R) ˆOUγ(R)|0⟩)
+as an exemplary PQC ansatz wave function.  All steps involving a quantum computation are highlighted in blue.  Note
+that  the  use  of  quantum  resources  for  the  Monte  Carlo  sampling  routine  can  be  entirely  removed  by  employing
+importance sampling [see SectionIII C]. In this case, the algorithm has to be adapted accordingly.
+
+
+Algorithm 1 VMC optimization with PQC ansatz (calculations on quantum devices are highlighted)
+Input:  Hamiltonian H = T + V  = − 1          ∑N
+                                            2    i=1 ∇2ri + V (R)
+Input:  Wave function ansatz, e.g., Ψγ(R) = exp(ϕγ(R)) = exp(⟨0|U†γ(R) ˆOUγ(R)|0⟩)
+  for step in Niterations do
+                                                              ▷ Sample set of M  particle configurations {R[1], . . . , R[M]} using MCMC
+      List of samples = {}
+      Set initial configuration R (sampled randomly or final configuration from previous iteration)
+      while number of samples < M do
+          Generate candidate configuration R′ = R + N (0, σ)
+          Compute     ϕγ(R′) = ⟨0|U†γ(R′) ˆOUγ(R′)|0⟩       on  quantum    device
+          Sample u ∼ U[0, 1](              )
+          if  u < min    1, | exp(ϕγ(R′))|2| exp(ϕγ(R))|2then
+              Accept candidate configuration: R ← R′
+              Append R to list of samples
+                                                                 ▷ Compute local energy Eloc(R) and gradients Oα(R) on each sample
+      for R in list of samples do
+          for all parameters γα do
+              Evaluate    Oα(R) = ∂γαϕγ(R) = ∂γα ⟨0|U†γ(R) ˆOUγ(R)|0⟩∑            on  quantum     device  using,  e.g.,parameter    shift rule
+          Evaluate    Tloc(R) = − 12     i (∇riϕγ(R))2 + (∇2riϕγ(R))        on  quantum    device  using,  e.g., parameter    shift rule
+          Compute Eloc(R) = Tloc(R) + V (R)
+                                                                 ▷ Compute force vector Fα and QGT Sαβ  via Monte-Carlo integration
+      for all parameters γα, γβ do
+          Compute averages ⟨ElocOα⟩ ,⟨Eloc⟩ ,⟨Oα⟩ ,⟨O†α⟩ ,⟨O†αOβ⟩ over samples {R[1], . . . , R[M]}
+          Evaluate Fα = 2 (⟨ElocOα⟩ − ⟨Eloc⟩⟨Oα⟩)
+          Evaluate Sα,β = ⟨O†αOβ⟩ − ⟨O†α⟩⟨Oβ⟩
+                                                                            ▷ Update model parameters γα via stochastic reconfiguration
+      Invert QGT Sα,β  using, e.g., SVD decomposition
+      for all parameters γα do
+          Update parameter γα ← γα − ηS−1α,βFβ
+
+
+  The hyperparameters used for simulating the different systems of the main text are shown in TableI. The PQC
+circuit parameters are initialized as follows.
+  Quantum rotor model:  The parameters in the encoding unitary are randomly sampled from a Gaussian distri-
+bution with mean 1 and standard deviation 0.01, i.e. N (µ = 1, σ = 0.01).  The parameters in the purely variational
+1-and 2-qubit unitaries are drawn from N (µ = 0, σ = 1.0) and the classical parameters from N (µ = 1, σ = 0.01).
+  Helium-3  and  homogeneous  electron  gas:  The  parameters  in  the  encoding  unitary  are  initialized  to
+0.5 ˜d (xi, xj) + γ(l)b    where  γ(l)b    is  drawn  from N (µ  =  0, σ  =  1.0).   The  parameters  in  the  purely  variational  1-and
+2-qubit unitaries are sampled from N (µ = 0, σ = 1.0) and the classical parameters from N (µ = 0, σ = 0.1).
+
+
+
+
+                                                        1.    Computing gradients
+
+  The  VMC  optimization  in  continuous  space  requires  us  to  compute  gradients  of  the  log-amplitudes  ϕγ(R)  =
+log Ψγ(R)  with  respect  to  all  parameters  γi  and  with  respect  to  all  particle  positions ri.   In  either  case,  we  can
+differentiate the log-amplitudes using the chain and product rules until we reach expressions that involve derivatives
+of the quantum computation output, that is, expectation values of observables ⟨ ˆO⟩R,γ = ⟨0|U†γ(R) ˆOUγ(R)|0⟩.  If each
+parameter γi enters as the angle of a single parameterized (multi-qubit) rotation gate, i.e., exp(−iγi ˆP/2), we can use
+                                                                                                                                                   12
+
+                                                           (a) Quantum rotor model
+                  Hyperparameters                    PQC1 (N = 4)               PQC2 (N =2,. . ., 8)      hybrid PQC2 (N =4)
+                  Niterations                        500                        500 − 1000                1000
+                  Number of MC samples M             104                        103 − 104                 104
+                  Learning rate η                    0.05                       0.05 − 0.1                0.1
+                  MCMC proposal dist.  σ             0.5                        0.5                       0.5
+                                                                   (b) Helium-3                                 (c) electron gas
+                Hyperparameters                     hybrid PQC2 d = 1         hybrid PQC2 d = 2             hybrid PQC2 d = 2
+                Niterations                         2000                      4000                          2000
+                Number of MC samples M              104                       4096                          4096
+                Learning rate η                     0.0005                    0.001                         0.5
+                MCMC proposal dist.  σ              0.1                       0.2                           0.1
+
+                             TABLE I. Optimization hyperparameters used for training the PQC ansatze.
+
+
+the parameter shift rule [64,65] to obtain an expression for the gradient that is exact up to shot noise
+                                                                 [                                   ]
+                                              ∂γi⟨ ˆO⟩R,γ = 12    ⟨ ˆO⟩R,γ;γi+ π2 − ⟨ ˆO⟩R,γ;γi− π2    .                                                (A1)
+
+Thus, a derivative amounts to calculating two distinct expectation values where the corresponding parameter of the
+gate is shifted by + π2  and − π2  respectively.
+  Similarly, if the particle coordinates ri = (xi, yi, zi) enter as the angle of a single parameterized gate through some
+function α(ri), i.e., exp(−iα(ri) ˆP/2), the parameter shift rule can be used to compute each element of the gradient
+separately.  For example,
+                                                         [                                         ]
+                                     ∂xi⟨ ˆO⟩R,γ = 12     ⟨ ˆO⟩R,γ;α(ri)+ π2 − ⟨ ˆO⟩R,γ;α(ri)− π2    ∂xiα(ri).                                      (A2)
+
+When calculating the Laplacian the parameter shift rule can be applied twice to yield
+                    [                                                     ]                  [                                         ]
+ ∂2xi⟨ ˆO⟩R,γ = 14    ⟨ ˆO⟩R,γ;α(ri)+π + ⟨ ˆO⟩R,γ;α(ri)−π − ⟨ ˆO⟩R,γ        ∂xiα(ri) + 12     ⟨ ˆO⟩R,γ;α(ri)+ π2 − ⟨ ˆO⟩R,γ;α(ri)− π2    ∂2xiα(ri).
+                                                                                                                                                (A3)
+
+However, in many of the considered ansatz circuits, the parameters γi (positions ri) enter as angles of multiple gates.
+For  example,  in  the  circuits  used  for  simulating  fermionic  systems,  several  parameters  within  a  layer  are  shared
+to fulfill the equivariance condition.  Furthermore, the encoding of each particle position is typically repeated over
+several layers to increase the ansatz expressivity.  This results in multiple unitaries depending on the same parameters
+(positions).  When computing gradients, we can employ the product rule and for each occurrence of the parameter
+(position) in the circuit obtain a separate parameter shift rule.  Following this simple recipe for the ansatz circuits
+considered in this work, we arrive at a required number of circuit evaluations as listed in TableII.
+  The  resources  depend  on  the  specific  choice  of  circuit  ansatz  and  therefore  different  scalings  can  be  realized  by
+adapting the circuits accordingly.  For the more expressive PQC2 circuits defined in this paper, the resource require-
+ments are dominated by the computation of the Laplacian for each particle position which scales as dN3L2.  However,
+one order of N  in the scaling can be omitted, if, instead of summing over all particles in the kinetic energy term,
+we evaluate the gradients only for a single particle.  Note also that the number of circuit layers  L has an implicit
+dependence on the system size N  and the spatial dimension d as we have empirically shown in Figs.3,6.  However,
+the exact scaling is difficult to determine and highly system-specific.
+  Overall, the number of circuit evaluations for computing gradients scales linearly with the number of parameters. In
+contrast, computing gradients of classical functions via backpropagation requires only a single forward and backward
+pass, since intermediate steps of the computation can be stored and reused.  Recent works [93,94] have addressed
+this scaling discrepancy and proposed more efficient schemes, for example using multiple copies of the quantum state
+[94].   However,  these  approaches  come  with  their  own  drawbacks,  and  it  is  still  unclear  whether  efficient  training
+(in the classical sense) is possible.  An entirely different approach to avoiding these optimization challenges presents
+the  emerging  fields  of  quantum  extreme  learning  and  quantum  reservoir  computing  [95–98].   Here,  the  quantum
+computation does not depend on any trainable parameters but rather pre-processes the data for a subsequent classical
+machine learning pipeline. Such a scheme can be regarded as yet another example of hybrid quantum-classical ansatze
+which can be explored within our framework.
+                                                                                                                                                      13
+
+                                                       (a) Gradients w.r.t.  parameters γi
+     type of gates                       number of gates                 distinct circuits for ∂ log Ψ         distinct circuits for ∂2 log Ψ
+     1-qubit gates (e.g. e−i γ2  ˆX)     2dNL                            4dNL ∼ dNL                            not required
+
+                                2  ˆX ˆX) dN(dN−1)
+     2-qubit gates (e.g. e−i γ                 2      L                  dN(dN − 1)L ∼ d2N2L                   not required
+     2-qubit encoding gates
+     (e.g. e−i γ2 α(r) ˆX ˆX)            d N(N−1)2     L                 dN(N − 1)L ∼ dN2L                     not required
+                                       (b) Gradients w.r.t.  all particle positions ri / rotor angles θi
+     type of gates                       number of gates                 distinct circuits for ∂ log Ψ         distinct circuits for ∂2 log Ψ
+     1-qubit encoding gates
+     (e.g. e−i θ2  ˆX)                   dNL                             2dNL ∼ dNL                            2dNL2 + 1 ∼ dNL2
+     2-qubit encoding gates
+     (e.g. e−i γ2 α(r) ˆX ˆX)            d N(N−1)2     L                 dN(N − 1)L ∼ dN2L                     d N(N−1)(2N−1)3          L2+1 ∼ dN3L2
+
+TABLE II. Resource requirements for computing gradients with respect to wave function parameters γ (a) and with respect to
+particle positions r (or rotor angles θ) (b).  The former is used to optimize the wave function ansatz, while the latter together
+with the second order derivative (Laplacian) is required for evaluating the energy of the state.  For each different type of gate
+(encoding and variational), we display the number of gates in the circuit and the number of distinct circuits that has to be
+executed to compute the gradient and the Laplacian (if required).  The resources depend on the dimension d of the system, the
+number of particles N, and the number of circuit layers L.  Note that to estimate the overall number of circuit evaluations, the
+number of distinct circuits has to be multiplied by the number of measurement shots, the number of Monte Carlo samples, and
+the number of optimization iterations.
+
+
+                                                           2.    Effects of shot noise
+
+   The different wave function ansatze introduced in this work involve computing expectation values of observables
+by sampling from a quantum computer and thus, are necessarily subject to noise.  The standard deviation σ  of an
+estimated expectation value of an observable  ˆO is given by
+
+
+                                                σ2ˆO = Var[ ˆO]Nshots  =     1Nshots (⟨ ˆO2⟩R,γ − ⟨ ˆO⟩2R,γ),                                                  (A4)
+
+where ⟨ ˆO⟩R,γ  is a shorthand for ⟨0|U†γ(R) ˆOUγ(R)|0⟩.  These errors propagate through the computation of the wave
+function  giving  rise  to  a  noisy  estimate  of  the  exact  wave  function  amplitudes.   Defining  the  ansatz  as  Ψ(R)  =
+exp(ϕγ(R)) = exp(⟨ ˆO⟩R,γ), the error on the wave function amplitudes is σΨ = |Ψ(R)|σ ˆO.  However, often the relevant
+quantities of interest are not the wave function amplitudes themselves, but expectation values of observables such as
+the energy E = ⟨Ψγ|H|Ψγ⟩⟨Ψγ|Ψγ⟩  .  The error on the energy can be expressed as
+                                                            [                N∑                       ]
+                                               σ2E =  N       1                 ⟨(∇riϕγ(R))2⟩σ2∂         ,                                                 (A5)
+                                                       M      4σ2∂2 +  1N   i=1
+
+where N  is the number of particles and M  the number of Monte Carlo samples.  Here, ⟨·⟩ denotes the average taken
+over all Monte Carlo sampled positions.  Finally,  σ2∂  and σ2∂2  are the variances of the log-amplitude gradients and
+Laplacian respectively.  If all gradients are computed via the parameter shift rule, resulting in a sum of expectation
+values, the variances σ2∂  and σ2∂2  will roughly scale with the number of distinct expectation values (i.e. circuits) [see
+TableII]. This scaling argument, however, assumes that the observables are uncorrelated and give rise to a similar
+variance for each circuit which, in general, will not be the case. Nevertheless, the number of distinct circuits to execute
+provides a rough estimate for how errors accumulate.  Finally,  note that the variance of the energy in Eq. (A5) is
+bound as long as the gradient of the log-amplitudes is bound at all sampled particle positions which is a reasonable
+assumption.
+   In the case of fermionic wave functions we proposed an ansatz given by a Slater determinant of single-particle plane
+wave orbitals with backflow transformations [see SectionII C] of the form
+
+                                                qir,γ(R) = xir + ⟨ ˆOir⟩R,γreal + i⟨ ˆOir⟩R,γimag,                                                 (A6)
+
+where i indexes the particle,  and r  the spatial dimension.  For simplicity we again assume the variances  σ2ˆO  of all
+observables to be roughly the same.  In this case the variance of the real and complex elements of the wave function
+                                                                                                                                                 14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7.  Quantum rotor model — (a) MPS simulations of the discretized rotor model for different angular momentum cutoffs
+M  of the local Hilbert spaces.  Shown are the relative errors to the exact ground state energy for different system sizes  N.
+(b) Number of qubits required to simulate a N-rotor system on a quantum device using an approach based on discretization
+(circle, crosses) and the continuous-space framework introduced in this work (diamonds).
+
+
+amplitudes can be estimated as
+                                                                       
+                                                            N∑                  ∑     N∏
+                                       σ2Ψ = Nσ2ˆO     1N      ||kj||2  1N!             e−kσ(i)·(qi−q∗i ),                                         (A7)
+
+                                                           j=1                 σ∈SN  i=1
+
+where,  for  brevity  and  clarity  of  notation,  we  have  further  assumed  that  all  covariances  appearing  in  the  error
+propagation vanish.
+
+
+                                                 Appendix B: Quantum rotor model
+
+                                            1.    Discretized model & MPS benchmarks
+
+  The quantum rotor Hamiltonian [Eq. (21)] can be expressed in a discrete basis spanned by the eigenvectors     {|m⟩}
+of the angular momentum operator Li  = −i∂θi,  i.e., ⟨θi|mi⟩ =  e−imiθi√2π    with mi ∈ Z and i ∈ {1, . . . , N}.  For the
+many-body state of N  rotors, we can choose a basis of product states |m⟩ = |m1, . . . , mN⟩.  In this basis Eq. (21)
+takes the form
+
+                                                        N∑           N−1∑  (L+                     ) ,                                                 (B1)
+                                              H = 12        L2i − 12          i L−i+1 + L+i+1L−i
+                                                       i=1            i=1
+where
+
+                                    L+i  ≡ ∑      |mi + 1⟩⟨mi|     and     L−i  ≡ ∑           |mi − 1⟩⟨mi| ,                                     (B2)
+                                            mi∈Z                                       mi∈Z
+with [L+        ] = 0.
+         i , L−i
+  To numerically treat the rotor model, we truncate the infinitely-sized local basis of each rotor to some maximum
+angular momentum cutoff M: {| − M⟩, . . . ,|M⟩}.  The resultant many-body Hilbert space has a finite dimension of
+(2M + 1)N.
+  In the following, we use this discretized model for two purposes:  First, we obtain the exact ground state energy of
+the rotor system to benchmark the achieved accuracies of the VMC results reported in SectionIV Aof the main text.
+Second, we determine the minimum number of qubits that would be required by a quantum simulation of the rotor
+model to achieve a certain accuracy.  These resources are then compared to those of our continuous-space framework.
+  To determine the exact ground-state energy of the system we employ matrix product states (MPS) [9,56,57] together
+with the density-matrix renormalization group algorithm (DMRG) provided by the ITensor library [99].  We perform
+simulations  for  different  system  sizes  and  a  range  of  angular  momentum  cutoffs  M,  while  keeping  the  MPS  bond
+dimension large enough to consider all results exact up to basis truncation errors. If E(M = k)−E(M = k+1) ≤ 10−14
+                                                                                                                                               15
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 8. Quantum rotor model — Comparing the expressive power of different coupling maps underlying the variational unitaries
+(a) and encoding unitaries (b).  Shown are the relative errors to the exact ground state energy obtained on the N  = 4 rotor
+system.  nmax = 1 corresponds to a nearest-neighbor coupling (yellow circles), for nmax = 2 additional next nearest-neighbor
+gates are added (red triangles), and nmax = 3 corresponds to an all-to-all entangling map (blue squares). (a) For the variational
+unitary, parameterized nearest-neighbor gates suffice to reach high accuracies which can be controlled by the number of circuit
+layers L.  (b) In contrast, we require an all-to-all coupling map for the encoding unitary in order to obtain an expressive and
+controllable ansatz.
+
+
+we define the exact ground state energy as Eexact = E(M = k).  In Fig.7(a) we plot the relative error w.r.t.  the exact
+energy, δE = |E(M) − Eexact|/|Eexact| as a function of the momentum cutoff M.
+  On a digital quantum device, we need to map the states and operators of the (2M + 1)N  dimensional rotor Hilbert
+space to a qubit representation with dimension 2Nq, where Nq is the number of qubits on the quantum device.  There
+are two common choices of encoding a (2M + 1)-level system into a two-level system:  the one-hot encoding, which
+uses (2M + 1) qubits per rotor and the binary or gray encodings, requiring only ⌈log2(2M + 1)⌉ qubits per rotor.
+Importantly, the total number of qubits Nq depends linearly on the number of rotors N and linearly (logarithmically)
+on the angular momentum cutoff M.  The accuracy as a function of the cutoff M  reported in Fig.7(a) provides an
+upper bound for the achievable accuracy on the quantum computer.  To determine the necessary number of qubits
+on the quantum device Nq, we compare the MPS accuracies with the accuracy obtained using the VMC framework,
+which provides an estimate for the required cutoff M  and consequently for Nq.
+  From Fig.3(c) of the main text we observe that a 2-layer PQC surpasses the energy of a         M = 2 MPS simulation,
+while 10 layers are required to reach the accuracy of a M = 3 simulation.  In Fig.7(b) we show the estimated number
+of qubits Nq  to simulate the system for different sizes N  for M  = 2, 3.  While the scaling of all considered quantum
+approaches is linear in system size,  our continuous-space method profits from a drastically reduced prefactor and,
+consequently, a reduction in the number of qubits, which is particularly beneficial for near-term quantum devices.  For
+example, our scheme allows us to simulate a N = 8 rotor system with 8 qubits instead of 24, that would be required
+to achieve the same accuracy conventionally.
+  Note that the accuracy for a chosen basis and Hilbert space cutoff M  depends on the model parameters, i.e., the
+relative strength between kinetic and potential energy, which we have set to unity.  If the kinetic energy dominates,
+the plane wave basis with a small cutoff will provide highly accurate results, while in the opposite regime a larger
+number of angular momentum eigenstates have to be taken into account to match the same accuracy.  This directly
+affects the required number of qubits.  In general, choosing an optimal basis that allows an efficient use of quantum
+resources is non-trivial.  Moreover,  simulations have to be performed at different Hilbert space cutoffs to estimate
+errors and extrapolate to the continuum limit.  Our framework, on the other hand, does not rely on choosing a specific
+discrete basis and the number of qubits is always fixed irrespective of the model parameters.
+
+
+                               2.    Comparison of different encoding and variational ansatze
+
+  In the following we investigate the effects of different encoding and variational circuit structures on the performance
+of the PQC ansatz.  As a starting point we consider the PQC2 circuit introduced in SectionIV Awith the two-body
+rotor features cos(θi − θi+n) encoded into the angles of two-qubit rotation gates acting on the respective qubits i and
+i + n.  Similarly, the variational unitary is composed of parameterized two-qubit rotation gates, however, in this case
+they are acting on neighboring qubits only.  We now examine whether the accuracy on the ground state energy can be
+improved by introducing additional parameterized long-range gates that connect distant qubits i and i+n with n > 1.
+Taking the N = 4 rotor system as an example, Fig.8(a) shows the achieved relative error to the exact ground state
+                                                                                                                                                    16
+
+energy for three different ansatze with varying connectivities: nmax = 1 corresponds to the circuit of the main text
+involving only nearest-neighbor variational gates, for nmax = 2 next-nearest neighbor gates are added, and nmax = 3
+represents an all-to-all entangling map for the N = 4 rotor example.  All circuits give rise to similar errors and roughly
+the same scaling with the number of layers L,  suggesting that a hardware-efficient nearest-neighbor coupling map
+suffices for the variational unitary in this case.
+  Next, we fix the entangling map of the variational unitary to nmax = 3 and instead vary the connectivity of the
+encoding gates.  Thus, nmax = 1 corresponds to the case where only nearest-neighbor rotor features are encoded, while
+for nmax = 3 the two-body features between all pairs of rotors are embedded onto the quantum state.  Fig.8(b) shows
+the achieved accuracies for the three optimized circuits.  The PQCs with nmax = 1, 2 perform considerably worse than
+the nmax = 3 PQC. Furthermore, the nmax = 1, 2 results for the energy do not improve by increasing the number of
+layers beyond L = 2.  Interestingly, a PQC with nmax = 1 has the same expressive power as a classical Jastrow ansatz
+with nearest-neighbor interactions, while the achieved energy of the PQC with nmax = 2 converges close to the energy
+obtained from a MPS simulation with a local Hilbert space cutoff M  = 2.  Overall, we conclude that in contrast to
+the variational unitary, we require an all-to-all connection for the encoding unitary in order to have a controllable and
+expressive ansatz.  Note however, that this observation might change depending on the physical system to be studied,
+the nature of the interactions, and the chosen feature map of the encoding.
+
+
+                                                           Appendix C: Helium-3
+
+                                                              1.    Aziz potential
+
+  The Aziz potential modeling the inter-particle interactions of  3He is given by [78]
+                                                     [                    (C6                    )        ]
+                                         V (x) = ϵ     A exp(−αx) −          x6  + C8x8  + C10x10   F(x)    ,                                           (C1)
+
+with                                                              (
+                                                           {
+                                                 F(x) =      exp    −( Dx − 1)2)       for x < D
+                                                             1                             for x ≥ D .                                                   (C2)
+
+The parameters are shown in TableIII.
+
+                                 ϵ              A               α            C6            C8          C10          D
+                             7.846373   0.544850 × 106     13.353384    1.37332412     0.4253785    0.178100   1.241314
+
+                                                TABLE III. Parameters of the Aziz potential.
+
+
+
+
+                                                          2.    Equivariant circuits
+
+  In the following we show that the PQCs used in SectionIV Bare equivariant with respect to particle exchanges,
+thus ensuring the antisymmetry of the fermionic wave function ansatz.
+  The  equivariance  condition  for  the  backflow  transformation  R  →  Q(R)  can  be  expressed  as  TijQ(R)   =
+Q(TijR), ∀i ̸= j where Tij denotes the transposition of particles i, j, i.e.
+
+                                     Tij(r1, . . . , ri, . . . , rj, . . . , rN) = (r1, . . . , rj, . . . , ri, . . . , rN).                                      (C3)
+
+In terms of the individual quasi-particle positions Q = (q1, . . . , qN), equivariance implies
+                                     qj(R) = qi(TijR)    and   qk(R) = qk(TijR),   ∀i ̸= j ̸= k.                                     (C4)
+
+In  SectionIV Bthe  backflow  transformation              qi(R)  is  represented  via  a  set  of  expectation  values  evaluated  on  a
+parameterized quantum circuit ⟨0|U†γ(R) ˆOiUγ(R)|0⟩.  We thus require
+
+                                ⟨0|U†γ(R) ˆOjUγ(R)|0⟩ = ⟨0|U†γ(TijR) ˆOiUγ(TijR)|0⟩ ,   ∀i ̸= j,                                       (C5)
+                                ⟨0|U†γ(R) ˆOkUγ(R)|0⟩ = ⟨0|U†γ(TijR) ˆOkUγ(TijR)|0⟩ ,   ∀i ̸= j ̸= k.                                (C6)
+                                                                                                                                                    17
+
+The global unitary can be decomposed into variational and encoding unitaries as  Uγ(R) = ∏Ll=1 V [l]γ  E[l]γ (R).  The
+parameters γ  appearing  in  the  encoding  unitary  do  not  depend  on  the  particle  index  and  thus  are  shared  among
+different  encoding  gates  in  a  given  layer  l.   Therefore,  it  follows  that  E[l]γ (TijR)  =  SWAPijE[l]γ (R)SWAPij  where
+SWAPij  is the SWAP gate exchanging qubits associated to the particle indices i and j.  Similarly, the parameters
+of the variational unitary are independent of the particle index and thus, the variational unitary is invariant to any
+particle transpositions V [l]γ   = SWAPijV [l]γ  SWAPij.  Using (SWAPij)2 = I, we can therefore write
+
+                                                              L∏
+                                         Uγ(TijR)|0⟩ =           V [l]γ  E[l]γ (TijR)|0⟩                                                                     (C7)
+                                                             l=1
+                                                              L∏
+                                                          =      V [l]γ  SWAPijE[l]γ (R)SWAPij |0⟩                                                (C8)
+                                                             l=1        [  L∏               ]
+
+                                                          = SWAPij            V [l]γ  E[l]γ (R)SWAPij |0⟩                                          (C9)
+                                                                          l=1
+                                                          = SWAPijUγ(R)|0⟩                                                                       (C10)
+
+Hence, for the expectation values we find
+
+  ⟨0|U†γ(TijR) ˆOiUγ(TijR)|0⟩ = ⟨0|U†γ(R)SWAPij ˆOiSWAPijUγ(R)|0⟩ = ⟨0|U†γ(R) ˆOjUγ(R)|0⟩ ,   ∀i ̸= j,          (C11)
+  ⟨0|U†γ(TijR) ˆOkUγ(TijR)|0⟩ = ⟨0|U†γ(R)SWAPij ˆOkSWAPijUγ(R)|0⟩ = ⟨0|U†γ(R) ˆOkUγ(R)|0⟩ ,   ∀i ̸= j ̸= k,   (C12)
+
+which coincides with the equivariance conditions of Eqs. (C5)-(C6).  Therefore, we have shown that our PQC ansatze
+give rise to equivariant backflow transformations.
+
+
+                                               Appendix D: Homogeneous electron gas
+
+  Another important fermionic system is the homogeneous electron gas (HEG) which is a paradigmatic model for
+studying the electronic properties of solids,  in particular Alkali metals [100].  The HEG accounts for the Coulomb
+repulsion between the electrons in the solid, however, the interactions with the positively charged ions are modeled
+via  a  uniform,  static,  positive  background.   The  two-dimensional  HEG  Hamiltonian  can  be  expressed  (in  units  of
+Hartree) as [101]
+
+                                                           N∑               N∑       1
+                                            H = −  12r2s       ∇2ri +  1rs      ∥ri − rj∥ +  const.  ,                                              (D1)
+                                                          i=1              i<j
+
+where rs  = √1/(πn)  is  the  Wigner-Seitz  radius,  n  =  N/L2  is  the  electron  density,  and  L  is  the  size  of  the  two-
+dimensional  simulation  cell  subject  to  periodic  boundary  conditions.   The  constant  term  in  Eq.  (D1)  arises  from
+the electron-background interactions.  The sum over the pairwise Coulomb interactions between electrons (and their
+periodic images) is carried out using the Ewald method which rewrites the original, conditionally convergent sum in
+terms of two absolutely convergent sums, one performed in real space and the other one in momentum space [102–105].
+  In the following we consider a spin-polarized system of N = 3 electrons.  As in the case for Helium-3, we choose as
+the classical mean-field ansatz a Slater determinant ΦD(R) of single-particle plane waves ϕµ (ri) = exp(ikµ · ri) with
+kµ =  2πL n and n ∈ Zd.  The mean-field wave function describes the system well only in the limit of small Wigner-Seitz
+radii rs → 0 where the kinetic energy dominates.  In the regime of large interactions (rs ≫ 1), correlations between
+electrons become increasingly important.  Therefore, we augment the mean-field state by a classical Jastrow factor
+ΨS-J(R) = J(R)ΦD(R).  We choose a form for the Jastrow that is commonly employed in Quantum Monte Carlo
+simulations of the HEG [106,107]
+                                                                   Nj∑                                
+                                            J(R) = exp      ∑          cn [j(xij)2 + j(yij)2]n/2 ,                                              (D2)
+                                                              i<j  n=1
+
+where xij = xi − xj, yij = yi − yj  are computed via the minimum image convention and j(x) = |x|[1 − 2(|x|/L)3].
+The coefficients cn are trainable parameters and we fix the number of terms to Nj = 7.
+                                                                                                                                                          18
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.  Homogeneous electron gas — VMC optimization curves for a system of  N  = 3 electrons in d = 2 dimension with
+rs = 200.  (a) Energies (rescaled by rs) of the classical Slater-Jastrow ansatz during training.  The black dashed line denotes
+the energy of the Mean-field (Hartree-Fock) state.  (b) A PQC backflow transformation with L = 4 layers is added to the
+pre-optimized Slater-Jastrow ansatz and training is continued such that the energy decreases further.
+
+
+   After pre-optimizing the classical Slater-Jastrow ansatz [see Fig.9(a)], we add quantum backflow transformations
+ΨBF(R) = J(R)ΦD(Q(R)) that are parameterized by a PQC [see Sec.IV B]. We use the the same ansatz as for the
+d = 2 Helium system comprised of 6 qubits [c.f. Fig.5] and again encode the periodic surrogate distance between
+electrons into the quantum state.  In Fig.9(b) we show a representative optimization curve for the electron gas at
+rs = 200 using a PQC backflow transformation with L = 4 layers.  The PQC backflow ansatz quickly improves on the
+pre-optimized Slater-Jastrow wave function (gray dashed line) reaching a final lower energy.
+
+
+
+
+
+
+
+  [1]I.  M.  Georgescu,  S.  Ashhab,  and  F.  Nori,Rev.  Mod.                          ences 454, 313 (1998).
+       Phys. 86, 153 (2014).                                                      [13]I.  Kassal,  S.  P.  Jordan,  P.  J.  Love,  M.  Mohseni,  and
+  [2]Y.  Cao,  J.  Romero,  J.  P.  Olson,  M.  Degroote,  P.  D.                       A. Aspuru-Guzik,Proceedings of the National Academy
+       Johnson,  M.  Kieferov´a,  I.  D.  Kivlichan,  T.  Menke,                        of Sciences 105, 18681 (2008).
+       B.  Peropadre,  N.  P.  D.  Sawaya,  et  al., Chemical  Re-                [14]I.  Kassal,  J.  D.  Whitfield,  A.  Perdomo-Ortiz,  M.-H.
+       views 119, 10856 (2019).                                                         Yung, and A. Aspuru-Guzik,Annual Review of Phys-
+  [3]S. McArdle, S. Endo, A. Aspuru-Guzik, S. C. Benjamin,                              ical Chemistry 62, 185 (2011).
+       and X. Yuan,Rev. Mod. Phys.       92, 015003 (2020).                       [15]H.  H.  S.  Chan,  R.  Meister,  T.  Jones,  D.  P.  Tew,  and
+  [4]B.  Bauer,  S.  Bravyi,  M.  Motta,  and  G.  K.-L.  Chan,                         S. C. Benjamin,Science Advances               9, eabo7484 (2023).
+       Chemical Reviews 120, 12685 (2020).                                        [16]R.   Babbush,   D.   W.   Berry,   Y.   R.   Sanders,   I.   D.
+  [5]Y.  Alexeev,   M.  Amsler,   P.  Baity,   M.  A.  Barroca,                         Kivlichan,  A.  Scherer,  A.  Y.  Wei,  P.  J.  Love,  and
+       S. Bassini, T. Battelle, D. Camps, D. Casanova, Y. jai                           A. Aspuru-Guzik,Quantum Science and Technology                     3,
+       Choi, F. T. Chong, et al.,Quantum-centric supercom-                              015006 (2017).
+       puting  for  materials  science:   A  perspective  on  chal-               [17]B. Toloui and P. J. Love,Quantum algorithms for quan-
+       lenges  and  future  directions(2023),arXiv:2312.09733                           tum  chemistry  based  on  the  sparsity  of  the  ci-matrix
+       [quant-ph].                                                                      (2013),arXiv:1312.2579 [quant-ph].
+  [6]Y. Cao, J. Romero, and A. Aspuru-Guzik,IBM Journal                           [18]G. H. Low and I. L. Chuang,Quantum          3, 163 (2019).
+       of Research and Development 62, 6:1 (2018).                                [19]D. W. Berry, M. Kieferov´a, A. Scherer, Y. R. Sanders,
+  [7]W. M. C. Foulkes,  L. Mitas,  R. J. Needs, and G. Ra-                              G. H. Low, N. Wiebe, C. Gidney, and R. Babbush,npj
+       jagopal,Rev. Mod. Phys.            73, 33 (2001).                                Quantum Information 4, 22 (2018).
+  [8]E. Engel and R. M. Dreizler,     Density Functional The-                     [20]R. Babbush, D. W. Berry, J. R. McClean, and H. Neven,
+       ory,  Theoretical  and  Mathematical  Physics  (Springer                         npj Quantum Information 5, 92 (2019).
+       Berlin Heidelberg, Heidelberg, Berlin, 1990).                              [21]Y. Su, D. W. Berry, N. Wiebe, N. Rubin, and R. Bab-
+  [9]U. Schollw¨ock,Annals of Physics       326, 96 (2011).                             bush,PRX Quantum        2, 040332 (2021).
+ [10]A. Georges, G. Kotliar, W. Krauth, and M. J. Rozen-                          [22]M.  E.  Beverland,  P.  Murali,  M.  Troyer,  K.  M.  Svore,
+       berg,Rev. Mod. Phys.     68, 13 (1996).                                          T.  Hoefler,  V.  Kliuchnikov,  G.  H.  Low,  M.  Soeken,
+ [11]S. Lloyd,Science          273, 1073  (1996).                                       A.  Sundaram,  and  A.  Vaschillo,Assessing  require-
+ [12]C. Zalka,Proceedings of the Royal Society of London.                               ments to scale to practical quantum advantage(2022),
+       Series A: Mathematical, Physical and Engineering Sci-                            arXiv:2211.07629 [quant-ph].
+                                                                                                                                                              19
+
+[23]S. Bravyi, G. Smith, and J. A. Smolin,Phys. Rev. X                6,            [48]F.  Becca  and  S.  Sorella,       Quantum  Monte  Carlo  Ap-
+     021043 (2016).                                                                       proaches for Correlated Systems (Cambridge University
+[24]T. Peng,  A. W. Harrow,  M. Ozols, and X. Wu,Phys.                                    Press, 2017).
+     Rev. Lett. 125, 150504 (2020).                                                 [49]M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin,
+[25]K.  Mitarai  and  K.  Fujii,New  Journal  of  Physics            23,                  S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan,
+     023021 (2021).                                                                       L. Cincio, and P. J. Coles,Nature Reviews Physics         3,
+[26]C. Piveteau and D. Sutter,IEEE Transactions on Infor-                                 625–644 (2021).
+     mation Theory 70, 2734–2745 (2024).                                            [50]M.  Benedetti,  E.  Lloyd,  S.  Sack,  and  M.  Fiorentini,
+[27]G.  Gentinetta,  F.  Metz,  and  G.  Carleo,Quantum                8,                 Quantum Science and Technology 4, 043001 (2019).
+     1296 (2024).                                                                   [51]R.  P.  Feynman  and  M.  Cohen,Phys.  Rev.                102,  1189
+[28]A. Eddins, M. Motta, T. P. Gujarati, S. Bravyi, A. Mez-                               (1956).
+     zacapo, C. Hadfield, and S. Sheldon,PRX Quantum             3,                 [52]Y. Kwon, D. M. Ceperley, and R. M. Martin,Phys. Rev.
+     010309 (2022).                                                                       B 48, 12037 (1993).
+[29]P. Huembeli, G. Carleo, and A. Mezzacapo,Entangle-                              [53]M. Taddei, M. Ruggeri, S. Moroni, and M. Holzmann,
+     ment  forging  with  generative  neural  network  models                             Phys. Rev. B 91, 115106 (2015).
+     (2022),arXiv:2205.00933 [quant-ph].                                            [54]D. Luo and B. K. Clark,Phys. Rev. Lett.              122, 226401
+[30]P. de Schoulepnikoff, O. Kiss, S. Vallecorsa, G. Carleo,                              (2019).
+     and M. Grossi,Phys. Rev. Res.          6, 023021 (2024).                       [55]J.  J.  Shepherd,  G.  Booth,  A.  Gr¨uneis,  and  A.  Alavi,
+[31]B. Bauer, D. Wecker, A. J. Millis, M. B. Hastings, and                                Phys. Rev. B 85, 081103 (2012).
+     M. Troyer,Phys. Rev. X     6, 031045 (2016).                                   [56]S. R. White,Phys. Rev. Lett.               69, 2863 (1992).
+[32]N. C. Rubin,A hybrid classical/quantum approach for                             [57]R. Or´us,Annals of Physics          349, 117 (2014).
+     large-scale studies of quantum systems with density ma-                        [58]T.  Helgaker,  P.  Jørgensen,  and  J.  Olsen,  Hartree-fock
+     trix embedding theory(2016),arXiv:1610.06910 [quant-                                 theory, in Molecular Electronic-Structure Theory  (John
+     ph].                                                                                 Wiley & Sons, Ltd, 2000) Chap. 10, pp. 433–522.
+[33]M. Rossmannek, P. K. Barkoutsos, P. J. Ollitrault, and                          [59]A.  Peruzzo,  J.  McClean,  P.  Shadbolt,  M.-H.  Yung,
+     I.  Tavernelli,The  Journal  of  Chemical  Physics           154,                    X.-Q.  Zhou,  P.  J.  Love,  A.  Aspuru-Guzik,  and  J.  L.
+     114105 (2021).                                                                       O’Brien,Nature Communications             5, 4213 (2014).
+[34]M.  Rossmannek,  F.  Pavoˇsevi´c,  A.  Rubio,  and  I.  Tav-                    [60]A. P´erez-Salinas, A. Cervera-Lierta, E. Gil-Fuster, and
+     ernelli,The Journal of Physical Chemistry Letters          14,                       J. I. Latorre,Quantum            4, 226 (2020).
+     3491 (2023).                                                                   [61]M.  Schuld,  R.  Sweke,  and  J.  J.  Meyer,Phys.  Rev.  A
+[35]X. Yuan, J. Sun, J. Liu, Q. Zhao, and Y. Zhou,Phys.                                   103, 032430 (2021).
+     Rev. Lett. 127, 040501 (2021).                                                 [62]G.  Pescia,  J.  Han,  A.  Lovato,  J.  Lu,  and  G.  Carleo,
+[36]J.  Huang,  W.  He,  Y.  Zhang,  Y.  Wu,  B.  Wu,  and                                Phys. Rev. Res. 4, 023138 (2022).
+     X. Yuan,Phys. Rev. A       108, 052407 (2023).                                 [63]S. Sorella,Phys. Rev. Lett.                80, 4558 (1998).
+[37]J. Schuhmacher, M. Ballarin, A. Baiardi, G. Magnifico,                          [64]K.  Mitarai,  M.  Negoro,  M.  Kitagawa,  and  K.  Fujii,
+     F. Tacchino, S. Montangero, and I. Tavernelli,Hybrid                                 Phys. Rev. A 98, 032309 (2018).
+     tree  tensor  networks  for  quantum  simulation(2024),                        [65]M.  Schuld,  V.  Bergholm,  C.  Gogolin,  J.  Izaac,  and
+     arXiv:2404.05784 [quant-ph].                                                         N. Killoran,Phys. Rev. A             99, 032331 (2019).
+[38]S.-X.  Zhang,   Z.-Q.  Wan,   C.-K.  Lee,   C.-Y.  Hsieh,                       [66]D. Wierichs, J. Izaac, C. Wang, and C. Y.-Y. Lin,Quan-
+     S.  Zhang,  and  H.  Yao,Phys.  Rev.  Lett.     128,  120502                         tum 6, 677 (2022).
+     (2022).                                                                        [67]V.   Bergholm,   J.   Izaac,   M.   Schuld,   C.   Gogolin,
+[39]S.  Barison,  F.  Vicentini,  and  G.  Carleo,Variational                             S.  Ahmed,  V.  Ajith,  M.  S.  Alam,  G.  Alonso-Linaje,
+     embeddings  for  many  body  quantum  systems(2024),                                 B. AkashNarayanan, A. Asadi, et al.,Pennylane:  Auto-
+     arXiv:2309.08666 [quant-ph].                                                         matic differentiation of hybrid quantum-classical com-
+[40]F. Benfenati, G. Mazzola, C. Capecci, P. K. Barkoutsos,                               putations(2022),arXiv:1811.04968 [quant-ph].
+     P. J. Ollitrault,  I. Tavernelli, and L. Guidoni,Journal                       [68]F. Vicentini, D. Hofmann, A. Szab´o, D. Wu, C. Roth,
+     of Chemical Theory and Computation 17, 3946 (2021).                                  C.  Giuliani,  G.  Pescia,  J.  Nys,  V.  Vargas-Calder´on,
+[41]G.  Mazzola,  P.  J.  Ollitrault,  P.  K.  Barkoutsos,  and                           N. Astrakhantsev, and G. Carleo,SciPost Phys. Code-
+     I. Tavernelli,Phys. Rev. Lett.          123, 130501 (2019).                          bases , 7 (2022).
+[42]A. M. Gomez, T. L. Patti, A. Anandkumar, and S. F.                              [69]G.  Carleo,  K.  Choo,  D.  Hofmann,  J.  E.  T.  Smith,
+     Yelin,Quantum  Science  and  Technology        9,  035022                            T.  Westerhout,  F.  Alet,  E.  J.  Davis,  S.  Efthymiou,
+     (2024).                                                                              I. Glasser, S.-H. Lin, et al.,SoftwareX , 100311 (2019).
+[43]K. Fujii, K. Mizuta, H. Ueda, K. Mitarai, W. Mizukami,                          [70]The    source    code    and    data    can    be    found    at
+     and Y. O. Nakagawa,PRX Quantum   3, 010346 (2022).                                   https://github.com/frmetz/continuous-space-quantum-
+[44]P.  Schleich,   J.  Boen,   L.  Cincio,   A.  Anand,   J.  S.                         simulation.
+     Kottmann, S. Tretiak, P. A. Dub, and A. Aspuru-Guzik,                          [71]M.-C. Cha, M. P. A. Fisher, S. M. Girvin, M. Wallin,
+     Journal of Chemical Theory and Computation 19, 4952                                  and A. P. Young,Phys. Rev. B         44, 6883 (1991).
+     (2023).                                                                        [72]A. Frisk Kockum and F. Nori,Springer Series in Mate-
+[45]T. Takeshita,  N. C. Rubin,  Z. Jiang,  E. Lee,  R. Bab-                              rials Science 286, 703–741 (2019).
+     bush,  and  J.  R.  McClean,Phys.  Rev.  X               10,  011004           [73]J. Stokes, S. De, S. Veerapaneni, and G. Carleo,Quan-
+     (2020).                                                                              tum Machine Intelligence 5, 12 (2023).
+[46]G.  Mazzola,The  Journal  of  Chemical  Physics                160,             [74]M. Medvidovi´c and D. Sels,PRX Quantum            4, 040302
+     010901 (2024).                                                                       (2023).
+[47]W. L. McMillan,Phys. Rev.                    138, A442 (1965).                  [75]It has been shown that PQCs give rise to a Fourier series
+                                                                                                                                                           20
+
+     in the uploaded data. The frequency of this series is de-                          ing warm starts(2024),arXiv:2404.10044 [quant-ph].
+     termined by the spectrum of the encoding unitary gen-                        [89]C.-Y. Park and N. Killoran,Quantum                  8, 1239 (2024).
+     erators. Without additional parameters in the encoding,                      [90]M.   S.   Rudolph,   J.   Miller,   D.   Motlagh,   J.   Chen,
+     the available frequencies are fixed and their number only                          A. Acharya, and A. Perdomo-Ortiz,Nature Communi-
+     scales linearly with number of circuit layers. However,                            cations 14, 8367 (2023).
+     by  introducing  variational  parameters  into  the  encod-                  [91]G. Carleo, F. Becca, M. Schir´o, and M. Fabrizio,Scien-
+     ing, and thus, modifying the spectrum of each genera-                              tific Reports 2, 243 (2012).
+     tor individually,  the resultant model can,  in principle,                   [92]G.   Carleo,   L.   Cevolani,   L.   Sanchez-Palencia,   and
+     harness an exponentially large space of frequencies.                               M. Holzmann,Phys. Rev. X             7, 031026 (2017).
+[76]The  measurement  of  observables  other  than  Pauli-     Z                  [93]J. Bowles, D. Wierichs, and C.-Y. Park,Backpropaga-
+     amounts  to  performing  a  basis  change,  which  can  be                         tion scaling in parameterised quantum circuits(2023),
+     absorbed into the variational unitary Uγ(R) and thus,                              arXiv:2306.14962 [quant-ph].
+     in principle, be learned.                                                    [94]A.  Abbas,  R.  King,  H.-Y.  Huang,  W.  J.  Huggins,
+[77]B. Jaderberg, A. A. Gentile, Y. A. Berrada, E. Shishen-                             R. Movassagh, D. Gilboa, and J. McClean, in Advances
+     ina, and V. E. Elfving,Phys. Rev. A           109, 042421 (2024).                  in  Neural  Information  Processing  Systems,  Vol.  36,
+[78]R. A. Aziz, V. P. S. Nain, J. S. Carley, W. L. Taylor,                              edited by A. Oh, T. Naumann, A. Globerson, K. Saenko,
+     and G. T. McConville,The Journal of Chemical Physics                               M. Hardt, and S. Levine (Curran Associates, Inc., 2023)
+     70, 4330 (1979).                                                                   pp. 44792–44819.
+[79]M. P. Allen, Introduction to Molecular Dynamics Sim-                          [95]K. Fujii and K. Nakajima,Phys. Rev. Appl.             8, 024030
+     ulation, in NIC Series Volume 23 :  Computational Soft                             (2017).
+     Matter:  From Synthetic Polymers to Proteins,  Lecture                       [96]P. Mujal, R. Mart´ınez-Pe˜na, J. Nokkala, J. Garc´ıa-Beni,
+     Notes, NIC series, Vol. 23 (John von Neumann Institute                             G. L. Giorgi, M. C. Soriano, and R. Zambrini,Advanced
+     for Computing, J¨ulich, 2004) pp. 1–28.                                            Quantum Technologies 4, 2100027 (2021).
+[80]T. Kato,Communications on Pure and Applied Math-                              [97]W. Xiong, G. Facelli, M. Sahebi, O. Agnel, T. Chotibut,
+     ematics 10, 151 (1957).                                                            S.  Thanasilp,  and  Z.  Holmes,On  fundamental  as-
+[81]V. von Burg, G. H. Low, T. H¨aner, D. S. Steiger, M. Rei-                           pects  of  quantum  extreme  learning  machines(2023),
+     her,  M.  Roetteler,  and  M.  Troyer,Phys.  Rev.  Res.     3,                     arXiv:2312.15124 [quant-ph].
+     033055 (2021).                                                               [98]L.  Innocenti,  S.  Lorenzo,  I.  Palmisano,  A.  Ferraro,
+[82]M.  Reiher,  N.  Wiebe,  K.  M.  Svore,  D.  Wecker,  and                           M.  Paternostro,  and  G.  M.  Palma,Communications
+     M. Troyer,Proceedings of the National Academy of Sci-                              Physics 6, 118 (2023).
+     ences 114, 7555 (2017).                                                      [99]M. Fishman, S. R. White, and E. M. Stoudenmire,Sci-
+[83]R. Babbush, C. Gidney, D. W. Berry, N. Wiebe, J. Mc-                                Post Phys. Codebases , 4 (2022).
+     Clean, A. Paler, A. Fowler, and H. Neven,Phys. Rev.                         [100]D.  Pines,          Elementary  Excitations  in  Solids,  Lecture
+     X 8, 041015 (2018).                                                                notes  and  supplements  in  physics  (W.A.  Benjamin,
+[84]J. R. McClean,  S. Boixo,  V. N. Smelyanskiy,  R. Bab-                              1963).
+     bush,  and  H.  Neven,Nature  Communications     9,  4812                   [101]B. Tanatar and D. M. Ceperley,Phys. Rev. B        39, 5005
+     (2018).                                                                            (1989).
+[85]M. Larocca, S. Thanasilp, S. Wang, K. Sharma, J. Bia-                        [102]P. P. Ewald,Annalen der Physik            369, 253 (1921).
+     monte, P. J. Coles, L. Cincio, J. R. McClean, Z. Holmes,                    [103]A.  Y.  Toukmaji  and  J.  A.  Board,Computer  Physics
+     and  M.  Cerezo,A  review  of  barren  plateaus  in  vari-                         Communications 95, 73 (1996).
+     ational  quantum  computing(2024),arXiv:2405.00781                          [104]F. E. Harris,International Journal of Quantum Chem-
+     [quant-ph].                                                                        istry 68, 385 (1998).
+[86]M.  Cerezo,  A.  Sone,  T.  Volkoff,  L.  Cincio,  and  P.  J.               [105]B. Wood, W. M. C. Foulkes, M. D. Towler, and N. D.
+     Coles,Nature Communications         12, 1791 (2021).                               Drummond,Journal of Physics:  Condensed Matter                 16,
+[87]L. Schatzki, M. Larocca, Q. T. Nguyen, F. Sauvage, and                              891 (2004).
+     M. Cerezo,npj Quantum Information     10, 12 (2024).                        [106]T. M. Whitehead,  M. H. Michael, and G. J. Conduit,
+[88]R. Puig, M. Drudis, S. Thanasilp, and Z. Holmes,Varia-                              Phys. Rev. B 94, 035157 (2016).
+     tional quantum simulation: a case study for understand-                     [107]G.  Pescia,  J.  Nys,  J.  Kim,  A.  Lovato,  and  G.  Carleo,
+                                                                                        Phys. Rev. B 110, 035108 (2024).

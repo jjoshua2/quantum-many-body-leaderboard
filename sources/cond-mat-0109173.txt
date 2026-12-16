@@ -1,0 +1,1210 @@
+ Relieving the fermionic and the dynamical sign problem:  Multilevel Blocking Monte
+                                                          Carlo Simulations
+
+                                                        R. Egger1 and C.H. Mak2
+                   1Institut f¨ur Theoretische Physik, Heinrich-Heine-Universit¨at, D-40225 D¨usseldorf, Germany
+                2Department of Chemistry, University of Southern California, Los Angeles, CA 90089-0482, USA
+                                               (Lecture notes for Kerkrade Winter school)
+                   This article gives an introduction to the multilevel blocking (MLB) approach to both the fermion
+               and  the dynamical  sign  problem  in  path-integral  Monte  Carlo  simulations.   MLB  is  able  to  sub-
+               stantially  relieve  the  sign  problem  in  many  situations.   Besides  an  exposition  of  the  method,  its
+               accuracy and several potential pitfalls are discussed, providing guidelines for the proper choice of
+               certain  MLB parameters.  Simulation  results are shown for  strongly interacting electrons in a 2D
+               parabolic quantum dot, the real-time dynamics of several simple model systems, and the dissipative
+               two-state dynamics (spin-boson problem).
+
+
+
+
+
+
+                                          I. INTRODUCTION: THE SIGN PROBLEM
+
+  Quantum Monte Carlo (QMC) techniques are among the most powerful and versatile methods for the computer
+simulation  of  a  large  variety  of  interesting  quantum  systems  encountered  in  physics,  chemistry  or  biology  [1].   In
+particular, QMC is capable of delivering numerically exact results.  Despite the great potential of this method, there
+are several restrictions and handicaps inherent to all QMC techniques, the perhaps most pressing one being due to
+the sign problem [2].  There are various sign problems, namely the fermionic sign problem encountered in equilibrium
+(imaginary-time) simulations of strongly correlated many-fermion systems, and the  dynamical sign problem in real-
+time  (dynamical) simulations, which already shows up for  a single particle.  Unfortunately,  apart from variational
+or  approximate  treatments  (such  as  the  ﬁxed-node  approximation),  a  completely  general  and  totally  satisfactory
+solution to the sign problem in QMC simulations is still lacking.  Nevertheless, over the past few years considerable
+and substantial progress has been achieved along several diﬀerent lines without introducing approximations into the
+QMC scheme, see, for instance, Refs. [3–5].
+  In these notes focus is put on one speciﬁc class of QMC methods called Path-integral Monte Carlo (PIMC). PIMC
+is  based  on  a  discretized  path-integral  representation  of  the  quantities  of  interest.   The  sign  problem  then  arises
+when diﬀerent paths  that  contribute to  averages carry diﬀerent  sign (or complex-valued phase).   For instance,  for
+the  fermionic  sign  problem,  as  a  consequence  of  exchange,  one  typically  has  to  deal  with  determinants,  so  that
+non-positive-deﬁnite fermionic density matrix elements arise.  The sign cancellations arising from sampling fermion
+paths then manifest themselves as a signal-to-noise ratio, η ∼ exp(−NβE0), that vanishes exponentially with both
+particle number N and inverse temperature β = 1/kBT ; here E0 is a system-dependent energy scale. The small signal
+surviving the interference of many fermion paths is then inevitably lost in the large background noise of the stochastic
+simulation.  Similarly, when studying the real-time dynamics of even a single particle, the quantum-mechanical time
+evolution operator exp(−iHt/¯h) attaches a complex-valued phase to each quantum path, which in turn gives rise to
+the  dynamical sign problem.   Again the  signal-to-noise ratio will vanish exponentially,  η ∼  exp(−t∗/τ0),  where t∗
+is the maximum real time under study and τ0 a system- and implementation-speciﬁc characteristic time scale.  The
+exponential scaling is typical for the “naive” approach, where one simple uses the absolute value of the complex-valued
+weight function for the MC sampling, and includes the phase information in the accumulation.
+  In Ref. [3] a general scheme for tackling the sign problem in PIMC simulations was proposed. The method has been
+applied to interacting electrons in a quantum dot [6] and to the real-time dynamics of simple few-degrees-of-freedom
+systems [7].  The generalization of the algorithm to the case of eﬀective actions — which are long-ranged along the
+Trotter or real-time direction — along with the application to the dissipative two-state (spin-boson) dynamics has
+been given in Refs. [8,9].  This  multilevel  blocking (MLB) approach represents the systematic implementation of a
+simple blocking strategy.  The blocking strategy states that by sampling groups of paths (“blocks”) at the same time,
+the sign problem can always be reduced compared to sampling single paths as would be done normally; for a proof,
+see Sec. II A below.  By suitably bunching paths together into suﬃciently small blocks, the sign cancellations among
+paths within the same block can be accounted for without the sign problem, simply because there is no sign problem
+for  a  suﬃciently  small system.   The  MLB  approach is  based on a  recursive implementation  of this  idea,  i.e.  after
+
+
+                                                                        1
+building “elementary” blocks, new blocks are formed out of these, and the process is then iterated.  This leads to a
+powerful implementation of the blocking strategy.  This algorithm is able to turn the exponential severity of the sign
+problem into an “only” algebraic one.  This is still diﬃcult enough but in practice implies that signiﬁcantly larger
+systems (lower temperature, longer real time) can be studied by MLB-PIMC than under the naive PIMC approach.
+Nevertheless, it should be stressed that MLB is deﬁnitely not a black-box scheme.  There are several potential pitfalls
+related to incorrect or inadequate choices of certain MLB parameters, and one needs to be quite careful in applying
+this technique [10]. Given some experience, however, it represents a powerful handle to relieve the sign problem, with
+potential for additional improvement.
+  The plan for the remainder of these notes is as follows.  In Sec. II the MLB approach is discussed in detail, ﬁrst
+in  an  intuitive  way  in  Sec.  II A,  and  subsequently  on  a  more  formal  or  technical  level  in  Sec.  II B  for  fermions.
+The  modiﬁcations  for  real-time  simulations are  summarized in  Sec. II C.   This  is  then  followed by  a  discussion of
+the performance and the accuracy of this algorithm in Sec. II D.  In Sec. II E, the generalization to eﬀective-action
+problems is outlined. To demonstrate the power of this approach, MLB results are presented in Sec. III. As an example
+for the fermionic sign problem, low-temperature simulation results for strongly correlated electrons in a 2D quantum
+dot are shown in Sec. III A.  The remainder of that section is then concerned with the dynamical sign problem.  After
+presenting results for several simple model systems in Sec. III B, the dynamics of the dissipative two-state system is
+discussed in Sec. III C.  Finally, some conclusions can be found in Sec. IV.
+
+
+                                     II. MULTILEVEL BLOCKING (MLB) APPROACH
+
+  Before diving into the details of the MLB approach, the underlying idea (“blocking strategy”) will be explained,
+focusing for simplicity on fermionic imaginary-time simulations.  For those interested in working with this method,
+technical details and practical guidelines are provided in Secs. II B to II D.  In the last part the generalization of MLB
+to PIMC simulations of the eﬀective-action type is described.
+
+
+                                                            A. Blocking strategy
+
+  Let us consider a many-fermion system whose state is described by a set of quantum numbers ⃗r denoting, e.g. the
+positions and spins  of  all  particles.  These quantum numbers can correspond to  electrons living on a lattice or in
+continuous space.  For notational simplicity, we focus on calculating the equilibrium expectation value of a diagonal
+operator or correlation function (this can be easily generalized),
+                                                                  ∑
+                                                                     ⃗r A(⃗r)ρ(⃗r,⃗r)
+                                                         ⟨A⟩ =       ∑
+                                                                        ⃗r ρ(⃗r,⃗r)     ,                                                                       (1)
+where∑⃗r represents either a summation for the case of a discrete system or an integration for a continuous system,
+and ρ(⃗r,⃗r′) denotes the (reduced) density matrix of the system.  In PIMC applications, imaginary time is discretized
+into P  slices of length ǫ = β/P.  Inserting complete sets at each slice m = 1, . . . , P, and denoting the corresponding
+conﬁguration on slice m by ⃗rm, the diagonal elements of the density matrix at ⃗r = ⃗rP  entering Eq. (1) are:
+
+                                                                         P∏
+                                             ρ(⃗rP ,⃗rP ) =  ∑               ⟨⃗rm+1|e−ǫH|⃗rm⟩ .                                                        (2)
+                                                            ⃗r1,...,⃗rP−1m=1
+
+Of course, periodic boundary conditions have to be enforced here, ⃗rP +1 = ⃗r1.  To proceed, one then has to construct
+accurate analytical approximations for the short-time propagator. This formulation of the problem excludes eﬀective
+actions such as those arising from an integration over the fermions using the Hubbard-Stratonovich transformation
+[2],  since that  generally leads  to  long-ranged imaginary-time interactions.  The  MLB approach suitable for  such a
+situation [8] is described below in Sec. II E.
+  Since we are dealing with a many-fermion system, the short-time propagators need to be antisymmetrized, leading
+to  the  appearance of determinants causing the  sign problem.  Strictly  speaking, the  antisymmetrization has to  be
+done only on one time slice, but the intrinsic sign problem is much better behaved if one antisymmetrizes on all time
+slices. Choosing the absolute value of the product of the short-time propagators in Eq. (2) as the positive deﬁnite MC
+weight function P [X], one has to keep the sign Φ[X] associated with a particular discretized path X = (⃗r1, . . . ,⃗rP )
+during the accumulation procedure,
+
+
+                                                                         2
+                                                               ∑
+                                                       ⟨A⟩ =      X P [X]Φ[X]A[X]∑
+
+                                                                      X P [X]Φ[X]     .                                                                   (3)
+Assuming that there are no further exclusivity problems in the numerator so that A[X] is well-behaved, one can then
+analyze the sign problem in terms of the variance of the denominator,
+                                                         σ2 ≈   1    (⟨Φ2⟩ − ⟨Φ⟩2)  ,                                                                     (4)
+                                                                Ns
+
+where Ns is the number of MC samples taken and stochastic averages are calculated with P  as the weight function.
+For the fermion sign problem, where Φ = ±1 and hence ⟨Φ2⟩ = 1, the variance of the signal is controlled by the size
+of |⟨Φ⟩|.
+  Remarkably,  one  can achieve considerable progress by  blocking  paths  together.   Instead of  sampling single  paths
+along the MC trajectory, one can consider sampling sets of paths called blocks. Under such a blocking operation, the
+stochastic estimate for ⟨A⟩ takes the form
+                                                         ∑     (∑
+                                                 ⟨A⟩ =       B∑   (∑X∈B P [X]Φ[X]A[X])
+
+                                                                B      X∈B P [X]Φ[X])     ,                                                           (5)
+where one ﬁrst sums over the conﬁgurations belonging to a block B in a way that is not aﬀected by the sign problem,
+and then stochastically sums over the blocks. The summation within a block must therefore be done non-stochastically,
+or alternatively the block size must be chosen suﬃciently small.  Of course, there is considerable freedom in how to
+choose this blocking.
+  Let us analyze the variance σ′2 of the denominator of Eq. (5).  First deﬁne new sampling functions in terms of the
+blocks which are then sampled stochastically,
+                                            ⏐⏐⏐⏐⏐∑              ⏐⏐⏐⏐⏐ ,    Φ′[B] = sgn(∑                    )
+                                 P ′[B] =          P [X]Φ[X]                                   P [X]Φ[X]       .                                         (6)
+                                             X∈B                                         X∈B
+Rewriting the average sign in the new representation, i.e. using P ′[B] as the weight, then inserting the deﬁnition of
+P ′ and Φ′ in the numerator,
+                                                           ∑                       ∑
+                                             ⟨Φ′[B]⟩ =        B P ′[B]Φ′[B]∑          ∑X P [X]Φ[X]
+
+                                                                 B P ′[B]      =         B P ′[B]     ,
+and comparing to the average sign in the standard representation using P [X] as the weight, one ﬁnds
+                                                             |⟨Φ′⟩|      ∑
+                                                                         ∑X P [X]
+                                                              |⟨Φ⟩|  =      B P ′[B]  .
+
+By virtue of the Schwarz inequality,
+                                 ∑                    ⏐⏐⏐⏐⏐∑              ⏐⏐⏐⏐⏐ ≤∑⏐⏐⏐⏐⏐∑          ⏐⏐⏐⏐⏐ =∑
+                                      P ′[B] =∑              P [X]Φ[X]                     P [X]           P [X] ,
+                                  B               B    X∈B                      B    X∈B                X
+
+it follows that for any kind of blocking, the average sign improves, |⟨Φ′⟩| ≥ |⟨Φ⟩|.  Furthermore, since ⟨Φ′2⟩ = ⟨Φ2⟩ = 1,
+Eq. (4) implies that
+
+                                                                  σ′ 2 ≤ σ2 ,                                                                                 (7)
+
+and  hence  the  signal-to-noise  ratio  is  always  improved  upon  blocking  conﬁgurations  together.   Clearly,  the  worst
+blocking one could possibly choose would be to group the conﬁgurations into two separate blocks, one collecting all
+paths with positive sign and the other with negative sign.  In this case, blocking yields no improvement whatsoever,
+and the “≤” becomes “=” in Eq. (7).  It is apparent from Eq. (7) that the blocking strategy provides a systematic
+handle to reduce the sign problem.  In our realization of the blocking strategy, a block is deﬁned by all paths that
+diﬀer only at one time slice, i.e. only ⃗rm is updated with all other ⃗rn⁄=m being frozen.
+  A direct implementation of the  blocking strategy does indeed improve the  sign problem but will not remove its
+exponential severity.  The reason is simply that for a suﬃciently large system, there will be too many blocks, and
+
+
+                                                                          3
+once the signals coming from these blocks are allowed to interfere, one again runs into the sign problem, albeit with a
+smaller scale E0 entering the signal-to-noise ratio. The resolution to this problem comes from the multilevel blocking
+(MLB) approach [3] where one  applies  the  blocking  strategy  in  a  recursive  manner  to  the  blocks again.  In a sense,
+new blocks containing a suﬃciently small number of elementary ones are formed, and this process is repeated until
+only one block is left.  Each step of this hierarchy is called level in what follows.  Blocks are then deﬁned living on
+these levels, and after taking care of the sign cancellations within all blocks on a given (ﬁne) level, the resulting sign
+information is transferred to the next (coarser) level. On each step, the blocking strategy ensures that no sign problem
+occurs provided  one  has  chosen  suﬃciently small  block  sizes.  By doing this recursively, the sign problem on all the
+coarser levels can be handled in the same manner.  It is then possible to proceed without numerical instabilities from
+the bottom up to the top level.  The cancellations arising at the top level will create a sign problem again, which
+is however strongly reduced.  As is argued below,  the  resulting sign problem is characterized by an only algebraic
+severity.
+  In  many ways,  the  MLB  idea  is  related to  the  renormalization group approach.   But instead  of integrating out
+information on ﬁne levels, sign cancellations are “synthesized” within a given level and subsequently their eﬀects are
+transferred to  coarser levels.   While  the  renormalization group ﬁlters  out  information  judged  “relevant”  and  then
+ignores the “irrelevant” part, no such approximation is introduced here.  Therefore our approach is actually closer in
+spirit to the multi-grid algorithm [11].  The technical implementation of MLB is discussed next following Ref. [3].
+
+   (1,2) 0                     m=1                        (4,1)0
+
+
+
+
+                               (4,2)    1
+2                                                                     4           (4,4)2
+
+                               (2,4) 1
+
+
+
+
+   (2,3)0              3                     (3,4)0
+
+  FIG. 1.     Levels for L = 2 (P  = 4).  Imaginary  time ﬂows along  the circle (solid  curve), and the slices m = 1, 2, 3, 4 are
+distributed among the three levels:  The ﬁnest level ℓ = 0 contains m = 1, 3, level ℓ = 1 contains m = 2, and ℓ = 2 contains
+m = 4.  Level-ℓ bonds are indicated by dashed and dotted lines.
+
+
+                                                 B. Systematic implementation: MLB
+
+  To keep notation simple, the slice index m is used as a shorthand notation for the quantum numbers rm.  From
+Eq. (2) the level-0 bonds, which are simply the short-time propagators, then follow in the form:
+
+                                                    (m, m + 1)0 = ⟨rm+1|e−ǫH|rm⟩ .                                                               (8)
+
+Next  the  diﬀerent  levels  0 ≤  ℓ ≤  L,  where  L  deﬁnes  the  Trotter  number  P  =  2L,  have  to  be  speciﬁed.   Each
+slice  m  belongs  to  a  unique  level  ℓ,  such  that  m  =  (2j + 1)2ℓ  and  j  is  a  nonnegative  integer.   For  instance,  the
+slices  m  =  1, 3, 5,··· , P − 1  belong  to  ℓ  =  0,  m  =  2, 6, 10,··· , P − 2  belong  to  ℓ  =  1,  etc.,  such  that  there  are
+
+
+                                                                          4
+Nℓ  = 2L−ℓ−1  (but NL  = 1) diﬀerent slices on level ℓ, see Fig. 1.  An elementary blocking is achieved by grouping
+together  conﬁgurations that  diﬀer  only  at slice  m,  so  only  rm  varies  in  that  block  while  all  rm′⁄=m  remain ﬁxed.
+Sampling on level ℓ therefore extends over conﬁgurations {rm} living on the Nℓ diﬀerent slices.  In the MLB scheme,
+one moves recursively from the ﬁnest (ℓ = 0) up to the coarsest level (ℓ = L), and the measurement of the diagonal
+operator is done only at the top level using the conﬁguration rP .
+  A  MC  sweep  starts  by  changing  only  conﬁgurations  associated  with  the  slices  on  level  ℓ  =  0  according  to  the
+standard weight
+
+                                                      P0 = |(1, 2)0(2, 3)0 ··· (P, 1)0| ,                                                                 (9)
+
+generating a MC trajectory containing K  samples for each slice on level ℓ = 0.  These N0K  samples are stored and
+they are used to generate additional coarser interactions among the higher-level slices,
+
+       (m, m + 2)1 = ⟨sgn[(m, m + 1)0(m + 1, m + 2)0]⟩P0[m+1] = K−1∑                           sgn[(m, m + 1)0(m + 1, m + 2)0] ,         (10)
+                                                                                         m+1
+where the summation ∑m+1  extends over the K  samples available for slice m.  As will be discussed later on,  the
+important MLB parameter K — subsequently called sample number — should be chosen as large as possible to ensure
+that the second equality in Eq. (10) is justiﬁed.  The level-1 bonds (10) contain precious and crucial information about
+the sign cancellations that occured on the previous level ℓ = 0. Using these bonds, the density matrix (2) is rewritten
+as
+
+                          ρ(P, P ) =  ∑            |(1, 2)0(2, 3)0 ··· (P, 1)0|(2, 4)1 ··· (P − 2, P )1(P, 2)1 .                                (11)
+                                       1,2,...,P−1
+
+Comparing this to Eq. (2), the entire sign problem has been transferred to the next coarser level by using the level-1
+bonds.
+  In the next step, the sampling is carried out on level ℓ = 1 in order to generate the next-level bonds, i.e. only slices
+m = 2, 6, . . . , P − 2 are updated, using the weight P0P1 with
+
+                                                     P1 = |(2, 4)1(4, 6)1 ··· (P, 2)1| .                                                                (12)
+
+Moving the level-1 conﬁgurations modiﬁes the level-0 bonds, which in turn requires that the level-1 bonds be updated.
+A direct re-calculation of these bonds according to Eq. (10) would be too costly.  Instead, the stored conﬁgurations
+on level ℓ = 0 are used to perform an importance sampling of the new level-1 bonds.  Under the test move m → m′,
+i.e. rm → r′m, on level ℓ = 1, the bond (10) can be obtained from
+                                                                ∑        (m′,m+1)0(m+1,m+2)0
+                                           (m′, m + 2)1 =      ∑m+1      |(m,m+1)0(m+1,m+2)0|        ,                                                    (13)
+                                                                         |(m′,m+1)0(m+1,m+2)0|
+                                                                  m+1    |(m,m+1)0(m+1,m+2)0|
+where∑m+1 runs over the previously stored MC conﬁgurations rm+1.  Note that for small values of K, Eq. (13) is
+only approximative, and thus a suﬃciently large value of K should be chosen. With the aid of Eq. (13), the updated
+level-1 bonds follow with only moderate computational eﬀort.  Generating a sequence of K samples for each slice on
+level ℓ = 1 and storing them, level-2 bonds can be calculated in analogy to Eq. (10),
+
+                                     (m, m + 4)2 = ⟨sgn [(m, m + 2)1(m + 2, m + 4)1]⟩P1P0 .                                             (14)
+
+Finally, the process is iterated up to the top level ℓ = L using the obvious recursive generalization of Eqs. (10) and
+(14) to deﬁne level-ℓ bonds.
+  Thereby the diagonal elements of the density matrix are obtained as
+
+ρ(P, P ) =  ∑             |(1, 2)0(2, 3)0 ··· (P, 1)0| |(2, 4)1 ··· (P − 2, P )1(P, 2)1|···|(P/2, P )L−1(P, P/2)L−1| (P, P )L .  (15)
+              1,2,...,P−1
+By virtue of this algorithm, the sign problem is transferred step by step up to the coarsest level.  The expectation
+value (1) can thus be computed from
+
+                                                      ⟨A⟩ = ⟨A(P ) sgn(P, P )L⟩P⟨sgn(P, P )L⟩P      .                                                                  (16)
+
+
+                                                                          5
+The manifestly positive deﬁnite MC weight P  used for the averaging in Eq. (16) can be read oﬀ from Eq. (15),
+          P = |(1, 2)0(2, 3)0 ··· (P, 1)0| |(2, 4)1 ··· (P − 2, P )1(P, 2)1|···|(P/2, P )L−1(P, P/2)L−1||(P, P )L| .            (17)
+The denominator in Eq. (16) gives the average sign and indicates to what extent the sign problem has been solved.
+For proper choice of MLB parameters, in particular the sample number K, this method can solve the sign problem.
+The price to pay for the stability of the algorithm is the increased memory requirement ∼ K2 associated with having
+to store the sampled conﬁgurations.
+
+
+                                                          C. Real-time simulations
+
+  The same method, described so far for fermions, can be applied with minor modiﬁcations to a computation of real-
+time correlation functions or occupation probabilities. For concreteness, let us focus on an equilibrium time-correlation
+function,
+
+                                           ⟨A(0)B(t)⟩ = Tr{e−(β¯h+it)H/¯hAe+itH/¯hB}Tr{e−(β¯h+it)H/¯he+itH/¯h}    .                                                     (18)
+
+Similarly other dynamical properties like the thermally symmetrized correlation function [12],
+                                       Cs(t) = Z−1Tr{e−(β¯h/2+it)H/¯hAe−(β/¯h/2−it)H/¯hB} ,                                                (19)
+with  Z  being  the  partition function,  can be  computed.   In terms  of  path integrals,  the  traces in  (18) involve two
+quantum paths, one propagated backward in time for the duration −t and the other propagated in complex time for
+the duration t − iβ¯h.  Discretizing each of the two paths into P  slices, the entire cyclic path has a total of 2P  slices.
+A slice on the ﬁrst half of them has length −t/P  and on the second half (t− iβ¯h)/P . Denoting the quantum numbers
+(e.g. spin or position variables) at slice j by rj, the correlation function (18) reads
+                                           ∫ dr1 ··· dr2P B(r2P )A(rP )∏2P
+                                                    ∫ dr1 ··· dr2P∏2P             j=1(rj, rj+1)0     ,                                                    (20)
+
+                                                                         j=1(rj, rj+1)0
+where the level-0 bond (rj, rj+1)0  is again the short-time propagator between slices j  and j + 1, and r2P +1 = r1.
+First assign all slices along the discretized path to diﬀerent levels ℓ = 0, . . . , L, where P = 2L, in close analogy to the
+treatment for fermions, see Fig. 1.  Each slice j = 1, . . . , 2P  belongs to a unique level ℓ, such that j = (2k + 1)2ℓ and
+k is a nonnegative integer.  For instance, slices j  = 1, 3, 5, . . . belong to level ℓ = 0, slices j  = 2, 6, 10, . . . to ℓ = 1,
+etc.  The MLB algorithm starts by sampling only conﬁgurations which are allowed to vary on slices associated with
+the ﬁnest level ℓ = 0, using the weight P0 = |(r1, r2)0 ··· (r2P , r1)0|.  The short-time level-0 bonds are then employed
+to synthesize longer-time level-1 bonds that connect the  even-j  slices.  Subsequently the level-1 bonds  are used to
+synthesize level-2 bonds, and so on.  In this way the MLB algorithm moves recursively from the ﬁnest level (ℓ = 0)
+up to increasingly coarser levels until ℓ = L, where the measurement is done using r2P  and rP .
+  Generating a MC trajectory containing K samples for each slice on level ℓ = 0 and storing these samples, the level-1
+bonds (10) can be computed, where the “sgn” has to be replaced by the complex-valued phase Φ[z] = eiarg(z).  Their
+beneﬁt becomes clear when rewriting the integrand of the denominator in (20) as
+                                               P0 × (r2, r4)1 ··· (r2P−2, r2P )1(r2P , r2)1 .
+Comparing this  to  (20),  the  entire  sign problem has  been transferred to  the  next  coarser level.   In  the  next  step,
+the  sampling is  carried out  on level ℓ  =  1 in  order to  compute  the  next-level bonds,  using  the  weight P0P1  with
+P1  = |(r2, r4)1 ··· (r2P , r2)1|.  Generating a sequence of K  samples for each slice on level ℓ = 1, and storing these
+samples, level-2 bonds can be calculated,
+                                            (rj, rj+4)2 = ⟨Φ [(rj, rj+2)1(rj+2, rj+4)1]⟩P0P1 .
+This process is then iterated up to the top level.  Finally, the correlation function (18) can be computed from
+                                             ⟨B(r2P )A(rP )Φ[(rP , r2P )L(r2P , rP )L]⟩P
+                                                      ⟨Φ[(rP , r2P )L(r2P , rP )L]⟩P            ,                                                      (21)
+with the  positive deﬁnite MC weight P  = P0P1 ···PL.  The denominator in Eq. (21) gives the  average  phase and
+indicates to what extent the sign problem has been solved.  With a suitable choice of MLB parameters, the average
+phase remains close to unity even for long times.
+
+
+                                                                          6
+                                                              D. Accuracy and pitfalls
+
+   Next questions concerning the  exactness and  performance of the MLB approach are addressed, in particular the
+dependence on the sample number K.  Clearly, K needs to be suﬃciently large to produce a reliable estimate for the
+level-ℓ bonds.  If these bonds could be calculated exactly — corresponding to the limit K → ∞ —, the manipulations
+leading to Eq. (15) yield the exact result.  Hence for large enough K, the MLB algorithm must become exact and
+completely solve the sign problem.  Since the level-ℓ bonds can however only be computed for ﬁnite K, the weight
+function P amounts to using a noisy estimator, which in turn can introduce bias into the algorithm [13].  In principle,
+this problem could be avoided by using a linear acceptance criterion instead of the algorithmically simpler Metropolis
+choice [1] which was employed in the applications reported here. But even with the Metropolis choice, the bias can be
+made arbitrarily small by increasing K. Therefore, with suﬃcient computer memory, the MLB approach can be made
+to give numerically exact results.  One might then worry about the actual value of K > K∗ required to obtain stable
+and exact results.  If the critical value K∗  were to scale exponentially with β  and/or system size, the sign problem
+would be present in disguise again.
+   Although a  rigorous non-exponential bound  on K∗  has  not yet been  established,  our experience  with  the  MLB
+algorithm indicates that this scaling is at worst algebraic. This is corroborated by a recent careful study of this issue
+[10].  Therefore the exponential  severity of  the  sign problem  is  replaced  by an  algebraic  one  under  MLB. A heuristic
+argument supporting this statement goes as follows.  If one needs K  samples for each slice on a given level in order
+to have satisfactory statistics despite of the sign problem, the total number of paths needed in the naive approach
+depends exponentially on P , namely ∼ KP .  This is precisely the well-known exponential severity of the sign problem
+under the naive approach.  However, with MLB the work on the last level, which is the only one aﬀected by a sign
+problem provided K  was chosen suﬃciently large, scales only ∼ KL.  Note that it does not scale ∼ K  because one
+must update the level-ℓ bonds on all L ﬁner levels as well.  So in MLB, the work needed to sample the KP  paths with
+satisfactory statistical accuracy grows ∼ Klog2 P  = P log2 K, i.e. algebraically with P .  An important point to mention
+at this point concerns the high-temperature (or short-time) limit, where the direct PIMC simulation does not face
+a signiﬁcant sign problem.  In this case, however, the above-mentioned bias problematics of the MLB-PIMC is quite
+serious and can give erroneous results.  Fortunately, since that regime is of little interest to MLB, this is not a serious
+restriction.  A more detailed discussion of this point can be found in Ref. [10].
+   To  elucidate  how  the  MLB  algorithm works in  practice,  in  Table  I  simulation results  for N  =  8  electrons  in  a
+quantum dot at various values of K  are listed.  For details, see Sec. III A.  Compared to the naive approach where
+K = 1, using a moderate K = 200 already increases the average sign from 0.02 to 0.63, making it possible to obtain
+more accurate results from much fewer samples. The data in Table I also conﬁrms that the bias can be systematically
+eliminated by increasing K, so that the energy found at K ≥ 200 essentially represents the exact result (within error
+bars).  The value K∗ ≈ 200 is quite  typical for  many applications.  For a  simple  model system,  a value K∗ ≈ 50
+was found in Ref. [10].  Table I also shows that the CPU time per sample scales linearly with K, whereas memory
+requirements grow ∼ K2.
+
+  TABLE I.   MLB results for N  = 8 and λ = 2 (see Sec. III A).  Ns  is the number of samples (in 104), tCPU  the total CPU
+time (in hours), MB the required memory (in mega-bytes), and ⟨sgn⟩ the average sign.  Bracketed numbers are error estimates.
+K                                Ns                               tCPU                               MB                              ⟨sgn⟩                              EN/¯hω0
+1                                  120                               95                                   2                                   0.02                                48.6(3)
+100                               7                                  33                                   14                                 0.48                                48.43(8)
+200                               9                                  83                                   30                                 0.63                                48.55(7)
+400                               8                                  174                                 64                                 0.73                                48.53(9)
+600                               10                                 308                                 96                                 0.77                                48.54(8)
+800                               9                                  429                                 150                               0.81                                48.59(8)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               7
+                                                            E. Eﬀective actions
+
+  So far the MLB algorithm was only discussed for the case of nearest-neighbor interactions along the Trotter/time
+direction. This situation is encountered under a direct Trotter-Suzuki breakup of the short-time propagator. In many
+cases, however, one has to deal with eﬀective actions that may include long-ranged interactions along the (complex)
+time direction.  Such eﬀective actions arise from degrees of freedoms having been traced out, e.g. a harmonic heat
+bath [14],  or through a Hubbard-Stratonovich transformation in auxiliary-ﬁeld MC  simulations of lattice  fermions
+[1].  Remarkably, because such eﬀective actions capture much of the physics such as symmetries or the dissipative
+inﬂuence of traced-out degrees of freedom, the corresponding path integral very often exhibits a signiﬁcantly reduced
+intrinsic sign problem compared to the original (time-local) formulation. To be speciﬁc, let us focus on the dynamical
+sign problem arising in real-time PIMC computations here.  The modiﬁcations required to implement the method for
+fermion simulations are then straightforward.
+  Let us consider a discretized path integral along a slightly diﬀerent but fully equivalent contour in the complex-time
+plane compared to Sec. II C, namely a forward branch from t = 0 to t = t∗, where t∗ is the maximum time studied
+in the simulation, followed by a branch going back to the origin, and then by an imaginary-time branch from t = 0
+to t = −i¯hβ.  Here a “factorized” initial preparation is studied, where the relevant degrees of freedom, r(t), are held
+ﬁxed for t < 0 [14].  That implies that the imaginary-time dynamics must be frozen at the corresponding value, and
+one only needs to sample on the two real-time branches. Note that such a nonequilibrium calculation cannot proceed
+by ﬁrst doing an imaginary-time QMC simulation followed by a generally troublesome analytic continuation of the
+numerical data [1].  Using time slices of length t∗/P , forward [r(tm)] and backward [r′(tm)] path conﬁgurations at
+time tm = mt∗/P  are combined into the conﬁguration sm, where m = 1, . . . , P.  The conﬁguration at t = 0 is held
+ﬁxed, and for t = t∗ one must be in a diagonal state, r(t∗) = r′(t∗).  For an eﬃcient application of the current method,
+it is essential to combine several neighboring slices m into new blocks.  For instance, think of m = 1, . . . , 5 as a new
+“slice” ℓ = 1, m = 6, . . . , 10 as another slice ℓ = 2, and so on.  Combining q elementary slices into a block sℓ, instead
+of the  original P  slices one has L = P/q  blocks,  where L is the  number of MLB levels.  Instead of the  “circular”
+structure of the time contour inherent in the trace operation, it is actually more helpful to view the problem as a
+linear chain, where the MLB scheme proceeds from left to right.  In actual applications, there is considerable freedom
+in how these blocks are deﬁned, e.g. if there is hardly any intrinsic sign problem, or if there are only few variables in
+r, one may choose larger values of q.  Additional ﬂexibility can be gained by choosing diﬀerent q for diﬀerent blocks.
+  Say one is interested in sampling the conﬁgurations sL on the top level ℓ = L according to the appropriate matrix
+elements of the (reduced) density matrix,
+
+                                           ρ(sL) = Z−1  ∑              exp{−S[s1, . . . , sL]} ,                                                     (22)
+                                                           s1,...,sL−1
+where S  is the eﬀective action under study and Z  is a normalization constant so that∑sL ρ(sL) = 1.  Due to the
+time-non-locality of this action, there will be interactions among all blocks sℓ.  The sum in Eq. (22) denotes either
+an integration over continuous degrees of freedom or a discrete sum.  In the case of interest here, the eﬀective action
+is complex-valued and e−S/|e−S| represents an oscillatory phase factor Φ.  The “naive approach” to the sign problem
+is to sample conﬁgurations using the positive deﬁnite weight function P ∼ | exp{−S}|, and to include the oscillatory
+phase in the accumulation procedure. Below it is assumed that one can decompose the eﬀective action according to
+
+                                                                     L∑
+                                                S[s1, . . . , sL] =      Wℓ[sℓ, . . . , sL] .                                                             (23)
+                                                                    ℓ=1
+All dependence on a conﬁguration sℓ is then contained in the “partial actions” Wλ with λ ≤ ℓ.  One could, of course,
+put all Wℓ>1 = 0, but the approach becomes more powerful if a nontrivial decomposition is possible.
+  Let us now describe the algorithm in some detail, employing a somewhat diﬀerent but equivalent notation than
+before.  This may be helpful to some readers in order to better understand the  MLB algorithm, see also Ref. [10]
+for a formulation of Sec. II B in this  notation.  The  MC  sampling starts on the  ﬁnest level ℓ  = 1,  where only the
+conﬁguration sℓ=1 containing the elementary slices m = 1, . . . , q will be updated with all sℓ>1 remaining ﬁxed at their
+initial values s0ℓ.  Using the weight function
+
+                                                 P0[s1] = | exp{−W1[s1, s02, . . . , s0L]}| ,
+
+generate K  samples s(i)1  , where i = 1, . . . , K, and store them for later use.  As usual, the sample number K  should
+be chosen large enough.  For K  = 1, the algorithm will simply reproduce the naive approach.  The stored samples
+
+
+                                                                        8
+are now employed to generate information about the sign cancellations.  All knowledge about the interference that
+occured at this level is encapsulated in the quantity
+                               ⟨    exp{−W1[s1, . . . , sL]}          ⟩                  ∑
+                        B1 =      | exp{−W1[s1, s02, . . . , s0L]}|             = C−10        exp{−W1[s1, . . . , sL]}                              (24)
+                                                                        P0[s1]            s1
+                                       K∑   exp{−W1[s(i)
+                            = K−1                          1  , s2, . . . , sL]}
+                                      i=1  | exp{−W1[s(i)1  , s02, . . . , s0L]}| = B1[s2, . . . , sL] ,
+
+which are analogously called level-1 bonds, with the normalization constant C0 =∑s1 P0[s1].  Combining the second
+expression in Eq. (24) with Eq. (22), the density matrix reads
+                                                          {             }                                        ∏
+                       ρ(sL) = Z−1  ∑                exp     −∑     Wℓ     C0B1 = Z−1  ∑                 P0B1        e−Wℓ .                            (25)
+                                         s2,...,sL−1            ℓ>1                          s1,...,sL−1        ℓ>1
+
+When comparing Eq. (25) with Eq. (22), the sign problem has now been transferred to levels ℓ > 1, since oscillatory
+phase factors only arise when sampling on these higher levels.  Note that B1 = B1[s2, . . . , sL] introduces couplings
+among all levels ℓ > 1, in addition to the ones already contained in the eﬀective action S.
+   Next proceed to the next level ℓ = 2 and, according to Eq. (25), update conﬁgurations for m = q + 1, . . . , 2q using
+the weight
+
+                                      P1[s2] = |B1[s2, s03, . . . , s0L] exp{−W2[s2, s03, . . . , s0L]}| .                                             (26)
+
+Under the move s2 → s′2, one should then resample and update the level-1 bonds, B1 → B′1.  Exploiting the fact
+that the stored K  samples s(i)1   are correctly distributed for the original conﬁguration s02, the updated bond can be
+computed according to
+
+                                                            K∑    exp{−W1[s(i)
+                                             B′1 = K−1                           1  , s′2, . . . , sL]}
+                                                            i=1  | exp{−W1[s(i)1  , s02, . . . , s0L]}| .                                                     (27)
+
+Again, to obtain an accurate estimate for B′1, the number K should be suﬃciently large. In the end, sampling under
+the weight P1 implies that the probability for accepting the move s2 → s′2 under the Metropolis algorithm is
+                                          ⏐⏐⏐⏐⏐⏐⏐∑exp{−W1[s(i)             ⏐⏐⏐⏐⏐⏐⏐
+                                                            1  ,s′2,s03,...]}   ⏐⏐⏐⏐                          ⏐⏐⏐⏐  .                                           (28)
+                                              i  | exp{−W1[s(i)                  exp{−W2[s′2, s03, . . .]}
+                                    p =    ∑                  1  ,s02,...]}| ×
+                                                exp{−W1[s(i)1  ,s2,s03,...]}     exp{−W2[s2, s03, . . .]}
+                                              i  | exp{−W1[s(i)
+                                                              1  ,s02,...]}|
+
+Using this method, one generates K samples s(i)2  , stores them, and computes the level-2 bonds,
+                     ⟨ B1[s2, s3, . . .] exp{−W2[s2, s3, . . .]}        ⟩                  ∑
+             B2 =       |B1[s2, s03, . . .] exp{−W2[s2, s03, . . .]}|             = C−11        B1[s2, . . .] exp{−W2[s2, . . .]}                  (29)
+                                                                          P1[s2]            s2
+
+                             K∑   B1[s(i)
+                  = K−1                 2  , s3, . . .] exp{−W2[s(i)2  , s3, . . .]}
+                            i=1  |B1[s(i)2  , s03, . . .] exp{−W2[s(i)2  , s03, . . .]}| = B2[s3, . . . , sL] ,
+
+with C1 =∑s2 P1[s2].  Following above strategy, one then rewrites the reduced density matrix by combining Eq. (25)
+and the second expression in Eq. (29),
+                                                       {             }                                              ∏
+                    ρ(sL) = Z−1  ∑               exp     −∑Wℓ           C0C1B2 = Z−1  ∑                  P0P1B2          e−Wℓ .                        (30)
+                                     s3,...,sL−1            ℓ>2                              s1,...,sL−1            ℓ>2
+
+Clearly, the  sign problem has been transferred one block further to the  right along the chain.  Note that the nor-
+malization constants C0, C1, . . . depend only on the initial conﬁguration s0ℓ  so that their precise values need not be
+known.  This procedure is then iterated in a recursive manner.  Sampling on level ℓ using the weight function
+
+                                       Pℓ−1[sℓ] = |Bℓ−1[sℓ, s0ℓ+1, . . .] exp{−Wℓ[sℓ, s0ℓ+1, . . .]}|                                              (31)
+
+
+                                                                            9
+requires the recursive update of all bonds Bλ with λ < ℓ.  Starting with B1 → B′1 and putting B0 = 1, this recursive
+update is done according to
+
+                                              K∑   B′λ−1[s(i)
+                               B′λ = K−1                    λ  , sλ+1, . . .] exp{−W ′λ[s(i)λ  , sλ+1, . . .]}
+                                             i=1  |Bλ−1[s(i)λ  , s0λ+1, . . .] exp{−Wλ[s(i)λ  , s0λ+1, . . .]}| ,                                       (32)
+
+where  the  primed  bonds  or  partial actions  depend  on  s′ℓ  and  the  unprimed  ones  on  s0ℓ.   Iterating  this  to  get  the
+updated bonds Bℓ−2 for all s(i)ℓ−1, the test move sℓ → s′ℓ is then accepted or rejected according to the probability
+                                             ⏐⏐⏐⏐Bℓ−1[s′ℓ, s0ℓ+1, . . .] exp{−Wℓ[s′ℓ, s0ℓ+1, . . .]}⏐⏐⏐⏐  .                                                  (33)
+                                        p =    Bℓ−1[sℓ, s0ℓ+1, . . .] exp{−Wℓ[sℓ, s0ℓ+1, . . .]}
+
+
+On this level, one again generates K samples s(i)ℓ  , stores them and computes the level-ℓ bonds according to
+
+                                                       K∑   Bℓ−1[s(i)
+                             Bℓ[sℓ+1, . . .] = K−1                   ℓ  , sℓ+1, . . .] exp{−Wℓ[s(i)ℓ  , sℓ+1, . . .]}
+                                                       i=1 |Bℓ−1[s(i)ℓ  , s0ℓ+1, . . .] exp{−Wℓ[s(i)ℓ  , s0ℓ+1, . . .]}| .
+
+This process is iterated up to the top level, where the observables of interest may be computed.  Since the sampling
+of Bℓ requires the resampling of all lower-level bonds, the memory and CPU requirements of the algorithm laid out
+here are quite  large.  For λ  < ℓ − 1,  one needs to  update Bλ → B′λ  for all  s(i)ℓ′   with λ  < ℓ′  < ℓ,  which implies  a
+tremendous amount of computer memory and CPU time, scaling approximately ∼ KL at the top level.  Fortunately,
+an enormous simpliﬁcation can often be  achieved by exploiting the  fact that the  interactions among distant slices
+are usually weaker than between near-by slices.  For instance, when updating level ℓ = 3, the correlations with the
+conﬁgurations s(i)1   may be very weak, and instead of summing over all K  samples  s(i)1   in the update of the bonds
+Bλ<ℓ, one may select only a small subset.  When invoking this argument, one should be careful to also check that the
+additional interactions coming from the level-λ bonds with λ < ℓ are suﬃciently short-ranged. From the deﬁnition of
+these bonds, this is to be expected though.
+
+
+                                                           III. APPLICATIONS
+
+  In this section, several diﬀerent applications of the MLB approach will be presented.  The ﬁrst will focus on the
+equilibrium behavior of interacting electrons in a parabolic quantum dot, a situation characterized by a fermionic sign
+problem.  The two other subsections then deal with the dynamical sign problem.
+
+
+                                                              A. Quantum dots
+
+  Quantum dots are solid-state artiﬁcial atoms with tunable properties.  Conﬁning a small number of electrons N
+in a 2D electron gas in semiconductor heterostructures, novel eﬀects due to the interplay between conﬁnement and
+the Coulomb interaction have been observed experimentally [15–17].  For small N, comparison of experiments to the
+generalized Kohn theorem indicates that the conﬁnement potential is parabolic and hence quite shallow compared
+to conventional atoms.  Employing the standard electron gas parameter rs to quantify the correlation strength, only
+for small rs, a Fermi-liquid picture is applicable.  In the low-density (strong-interaction) limit of large rs, classical
+considerations suggest a Wigner crystal-like phase with electrons spatially arranged in shells.  We call this a Wigner
+molecule due to its ﬁnite extent.  Of particular interest is the crossover regime between these two limits, where both
+single-particle and classical descriptions break down, and basically no other suﬃciently accurate method besides QMC
+is available.  Exact diagonalization is limited to very small N  since one otherwise introduces a huge error due to the
+truncation of the Hilbert space. Hartree-Fock (and related) calculations become unreliable for large rs and incorrectly
+favor spin-polarized states.  Furthermore, density functional calculations can introduce uncontrolled approximations.
+Regarding QMC, to  avoid the  sign problem,  the  ﬁxed-node  approximation has been employed by  Bolton [18] and
+later by others [19].  For N  > 5, typical ﬁxed-node errors in the total energy are found to be of the order of 10%
+[3].  It is then clear that one should resort to exact methods, especially when looking at spin-dependent quantities,
+where often extremely small spin splittings are found.  After our original studies [3,6], other studies using the naive
+PIMC approach were published [20,21].  These studies are however concerned with the deep Wigner regime rs >∼ 20
+
+
+                                                                        10
+[21],  which  is  essentially  a  classical  regime  without  sign  problem  not  further  discussed  here,  or  employ  a  special
+virial estimator [20] that unfortunately appears to be incorrect except for fully spin-polarized states [22]. A clean 2D
+parabolic quantum dot in zero magnetic ﬁeld is described by
+
+                                                N∑  ( ⃗pj2                          N∑
+                                        H =                                    +              e2
+                                               j=1    2m∗ + m∗ω202    ⃗xj2)       i<j=1  κ|⃗xi − ⃗xj| .                                                 (34)
+
+The electron positions (momenta) are given by ⃗xj  (⃗pj), their eﬀective mass is m∗, and the dielectric constant is κ.
+The MLB calculations are carried out at ﬁxed N  and ﬁxed z-component of the total spin, S = (N↑ − N↓)/2.  As a
+check, the exact solution for N = 2 has been reproduced.
+  Here results for the energy, E  = ⟨H⟩ (since H  is a non-diagonal operator, two Trotter slices are kept at the top
+level), and the spin sensitivity ξN(rs) will be discussed. The latter quantity is useful to study the crossover from weak
+to strong correlations,
+                                                                ∫  ∞
+                                               ξN(rs) ∝∑
+                                                           S,S′   0    dy y |gS(y) − gS′(y)| ,                                                         (35)
+
+where the prefactor is chosen to give ξN = 1 for rs = 0.  This deﬁnition makes use of the spin-dependent two-particle
+correlation function
+                                                                    ⟨   N∑                      ⟩
+                                           gS(⃗x) =      2πl20N(N − 1)        δ(⃗x − ⃗xi + ⃗xj)     ,                                                     (36)
+                                                                       i⁄=j=1
+
+which is isotropic. With y = r/l0 prefactors are chosen such that∫ ∞0   dy ygS(y) = 1. The conﬁnement length scale l0 =
+√¯h/m∗ω0 allows the interaction strength to be parametrized by the dimensionless parameter λ = l0/a = e2/κω0l0,
+
+where a is the eﬀective Bohr radius of the artiﬁcial atom.  For any given N  and λ, the density parameter rs = r∗/a
+with  nearest-neighbor distance r∗  follows by  identifying  r∗  with  the  ﬁrst  maximum in ∑S gS(r).   The  correlation
+function (36) is a very sensitive measure of Fermi statistics,  in particular revealing the  spin-dependent correlation
+hole.  Because interactions tend to wash out the Fermi surface, the spin sensitivity (35) is largest for a Fermi gas,
+rs  = 0.  Since for rs → ∞, one approaches the totally classical limit,  where gS(r) is completely spin-independent,
+ξN(rs) decays from unity at rs = 0 down to zero as rs → ∞.  The functional dependence of this decay provides insight
+about the crossover phenomenon under study.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                         11
+              1                          1
+                                                                                                N=3
+                                       0.5                                                      N=4
+                                                                                                N=5
+                                                                                                N=6
+        0.75                                                                                    N=7
+                                                                                                N=8
+                                       0.1
+
+           0.5
+
+                                     0.010         1         2         3         4         5
+
+        0.25
+
+
+              0  0          5         10        15        20        25        30
+
+
+
+
+
+  FIG. 2.    Numerical results for ξN(rs) at kBT/¯hω0 = 0.1.  Statistical errors are of the order of the symbol size.  The dotted
+curve, given by exp(−rs/rc) with rc = 4, is a guide to the eye only.  The inset shows the same data on a semi-logarithmic scale
+as a function of √rs.  The dashed line is the WKB estimate (see text).
+
+  By computing charge densities, the PIMC simulations can directly reveal shell formation in real space [6].  Such a
+spatial structure is clear evidence for near-classical Wigner molecule behavior.  The classical shell ﬁlling sequence is
+as follows. For N < 6, the electrons arrange on a ring, but the sixth electron then goes into the center.  Furthermore,
+electrons 7 and 8 enter the outer ring again. These predictions are in accordance with our PIMC data. Clear indications
+of a spatial shell structure at N ≥ 6 can be observed already for λ ≈ 4, albeit quantum ﬂuctuations tend to wash
+them out somewhat.  For λ >∼ 4, charge densities are basically insensitive to S.  This is characteristic for a classical
+Wigner crystal, where the Pauli principle and spin-dependent properties are of little importance.  Numerical results
+for the spin density in this regime simply follow the corresponding charge density according to sz(r) ≃ (S/N)ρ(r).
+A signiﬁcant S-dependence of charge and spin densities is observed only for weak correlations.  Figure 2 reveals that
+ξN(rs) is remarkably universal, i.e. it depends only very weakly on N.  Its decay deﬁnes a crossover scale rc, where
+an  exponential ﬁt  for  small rs  yields  rc ≈  4.   For rs  >  4,  the  data  can be  well  ﬁtted  by ξ(rs) ∼  exp(−√rs/r′c),
+where r′c ≈ 1.2. Remarkably, this is precisely the behavior expected from a semiclassical WKB estimate for a Wigner
+molecule [6]. The crossover value rc ≈ 4 is also consistent with the onset of spatial shell structures in the density, and
+with the spin-dependent ground state energies expected for a Wigner molecule.  Therefore the crossover from weak to
+strong correlations is characterized by the surprisingly small value rc ≈ 4, instead of rc ≈ 37 found for the bulk 2D
+electron gas [23]. This enormous stabilization of the Wigner molecule can be ascribed to the eﬀects of the conﬁnement
+potential.  In the thermodynamic limit, ω0 → 0 with rs ﬁxed, plasmons govern the low-energy physics, and hence the
+bulk value rc ≈ 37 becomes relevant for very large N.  For GaAs based quantum dots, one can estimate [6] that for
+N  <∼ 104, the value rc ≈ 4 is the relevant one.  Remarkably, recent experiments on vertical quantum dots [16] have
+found evidence for an even smaller crossover scale rc ≈ 1.8.  The experimental study was carried out in a magnetic
+ﬁeld, and the dot contained several impurities.  Since both eﬀects tend to stabilize a Wigner crystallized phase, our
+prediction and the experimental observation appear to be consistent.
+
+
+
+
+                                                                        12
+    TABLE II.   MLB data for the energy for various {N, S, λ} parameter sets at kBT/¯hω0 = 0.1.  Bracketed numbers denote
+statistical errors.
+
+N                    S                       λ                     E/¯hω0                                                   N                    S                       λ                     E/¯hω0
+3                      3/2                    2                      8.37(1)                                                5                      5/2                    8                      42.86(4)
+3                      1/2                    2                      8.16(3)                                                5                      3/2                    8                      42.82(2)
+3                      3/2                    4                      11.05(1)                                               5                      1/2                    8                      42.77(4)
+3                      1/2                    4                      11.05(2)                                               5                      5/2                    10                    48.79(2)
+3                      3/2                    6                      13.43(1)                                               5                      3/2                    10                    48.78(3)
+3                      3/2                    8                      15.59(1)                                               5                      1/2                    10                    48.76(2)
+3                      3/2                    10                    17.60(1)                                                6                      3                        8                      60.42(2)
+4                      2                        2                      14.30(5)                                             6                      1                        8                      60.37(2)
+4                      1                        2                      13.78(6)                                             7                      7/2                    8                      80.59(4)
+4                      2                        4                      19.42(1)                                             7                      5/2                    8                      80.45(4)
+4                      1                        4                      19.15(4)                                             8                      4                        2                      48.3(2)
+4                      2                        6                      23.790(12)                                           8                      3                        2                      47.4(3)
+4                      1                        6                      23.62(2)                                             8                      2                        2                      46.9(3)
+4                      2                        8                      27.823(11)                                           8                      1                        2                      46.5(2)
+4                      1                        8                      27.72(1)                                             8                      4                        4                      69.2(1)
+4                      2                        10                    31.538(12)                                            8                      3                        4                      68.5(2)
+4                      1                        10                    31.48(2)                                              8                      2                        4                      68.3(2)
+5                      5/2                    2                      21.29(6)                                               8                      4                        6                      86.92(6)
+5                      3/2                    2                      20.71(8)                                               8                      3                        6                      86.82(5)
+5                      1/2                    2                      20.30(8)                                               8                      2                        6                      86.74(4)
+5                      5/2                    4                      29.22(7)                                               8                      4                        8                      103.26(5)
+5                      3/2                    4                      29.15(6)                                               8                      3                        8                      103.19(4)
+5                      1/2                    4                      29.09(6)                                               8                      2                        8                      103.08(4)
+5                      5/2                    6                      36.44(3)
+5                      3/2                    6                      36.35(4)
+5                      1/2                    6                      36.26(4)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                            13
+  MLB results for the energy at diﬀerent parameter sets {N, S, λ} are listed in Table II.  For given N  and λ, if the
+ground state is (partially) spin-polarized with spin S, the simulations should yield the same energies for all S′ < S.
+Within the accuracy of the calculation, this consistency check is indeed fulﬁlled.  For strong correlations, rs > rc, the
+spin-dependent energy levels diﬀer substantially from a single-particle orbital picture.  In particular, the ground-state
+spin S can change and the relative energy of higher-spin states becomes much smaller than ¯hω0.  For N = 3 electrons,
+as rs  is increased, a transition occurs from S  = 1/2 to S  = 3/2 at an interaction strength λ ≈ 5 corresponding to
+rs ≈ 8.  For N = 4, a Hund’s rule case with a small-rs ground state characterized by S = 1 is encountered. From our
+data, this standard Hund’s rule covers the full range of rs.  A similar situation arises for N  = 5, where the ground
+state is characterized by S  = 1/2 for all rs.  Turning to N  = 6, while one has ﬁlled orbitals and hence a zero-spin
+ground state for weak correlations, for λ = 8 a S = 1 ground state is found.  A similar transition from a S = 1/2 state
+for weak correlations to a partially spin-polarized S = 5/2 state is found for N = 7.  Finally, for N = 8, as expected
+from Hund’s rule, a S  = 1 ground state is observed for small rs.  However, for λ >∼ 4, corresponding to rs >∼ 10, the
+ground state spin changes to S = 2, implying a diﬀerent “strong-coupling” Hund’s rule.
+  Let us ﬁnally address the issue of magic numbers. For small rs, the simple picture of ﬁlling up single-particle orbitals
+predicts that certain N  are exceptionally stable.  Results for the energy per electron, EN/N, in the spin-polarized
+state S  = N/2, are shown in Figure 3.  Notably, there are no obvious cusps or breaks in the N-dependence of the
+energy.  The λ = 2 data in Fig. 3 suggest that an explanation of the experimentally observed magic numbers [17] has
+to involve spin and/or magnetic ﬁeld eﬀects, since the single-particle picture breaks down so quickly.  Remarkably,
+there are no pronounced cusps in EN/N  for strong correlations (λ = 8).  Therefore magic numbers seem to play only
+a minor role in the Wigner molecule phase.
+
+
+
+
+
+
+
+
+           10
+
+
+
+
+              5
+
+
+
+
+              0       2          3          4          5         6          7         8
+
+
+
+
+
+  FIG. 3.    Energy per electron, EN/N,  for S  = N/2 and kBT/¯hω0  = 1/6,  in units of ¯hω0, for λ = 2 (squares) and λ = 8
+(diamonds).  Statistical errors are smaller than the symbol size.  Open circles are T  = 0 ﬁxed-node QMC results [18] for λ = 2.
+
+
+
+
+
+
+
+                                                                        14
+                                        B. Real-time simulations: Simple model systems
+
+  In each of the following examples, a time-correlation function was computed directly in real time for a simple model
+system, with increasing level of complexity.  The average phase is larger than 0.6 for the presented data sets.
+
+
+                                                            1.  Harmonic oscillator
+
+  For H = p2/2m+mω2x2/2, the real and imaginary parts of ⟨x(0)x(t)⟩ oscillate in time due to vibrational coherence.
+In dimensionless units m = ω = 1, the oscillation period is 2π. Figure 4(a) shows MLB results for C(t) = Re⟨x(0)x(t)⟩.
+With P  = 32 for the maximum time t = 26, K  = 200 samples were used for sampling the coarser bonds.  Within
+error bars, the data coincide with the exact result and the algorithm produces stable results free of the sign problem.
+Without MLB, the signal-to-noise ratio was practically zero for t > 2.
+
+
+                                                             2.  Two-level system
+
+  For a symmetric two-state system,  H  = − 12∆σx, the  dynamics is controlled by tunneling.  The spin correlation
+function ⟨σz(0)σz(t)⟩ exhibits oscillations indicative of quantum coherence. Figure 4(b) shows MLB results for C(t) =
+Re⟨σz(0)σz(t)⟩, Putting ∆ = 1, the tunneling oscillations have a period of 2π.  With P  = 64 for the maximum time
+t = 64, only K = 100 samples were used for sampling the coarser bonds.  The data agree well with the exact result.
+Again the simulation is stable and free of the sign problem.  Without MBL, the simulation failed for t > 4.
+
+
+                                                           3.  Double-well potential
+
+  Next, let us examine a double-well system with the quartic potential V (x) = −x2 +  14x4.  At low temperatures,
+interwell  transfer  occurs  through  tunneling  motions  on  top  of  intrawell  vibrations.   These  two  eﬀects  combine  to
+produce nontrivial structures in the position correlation function.  At high temperatures, interwell transfer can also
+occur by classical barrier crossings.  Figure 4(c) shows MLB results for C(t) = Re⟨x(0)x(t)⟩.  The slow oscillation
+corresponds to interwell tunneling, with a period of approximately 16. The higher-frequency motions are characteristic
+of intrawell oscillations.  In this simulation, K = 300 samples were used.  The data reproduce the exact result well,
+capturing all the ﬁne features of the oscillations. Again the calculation is stable and free of the sign problem, whereas
+a direct simulation failed for t > 3.
+
+
+                                                   4.  Multidimensional tunneling system
+
+  As a ﬁnal example, consider a problem with three degrees of freedom, in which a particle in a double-well potential
+is bilinearly coupled to two harmonic oscillators. The quartic potential in the last example is used for the double-well,
+and the  harmonic potential in the  ﬁrst example  is  used for both  oscillators.  The  coupling constant between each
+oscillator and the  tunneling particle is α = 1/2 in dimensionless units.  For this  example, the  correlation function
+Cs(t) in Eq. (19) has been computed for the position operator of the tunneling particle.  Direct application of MC
+sampling to Cs(t) has generally been found unstable for t > β¯h/2 [12].  In contrast, employing only moderate values
+of  K  =  400  to  900  allow  to  go  up  to  t  =  10β¯h.   Figure  4(d)  shows  MLB  results  for  C′s(t)  =  Re Cs(t).   For  the
+coupled system,  the position correlations have lost the  coherent oscillations and instead decay monotonically with
+time.  Coupling to the medium clearly damps the coherence and tends to localize the tunneling particle.
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                        15
+                                        (a)
+       1
+
+
+
+       0
+
+
+
+      −1
+
+         0            5           10          15          20          25
+
+                                        (b)
+
+       1
+
+
+
+       0
+
+
+
+      −1
+
+         0         10        20        30        40        50        60
+
+
+
+       1                                (c)
+
+
+
+       0
+
+
+
+      −1
+
+
+         0         5        10       15       20       25       30
+                                        (d)
+       1
+
+
+
+       0
+
+
+
+      −1
+
+
+         0            2            4            6            8           10
+                              t
+
+   FIG. 4.   MLB results (closed circles) for various systems.  Error bars indicate one standard deviation.  (a) C(t) for a harmonic
+oscillator at β¯h = 1.  The exact result is indicated by the solid curve.  (b) Same as (a) for a two-level system at β¯h = 10.  (c)
+Same as (a) for a double-well system at β¯h = 1.  This temperature corresponds to the classical barrier energy.  (d) C′s(t) for a
+double-well system coupled to two oscillators at β¯h = 1.  For comparison, open diamonds are for the uncoupled (α = 0) system.
+Note that C′s(t) is similar but not identical to C(t) shown in (c).  Solid and dashed lines are guides to the eye only.
+
+
+                                                                 C. Spin-boson dynamics
+
+   Finally,  to  demonstrate  the  performance  of  the  MLB  approach for  eﬀective-action-type  problems,  the  real-time
+dynamics of the celebrated spin-boson model [14]
+                                                                               [                        (                      )2]
+                            H = −(¯h∆/2) σx + (¯hǫ/2) σz +∑                        p2α                    xα −    cα                                              (37)
+                                                                                  2mα +  12mαω2α                   mαω2α σz
+                                                                            α
+is discussed.  This model has a number of important applications [14], e.g. the Kondo problem, interstitial tunneling
+in  solids,  quantum  computing  and  electron  transfer  reactions,  to  mention  only  a  few.   The  bare  two-level system
+(TLS) has a tunneling  matrix element ∆ and the  asymmetry (bias) ǫ between the  two localized energy levels (σx
+
+
+                                                                                  16
+and σz  are Pauli matrices).  Dissipation is introduced via a linear heat bath, i.e. an arbitrary collection of harmonic
+oscillators {xα} bilinearly coupled to σz.  Concerning the TLS dynamics, all information about the coupling to the
+bath is contained in the spectral density J(ω) = (π/2)∑α(c2α/mαωα) δ(ω − ωα), which has a quasi-continuous form
+in typical condensed-phase applications and dictates the form of the (twice-integrated) bath correlation function
+                                                    ∫  ∞    dω  J(ω)     cosh[ω¯hβ/2] − cosh[ω(¯hβ/2 − it)]
+                                         Q(t) =            π¯h    ω2                     sinh[ω¯hβ/2]                  .                                            (38)
+                                                      0
+For the calculations here, an ohmic spectral density J(ω) = 2π¯hαω exp(−ω/ωc) has been assumed, for which Q(t) can
+be found in closed form [14]. Here ωc is a cutoﬀ frequency, and the damping strength is measured by the dimensionless
+Kondo parameter α.  In the scaling limit ∆ ≪ ωc with α < 1, all dependence on ωc enters via a renormalized tunnel
+splitting [14]
+
+                                             ∆eﬀ = [cos(πα)Γ(1 − 2α)]1/2(1−α)(∆/ωc)α/(1−α)∆ ,                                                (39)
+
+and powerful analytical and alternative numerical methods are readily available [14].  However, there are important
+applications  (e.g. electron transfer  reactions) that  require to  study  the  spin-boson problem away from the  scaling
+limit.  Here one generally has to resort to numerical methods.  Basically all other available computational techniques
+can only deal with equilibrium quantities, or explicitly introduce approximations; for an overview and references, see
+Ref. [14].  The MLB approach is computationally more expensive than other methods but at the same time unique
+in  yielding  numerically  exact results  for  the  nonequilibrium  spin-boson dynamics  for  arbitrary system  parameters
+∆, ǫ, J(ω) and β = 1/kBT .
+
+   TABLE III.   MLB performance for α = 1/2, ωc/∆ = 6, ∆t∗ = 10, P  = 40, and several L.  qℓ  denotes the number of slices
+for ℓ = 1, . . . L.
+K                                                        L                                                      qℓ                                                                    ⟨sgn⟩
+1                                                           1                                                        40                                                                    0.03
+200                                                        2                                                        30 - 10                                                             0.14
+800                                                        2                                                        30 - 10                                                             0.20
+200                                                        3                                                        22 - 12 - 6                                                        0.39
+600                                                        3                                                        22 - 12 - 6                                                        0.45
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                    17
+  Below only results for the occupation probability P (t) = ⟨σz(t)⟩ under the nonequilibrium initial preparation σz(t <
+0) = +1 are presented.  P (t) gives the time-dependent diﬀerence of the quantum-mechanical occupation probabilities
+of the  left  and right states,  with  the  particle  initially  conﬁned to  the  left  state.   To  obtain P (t) numerically,  in  a
+discretized path-integral representation one traces out the bath to get a long-ranged eﬀective action, the  inﬂuence
+functional [14].  In discretized form the TLS path is represented by spins σi, σ′i = ±1 on the forward- and backward-
+paths, respectively.  The total action S consists of three terms.  First, there is the “free” action S0 determined by the
+bare TLS propagator U0,
+
+                                                    P−1∏
+                                    exp(−S0) =           U0(σi+1, σi; t∗/P ) U0(σ′i+1, σ′i;−t∗/P ) ,                                            (40)
+                                                    i=0
+
+where t∗ is the maximum time and P  the Trotter number.  Next there is the inﬂuence functional, SI  = S(1)I    + S(2)I   ,
+which contains the long-ranged interaction among the spins,
+                                                            {                             ′′                 }
+                                  S(1)I    = ∑  (σj − σ′j)    L′j−m (σm − σ′m) + iLj−m (σm + σ′m)               ,
+                                           j≥m
+
+
+                         ′′
+where Lj = L′j + iLj  is given by
+
+                                    Lj = [Q((j + 1)t∗/P ) + Q((j − 1)t∗/P ) − 2Q(jt∗/P )]/4                                            (41)
+
+for j > 0, and L0 = Q(t∗/P )/4.  In the scaling regime at T  = 0, this eﬀective action produces interactions ∼ α/t2
+between the spins (“inverse-square Ising model”).  The contribution
+
+                                                S(2)I    = i(t∗/P )∑γ(mt∗/P )(σm − σ′m)
+                                                                     m
+describes the interactions with the imaginary-time branch where σz = +1, with the damping kernel
+                                                                  ∫  ∞
+                                                     γ(t) =   2π¯h            ω    cos(ωt) .
+                                                                    0    dω J(ω)
+The  most  diﬃcult  case  for  PIMC  corresponds to  an  unbiased  two-state  system  at  zero  temperature,  ǫ  =  T  =  0.
+To  check  the  code,  the  case  α  =  1/2  was  studied  in  some  detail,  where  the  exact  solution  [14]  is  very  simple,
+P (t) = exp(−∆eﬀt).  This exact solution only holds in the scaling limit, which is already reached for ωc/∆ = 6 where
+the MLB-PIMC simulations yield precisely this result.  Typical MLB parameters and the respective average sign are
+listed in Table III.  The ﬁrst line in Table III corresponds to the naive approach.  It is then clear that the average
+sign and hence the signal-to-noise ratio can be dramatically improved thus allowing for a study of long timescales t∗.
+For a ﬁxed number of levels L, the average sign grows by increasing the parameter K.  Alternatively, for ﬁxed K, the
+average sign increases with L.  Evidently, the latter procedure is more eﬃcient in curing the sign problem, but at the
+same time computationally expensive.  In practice, it is then necessary to ﬁnd a suitable compromise.
+  Figure 5 shows scaling curves for P (t) at α = 1/4 for ωc/∆ = 6 and ωc/∆ = 1.  The ﬁrst value for ωc/∆ is within
+the scaling regime.  This is conﬁrmed by a comparison to the noninteracting blip approximation (NIBA) [14], which
+is known to be very accurate for α < 1 in the scaling limit.  However, for ωc/∆ = 1, scaling concepts and also NIBA
+are expected to fail dramatically. This is seen in the simulations. MLB results show that away from the scaling limit,
+quantum coherence is able to persist for much longer, and both frequency and decay rate of the oscillations diﬀer
+signiﬁcantly from the predictions of NIBA. In electron transfer reactions in the adiabatic-to-nonadiabatic crossover
+regime, such coherence eﬀects can then strongly inﬂuence the low-temperature dynamics. One obvious and important
+consequence of these  coherence eﬀects  is  the  breakdown of a  rate description,  implying  that theories  based on an
+imaginary-time formalism might not be appropriate in this regime. A detailed analysis of this crossover regime using
+MLB is currently in progress [9].
+
+
+
+
+
+
+
+
+
+                                                                        18
+            1
+
+
+         0.5
+
+
+           0
+
+
+
+        -0.5
+
+
+           -1 0              2              4              6              8            10
+
+                                                  eff t
+  FIG. 5.   Scaling curves for P (t) for α = 1/4 with ωc/∆ = 6 (closed diamonds) and ωc/∆ = 1 (open circles).  The solid curve
+is the NIBA prediction.  Statistical errors are of the order of the symbol sizes.
+
+
+                                                    IV. CONCLUDING REMARKS
+
+  These notes summarize our previous activities using the multilevel blocking approach to the sign problem in path-
+integral Monte Carlo simulations.  The approach holds substantial promise towards relieving (and eventually over-
+coming) the  sign problem,  but clearly there is  still much room for improvement.  The  applications presented here
+demonstrate unambiguously that there are general and powerful handles to relieve the sign problem, even though a
+problem characterized by an intrinsic sign problem is still much harder than one without.  We hope that especially
+young researchers will be attracted to work on this subject themselves.
+
+
+                                                         ACKNOWLEDGMENTS
+
+  Parts  of  this  review  are  based  on  work  with  Lothar  M¨uhlbacher.    This  research  has  been  supported  by  the
+Volkswagen-Stiftung (I/73 259) and by the National Science Foundation (CHE-9970766).
+
+
+
+
+
+
+
+ [1]  See, e.g.,  Quantum  Monte  Carlo  Methods  in  Condensed  Matter  Physics,  ed. by M. Suzuki (World Scientiﬁc, Singapore,
+     1993), and references therein.
+ [2]  See, for instance, E.Y. Loh Jr., J. Gubernatis, R.T. Scalettar, S.R. White, D.J. Scalapino, and R.L. Sugar, Phys. Rev. B
+     41, 9301 (1990).
+ [3]  C.H. Mak, R. Egger, and H. Weber-Gottschick, Phys. Rev. Lett. 81, 4533 (1998).
+ [4]  S. Chandrasekharan and U.-J. Wiese, Phys. Rev. Lett. 83, 3116 (1999).
+ [5]  M.H. Kalos and F. Pederiva, Phys. Rev. Lett. 85, 3547 (2000).
+ [6]  R. Egger, W. H¨ausler, C.H. Mak, and H. Grabert, Phys. Rev. Lett. 82, 3320 (1999); 83, 462(E) (1999).
+ [7]  C.H. Mak and R. Egger, J. Chem. Phys. 110, 12 (1999).
+
+
+                                                                         19
+ [8]  R. Egger, L. M¨uhlbacher, and C.H. Mak, Phys. Rev. E 61, 5961 (2000).
+ [9]  L. M¨uhlbacher and R. Egger, in preparation.
+[10]  M.V. Dikovsky and C.H. Mak, Phys. Rev. B 63, 235105 (2001).
+[11]  J. Goodman and A.D. Sokal, Phys. Rev. D 40, 2035 (1989).
+[12]  D. Thirumalai and B.J. Berne, J. Chem. Phys. 79, 5029 (1984); ibid. 81, 2512 (1984).
+[13]  A.D. Kennedy and J. Kuti, Phys. Rev. Lett. 54, 2473 (1985).
+[14]  U. Weiss, Quantum dissipative systems, Vol.2 (World Scientiﬁc, Singapore, 1999).
+[15]  R.C. Ashoori, Nature 379, 413 (1996).
+[16]  N.B. Zhitenev et al., Science 285, 715 (1999).
+[17]  S. Tarucha et al., Phys. Rev. Lett. 77, 3613 (1996).
+[18]  F. Bolton, Phys. Rev. Lett. 73, 158 (1994).
+[19]  F. Pederiva, C.J. Umrigar, and E. Lipparini, Phys. Rev. B 62, 8120 (2000).
+[20]  J. Harting, O. M¨ulken, and P. Borrmann, Phys. Rev. B 62, 10207 (2000).
+[21]  A.V. Filinov, M. Bonitz, and Yu.E. Lozovik, Phys. Rev. Lett. 86, 3851 (2001).
+[22]  B. Reusch, private communication.
+[23]  B. Tanatar and D.M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                            20

@@ -1,0 +1,739 @@
+The intrinsic ferromagnetism of two-dimensional (2D) MnO2 revisited:  A
+many-body Quantum Monte Carlo and DFT+U study
+          Daniel Wines,1  Kayahan Saritas,2  and Can Ataca1,a)
+          1)Department of Physics, University of Maryland Baltimore County, Baltimore MD 21250
+          2)Department of Applied Physics, Yale University, New Haven CT 06520
+
+          (Dated: 17 March 2022)
+          Monolayer MnO2 is one of the few predicted two-dimensional (2D) ferromagnets that has been experimentally synthe-
+          sized and is commercially available.  The Mermin-Wagner theorem states that magnetic order in a 2D material cannot
+          persist unless magnetic anisotropy (MA) is present and perpendicular to the plane, which permits a ﬁnite critical tem-
+          perature.  Previous computational studies have predicted the magnetic ordering and Curie temperature of 2D MnO2
+          with DFT+U (Density Funtional Theory + Hubbard U correction), with the results having a strong dependence on the
+          Hubbard U parameter. Diffusion Monte Carlo (DMC) is a correlated electronic structure method that has had demon-
+          strated success for the electronic and magnetic properties of a variety of 2D and bulk systems since it has a weaker
+          dependence on the starting Hubbard parameter and density functional.  In this study, we used DMC and DFT+U to
+          calculate the magnetic properties of monolayer MnO2.  We found that the ferromagnetic ordering is more favorable
+          than antiferromagnetic and determined a statistical bound on the magnetic exchange parameter (J).  In addition, we
+          performed spin-orbit MA energy calculations using DFT+U and using our DMC and DFT+U parameters along with
+          the analytical model of Torelli and Olsen, we estimated an upper bound of 28.8 K for the critical temperature of MnO2.
+          These QMC results intend to serve as an accurate theoretical benchmark, necessary for the realization and development
+          of future 2D magnetic devices. These results also demonstrate the need for accurate methodologies to predict magnetic
+          properties of correlated 2D materials.
+
+
+I.   INTRODUCTION                                                              can be revisited with more sophisticated techniques.
+                                                                                  The Mermin-Wagner theorem17            states that magnetic order
+  In  the  past  decade,  the  search  for  two-dimensional (2D)               in  a  2D  material  cannot persist  unless  magnetic anisotropy
+magnets, especially ferromagnetic materials, has come to the                   (MA) is present and perpendicular to the plane, which permits
+forefront of the materials science community. With the exper-                  a ﬁnite critical temperature.  Therefore to obtain an accurate
+imental realization of CrI3, which has a measured Curie tem-                   value for the critical temperature, the magnetic anisotropy en-
+perature of 45 K1, interest in identifying similar ferromagnetic               ergies (MAE) should be determined by performing spin-orbit
+materials has increased.  In addition to 2D CrI3, it has been                  calculations. In addition, previous results (and benchmarking
+demonstrated that  ferromagnetic order persists  down to  the                  results presented in this work) are heavily inﬂuenced by the
+bilayer limit in Cr2Ge2Te62       and room temperature magnetic                choice of Hubbard parameter (U)15.   Due to this,  a method
+order has been  observed for  monolayer VSe2  on  a  van der                   that has less of a dependence on the U parameter that can ex-
+Waals substrate3. In addition, computational studies have pre-                 plicitly capture the electron correlation effects that drive mag-
+dicted magnetic ordering in a variety of 2D materials such as                  netic ordering is desirable.  By determining the MAE and J
+K2CuF44, the family of MPX3 (where M is 3d transition metal                    parameters of a 2D system with improved accuracy, analyt-
+atom, X is group VI atom)5, α-RuCl36, RuBr3 and RuI37, and                     ical models such as the one derived by Torelli and Olsen18
+several others.                                                                can be used in conjunction with these ab-initio parameters to
+  Monolayer MnO2  is a 2D layered semiconducting transi-                       estimate the critical temperature.  In addition, the realization
+tion metal oxide material that has been reliably experimen-                    of 2D magnetic device fabrication can be expedited by using
+tally synthesized and studied extensively with computational                   more accurate many-body methods.
+methods8–15.  In a previous work by Kan et al.15, the ferro-                      Diffusion Monte Carlo (DMC)19           is a correlated electronic
+magnetic  (FM)  ordering  of  2D  MnO2  was  predicted  to  be                 structure method that has had demonstrated success for the
+more  favorable  than  the  antiferromagnetic  (AFM)  ordering                 electronic  and  magnetic  properties  of  a  variety  of  2D  and
+with  DFT+U,  using  a  Hubbard U correction from previous                     bulk systems20? –42.  This method has a weaker dependence
+literature (U = 3.9 eV16). The magnetic exchange parameters                    on the starting Hubbard parameter and density functional and
+(J) were extracted from these DFT+U calculations and then a                    can successfully achieve results with an accuracy beyond the
+magnetic coupling Hamiltonian based on the Ising model was                     mean  ﬁeld  approximation19.   For  example,  DMC  has  suc-
+constructed using J. This Hamiltonian was then used for clas-                  cesfully  been  used  to  calculate  the  spin  superexchange  in
+sical Monte Carlo simulations to obtain the Curie temperature,                 the correlated cuprate Ca2CuO331, has been used to success-
+which was calculated to be 140 K15.  Although these results                    fully predict the magnetic structure in FeSe when DFT meth-
+are promising, there are certain aspects of the calculations that              ods  disagreed32,  and  has  been  applied  to  bulk  polymorphs
+                                                                               of MnO2  to achieve band gap and lattice constant values in
+                                                                               excellent agreement with experiment33           and has been applied
+                                                                               to study the excitation energies of Mn4+ doped phosphors41
+a)Electronic mail:ataca@umbc.edu                                               (both Mn-based studies used the same RRKJ pseudopotentials
+                                                                                                                                                        2
+
+we used in our work33,41).                                                     For Mn and O atoms, we used hard norm-conserving RRKJ
+   In this work, we used DMC in conjunction with DFT+U to                      (OPT) pseudopotentials50.  These potentials have been thor-
+determine the the magnetic properties of 2D MnO2. We found                     oughly tested in previous DMC works for Mn and O-based
+that the FM ordering is more favorable than AFM and calcu-                     materials33,50.  For these pseudopotentials, we used a kinetic
+lated a statistical bound on J.  We also performed spin-orbit                  energy cutoff of 300 Ry.  We tested the reciprocal grid size
+MAE calculations using DFT+U and used these parameters in                      at the DFT level and determined that for a 12 atom supercell
+conjunction with an analytical model to estimate the critical                  (2x2x1 of the primitive cell), a k-grid of 3x3x1 was sufﬁcient
+temperature of MnO2, taking into account magnetic exchange                     (see Supporting Information, Fig. S1).
+and magnetic anisotropy.  In Section          II we outline the DFT,              Variational Monte Carlo (VMC) and DMC19,51               calculations
+DFT+U and DMC calculation details, along with additional                       were  carried  out  using  the  QMCPACK52,53            code  after  the
+details of our critical temperature estimation.  In Section            III     trial wavefunction was generated using DFT. VMC calcula-
+we present in detail our DMC calculated magnetic exchange                      tions serve as the intermediate steps between the DMC and
+energies and magnetic exchange parameters and benchmark                        DFT calculations, where the single determinant DFT wave-
+with various DFT functionals and different Hubbard param-                      function is converted into a many-body wavefunction, by use
+eters, our calculated MAE with DFT+U (spin-orbit calcula-                      of the Jastrow parameters54,55.  Jastrow parameters assist in
+tions) and our estimated critical temperatures with respect to                 modeling  the  electron  correlation  and  subsequently  reduce
+U. Finally we provide concluding remarks and future perspec-                   the  uncertainty in  the  DMC  calculations56,57.   Up  to  three-
+tives in Section   IV.                                                         body Jastrow58     correlation functions were included.  The lin-
+                                                                               ear method59     was used to minimize the variance and energy
+                                                                               respectively of the VMC energies.  The cost function of the
+II.   COMPUTATIONAL METHODS                                                    variance optimization is 100% variance minimization and the
+                                                                               cost function of the energy optimization is split as 95% energy
+   Reference    DFT    calculations   were    performed   using                minimization and 5% variance minimization, which has been56
+the  VASP   code  with  projector  augmented  wave  (PAW)                      demonstrated  to  reduce  the  uncertainty  for  DMC  results            .
+pseudopotentials43,44.        For   these   VASP   benchmarking                The automated DFT-VMC-DMC workﬂows were generated
+                                                              45               using the Nexus60     software suite. DMC calculations were per-
+calculations,   the  Perdew-Burke-Ernzerhof  (PBE)               ,   local     formed at supercells sizes of 36 atoms for the FM and AFM
+density approximation (LDA)46          and strongly constrained and            conﬁgurations of MnO2 and results for magnetic exchange en-
+appropriately normed (SCAN)47          meta-GGA functionals were               ergy were compared to smaller supercell sizes to demonstrate
+used.   For  benchmarking purposes,  these  DFT  calculations                  the convergence of supercell size.  This comparison is illus-
+(PBE,  LDA,  SCAN)  were  additionally  performed  with  the48                 trated in Fig. S2, where we observe the FM and AFM energy
+added Hubbard correction (U)           to treat the on-site Coulomb            difference of the 18, 24 and 36 atom cells to be statistically
+interaction of the 3d orbitals of the Mn atoms, where various                  identical to each other and statistically identical to the inﬁnite
+U values were tested.   In order to  make a  more systematic                   size extrapolated value, which demonstrates that the ﬁnite size
+comparison to DFT+U, we also performed calculations with                       convergence for the quantities of interest in this study can be
+the screened hybrid HSE06 functional, which is formed by                       obtained using a 36 atom cell.  The locality approximation57
+mixing  75%  of  the  PBE  exchange  with  25%  of  the  Fock                  was used to evaluate the nonlocal part of the pseudopotentials
+exchange and  100% of  the  correlation  energy  from  PBE? .                  in DMC and a timestep of 0.01 Ha−1 was used for all DMC
+At least 20 Å of vacuum was given between periodic layers                      simulations (as tested  in our previous work for bulk MnO2
+of MnO2 in the c-direction.  We used a kinetic energy cutoff                   polymorphs33).
+of 600 eV and a  12x12x1 reciprocal grid for the FM/AFM                           We extracted the total charge density and spin density from
+supercell (12 atoms, 2x2x1 of the primitive cell). The number                  our DMC calculations.  The extracted spin density (ρs) is the
+of  k-points  were  appropriately  scaled  with  the  supercell                difference between the spin-up contribution to the total charge
+size.  In order to determine the magnetic anisotropy energies                  density and the spin-down contribution to the total charge den-
+(MAE),  spin-orbit  DFT+U  calculations  were  carried  out                    sity (ρs = ρup − ρdown).  An extrapolation scheme was used
+using PBE and PAW potentials (VASP code) for the FM and                        on the DMC charge densities to  eliminate the bias that oc-
+AFM states of MnO2. The MAE is determined by performing                        curs from using a mixed estimator.  Due to the fact that the
+two  spin-orbit  calculations  total  energy  calculations,  one               charge density  estimator  does not commute with  the  ﬁxed-
+calculation  where  the  spins  are  oriented  in  the  off-plane              node Hamiltonian,  the  DMC charge density we obtained is
+direction (z in our case) and one calculation where the easy                   a  mixed  estimator  between  the  pure  ﬁxed-node  DMC  and
+axis is rotated 90◦ (x in our case).                                           VMC densities. The extrapolation formula takes the following
+   For our QMC simulations, we used DFT-PBE to generate                        form19:
+the  trial wavefunction for subsequent ﬁxed-node DMC cal-
+culations.  For our DFT calculations within the QMC work-
+ﬂow,  the Quantum Espresso (QE)49            code was used.   In ad-                         ρ1 = 2ρDMC − ρVMC +O[(Φ− ΨT)2]              (1)
+dition,  the  trial  wavefunction  was  created  for  the  FM  and
+AFM  conﬁgurations  of  2D  MnO2  using  various  U  values.                   where ρDMC and ρVMC are the DMC and VMC charge densi-
+This was done in order to variationally determine the optimal                  ties respectively.  Φ is the trial wavefunction from the DMC
+nodal surface  (U value that  yields the  lowest total  energy).               Hamiltonian and ΨT is the trial wavefunction from VMC.
+                                                                                                                                                             3
+
+   We went one step further and integrated the DFT and DMC                        TABLE  I.  Benchmarking  data  obtained  with  various  functionals
+spin densities up to a cutoff radius rcut  (which we deﬁne as                     (PBE, SCAN, LDA) and different U values using the VASP code and
+0.9 Å , due to the fact that it is half of the Mn-O bond distance                 PAW pseudopotentials for monolayer MnO2.  For each functional/U
+in 2D MnO2) to estimate the site-averaged atomic magnetic                         value,  the geometry of 2D MnO2  was fully relaxed separately for
+moment per Mn and O. In order to obtain these magnetic mo-                        the FM and AFM states (12 atom supercell, 2x2x1 of the primitive
+ments per atom (MA), we sum over the spherically interpolated                     cell).   The  ﬁrst  column  depicts  the functionals  and  U  value  used,
+spin densities:                                                                   the second column depicts the energy differences between the op-
+                                                                                  timized FM state geometry and the optimized AFM geometry,  the
+                    ∫  rcut                                                       third column depicts the optimal lattice constant of the FM state and
+                                               rcut/∆r∑                           the fourth column depicts the optimal lattice constant of the AFM
+         MA = 4π                                      r2i ρs(ri)∆r       (2)      state.
+                      0     r2ρs(r)dr ≈ 4π       i=0                                           Functional       EFM-EAFM         FM     AFM
+where ri is the distance from the center of the atom to a given                                                       (meV)  a=b (Å)  a=b (Å)
+point on the grid and ∆r is the radial grid size.                                              PBE, U=0                   -8.2     5.772     5.749
+   In order to calculate the critical temperature of 2D MnO2,                                  PBE, U=2                 -36.6     5.806     5.789
+                                                                18                             PBE, U=3.5              -55.0     5.838     5.817
+we used the method outlined in Torelli and Olsen                   ,  which                    SCAN, U=0                -3.1     5.696     5.685
+derived a simple expression for the critical temperature of 2D                                 SCAN, U=2              -16.0     5.723     5.712
+magnetic materials by ﬁtting classical Monte Carlo results for                                 SCAN, U=3.5           -28.7     5.754     5.735
+different lattice structures. This expression is a function of the                             LDA, U=0                  18.0     5.636     5.615
+ab-initio calculated MAE and magnetic exchange constants.                                      LDA,U=2                 -25.4     5.664     5.650
+We  decided to  use the Torelli and Olsen method (based on                                     LDA, U=3.5              -44.1     5.685     5.671
+classical Monte Carlo ﬁtting) instead of the method of Lado
+and Fernandez-Rossier (based on spin wave theory)61                 due to
+the  fact  that the  Torelli and  Olsen  method has been  shown                   moment of 3 µB  per unit cell arising from Mn atoms.  This
+to estimate a critical temperature with experimental accuracy                     can be explained by the octahedral coordination, where the d
+for CrI318   where the Lado and Fernandez-Rossier method has                      orbitals are split into t2g (dxy, dyz, dxz) and e∗g (dz2, dx2−y2) or-
+been shown to underestimate the critical temperature of CrI3                      bitals, where t2g orbitals have lower energy. Since each octa-
+by 20%61. From our DMC calculated magnetic exchange con-                          hedrally coordinated Mn atom has a conﬁguration of 3d3, and
+stants and DFT+U obtained MAE, we were able to obtain an                          the three t2g  orbitals are singly occupied with parallel spins
+upper and lower bound on the critical temperature.                                (Hund’s rule), the unit cell has a resulting magnetic moment
+                                                                                  of 3 µB.
+                                                                                     Prior to any DMC calculations, we benchmarked the opti-
+III.   RESULTS AND DISCUSSION                                                     mal geometry and energy of the FM and AFM states of mono-
+                                                                                  layer MnO2 using the VASP code (PAW potentials) with var-
+   Two dynamically stable phases, H (the trigonal prismatic                       ious density functionals and U corrections. The goal of these
+phase (2H)-hexagonal honeycombs) and T (octahedral phase                          calculations was to determine whether the preferred magnetic
+(1T)-centered honeycombs) of  monolayer MnO2  have  been                          ordering (if ground state was FM or AFM) has a strong depen-
+predicted stable from phonon and ab-initio molecular dynam-                       dence on the density functional, geometry or U correction. In
+ics simulations14.  In this work, we will focus on the T-phase                    Table   I, we report the energy difference between the relaxed
+of 2D MnO2, which has been predicted to be semiconducting                         FM and AFM conﬁgurations, and the optimal lattice constant
+and magnetic, from previous studies and our own work14. Al-                       for the FM and AFM conﬁgurations for PBE, SCAN and LDA
+though the unit cell of MnO2 can be constructed from 3 atoms                      using U values of 0, 2 and 3.5 eV (for the 2x2x1, 12 atom su-
+(one Mn and two O), in order to study the FM and AFM states                       percell).  We chose these values of U to obtain a robust sam-
+separately, larger supercells must be constructed to avoid pe-                    pling of results close to (and surrounding) results previously
+riodic interactions of the Mn spins of the AFM state. We con-                     reported in literature15,16.  The energy difference between the
+structed 2x2x1 (12 atoms) and 2x1x1 (6 atoms) supercells to                       FM and AFM state is an important quantity because it can give
+combat this for various DFT+U calculations.  Unless other-                        insight to which magnetic state is more favorable in nature. In
+wise noted, we normalized all of our calculated quantities to                     addition, the magnetic exchange parameters are directly cal-
+the 2x2x1 (12 atom) supercell.                                                    culated from the EFM-EAFM energy.
+   The  bulk  counterpart  of  monolayer  MnO2  (in  this  work                      In Table   I, we observe that the EFM-EAFM energy is nega-
+monolayer MnO2  will solely refer to T-phase) is layered δ-                       tive (FM favorable) for PBE and SCAN (U = 0, 2, 3.5 eV),
+MnO2, which is among several polymorphs of bulk MnO2 (β,                          LDA (U = 2.5, 3 eV), and positive (AFM favorable) for LDA
+R, α, γ, λ)9.  The top and side view of the atomic structure                      (U = 0 eV). As the U value is increased, the EFM-EAFM energy
+of the 2x2x1 supercell of 2D MnO2 is given in Fig.                1  a - c),      becomes more negative for each functional. In addition to the
+for the FM and AFM ordering. In monolayer MnO2, each Mn                           strong functional and U dependence on the EFM-EAFM energy,
+atom is bonded to six O atoms in an octahedral conﬁguration.                      there is also strong dependence on the optimal lattice constant,
+As reported in  previous literature15         and from our own spin               as seen in the last two columns of Table            I. With comparison
+polarized DFT calculations, the FM state has a net magnetic                       to the experimental value of 5.69(1) Å9,62–64           for the bulk/thin
+                                                                                                                                                                  4
+                    a)                                                     b)
+
+
+
+
+
+
+
+
+
+                 b                 a
+
+
+                  c)     c                                                                                                            Mn
+
+
+                                 b                                                                                                     O
+
+
+               d)                                              FM                 e)      3.0
+                                                                                                   PBE+U
+                                                               AFM                        2.5      DMC
+
+
+                                                                                          2.0
+
+                                                                                          1.5
+
+                                                                                          1.0
+
+                                                                                          0.5
+
+
+                            1                   2                   3                  4     0            1                2                3                4
+                                            U (eV)                                                                U (eV)
+
+
+FIG. 1. The top (a-b) and side (c) view of the atomic structure of monolayer MnO2. The ferromagnetic (FM) ordering is depicted in a) while the
+antiferromagnetic (AFM) ordering is depicted in b) where green arrows represent spin-up and blue arrows represent spin-down. d) The DMC
+calculated total energies of a 36 atom supercell (normalized per formula unit (f.u.), 3 atoms) of the ferromagnetic (red) and antiferromagnetic
+(blue) states of 2D MnO2  calculated as a function of the U parameter used to variationally determine the optimal trial wave function.  For
+convenience of presentation, the DMC energies are shifted by EDMC0       (the lowest DMC energy obtained for the FM ordering at U = 2.5 eV)
+and the green dashed line is drawn at EDMC0      . e) The nearest neighbor magnetic exchange parameter J obtained from DMC (blue triangle) and
+PBE+U (green circle) calculations as a function of U value, using RRKJ pseudopotentials. Due to the fact that J is negative (-1.1(7) meV) for
+U = 4 eV, the data point is out of the range of e). The magenta rectangle in d) - e) represents the optimal ﬁtted U value of 2.4(1) eV.
+
+
+
+ﬁlm layered δ-MnO2, the relaxed lattice constant of the FM                           functional dependent or geometry dependent, we decided to
+ordered monolayer structure calculated  with  SCAN  (U =  0                          ﬁx the FM geometry obtained with one functional, and cal-
+eV) is the closest to the experimental value.  It is also noted                      culate the EFM-EAFM energy with another functional.  These
+that  lattice  constants  of  AFM  ordering  are  slightly  smaller                  results are tabulated in Table         II. Here we see that regardless
+than FM ordering for every functional and U values.  As ex-                          of  the  functional  used  to  optimize  the  geometry,  the  ener-
+pected, PBE tends to overestimate the lattice constant, LDA                          gies for each of the three geometries are within a few meV
+tends to underestimate, and SCAN (meta-GGA) can achieve                              of each other when calculated with PBE, SCAN and LDA re-
+highly accurate lattice constants, as demonstrated in previous                       spectively.  Most evidently, LDA is predicting the AFM state
+works35,65. For this reason, we used the ﬁxed lattice constant                       to be more favorable regardless of which geometry is used.
+and atomic positions obtained with SCAN (for FM ordering)                            Based on the benchmarking DFT (PAW) data presented in Ta-
+for all subsequent DMC and DFT+U spin-orbit calculations                             ble  I and Table     II, we observe that the EFM-EAFM  energy is
+(discussed later in this section).                                                   most dependent on the functional and U parameter used and
+   To  investigate  further  whether  the  EFM-EAFM  energy  is                      not the optimal geometry.  Due to the weak dependence on
+                                                                                                                                                              5
+
+TABLE  II.  Benchmarking  data  obtained  with  various  functionals              the magenta rectangle in Fig.         1 d) - e) and Fig.    2  a) - b). It is
+(PBE, SCAN, LDA) using the VASP code and PAW pseudopoten-                         important to note that energies are statistically indistinguish-
+tials for monolayer MnO2.  To investigate the geometry dependence                 able for the separate FM and AFM conﬁgurations from U =
+of the FM/AFM energies we took the relaxed geometries obtained                    2 - 3.5 eV, demonstrating DMC’s weaker dependence on the
+with each functional and calculated the energy with a different func-             Hubbard correction.
+tional (for the 12 atom supercell, 2x2x1 of the primitive cell).  The                The full form of the model spin Hamiltonian18,61              is:
+ﬁrst column displays which geometry was used, the second column
+depicts the functional used to calculate the energies, the third column                              (                                              )
+depicts the energy differences between the FM state and the AFM                            H  = −          D(Szi )2 + J      ⃗Si ·⃗Si′ + λ                 (3)
+state.                                                                                                  ∑               2 ∑             2 ∑        i′
+                   Geometry  Functional  EFM-EAFM                                                        i                i,i′             i,i′ Szi Sz
+                                                  (meV)                           where the sum over i runs over the lattice of Mn atoms and
+                   PBE          PBE                      -8.2                     i′ runs over the nearest Mn site of atom i due to strong mag-
+                   SCAN       PBE                      -4.2                       netic moment localized on Mn atoms.   Long-range interac-
+                   LDA         PBE                    -13.0                       tions are shown to die out in other 2D magnetic materials61,
+                   PBE          SCAN                    3.1                       so we focused solely on the nearest neighbor interactions. The
+                   SCAN       SCAN                   -3.1                         ﬁrst term  in the  Hamiltonian describes the  easy  axis single
+                   LDA         SCAN                 -10.7                         ion anisotropy (with z chosen as the off-plane direction). The
+                   PBE          LDA                     13.9                      second term is the Heisenberg isotropic exchange and the last
+                   SCAN       LDA                     11.2
+                   LDA         LDA                     18.0                       term is the anisotropic exchange. The sign convention follows
+                                                                                  such that J > 0 favors FM interactions, D > 0 favors off-plane
+                                                                                  easy axis and λ = 0 implies completely isotropic exchange.
+geometry, we decided to use DMC to calculate the energy of                           First  we  treat  Eq.      3  classically,  describing  the  spins  ⃗S
+the FM and AFM state of 2D MnO2 separately, since DMC                             collinearly as either S = Sx or S = Sz.  This makes it possible
+has a weak dependence on the starting wavefunction, density                       to write the energy of the ground state for 4 possible ground
+functional and Hubbard parameter.                                                 states:   i)  ferromagnetic  off-plane  (FM,z),  ii)  antiferromag-
+   As previously mentioned, we used the geometry obtained                         netic off-plane (AFM,z), iii) ferromagnetic in-plane (FM,x),
+with SCAN (FM and U=0) for the subsequent DMC calcu-                              and iv) antiferromagnetic in-plane (AFM,x). The correspond-
+lations, because the calculated lattice constant (for the 2x2x1                   ing energy equations normalized for the 2x2x1 supercell of
+supercell) of 5.696 Å is identical to the experimental value of                   2D MnO2 (4 Mn atoms) are as followed:
+5.69(1) Å. DMC has the zero-variance property which means                                            EFM,z = −4S2D− 12S2(J + λ )                   (4)
+that as the trial wave function approaches the exact ground
+state (i.e., the exact nodal surface), the statistical ﬂuctuations19
+in  the  energy reduce to  zero        .   There  have  been  instances
+where various sophisticated, often times expensive methods                                           EAFM,z = −4S2D + 4S2(J + λ )                   (5)
+have been used to optimize the nodal surface of the trial wave
+function? ? ? ? .   However,  similar  to  other  DMC  studies  of
+correlated magnetic materials23,31,33,66? ,  we used a PBE+U
+approach where  the  Hubbard U  value was  used  as  a  varia-                                                EFM,x = −12S2J                              (6)
+tional parameter to optimize the nodal surface using DMC (for
+the FM and AFM states of 2D MnO2).  The fact that we can
+determine the optimal U parameter variationally using DMC                                                     EAFM,x = +4S2J                              (7)
+makes our DMC results more reliable than DFT+U, where in
+DFT+U the U parameter is usually arbitrarily chosen or ﬁt-                        where S = 3/2. We extracted the value for J from our ground
+ted to experimental data.  For the case of 2D MnO2,  where                        state  energies  (FM  and  AFM  states)  calculated  with  spin-
+experimental data for properties such as Tc are not yet mea-                      polarized DFT+U and DMC using PBE and RRKJ pseudopo-
+sured, the DMC determined U value can be used as a ﬁtting                         tentials.  In our DMC and DFT+U calculations (RRKJ), the
+parameter for subsequent DFT+U calculations. The results of                       spin on the Mn atoms is strictly up or down (spin-orbit calcu-
+these calculations (creating the nodal surface with different U                   lations are currently not available for DMC and RRKJ pseu-
+values) are depicted in Fig.      1  d), where we observe an energy               dopotentials do not have an explicit spin-orbit contribution).
+minimum around U = 2.5 eV for the FM and AFM states. To                           This excludes us from calculating the  energies from Eq.                    6
+determine the optimal value of U, we performed a quadratic                        and   7  using  DMC  and  DFT+U  (RRKJ)  simulations  due  to
+ﬁt on the FM data depicted in Fig.          1  d) and obtained a value            the needed non-collinear magnetism simulations.  In addition
+of U = 2.4(1) eV. We performed this ﬁt on the FM data rather                      to these, only the J + λ  term can be calculated using Eq.                  4
+than the AFM data due to the fact that the error is smaller for                   and  5  for DMC and DFT+U (RRKJ). For now, we neglect the
+the FM data and the deviation from a perfect quadratic ﬁt is                      anisotropic exchange (λ) term and calculate the magnetic ex-
+minimal (in contrast to the large deviation at U = 4 eV for the                   change J parameter from Eq.           4 and   5. We will clarify why λ
+AFM data). The range of optimal U (2.4(1) eV) is depicted by                      can be omitted for 2D MnO2 in upcoming discussions.
+                                                                                                                                                               6
+
+   Figure   1 e) depicts the nearest neighbor magnetic exchange                       a)                                                          6.0x 10-3
+parameter (J) obtained with DMC and DFT+U as a function                                      0.120                                          D
+of U value (using the PBE functional and RRKJ pseudopoten-                                                                                  λ     5.0
+tials). The J parameter calculated with DFT increases linearly                               0.118
+as  U  is  increased,  signifying  the  strong  dependence of  the                                                                                4.0
+Hubbard parameter on magnetic exchange at the DFT level.                                     0.116
+Despite this dependence, for all U values (including U = 0                                                                                        3.0
+eV), J > 0, signifying the FM state as more energetically fa-                                0.114
+vorable.                                                                                                                                          2.0
+   On the other hand, DMC has a much weaker dependence                                       0.112
+on the U value used to create the nodal surface (from the sep-                                     0           1                2                3               41.0
+arate FM and AFM calculations), which is indicated in Fig.                 1                                          U (eV)
+e), where we see the J parameter is statistically identical for
+U = 1 - 3.5 eV. For the optimal value of U = 2.5 eV (as seen in                            b)   40
+Fig.  1 d)), we obtain a value of J = 1.2(5) meV. At the DMC
+level for U = 4 eV (not depicted in Fig.              1  e)),  we observe                       35
+a change from FM favorable to AFM favorable (J = −1.1(7)                                        30
+meV), indicating that we are out of the regime where the Hub-
+bard parameter dependence is weak (see Fig.                1  d)).  Similar                     25
+behavior of J  with respect to U has been observed in other                                     20
+DMC works such as in Foyevtsova et al.31.
+   For explicit calculations of λ  and D,  we  performed self-                                  15
+consistent  spin-orbit  PBE+U  calculations  with  PAW  pseu-                                   10                                       PBE+U
+dopotentials.  Speciﬁcally in these noncollinear calculations,                                   5                                       DMC
+we  rotated  the  easy  axis  by  90◦  and  calculated  the  energy                                0          1                2                3               4
+difference between the rotated and non-rotated conﬁgurations                                                          U (eV)
+(for FM and AFM states separately). D and λ as a function of
+U are depicted in Fig.     2  a). We observe D to be on the order of               FIG.  2.     a)  The  single  ion  anisotropy  D  (blue  circle)  and  the
+∼0.1 meV and λ  to be on the order of ∼1 x 10−3, which im-                         anisotropic exchange λ (red circle) as a function of U, obtained from
+plies that the easy axis single ion anisotropy is much more                        spin-orbit PBE+U calculations using PAW pseudopotentials.  b) The
+dominant  than  the  anisotropic  symmetric  exchange.   Since                     estimated  critical  temperature  obtained  from  the  analytical  model
+magnetic anisotropy favoring vertical orientation of the spins                     presented  in18  as  a  function  of  U,  using  the  D  and λ  results  ob-
+to the layer does in fact exists for 2D MnO2, we can conﬁrm                        tained from PBE+U (PAW) calculations and the J  results obtained
+that FM ordering can exist in 2D for this system.  In addition                     from DMC (blue triangle) and PBE+U (green circle) using RRKJ
+since D > 0 for all values of U, the spins favor the off-plane                     pseudopotentials.   The magenta  rectangle in a) -  b) represents  the
+                                                                                   optimal ﬁtted U value of 2.4(1) eV.
+easy axis.  As seen in Fig.         2  a), changing the Hubbard pa-
+rameter changes the value for D and λ.  D tends to decrease
+as U is increased and λ  decreases until U = 3 eV, and then
+slightly increases from U = 3 - 4 eV. Due to the fact that the                     is a function of the exchange coupling constants (J,  D, λ).
+value of λ  is so small comparatively to D and J, and the fact                     Such an expression was derived to signiﬁcantly simplify the
+that the values of λ  for 2D MnO2 are roughly two orders of                        theoretical search for new 2D magnetic materials with high
+magnitude smaller than 2D CrI361, we can infer that the con-                       critical temperatures.  By ﬁtting the classical simulations, an
+tribution of λ  is negligible and the exchange for 2D MnO2                         analytical function for Tc takes the following form.
+is completely isotropic.   In addition,  this is the reason why                                                 Tc = T Ising
+we can safely avoid λ  for determining the J parameter from                                                             c      f (x)                               (8)
+DMC and DFT+U simulations (RRKJ potentials) (Eq.                      4 and        with
+5).  We can also infer that the slight increase in λ  after U =                                                                              ]
+3 eV is simply an artifact of the calculation, since it is nu-                                       f (x) = tanh1/4[  6Nnn log(1 + γx)                      (9)
+merically difﬁcult to determine λ  due to its small magnitude.
+At the value of U = 2.5 eV, the Hubbard value we obtained                          where γ = 0.033 and Nnn is the number of nearest neighbors.
+the optimal DMC nodal surface for, we calculated D = 0.118                         T Isingc       is the critical temperature for the corresponding Ising
+meV and λ =∼ 2 x 10−3 meV.                                                         model, which takes the form T Ising
+   From our calculations of J, D and λ, it is possible to es-                                                             c       = S2J ˜Tc/kB, where  ˜Tc is
+timate the critical temperature using the method outlined in                       the ﬁtted dimensionless critical temperature (3.64 for trigonal
+Torelli and Olsen18. In this method, the results from classical                    lattice). When single ion anisotropy and anisotropic exchange
+Monte Carlo and Random Phase Approximation (RPA) simu-                             are both present, x = ∆/J(2S−1), where ∆ is the spin gap that
+lations were used to derive a simple analytical expression for                     takes the form:
+critical temperature (Tc) that depends on lattice symmetry and                                            ∆ = D(2S − 1) + λSNnn                       (10)
+                                                                                                                                                             7
+
+   Figure   2 b) depicts the critical temperature as a function of
+U value. The green circles represent Tc calculated from J de-                      a)           6
+termined with strictly PBE+U (RRKJ potentials) and D and λ
+determined from spin-orbit PBE+U calculations (PAW poten-                                       5
+tials).  The blue triangles and corresponding error bars repre-
+sent Tc calculated from J determined with DMC and also D                                        4
+and λ  determined from spin-orbit PBE+U calculations (PAW
+potentials).  As seen in Fig.        2 b), Tc calculated with strictly                          3
+DFT (green circles) linearly increases as a function of U, sim-
+ilarly to how J determined with DFT increases as a function of                                  2
+U (see Fig.1    e)).  Although the inclusion of MA decreases Tc                                                   DMC            PBE+(U=2.5)
+by  f (x) = 1/5 (see Eq.       8  - 10), the variation of Tc  (strictly                         1                 PBE            PBE+(U=3.5)
+DFT)  with  respect to  U  is  mainly  dominated by  the  larger                                                  PBE+(U=1)
+changes in J rather than the smaller changes in D and λ  (see                                   0
+Fig. 2  a) and Fig.   1  e)).                                                                     0                 0.2                0.4               0.6                0.8                1.0
+   In order to make a more systematic comparison between                                                                  r (Å)
+higher order methods and provide an additional benchmark,                          b)
+we also calculated the FM, AFM and MA energies with the                                        0.2
+screened  HSE06  functional  (using  PAW  potentials),  which
+includes a portion of exact Fock exchange and can estimate                                     0.1
+magnetic properties with high accuracy? .  With this method,
+we obtain a J  value of 1.79 meV, a D value of 0.162 meV                                         0
+and a λ  value of 3 x 10−3 meV. Using these values in con-
+junction with the Torelli and Olsen model, we calculated a Tc                                 -0.1
+of 32.9 K. This can be directly compared to the the PBE+U
+(at the optimal U value of 2.5 eV) calculated Tc value of 29.2                                -0.2
+K, where it is in close agreement with the HSE06 obtained
+value (tabulated results are given in Table S1 for comparison).                               -0.3
+Determining Tc with the J  extracted from DMC simulations
+allows us to place an upper and lower bound on the result (see                                -0.40                 0.2                0.4               0.6                0.8                1.0
+Fig. 2  b)). Using the optimal nodal surface obtained with U =                                                            r (Å)
+2.5 eV for our DMC calculated J (and subsequently the D and
+λ  values obtained for U = 2.5 eV), we calculated a Tc value
+of 22.2 ± 6.6 K. If the HSE06 calculated values for magnetic                      FIG. 3.  The spin density (ρup − ρdown) calculated with DMC and
+anisotropy parameters are used instead of using the D and λ                       PBE+U (U = 0, 1, 2.5, 3.5 eV) for a) Mn and b) O. The inset of a)
+from PBE+U (U = 2.5 eV), we obtain a Tc value of 24.1 ±                           depicts the spin isosurface density of 2D MnO2 where the isosurface
+6.6 K. Although this critical temperature is far below room                       value was set to 5 x 10−5 e/Å3.
+temperature (and approximately half of the Tc of 45 K mea-
+sured for 2D CrI3), it has been demonstrated that Tc  can be
+increased by applying strain15        or by placing the monolayer on              spin density (Fig.      3  a) - b)) by plotting the radial averaged
+a substrate3.  To illustrate that J  is the driving force behind                  densities as a function of distance for Mn and O separately.
+the change in Tc (in comparison to D and λ), we calculated                        For Fig.   S4 and      3,  DMC is benchmarked with DFT+U (U
+Tc with a ﬁxed value of J (obtained from calculations at U =                      = 0, 1, 2.5, 3.5) and RRKJ pseudopotentials are used for all
+2.5 eV) and varied D and λ  as a function of U, depicted in                       calculations.  Figure S4 a) depicts the total radial density for
+Fig.  S3.  From Fig.  S3 we observe that Tc remains constant                      Mn.  We observe that while all DFT+U results are almost in-
+for DFT and DMC for a ﬁxed J value while D and λ  vary as                         distinguishable, they signiﬁcantly overestimate the density of
+a function of U.                                                                  Mn (especially around the peak at r = 0.4 Å). For O, the dif-
+   As an additional theoretical benchmark, we extracted the                       ferences for total radial density between DMC and DFT+U is
+total charge density from our DMC calculations from Eq.                    1      less apparent, with DMC slightly underestimating the density
+using optimal U value from Fig.         1 d). From this extracted total           from r = 0 to r = 0.4 Å and slightly overestimating after r =
+charge density, we determined the spin density, (ρup −ρdown).                     0.4 Å. This larger discrepancy in the Mn atom near the radial
+The inset of Fig.     3 a) depicts the spin isosurface density cal-               density peak (peak of d  orbital) is due to the fact that DFT
+culated with DMC of 2D MnO2.   Using this many-electron                           functionals tend to unsuccessfully capture 3d orbitals.
+approach,  we  observe  that  the  Mn  atoms  are  highly  spin-                     Although there are sizable differences for the total charge
+polarized while the O atoms are slightly polarized anti-parallel                  densities between PBE+U and DMC, it has been reported that
+with respect to Mn atoms. To explore these properties further                     various DFT methods generally give a more accurate descrip-
+and benchmark with various DFT methods, we determined the                         tion of spin density than the total density42. Figure          3 a) depicts
+spatial variations in total charge density (Fig.  S4 a) - b)) and                 the radial spin density of Mn. From this ﬁgure, we observe a
+                                                                                                                                                                           8
+
+TABLE III. The site-averaged atomic magnetic moments of Mn and                           single ion anisotropy (D) and the anisotropic symmetric ex-
+O estimated by integrating the spin density for DMC and PBE+U                            change (λ). By combining the DMC results for J and DFT+U
+results.                                                                                 results for D and λ  obtained at U = 2.4(1), we estimated the
+                     Method         MMn (µB)  MO (µB)                                    upper bound on Tc  to be 28.8 K. Additionally, we extracted
+                     DMC            2.77(1)       -0.10(2)                               the spin-density isosurfaces and the radial averaged spin den-
+                     PBE, U=0     2.69                  0.06                             sity  for Mn and O atoms separately from our DMC results
+                     PBE, U=1     2.76                  0.03                             and provide a detailed comparison with DFT+U. Our ﬁndings
+                     PBE, U=2.5  2.86                -0.03                               demonstrate the success of DMC being applied to a 2D mag-
+                     PBE, U=3.5  2.93                -0.07                               netic system and provide an ultimate theoretical benchmark
+                                                                                         that will aid in guiding experimentalists in synthesizing and
+                                                                                         characterizing 2D magnets.
+much closer agreement between PBE+U and DMC than for
+the total charge density for Mn, where the exact same shape
+of the curve is observed for all values of U. This demonstrates                          ACKNOWLEDGMENTS
+that a high quality spin density for Mn in MnO2 can be cal-
+culated despite the different U values.  In contrast to Mn, the                             This work was supported by the National Science Founda-
+radial spin density of O is depicted in Fig.                 3  b).  From our            tion through the Division of Materials Research under NSF
+DMC result, we conﬁrm that the O atoms are slightly polar-                               DMR-1726213.  The authors would like to thank Dr.  Yelda
+ized anti-parallel with respect to Mn atoms. From our PBE+U                              Kadioglu for fruitful discussions.
+benchmarking, we observe that this anti-parallel polarization
+is completely dependent on which value of U is used. For U =
+0, 1 eV the radial curve is concave up while after U = 2.5 eV,                           REFERENCES
+the curve is concave down, which indicates that after an effec-
+tive value of U, the polarization of O atoms is corrected. These
+results are in accordance with our energetic results, where we                            1B.  Huang,   G.  Clark,   E.  Navarro-Moratalla,   D.  R.  Klein,   R.  Cheng,
+determined the value of U = 2.5 eV to yield the lowest DMC                                 K. L. Seyler,  D. Zhong,  E. Schmidgall,  M. A. McGuire,  D. H. Cobden,
+energy, with U = 3.5 eV being statistically identical (see Fig.                            W. Yao,  D.  Xiao,  P. Jarillo-Herrero,   and  X.  Xu,  “Layer-dependent  fer-
+1).  We went one step further and estimated the site-averaged                              romagnetism  in  a  van  der  waals  crystal  down  to  the  monolayer  limit,”
+atomic magnetic moments per Mn and O by integrating the                                    Nature 546, 270–273 (2017).
+                                                                                          2C. Gong, L. Li, Z. Li, H. Ji, A. Stern, Y. Xia, T. Cao, W. Bao, C. Wang,
+spin densities depicted in Fig.          3. The tabulated magnetic mo-                     Y. Wang, Z. Q. Qiu, R. J. Cava, S. G. Louie, J. Xia,  and X. Zhang, “Discov-
+ments are presented in Table            III, where the results match the                   ery of intrinsic ferromagnetism in two-dimensional van der Waals crystals,”
+trends depicted in Fig.       3. In contrast to the values presented in                    Nature 546, 265–269 (2017).
+                                                                                          3M.  Bonilla,  S.  Kolekar,  Y.  Ma,  H.  C.  Diaz,  V.  Kalappattil,   R.  Das,
+Table   III, HSE06 (PAW) predicts a magnetic moment of 2.97                                T. Eggers,  H. R. Gutierrez,  M.-H. Phan,   and M. Batzill,  “Strong  room-
+µB for Mn and -0.02 µB for O, indicating that the HSE06 Mn                                 temperature  ferromagnetism  in VSe2  monolayers  on van  der  Waals  sub-
+magnetic moment is closest to PBE+U = 3.5 and the HSE06 O                                  strates,”Nature Nanotechnology 13, 289–293 (2018).
+magnetic moment is closest to PBE+U = 2.5.  By integrating                                4B. Sachs, T. O. Wehling, K. S. Novoselov, A. I. Lichtenstein,   and M. I.
+the spin densities, we have a clear picture of how the magneti-                            Katsnelson,  “Ferromagnetic  two-dimensional  crystals:   Single  layers  of
+zation of each ion changes with respect to the electronic struc-                           K2CuF4,”   Phys. Rev. B 88, 201402 (2013).
+                                                                                          5B. L. Chittari, Y. Park, D. Lee, M. Han, A. H. MacDonald, E. Hwang,  and
+ture method used.  Our total charge density and spin density                               J. Jung,  “Electronic  and  magnetic  properties  of  single-layer  mPX3  metal
+results and magnetic moment estimates serve as an ultimate                                 phosphorous trichalcogenides,”     Phys. Rev. B 94, 184428 (2016).
+many-body theoretical benchmark for the magnetic properties                               6S. Sarikurt,  Y. Kadioglu,  F. Ersan, E. Vatansever,  O. U. Akturk,  Y. Yuk-
+of 2D MnO2 and give insight on how to assess the accuracy                                  sel,   U.  Akinci,      and   E.  Akturk,   “Electronic   and   magnetic   proper-
+of DFT calculations when various values of U are employed.                                 ties  of  monolayer  α-RuCl3:   a  ﬁrst-principles  and  Monte  Carlo  study,”
+                                                                                           Phys. Chem. Chem. Phys. 20, 997–1004 (2018).
+                                                                                          7F.  Ersan,  E.  Vatansever,   S.  Sarikurt,   Y.  Yuksel,  Y.  Kadioglu,   H.  D.
+                                                                                           Ozaydin,    O.   U.   Akturk,    U.   Akinci,       and   E.   Akturk,   “Explor-
+IV.   CONCLUSION                                                                           ing   the   electronic   and   magnetic   properties   of   new   metal   halides
+                                                                                           from   bulk   to   two-dimensional   monolayer:     RuX3   (X   =   Br,    I),”
+                                                                                           Journal of Magnetism and Magnetic Materials 476, 111–119 (2019).
+   To resolve the discrepancies that arise in DFT calculations                            8Y.   Omomo,    T.   Sasaki,    Wang,       and   M.   Watanabe,   “Redoxable
+that have a strong dependence on density functional and Hub-                               nanosheet   crystallites   of   MnO2   derived   via   delamination   of   a   lay-
+bard parameter (U), we employed DMC to calculate the en-                                   ered  manganese   oxide,”   Journal   of   the  American   Chemical   Society,
+ergetic and magnetic properties of monolayer MnO2.  From                                   Journal of the American Chemical Society 125, 3568–3575 (2003).
+                                                                                          9D.   A.   Kitchaev,   H.   Peng,   Y.   Liu,   J.   Sun,   J.   P.   Perdew,      and
+these calculations, we found that the FM phase is more ener-                               G. Ceder, “Energetics of MnO2 polymorphs in density functional theory,”
+getically favorable than the AFM phase and found the optimal                               Phys. Rev. B 93, 045132 (2016).
+U value that yields the lowest total energy to be 2.4(1) eV. By                          10S.     Rong,      P.     Zhang,           and     F.     Liu,     “Scalable     synthesis
+taking the difference of the FM and AFM energies calculated                                of      water-dispersible       2D      manganese      dioxide       monosheets,”
+with DMC, we were able to estimate a Heisenberg isotropic                                  Journal of Physics: Condensed Matter 32, 015301 (2019).
+                                                                                         11N. Sakai,  Y. Ebina,  K. Takada,   and T. Sasaki, “Photocurrent  generation
+exchange parameter (J) of 1.2(5) meV at the optimal U value.                               from semiconducting  manganese oxide nanosheets  in response to visible
+Using  spin-orbit DFT+U (PAW  method),  we  calculated the                                 light,”The Journal of Physical Chemistry B 109, 9651–9655 (2005).
+                                                                                                                                                                                                        9
+
+
+12C.  Sun,  Y.  Wang,  J.  Zou,     and  S.  C.  Smith,  “A  formation  mecha-                          33K. Saritas,  J. T. Krogel,  P. R. C. Kent,   and  F. A. Reboredo,  “Diffusion
+  nism  of  oxygen  vacancies  in  a  MnO2  monolayer:   a  DFT  +  U  study,”                             monte carlo: A pathway towards an accurate theoretical description of man-
+  Phys. Chem. Chem. Phys. 13, 11325–11328 (2011).                                                          ganese oxides,”     Phys. Rev. Materials 2, 085801 (2018).
+13H.-J.  Liu,  J.-C.  Lin,  Y.-W.  Fang,  J.-C.  Wang,  B.-C.  Huang,  X.  Gao,                         34H.   Shin,    J.   T.   Krogel,    K.   Gasperich,    P.   R.   C.   Kent,    A.   Be-
+  R.  Huang,  P.  R.  Dean,  P. D.  Hatton,  Y.-Y.  Chin,  H.-J.  Lin,  C.-T.  Chen,                       nali,      and   O.   Heinonen,   “Optimized   structure   and   electronic   band
+  Y. Ikuhara, Y.-P. Chiu, C.-S. Chang, C.-G. Duan, Q. He,   and Y.-H. Chu,                                 gap   of   monolayer   GeSe   from   Quantum   Monte   Carlo   methods,”
+  “A metal–insulator  transition  of the buried MnO2  monolayer  in complex                                Phys. Rev. Materials 5, 024002 (2021).
+  oxide heterostructure,”       Advanced Materials 28, 9142–9151 (2016).                                35D.   Wines,   K.   Saritas,      and   C.   Ataca,   “A   ﬁrst-principles   Quan-
+14C.   Ataca,    H.   ¸Sahin,       and   S.   Ciraci,   “Stable,    single-layer   MX2                    tum     Monte     Carlo     study     of     two-dimensional     (2D)     GaSe,”
+  transition-metal  oxides  and  dichalcogenides  in  a  honeycomb-like  struc-                            The Journal of Chemical Physics 153, 154704 (2020).
+  ture,”  The Journal of Physical Chemistry C 116, 8983–8999 (2012).                                    36D.    Wines,    K.    Saritas,        and    C.    Ataca,    “A    pathway    toward
+15M.    Kan,     J.    Zhou,     Q.    Sun,     Y.    Kawazoe,         and    P.    Jena,                  high-throughput      quantum     Monte     Carlo     simulations     for     al-
+  “The      intrinsic      ferromagnetism      in      a      MnO2      monolayer,”                        loys:        A    case     study     of    two-dimensional     (2d)    GaSxSe1−x,”
+  The Journal of Physical Chemistry Letters 4, 3382–3386 (2013).                                           The Journal of Chemical Physics 155, 194112 (2021).
+16L. Wang, T. Maxisch,  and G. Ceder, “Oxidation energies of transition metal                           37L. Shulenburger,  A.  D. Baczewski,  Z. Zhu,  J.  Guan,   and  D.  Tománek,
+  oxides within the GGA + U framework,”                Phys. Rev. B 73, 195107 (2006).                     “The nature of the interlayer interaction in bulk and few-layer phosphorus,”
+17N.  D.  Mermin  and  H.  Wagner,  “Absence  of  ferromagnetism  or  antifer-                             Nano Letters 15, 8170–8175 (2015).
+  romagnetism  in  one-  or  two-dimensional  isotropic  heisenberg  models,”                           38T. Frank, R. Derian, K. Tokár, L. Mitas, J. Fabian,   and I. Štich, “Many-
+  Phys. Rev. Lett. 17, 1133–1136 (1966).                                                                   body Quantum Monte Carlo study of 2D materials: Cohesion and band gap
+18D. Torelli and T. Olsen, “Calculating critical temperatures for ferromagnetic                            in single-layer phosphorene,”         Phys. Rev. X 9, 011018 (2019).
+  order in two-dimensional materials,”           2D Materials 6, 015028 (2018).                         39E.   Mostaani,    N.   D.   Drummond,       and   V.   I.   Fal’ko,   “Quantum
+19W. M. C. Foulkes,  L. Mitas,  R. J. Needs,   and G. Rajagopal,  “Quantum                                 Monte  Carlo  calculation  of  the  binding  energy  of  bilayer  graphene,”
+  Monte Carlo simulations of solids,”           Rev. Mod. Phys. 73, 33–83 (2001).                          Phys. Rev. Lett. 115, 115501 (2015).
+20H.   Hao,   J.   Shee,   S.   Upadhyay,   C.   Ataca,   K.   D.   Jordan,      and                    40Y. Kadioglu, J. A. Santana, H. D. Ozaydin, F. Ersan, O. U. Akturk, E. Ak-
+  B.   M.   Rubenstein,   “Accurate   predictions   of   electron   binding   ener-                        turk,    and  F.  A.  Reboredo,  “Diffusion  Quantum  Monte  Carlo  and  den-
+  gies   of   dipole-bound   anions   via   Quantum   Monte   Carlo   methods,”                            sity functional calculations  of the structural stability of bilayer arsenene,”
+  The Journal of Physical Chemistry Letters 9, 6185–6190 (2018).                                           The Journal of Chemical Physics 148, 214706 (2018).
+21M.   Szyniszewski,    E.   Mostaani,    N.   D.   Drummond,       and   V.   I.                       41K.   Saritas,    W.   Ming,    M.-H.   Du,       and   F.   A.   Reboredo,   “Ex-
+  Fal’ko,  “Binding  energies  of  trions  and  biexcitons  in  two-dimensional                            citation     energies     of     localized     correlated     defects     via     Quan-
+  semiconductors   from   Diffusion   Quantum   Monte   Carlo   calculations,”                             tum    Monte    Carlo:      A    case    study   of   Mn4+-doped    phosphors,”
+  Phys. Rev. B 95, 081301 (2017).                                                                          The Journal of Physical Chemistry Letters 10, 67–74 (2019).
+22E. Mostaani, M. Szyniszewski, C. H. Price, R. Maezono, M. Danovich, R. J.                             42I. Kylänpää, J. Balachandran, P. Ganesh, O. Heinonen, P. R. C. Kent,  and
+  Hunt, N. D. Drummond,  and V. I. Fal’ko, “Diffusion Quantum Monte Carlo                                  J. T. Krogel, “Accuracy of ab initio electron correlation and electron densi-
+  study of excitonic complexes in two-dimensional transition-metal dichalco-                               ties in vanadium dioxide,”        Phys. Rev. Materials 1, 065408 (2017).
+  genides,”    Phys. Rev. B 96, 075431 (2017).                                                          43G.    Kresse    and    J.    Furthmüller,    “Efﬁcient    iterative    schemes    for
+23K. Saritas, J. T. Krogel, S. Okamoto, H. N. Lee,  and F. A. Reboredo, “Struc-                            ab   initio   total-energy   calculations   using   a   plane-wave   basis   set,”
+  tural,  electronic,  and  magnetic  properties  of  bulk  and  epitaxial  LaCoO3                         Phys. Rev. B 54, 11169–11186 (1996).
+  through Diffusion Monte Carlo,”            Phys. Rev. Materials 3, 124414 (2019).                     44G. Kresse and D. Joubert, “From ultrasoft pseudopotentials to the projector
+24Y. Luo, A. Benali, L. Shulenburger, J. T. Krogel, O. Heinonen,  and P. R. C.                             augmented-wave method,”           Phys. Rev. B 59, 1758–1775 (1999).
+  Kent, “Phase stability of TiO2 polymorphs from Diffusion Quantum Monte                                45J. P. Perdew, K. Burke,  and M. Ernzerhof, “Generalized gradient approxi-
+  Carlo,”   New Journal of Physics 18, 113049 (2016).                                                      mation made simple,”        Phys. Rev. Lett. 77, 3865–3868 (1996).
+25A.   Benali,    L.   Shulenburger,    J.   T.   Krogel,    X.   Zhong,   P.   R.   C.                 46P.    Hohenberg    and    W.    Kohn,    “Inhomogeneous     electron    gas,”
+  Kent,      and   O.   Heinonen,   “Quantum   Monte   Carlo   analysis   of   a                           Phys. Rev. 136, B864–B871 (1964).
+  charge  ordered  insulating  antiferromagnet:   the  Ti4O7  Magnéli  phase,”                          47J.    Sun,     A.    Ruzsinszky,        and    J.    P.    Perdew,    “Strongly    con-
+  Phys. Chem. Chem. Phys. 18, 18323–18335 (2016).                                                          strained    and    appropriately    normed    semilocal    density    functional,”
+26J. A. Santana,  J. T. Krogel,  J. Kim,  P. R. C. Kent,   and F. A. Reboredo,                             Phys. Rev. Lett. 115, 036402 (2015).
+  “Structural stability and defect energetics of ZnO from Diffusion quantum                             48S. L. Dudarev, G. A. Botton, S. Y. Savrasov, C. J. Humphreys,   and A. P.
+  Monte Carlo,”      The Journal of Chemical Physics 142, 164705 (2015).                                   Sutton, “Electron-energy-loss  spectra and the structural stability of nickel
+27K. Saritas, J. T. Krogel,  and F. A. Reboredo, “Relative energies and elec-                              oxide: An LSDA+U study,”            Phys. Rev. B 57, 1505–1509 (1998).
+  tronic structures of CoO polymorphs through ab initio Diffusion Quantum                               49P.  Giannozzi,  S.  Baroni,  N.  Bonini,  M.  Calandra,  R.  Car,  C.  Cavaz-
+  Monte Carlo,”      Phys. Rev. B 98, 155130 (2018).                                                       zoni,   D.  Ceresoli,   G.  L.  Chiarotti,   M.  Cococcioni,   I.  Dabo,   A.  D.
+28G.   Wang,   A.   Annaberdiyev,      and   L.   Mitas,   “Binding   and   exci-                          Corso, S. de Gironcoli,  S. Fabris, G. Fratesi, R. Gebauer,  U. Gerstmann,
+  tations   in   SixHy   molecular   systems   using   Quantum   Monte   Carlo,”                           C.  Gougoussis,  A.  Kokalj,  M.  Lazzeri,  L.  Martin-Samos,  N.  Marzari,
+  The Journal of Chemical Physics 153, 144303 (2020).                                                      F. Mauri, R. Mazzarello, S. Paolini, A. Pasquarello, L. Paulatto, C. Sbrac-
+29M. C. Bennett,  G. Hu, G. Wang, O. Heinonen,  P. R. C. Kent,  J. T. Kro-                                 cia, S. Scandolo,  G. Sclauzero,  A. P. Seitsonen,  A. Smogunov, P. Umari,
+  gel,  and P. Ganesh, “Origin of metal-insulator transitions in correlated per-                           and  R.  M.  Wentzcovitch,   “QUANTUM  ESPRESSO:  a  modular  and
+  ovskite metals,”  (2021),       arXiv:2103.09809 [cond-mat.mtrl-sci].                                    open-source   software   project   for   quantum   simulations   of  materials,”
+30A.  Annaberdiyev,  G.  Wang,  C.  A.  Melton,  M.  C.  Bennett,   and  L.  Mi-                           Journal of Physics: Condensed Matter 21, 395502 (2009).
+  tas,  “Cohesion  and  excitations  of  diamond-structure  silicon  by  quan-                          50J.  T.  Krogel,   J.  A.  Santana,      and   F.  A.  Reboredo,   “Pseudopoten-
+  tum   Monte   Carlo:     Benchmarks   and   control   of   systematic   biases,”                         tials   for   quantum   Monte   Carlo   studies   of   transition   metal   oxides,”
+  Phys. Rev. B 103, 205206 (2021).                                                                         Phys. Rev. B 93, 075143 (2016).
+31K.  Foyevtsova,   J.  T.  Krogel,   J.  Kim,   P.  R.  C.  Kent,   E.  Dagotto,                       51R.  J.  Needs,  M.  D.  Towler,  N.  D.  Drummond,    and  P.  L.  Ríos,  “Con-
+  and  F.  A.  Reboredo,  “Ab  initio  Quantum  Monte  Carlo  calculations  of                             tinuum  Variational  and  Diffusion  Quantum  Monte  Carlo  calculations,”
+  spin  superexchange  in  cuprates:   The  benchmarking  case  of  Ca2CuO3,”                              Journal of Physics: Condensed Matter 22, 023201 (2009).
+  Phys. Rev. X 4, 031003 (2014).                                                                        52J.  Kim,  A.  D.  Baczewski,  T.  D.  Beaudet,  A.  Benali,  M.  C.  Bennett,
+32B.   Busemeyer,   M.   Dagrada,   S.   Sorella,   M.   Casula,      and   L.   K.                        M.  A. Berrill,  N.  S. Blunt,  E. J.  L. Borda,  M.  Casula,  D. M.  Ceperley,
+  Wagner,   “Competing   collinear   magnetic   structures   in   superconduct-                            S.  Chiesa,  B.  K.  Clark,  R.  C.  Clay,  K.  T.  Delaney,  M.  Dewing,  K.  P.
+  ing   FeSe   by   ﬁrst-principles    quantum   Monte   Carlo   calculations,”                            Esler,  H.  Hao,  O.  Heinonen,  P.  R.  C.  Kent,  J.  T.  Krogel,  I.  Kylänpää,
+  Phys. Rev. B 94, 035108 (2016).                                                                          Y. W. Li,  M. G. Lopez,  Y. Luo,  F. D. Malone,  R. M. Martin,  A. Math-
+                                                                                                           uriya, J. McMinis, C. A. Melton, L. Mitas, M. A. Morales, E. Neuscam-
+                                                                                                                                                                                                        10
+
+  man,  W.  D.  Parker,  S.  D.  P.  Flores,  N.  A.  Romero,  B.  M.  Rubenstein,                       59C. J. Umrigar, J. Toulouse, C. Filippi, S. Sorella,   and R. G. Hennig, “Al-
+  J.  A.  R.  Shea,  H.  Shin,  L.  Shulenburger,  A.  F.  Tillack,  J.  P.  Townsend,                      leviation of the fermion-sign problem by optimization of many-body wave
+  N.  M.  Tubman,  B.  V.  D.  Goetz,  J.  E.  Vincent,  D.  C.  Yang,  Y.  Yang,                           functions,”    Phys. Rev. Lett. 98, 110201 (2007).
+  S. Zhang,   and L. Zhao, “QMCPACK: an open source ab initio quantum                                    60J.      T.      Krogel,      “Nexus:           A      modular      workﬂow      man-
+  Monte Carlo package for the electronic structure of atoms, molecules and                                  agement         system         for         quantum         simulation         codes,”
+  solids,”  Journal of Physics: Condensed Matter 30, 195901 (2018).                                         Computer Physics Communications 198, 154 – 168 (2016).
+53P.  R.  C.  Kent,   A.  Annaberdiyev,   A.  Benali,   M.  C.  Bennett,   E.  J.                        61J. L. Lado and J. Fernández-Rossier, “On the origin of magnetic anisotropy
+  Landinez Borda,  P. Doak,  H. Hao,  K. D. Jordan,  J. T. Krogel,  I. Kylän-                               in two dimensional CrI3,”         2D Materials 4, 035002 (2017).
+  pää,  J.  Lee,  Y.  Luo,  F.  D.  Malone,  C.  A.  Melton,  L.  Mitas,  M.  A.                         62R.    Chen,     P.    Zavalij,        and    M.    S.    Whittingham,    “Hydrother-
+  Morales,   E.  Neuscamman,   F.  A.  Reboredo,   B.  Rubenstein,   K.  Sari-                              mal       synthesis       and       characterization       of       KxMnO2·yH2O,”
+  tas,  S.  Upadhyay,  G.  Wang,  S.  Zhang,     and  L.  Zhao,  “QMCPACK:                                  Chemistry of Materials 8, 1275–1280 (1996).
+  Advances  in  the  development,  efﬁciency,  and  application  of  auxiliary                           63B.   A.   Pinaud,    Z.   Chen,    D.   N.   Abram,       and   T.   F.   Jaramillo,
+  ﬁeld  and  real-space  Variational  and  Diffusion  Quantum  Monte  Carlo,”                               “Thin    ﬁlms    of    sodium    birnessite-type    MnO2:       Optical    proper-
+  The Journal of Chemical Physics 152, 174105 (2020).                                                       ties,    electronic    band    structure,    and    solar    photoelectrochemistry,”
+54J.       C.        Slater,        “The        theory        of        complex        spectra,”            The Journal of Physical Chemistry C 115, 11830–11838 (2011).
+  Phys. Rev. 34, 1293–1322 (1929).                                                                       64R.   Ma,   Y.   Bando,    L.   Zhang,      and   T.   Sasaki,   “Layered   MnO2
+55R.       Jastrow,       “Many-body       problem       with       strong       forces,”                   nanobelts:   Hydrothermal  synthesis  and  electrochemical  measurements,”
+  Phys. Rev. 98, 1479–1484 (1955).                                                                          Advanced Materials 16, 918–922 (2004).
+56C. J. Umrigar and C. Filippi, “Energy and variance optimization of many-                               65I. G. Buda, C. Lane, B. Barbiellini, A. Ruzsinszky, J. Sun,  and A. Bansil,
+  body wave functions,”        Phys. Rev. Lett. 94, 150201 (2005).                                          “Characterization of thin ﬁlm materials using SCAN meta-GGA, an accu-
+57L.    Mitas,     E.    L.    Shirley,          and    D.    M.    Ceperley,     “Non-                     rate nonempirical density functional,”           Scientiﬁc Reports 7, 44766 (2017).
+  local        pseudopotentials        and        Diffusion        Monte        Carlo,”                  66T.  Ichibha,  A.  L.  Dzubak,  J.  T.  Krogel,  V.  R.  Cooper,    and  F.  A.  Re-
+  The Journal of Chemical Physics 95, 3467–3475 (1991).                                                     boredo, “cri3  revisited  with a many-body ab initio  theoretical  approach,”
+58N. D. Drummond,  M. D. Towler,   and R. J. Needs, “Jastrow  correlation                                   Phys. Rev. Materials 5, 064006 (2021).
+  factor for atoms, molecules, and solids,”            Phys. Rev. B 70, 235119 (2004).
+           Supporting Information:  The intrinsic
+  ferromagnetism of two-dimensional (2D) MnO2
+  revisited:  A many-body Quantum Monte Carlo
+
+                              and DFT+U study
+
+
+                  Daniel Wines,† Kayahan Saritas,‡ and Can Ataca∗,†
+
+
+ †Department of Physics, University of Maryland Baltimore County, Baltimore MD 21250
+         ‡ Department of Applied Physics, Yale University, New Haven CT 06520
+
+
+                                    E-mail:  ataca@umbc.edu
+
+
+
+
+                            -3,712.570
+                            -3,712.575
+
+                            -3,712.580
+                            -3,712.585
+
+                            -3,712.590
+
+                            -3,712.595
+
+                            -3,712.600
+
+                            -3,712.605   2   3          4               5                  6
+                                          k-point set: NxNx1 (N)
+
+Figure S1:  The total energy per formula unit of the 2x2x1 supercell of 2D MnO2 (12 atoms)
+as a function of k-point grid for the norm-conserving RRKJ pseudopotentials calculated with
+DFT (PBE). The results show a converged k-point grid of 3x3x1.  The number of k-points
+was scaled appropriately to obtain the converged grid depending on the supercell size and
+shape for all DFT and QMC calculations.
+
+
+
+                                                S1
+                                    -5
+                                  -10
+                                  -15
+                                  -20
+                                  -25
+
+                                         0                 1/36    1/24    1/18
+                                                             1/N
+
+
+Figure S2: The energy diﬀerence of the FM and AFM conﬁgurations of MnO2 (per f.u.)  as a
+function of supercell sizes (N = 18, 24, and 36 atoms), demonstrating ﬁnite size convergence
+in supercells smaller than those used in this study (36 atom).
+
+
+
+
+
+
+
+
+
+                                     32
+                                     30
+                                     28
+                                     26
+                                     24
+                                     22
+                                     20
+                                     18
+                                     16    PBE+U
+                                     14    DMC
+                                        0          1                2                3               4
+                                                          U (eV)
+
+Figure  S3:   The  estimated  critical  temperature  obtained  using  DMC  (blue  triangle)  and
+PBE+U (green circle).  In this case, J is a ﬁxed value obtained from the DMC and PBE+U
+results for U = 2.5 eV while D and λ vary as a function of U.
+
+
+
+
+
+                                                        S2
+                                    a)    30
+
+
+                                          25
+
+
+                                          20
+
+
+                                          15
+
+
+                                          10
+
+                                                         DMC         PBE+(U=2.5)
+                                           5             PBE         PBE+(U=3.5)
+                                                         PBE+(U=1)
+
+                                           00                 0.2                0.4               0.6                0.8                1.0
+                                    b)                           r (Å)
+
+                                          10
+                                           9
+
+                                           8
+
+                                           7
+                                           6
+
+                                           5
+                                           4
+                                           3
+
+                                           2
+                                           1
+                                           00                 0.2                0.4               0.6                0.8                1.0
+                                                                 r (Å)
+
+Figure S4: The total radial charge density calculated with DMC and PBE+U (U = 0, 1, 2.5,
+3.5 eV) for a) Mn and b) O. All PBE+U data points are indistinguishable from each other.
+
+
+
+
+
+Table S1:   Tabulated results for J, D, λ, and Tc calculated with DMC (RRKJ at optimal
+nodal surface of U = 2.5 eV), PBE+U (RRKJ for J, PAW for D and λ at optimal nodal
+surface  of  U  =  2.5  eV),  and  HSE06  (PAW).   †  represents  the  Tc  value  obtained  from  J
+calculated with DMC and D and λ calculated from PBE+U while  ⋆ represents the Tc value
+obtained from J  calculated with DMC and D and λ calculated from HSE06.
+
+                            Method           J          D         λ                    Tc
+                                                   (meV)    (meV)    (meV)             (K)
+                            DMC, U=2.5    1.2(5)    -            -             22.2(6.6)†
+                                                                                         24.1(6.6)⋆
+                            PBE, U=2.5     1.71       0.116      0.002            29.19
+                            HSE06              1.79       0.162      0.003            32.93
+
+
+
+                                                                S3

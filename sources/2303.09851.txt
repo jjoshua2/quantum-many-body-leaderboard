@@ -1,0 +1,981 @@
+   Calculation of the energies of the multideterminant states of the nitrogen vacancy
+                                   center in diamond with quantum Monte Carlo
+
+                                                     K.  A.  Simula1  and  I.  Makkonen1
+                          1Department  of  Physics,  P.  O.  Box  43,  FI-00014  University  of  Helsinki,  Finland
+                                                           (Dated:  September 20, 2023)
+                   Certain point defects in solids can efficiently be used as qubits for applications in quantum technol-
+                ogy.  They have spin states that are initializable, readable, robust, and can be manipulated optically.
+                New theoretical methods are needed to find the best host materials and defect configurations.  Most
+                methods proposed so far rely either on cluster models or restrict the many-body treatment of the
+                defects to a subspace of single-particle orbitals.  We explore best practices and theory for the use
+                of quantum Monte Carlo to predict the excitation spectra for spin defects, by using the negatively
+                charged nitrogen vacancy (NV−) center in diamond as a test system.  Quantum Monte Carlo can
+                be used to explicitly simulate electronic correlations with larger systems and sets of orbitals than
+                previous methods due to favourable scaling with respect to system size and computing power.  We
+                consider different trial wave functions for variational and diffusion Monte Carlo methods, explore
+                the nodal surface errors of the ground and excited state wave functions and study whether the varia-
+                tional principle holds for the excited states.  We compute the vertical excitation energies in different
+                simulation cell sizes and extrapolate to infinite system size, and include backflow corrections to the
+                extrapolated energies.  The final results for vertical excitation energies are found to overestimate
+                the experimental estimates, but the triplet-to-triplet and singlet-to-singlet transitions are accurate
+                against experiment.  Finally, we list further developments for QMC needed to address the problem
+                of accurately predicting structural and spin properties of the solid-state defects.
+
+
+                     I.    INTRODUCTION                                           Theoretical  modeling  of  the  solid-state  qubits  is  im-
+                                                                               portant in understanding the properties of known point
+   Color centers semiconductors have attracted wide in-                        defects and finding novel defects [24].  Defect formation
+terest during the last two decades due to their potential                      energies and their interaction with other defects and sur-
+use in many areas of quantum technology.  Point defects                        faces  can  be  computed  with  well-established  computa-
+are competitive candidates as the building blocks of fu-                       tional machinery, but the determination of ionization en-
+ture  devices  in  quantum  sensing  [1],  networks  [2],  and                 ergies and magneto-optical properties is much more chal-
+computing [3–5]. There are also point defect applications                      lenging [25].  The highly correlated defect states couple
+for  single-photon  emitters  [6, 7]  and  quantum  memory                     to  the  electronic  orbitals  of  the  surrounding  bulk,  cre-
+platforms [8–10]                                                               ating the need to model the defect and its surroundings
+   Solid-state qubits can have long coherence times [11],                      accurately.
+even up to one minute [9], and optical manipulation of the                        Density  functional  theory  (DFT)  can  find  accurate
+ground-state spin of the defects is possible also at room                      atomic  structures  and  properties  such  as  Stokes  shifts,
+temperature  [12, 13].   The  initialization  of  the  ground-                 and describe excitations within the constrained-DFT ap-
+state spin can be achieved by optical pumping [14], and                        proach between single-determinant states [26]. It can also
+optical  or  electronic  readout  of  the  spin  state  is  possi-             treat simulation cells up to thousands of atoms without
+ble [15,16].  The coupling of the electron spin to nearby                      unbearable  computational  cost  [27].   The  highly  corre-
+nuclear spins can be controlled and monitored [17], and                        lated singlet states with multideterminant wave functions
+the  resulting  multiqubit  ensemble  enables  error  correc-                  [28], which are often very important in initialization of a
+tion [18], longer coherence times [11], the use of nuclear                     solid-state qubit, can be studied with DFT with a recent
+spins as quantum registers [12], and implementations of                        implementation [29].
+quantum algorithms with a single defect [4].  The NV   −-                         Wave  function-based  methods  can  be  used  to  model
+center in diamond is the best known point defect qubit,                        highly correlated many-body states, but tend to have un-
+but  other  defects  in  diamond  have  also  shown  promis-                   favorable scaling with respect to system size. One way to
+ing  features  for  quantum  applications  [19, 20].   Silicon                 circumvent this is to use cluster models [30,31], with clus-
+and silicon-carbide-based solid-state qubits show poten-                       ter size sufficiently small for simulations. An increasingly
+tial with industrially scalable materials [13,21–23].                          popular approach is to use embedding schemes, where the
+   Although   many   known   solid-state   systems   show                      bulk solid is modeled with lesser accuracy by using e.g.
+promising features for quantum applications, even better                       DFT or Green’s function based single-particle methods,
+systems are very probably yet to to be found.  The possi-                      and  the  impurity  region  and  electronic  states  localized
+bilities for tuning the properties of the solid-state defects                  around it are subsequently treated with a wave function
+for particular applications are only limited by the capa-                      based  approach  [32–34].   The  embedding  schemes  have
+bility  to  find,  simulate,  produce  and  control  the  defect               proven very accurate in some cases, but suffer from prob-
+systems of various host materials.                                             lems of double counting (although there exist very effi-
+                                                                                                                                                      2
+
+cient double counting correction schemes [35]) and prob-
+lems in accounting for the screening of the defect states
+by the electrons in the surrounding bulk of the material.
+Also the choice of the underlying correlation functional
+in the DFT calculations can alter the results [36].
+  Quantum Monte Carlo (QMC), particularly the vari-
+ational  and  diffusion  Monte  Carlo  (VMC  and  DMC)
+flavours,  can  describe  periodic  many-body  systems  in-
+cluding an impurity without separate treatment of bulk
+and  defect  states.   Especially  DMC  is  accurate  in  es-
+timating  energy  of  various  real  systems,  and  it  scales
+better  than  most  quantum  chemistry  methods  against
+systems  size.    It  also  scales  almost  linearly  with  the
+amount of computing power,  a remarkable asset in the
+age  where  petascale  supercomputers  are  readily  avail-
+able [37].  Another strong feature of QMC is that it is a                     FIG.  1.      Sketch  of  energy  structure  of  the  single-particle
+variational method, enabling systematic improvement of                        orbitals (left) and the many-body states (right) of the NV−-
+the wave functions describing the many-body states, al-                       center. A split between the spin channels of the single-particle
+though there are some limitations of the variational prin-                    orbitals is shown,  so that the spin-majority (spin-up) chan-
+ciple for the excited states [38].                                            nel in the left has orbitals with lower energies than the spin-
+  Defect  formation  and  migration  energies  have  been                     minority (spin-down) channel.  The electronic occupation of
+computed  in  various  works  with  DMC[39–42].   Optical                     the single-particle orbitals in the 3A2 ground state is denoted
+excitations  are  seldom  studied  so  far  with  DMC,  but                   for spin-up (upward arrow) and spin-down (downward arrow)
+a  few  results  exist  [39, 43, 44].   The  study  of  Hood                etelectrons.  The many-body states in energetic order from low-
+                                                                              est to highest energy are 3A2 (blue), 1E (pink), 1A1 (green),
+al.  [39] has modeled multideterminant excitation ener-                       and 3E (red).  The double arrows denote the triplet-to-triplet
+gies with DMC in solid-state defects.  Recent study used                      and  singlet-to-singlet  transitions,  with  experimental  values
+full configuration interaction QMC calculation to treat an                    shown in eV. The energies of the doubly degenerate orbitals
+embedded C3N− region in a cluster of 42 C atoms [45],                         ex,y  and  the  many-body  states  3E  and  1E  are  represented
+finding strong multiconfigurational nature for the ground                     with two lines, displaced vertically for easier depiction.
+and  excited  states.   DMC  studies  of  multideterminant
+states in molecules are more common [46,47].  Success-                        Fig.1. The Mulliken notation reveals that there is a fully
+ful periodic DMC simulation of lattice defect states with                     symmetric triplet ground state 3A2, a doubly degenerate
+multideterminant character would enable fully correlated                      triplet excited state 3E, and two singlet states between
+studies of point defect qubits within a larger volume than                    the triplets, fully symmetric 1A1 and doubly degenerate
+accessible with current embedding schemes using quan-                         1E.  The total spin S  is zero for the singlet states, and
+tum chemistry methods.  This could enable more accu-                          1 for the triplet states.  The projection of the total spin
+rate analysis of the coupling of the defect states to the                     along the symmetry axis of the NV−-center, Sz, can be
+bulk of the material and smaller finite-size errors.                          0 or ±1 for the triplet states.
+  Here, we model the many-body states of the NV cen-                             There are two optical transitions that can be measured
+ter with DMC and VMC-optimized Jastrow factors and                            accurately:  the triplet-to-triplet 3A2 ↔ 3E  and singlet-
+backflow  functions.    In  Sec.II we  present  the  rele-                    to-singlet 1E ↔ 1A1.  The former has the zero-phonon
+vant  many-body  states  in  the  NV−-center.   SectionIII                    line of 1.945 eV [48] and a vertical excitation energy of 2    .2
+presents the theory and concepts needed in the study of                       eV in the ground-state structure, and the latter a zero-
+excitations, and discusses finite size effects and nodal sur-                 phonon line of 1.19 eV [49].  The Stokes and anti-Stokes
+face errors in DMC simulations.  We present results from                      shifts between the triplet states are known from experi-
+our computations in Sec.V, and discuss the significance                       ments to be 2.235 eV and 1.85 eV, respectively [48].  The
+of the results and possible continuations of the present                      transition between the triplet and singlet states can hap-
+study in Sec.VI.                                                              pen via intersystem crossing [25,51].  These transitions
+
+                                                                              are dark, and the energetic ordering of the singlets in re-
+         II.    MANY-BODY STATES OF THE                                       lation to the triplet states is difficult to measure. Accord-
+                         NV−-CENTER                                           ing to a number of experimental studies [48,49,52,53]
+                                                                              1E lies 0.3− 0.5 eV, and 1A1 1.5− 1.7 eV above the 3A2
+  According  to  various  experimental  and  theoretical                      state.
+works [25,48–50], NV             −-center is known to have 4 many-
+body states relevant for the optical cycle of qubit opera-
+tion, energetically in the following order:  3A2, 1E, 1A1,
+and 3E.  A sketch of the multiplet structure is shown in
+                                                                                                                                                                3
+
+III.    QMC SIMULATION OF THE EXCITATIONS
+
+      A.    The single-and many-body states of the
+                              NV−-center
+
+   The description of the defect system is determined by
+the Hamiltonian. Within the Born-Oppenheimer approx-
+imation, the Hamiltonian for an N-electron system is
+                 (                     )                                           FIG. 2. The single particle orbitals a1 (left), ex (middle) , and
+             N∑                                N∑   N∑       1                     ey (right), shown from the direction of the high-symmetry axis
+      ˆH =          −12 ▽2i +v(ri)        +             |ri − rj|                  of the NV−-center. The black spheres represent atoms nearest
+            i=1                               i=1  j>i                             to the vacancy; the atom in the middle is N, the others are
+             N∑                                                          (1)       C, and N is behind the C atoms in the figure.  The negative
+         =        ˆHi0 +  ˆH2 =  ˆH0 +  ˆH2,                                       (blue) and positive (red) parts of the orbitals are plotted. The
+                                                                                   orbitals are obtained from a spin unpolarized DFT simulation
+            i=1                                                                    with a PBE correlation functional.
+where, in the first line, the first term is the kinetic en-
+ergy and the second term is the potential energy due to                            electronic  orbitals.   For  non-spin-dependent  Hamiltoni-
+nuclei.  Both are summed over the contributions of indi-                           ans we can represent the Slater determinants as products
+vidual electrons.  The third term is the electron-electron                         of spin-up and -down determinants D↑ and D↓. The sum
+interaction energy.  We can divide the Hamiltonian into                            over Slater determinants is determined by the symmetries
+the non-interacting part, H0, that is a sum over single-                           of the different many-body states.
+particle Hamiltonians Hi0, and the interacting part, H2,                              Group theoretic symmetry analysis (see Appendix) can
+corresponding  the  Coulombic  electron-electron  interac-                         be used to find the many-body wavefunctions of different
+tions.                                                                             multiplet states.  We restrict our consideration to differ-
+   The  single-particle  states  of  the  NV−-center  possess                      ent occupations of the single-particle orbitals within the
+the same symmetries as  ˆHi0.  They are traditionally used                         band gap by 4 electrons.  The available wavefunctions for
+to  construct  the  many-body  states.    In  practice  they                       the states 3A2, 1E, 1A1, and 3E can be found from Table
+can be found with Kohn-Sham DFT, but a general idea                                I.
+can be obtained from analytic considerations.  Working
+with the molecular orbital method [54], a group theoret-
+ical symmetry analysis (see Appendix) gives four single-                           TABLE I. The many-body wavefunctions of the NV−-center
+particle orbitals built from the 4 tetrahedratically sym-                          obtained  with  the  symmetry  projection  method  (see  Ap-
+metric  dangling  bonds  of  the  defect:   aN,  a1,  ex,  and                     pendix).  The Jastrow factor is omitted for clarity.  First col-
+ey.   aN  and  a1  are  fully  symmetric  and  lower  in  en-                      umn shows the state, second the state’s projection of the total
+ergy, while ex, and ey  are degenerate and correspond to                           spin along the symmetry axis of the NV−-center,  and third
+the  same  2-dimensional  symmetry  representation.   The                          the wave function in terms of a sum of Slater determinants.
+single-particle orbital energetics is presented in Fig.1.                          Only the occupation of the single-particle orbitals within the
+   The shape of these orbitals from DFT simulations is                             band gap is shown in the Slater determinants. All the orbitals
+                                                                                   below the band gap are completely filled.  The orbital denoted
+shown in Fig.2, and their mathematical formulation in                              by a below refers to a1.
+a dangling bond basis is shown in Eq.  (A3) in Appendix.                            State            Sz                                              Wave function
+Density functional theory reveals that a1, ex, and ey  lie                          Ψ3A2
+within the band gap, while aN is below the valence band                               1                  1                                                           D↑(aexey)D↓(a)()
+maximum and assumed to always be fully occupied.  The                               Ψ3A20                  0                              1√2D↑(aex)D↓(aey) − D↑(aey)D↓(aex)
+negatively charged NV−-center has thus 4 electrons oc-                              Ψ3A2−1           −1                                                         D↑(a)D↓(aexey)
+                                                                                                                         (                                     )
+cupying the states in the band gap, and the open shell                              Ψ1Ex                  0                              1√2D↑(aex)D↓(aey) + D↑(aey)D↓(aex)
+                                                                                                                         (                                     )
+of the NV−-center has the same single-particle energetics                           Ψ1Ey                  0                              1√2D↑(aex)D↓(aex) − D↑(aey)D↓(aey)
+                                                                                                                         (                                     )
+as diradical molecules [47].                                                        Ψ1A1               0                              1√2D↑(aex)D↓(aex) + D↑(aey)D↓(aey)
+   To represent the many-body states, i.e. the eigenstates                          Ψ3Ex,1                1                                                         D↑(aexey)D↓(ex)
+of  ˆH, of the NV−-center, we use the Slater-Jastrow wave                           Ψ3Ey,1                1                                                         D↑(aexey)D↓(ey)
+                                                                                                                       (                                       )
+functions:                                                                          Ψ3Ex,0                0                         1√2D↑(exey)D↓(aex) − D↑(aex)D↓(exey)
+                                                                                                                       (                                       )
+                                                                                    Ψ3Ey,0                0                         1√D↑(exey)D↓(aey) − D↑(aey)D↓(exey)
+                                                                                                                     2
+                       ΨSJ = eJ ∑cnD↑nD↓n                      (2)                  Ψ3Ex,−1         −1                                                       D↑(ex)D↓(aexey)
+                                      n                                             Ψ3Ey,−1         −1                                                       D↑(ey)D↓(aexey)
+   The  Jastrow  factor  J  [55]  includes  one-,  two-,  and
+three-body functions of interparticle distances and is op-                            In addition to the states shown in Fig.1,  there is a
+timized to capture the electronic correlations of the sys-                         doubly degenerate state 1E′ and a fully symmetric 1A′1
+tem.   The  Slater  determinants  consist  of  the  occupied                       state, consisting of determinants with single and double
+                                                                                                                                                   4
+
+excitations,  above the 3E  triplet.  These states are not                       C.    Fermion sign error, nodal surface and the
+included in TableI, and are not in general relevant for                                              backflow function
+the  qubit  operations  of  the  NV−-center.   However,  the
+coupling of the 1E and 1A1 singlets to singly and doubly                        The  fermion  sign  problem  limits  the  accuracy  of  the
+excited determinants affect to the singlet energies [50].                    calculations.  The Slater determinants constructed from
+  Quantum defect embedding theory predicts the weight                        the DFT single-particle orbitals fix the nodal surface of
+of  the  determinants  in  the  1E′  and  1A′1  states  to  ac-              the  wavefunction.   As  a  practical  solution  to  the  sign
+count for approximately 3% of the wavefunctions [32,35],                     problem the DMC simulation is constrained within nodal
+while time-dependent DFT with hybrid DDH functional                          pockets having positive sign of the wave function.  This
+gives  a  decrease  of  200 −  300  meV  to  the  energies                   fixed-node approximation limits the accuracy of the cal-
+when  contributions  of  determinants  D↑(exey)D↓(exey),                     culations to the accuracy of the nodal surface. We expect
+D↑(exey)D↓(aex),  and  D↑(exey)D↓(aey)  are  added  to                       some  cancellation  of  fixed  node  errors  when  evaluating
+1A1,  1Ey,  and  1Ex,  respectively  [50].   While  we  hope                 the vertical excitation energies, but the many-body states
+the Jastrow factor (and the backflow function, see below)                    of different symmetries can possess qualitatively different
+and the DMC method to account for the correlations in                        nodal surfaces, and hence we must explicitly study how
+the simulations, we also test the coupling of the 1E and                     to optimize the nodal surface for each state.
+1A1 states to the excited determinants.                                         The choice of the DFT functional can alter the nodal
+                                                                             surface.   In bulk silicon,  it has been found that hybrid
+                                                                             PBE0 gives lower DMC total energies than the PBE func-
+                 B.    Excited state energies                                tional or the Hartree-Fock method [56].  Another way of
+                                                                             tuning the nodal surface is to alter the restrictions for the
+  We evaluate the vertical excitation energies ∆ in the                      electron densities in DFT simulations.  For example, the
+3A2 ground state structure as                                                orbitals can be solved self-consistently in either a spin-
+                    ∆state = Estate − E3A2,                     (3)          unrestricted (S.U.) or restricted (S.R.) calculation, where
+                                                                             the former treats orbitals in different spin channels sepa-
+i.e.   the  vertical excitation energy  of the state  Estate  –              rately while the latter forces the orbitals and their occu-
+with ’state’ being either 1E, 1A1, or 3E – is evaluated as                   pations to be the same for both spins.  S.U. calculation is
+the difference of the total QMC energies of the excited                      needed to describe the 3A2 and 3E states with DFT, and
+state and the 3A2 ground state in a given simulation cell.                   in case it is used to prepare the trial wave functions for
+  The evaluation of the energies only in the 3A2  struc-                     QMC, D↑ and D↓ in Eq. (2) are constructed from spin-up
+ture is a practical choice.  Only the relaxation of struc-                   and -down Kohn-Sham orbitals,  respectively.  However,
+tures at spin-up 3A2 and 3E states is possible with DFT,                     the S.U. orbitals can lead to spin contamination [57], and
+and the Stokes and anti-Stokes shifts for the excitation                     hence it can be that S.R. orbitals are needed at least for
+processes are small compared to available statistical ac-                    the  singlets  1E  and  1A1  and  the  zero  spin  projections
+curacy  in  QMC.  The  absorption  energy  ∆3E  is  known                    Sz  =  0  of  the  triplet  states,  where  the  number  of  up-
+exactly from experiments.  The differences in the struc-                     and down-spin electrons is the same.  We can also solve
+tures of the ground state and the singlet states is assumed                  the orbitals in the 3E excited state occupation with con-
+to  be  small  due  to  similar  electronic  occupation  in  the             strained  occupation  DFT.  However,  we  found  that  the
+single-particle picture.  This assumption is supported by                    degeneracy  of  the  ex  and  ey  orbitals  was  broken  when
+results in Ref.  [50], where time-dependent DFT with hy-                     forcing excited state orbital occupation. This means that
+brid functionals allowed relaxation of the singlet states.                   the symmetries of the e orbitals required to construct the
+The structure of 1A1 was found to be very similar to the                     many-body states appropriately was broken, and hence
+ground-state structure.  The phonon sideband of 73 meV                       we did not use this method.
+in  1E →  1A1  transition  was  found  in  the  same  study,                    Also optimization of the coupling coefficients of the 1E
+which is only slighty larger than the available statistical                  and 1A1 states to the singly and doubly occupied deter-
+accuracy in this QMC study.                                                  minants affects the nodal surface. As the states only cou-
+  The  total  energies  of  the  wave  functions  in  TableI                 ple to determinants of equal symmetry, the nodal topol-
+in a given simulation cell are computed with DMC, us-                        ogy should remain the same,  therefore not altering the
+ing a Jastrow factor (and backflow function, see below)                      variational principle (see below).
+optimized with VMC. The optimization of the Jastrow                             The  final  way  that  the  nodal  surface  was  optimized
+factor  does  not  in  principle  improve  the  DMC  results,                in this study was to include a backflow correction [58–
+but it makes the DMC sampling process more stable and                        60] to the many-body wavefunctions.  The backflow in-
+reduces Monte Carlo errors, finite time step errors, finite                  cludes parametrized shifts to the particle coordinates as
+population bias, and pseudopotential locality errors.                        ri → ri +ξi(R), so that the coordinate of particle i is de-
+                                                                             pendent on the coordinates of the rest of the particles. In
+                                                                             this study, we use backflow functions with one-, two-, and
+                                                                             three-body terms.  The inclusion of a backflow function
+                                                                             to the wave function increases the variational freedom of
+                                                                                                                                                    5
+
+the wave function and optimization of the backflow im-                       tion cell gives convergent results,  with differences of at
+proves the accuracy of the wave function and the nodal                       most 15 meV between the 215- and 511-atom simulation
+surface.                                                                     cells.  These results hint that errors due to momentum
+  The variational principle is not guaranteed to hold in                     discretization, periodic point charge of the defect, defect
+DMC for the excitations, even in cases where the excita-                     relaxation and defect-defect interactions should be small
+tion has a symmetry orthogonal to the ground state sym-                      with the 215-atom simulation cell.
+metry.  Foulkes et al.  [38] have shown that excited states                     The Coulomb interaction cannot be used for finite sim-
+transforming as multidimensional irreducible representa-                     ulation  cells  to  represent  infinite  systems,  as  the  sums
+tions of the symmetry group of the Hamiltonian do not                        over particle images do not converge absolutely.  Instead,
+in general fulfill the variational principle.  Thus the 1A1                  model interactions mimicing the Coulomb interaction in
+has a variational principle, but 1E and 3E do not.  How-                     an  infinite  lattice  as  closely  as  possible  must  be  used.
+ever,  under special circumstances a weaker or even the                      The use of Ewald interaction in particular can cause the
+original variational principle can remain for multidimen-                    exchange-correlation holes to interact with their periodic
+sional excitations [38].  In the Appendix,  we show that                     images [65], also in excitations [61]. Our results with both
+the variational principle applies for the y-components of                    model  periodic  coulomb  (MPC,  used  both  in  particle
+the spin-up 3E and 1E states depicted in TableI. Thus                        branching and energy evaluation in DMC) and Ewald in-
+we can use for these wavefunctions all the methods de-                       teractions give the same excitation energies within QMC
+scribed above to optimize the nodal surfaces by minimiz-                     errorbars, hence verifying that at least the interactions of
+ing energy.                                                                  the exchange-correlation holes with their periodic images
+  It  should  be  noted,  however,  that  with  exact  nodal                 should be largely canceled [65].
+surface the DMC energy should be exact also for the ex-                         The remaining finite size effects that need to be con-
+cited energies, whether the variational principle applies                    sidered are the electrostatic finite-size errors arising from
+or not.  The fixed-node errors are quadratic in the error                    the difference in the quadrupole moment between ground
+in  the  nodal  surface  when  the  variational  principle  ap-              and  excited  electronic  states,  and  the  finite-size  errors
+plies, and linear when it does not [61].  Therefore, with a                  originating from the relaxation of the atomic positions in
+nodal surface that is close to correct, we should be able to                 the simulation cell.  Both scale as L−3,  where L is the
+get approximate excited energies even when variational                       linear size of the supercell, so that with particle number
+principle does not hold [62].                                                N, L3 ∼ N.  There are also nonsystematic, quasirandom
+                                                                             finite size effects; oscillations in the electron pair density
+                                                                             and the momentum grid are forced to be commensurate
+                     D.    Finite size effects                               with the simulation cell,  leading to random bias in en-
+                                                                             ergy.
+  There are a number of finite-size errors present in the                       We estimate infinite system size energies E(∞) by fit-
+calculation  of  total  energies  of  the  simulation  cells  of             ting  energies  E(N)  from  simulation  cells  with  particle
+the  NV−-center.   Particle  momentum  is  evaluated  in  a                  number N  as
+discrete grid instead of continuum.  There are errors in
+simulations of the charged supercell of the NV−-center,                                            E(N) = E(∞) +  AL3 ,                      (4)
+where the extra negative charge has to be compensated
+with  a  positive  jellium  background.   Furthermore,  the                  This simple form of the fitting function should avoid over-
+simulation of a defect in a periodic cell introduces errors                  fitting of the results. The exponent of the finite-size error
+originating from the defect interacting with its periodic                    function is chosen based on the above considerations.
+images.                                                                         Finite size effects should be studied separately for the
+  These  errors  should  largely  cancel  when  we  evaluate                 backflow-corrected  wavefunctions  as  well.   Usually  the
+vertical excitation energies. Results from DFT, and some                     finite-size  errors  with  backflow  are  slightly  larger  than
+more advanced methods, can shed light on the behaviour                       without the backflow.  However, the change in finite size
+of the listed finite size effects.  In the DFT study of Ref.                 effects due to backflow are assumed to be small, and the
+[63], a 511-atom simulation cell was found to have conver-                   long-range finite size effects expected to be largely can-
+gent charge density and excitation energies.  The struc-                     celed  in  excitation  energies  [66].   Because  of  these  ar-
+tural changes in the system were negligible when moving                      guments, and also due to computational limitations, we
+from a 215-atom to a 511-atom simulation cell.  In a very                    only estimate the effect of the backflow in the 63-atom
+recent study with time-dependent hybrid DFT, 215- and                        simulation cell, and extrapolate the QMC results to in-
+511-atom simulation cells gave vertical excitations within                   finite system size based on Slater-Jastrow results in 63-
+20 meV [50].  A study by Ma      et  al.  found the relevant                 and 215-atom cells.
+excitation energies of the 255-atom FCC simulation cell
+to be convergent with respect to cell size [64].  Our hy-
+brid DFT results for the absorption energy, zero-phonon
+line,  Stokes  and  anti-Stokes  shifts  for  the  3A2  and  3E
+states  in  Fig.5show  that  already  a  215-atom  simula-
+                                                                                                                                                  6
+
+          IV.    COMPUTATIONAL DETAILS                                      be evaluated with both cell sizes, but we should choose
+                                                                            whether we use PBE or HSE, and S.U. or S.R. orbitals
+                     A.    Simulation cells                                 to construct the many-body wavefunctions.
+
+  The simulations were done in negatively charged cubic
+63- and 215-atom (254- and 862-electron) simulation cells
+to get the main set of results.
+
+
+                  B.    Structural relaxation
+
+  The structures were relaxed with a HSE06 correlation
+functional [67] and PAW pseudopotentials [68] by using
+the Vienna ab initio simulation package (VASP) [69,70].
+In a spin-unrestricted calculation the electrons occupied
+orbitals so that the self-consistent charge density corre-
+sponded to that of the spin-up 3A2 state.  This enabled
+us to find the ground-state structure.  For the 63-atom
+simulation  cell  we  used  2 × 2 × 2 k-  mesh,  but  in  the
+215-atom simulation cell the use of only the Γ-point gave
+convergent structures with respect to the sampling of the                   FIG.  3.       Energies  of  the  S.U.  (top  row)  and  S.R.  (bot-
+k-mesh.  The plane-wave cutoff of the electronic orbitals                   tom) single particle orbitals in 63- and 215-atom simulation
+was 500 eV, and the structures were relaxed with a 0.002                    cells,  computed  with  PBE  and  HSE06  correlation  function-
+eV/˚A force convergence criterion.                                          als.  The green line represents the energy of the orbital with
+                                                                            a-symmetry, and red the energies of orbitals with e-symmetry.
+                                                                            The red lines representing degenerate states are vertically dis-
+                    C.    Orbital generation                                placed for presentative purposes.
+
+
+  The orbitals were generated with Quantum Espresso’s
+PWSCF package [71] by running a self-consistent DFT                                                      D.    QMC
+calculation  for  the  relaxed  simulation  cells.     Norm-
+conserving  pseudopotentials  were  used.   This  combina-                     The QMC simulations were done for the ground and
+tion of PWSCF and pseudopotentials has a user-friendly                      excited  state  wavefunctions  with  the  CASINO  package
+interface  with  the  CASINO  QMC  program  which  was                      [62], by first running an optimization of the wave func-
+the  reason  for  using  the  package.   We  used  both  PBE                tion  in  VMC  level.   The  optimizations  were  done  with
+and HSE06 correlation functionals.  The plane-wave cut-                     40 000 electronic VMC-sampled configurations with an
+off  was  tested  separately  here  for  1  meV/atom  conver-               energy minimization algorithm in all simulation cell sizes.
+gence, and a cutoff of 2700 eV was used.  As mentioned                      For the Jastrow factor this provided convergence of the
+above,  both S.U. and S.R. calculations were performed                      wave function energy with a precision of 1−2 meV/atom
+to later test the quality of the trial QMC wave functions                   in  both  cell  sizes  for  the  Jastrow  factor.    Tests  with
+composed of the self-consistent single-particle orbitals.                   320 000 configurations did not improve the optimized en-
+  The orbitals were always generated with only a single                     ergy.  We tested to optimize 3A2 Slater-Jastrow-backflow
+k-vector at Γ. The finite simulation cell includes artificial               wave function also with 120000 configurations, and found
+dispersion to the single-particle orbitals, possibly affect-                no gain in energy within the statistical errorbars of 150
+ing the vertical excitation energies evaluated with DFT                     meV for the whole simulation cell.  The coupling of the
+and QMC. However, we tested the effect of dispersion by                     1E and 1A1 states to the singly and doubly excited deter-
+evaluating multiple trial wave functions with randomly                      minants were optimized together with the Jastrow factor
+shifted k vectors in the 63-atom simulation cell,  calcu-                   with 80000 configurations, without any gain in energy by
+lated the twist averaged ∆3E  with QMC, and found the                       adding the number of configurations to 10-fold.
+energy not to differ within statistical accuracy of 50 meV                     The optimized wave functions were then taken to DMC
+from the energy evaluated only with the Γ wavefunction.                     simulations, where final results were obtained by running
+  Figure3presents the energies of the single-particle or-                   DMC with two different time steps and extrapolating to
+bitals in the band gap of diamond obtained from 8 dif-                      zero time step.  Previous excited-state QMC calculations
+ferent DFT simulations; the energies were obtained with                     found  significant  cancellation  of  finite  time-step  errors
+2  different  simulation  cell  sizes,  2  different  correlation           [61] in bulk materials, and we found similar features. Fig-
+functionals, and by either allowing the orbitals of differ-                 ure4shows the total energies of the many-body states
+ent spin channels to vary or forcing them to be the same.                   and vertical excitation energies in a 63-atom simulation
+The final results for the QMC excitation energies should
+                                                                                                                                                   7
+
+                                                                             DMC time step errors.  The calculations were performed
+                                                                             with the T-move scheme by Casula [76] to establish the
+                                                                             variational  principle  for  the  DMC  energies  with  pseu-
+                                                                             dopotentials.
+                                                                                Model periodic Coulomb (MPC) interactions [65] were
+                                                                             used to model the Coulomb interactions in the periodic
+                                                                             simulation cell.  As mentioned above, we found no differ-
+                                                                             ence in vertical excitation energies in 64-atom simulation
+                                                                             cell between calculations done with Ewald and MPC in-
+                                                                             teractions, but chose MPC due to computational speedup
+                                                                             it provides.
+
+
+                                                                                                       V.    RESULTS
+
+                                                                                               A.    Structural relaxation
+
+FIG. 4.   Total energies (top) and vertical excitation energies                 Figure5shows our DFT results from calculations with
+(bottom) of the Slater-Jastrow many-body states of the NV−-                  VASP for the absorption energy, zero-phonon line, Stokes
+center in a 64-atom simulation cell as a function of the DMC                 and anti-Stokes shifts for the 3A2- and 3E-states in 63-,
+time step, with DMC error bars.  The dashed lines represent                  215-, and 511-atom simulation cells with HSE06 correla-
+linear fits to the state energies.                                           tion functional.  The results were obtained with a single
+                                                                             k-point and a plane-wave cutoff of 500 eV. Also results
+                                                                             from another work with HSE06 and 512-atom simulation
+cell as a function of the DMC time step.  We can see that                    cell are presented [26], as well as experimental reference
+while the dependence of the total energy on the time step                    results [48].  We can see that our HSE06 results converge
+is large, with > 10 eV difference between time steps of                      already with 215-atom simulation cell.  Our 511-atom re-
+0.32 and 0.02 a.u., the dependence of ∆ is much smaller,                     sults are approximately 80 meV higher than results by
+with corresponding difference of less than 400 meV. We                       Gali  et  al.   [26]  for  absorption  energy  and  zero-phonon
+chose to use time steps of 0.08 and 0.02 a.u.  for extrap-                   line, but the Stokes and anti-Stokes shifts agree well.  We
+olations  to  zero  time  step.   We  could  have  used  larger              take the results accurate enough against experiment to
+time steps to save computation time, but we found that                       validate the use of the ground-state structure in further
+by doing so, finite population bias and even population                      simulations.
+explosions occurred in 215-atom simulation cells, making
+the accumulation of reliable results more difficult.  With
+the smaller time steps the DMC was run with twice as
+many  imaginary  time  steps,  and  with  four  times  more
+walkers than with the larger time step.  This ensures the
+optimal extrapolation that also minimizes the finite pop-
+ulation bias [72].
+  The DMC equilibration period with a chosen time step
+was chosen so that the root mean square distance of the
+diffusion of particles during equilibration was 3− 4 times
+greater  than  the  Wigner-Seitz  radius  of  the  simulation
+cell, which should suffice according to [62].
+  We also tested different pseudopotentials to verify the
+validity  of  the  core  treatment  in  the  simulations.   We
+used  Dirack-Fock  (DF)  pseudopotentials  [73, 74]  and                     FIG. 5.  DFT results of the absorption energy,  zero-phonon
+energy  consistent  correlated  electron  pseudopotentials                   line, Stokes and anti-Stokes shifts obtained with HSE06 hy-
+(eCEPPs) [75] by Trail & Needs.  Both pseudopotentials                       brid functional for cubic 63-(red), 215-(cyan), and 512-(green)
+leave 4(5) valence electrons for individual C (N) atoms                      atom  simulation  cells.   For  comparison,  also  HSE06  results
+in the simulation.                                                           with 512-atom simulation cell by Gali et al.  [26] and experi-
+  We found that the results for ∆ in 63-atom simulation                      mental results are presented.
+cell  with  both  pseudopotentials  were  equivalent  within
+the standard deviations of the results.  This justifies the
+use of either one of the pseudopotentials.  We chose to
+use DF pseudopotentials, as they required smaller plane-
+wave cutoffs for DFT orbitals and demonstrated smaller
+                                                                                                                                                     8
+
+       B.    Generation of single-particle orbitals                          of  the  ground  state,  the  estimated  energies  were  more
+                                                                             than  2  eV  higher  than  the  lowest  ground  state  energy,
+  With  the  relaxed  ground-state  structures,  we  solved                  indicating stronger spin contamination effects.
+the  single-particle  orbitals  with  norm-conserving  DF                       When  using  the  backflow,  the  energy  of  the  Sz  =  1
+pseudopotentials and the PWSCF package.  The results                         projection of the ground state with S.R. orbitals exactly
+of the single-particle energies of the localized orbitals are                overlaps  with  the  corresponding  energy  with  S.U.  or-
+already presented in Fig.3.  We got the same ∆          3E  with             bitals,  as  seen  in  Fig.6(c).   Hence  backflow  corrects
+the new pseudopotentials and the HSE06 functional as                         the possible errors due to nodal surfaces or spin contam-
+in the previous phase of the calculations, where we used                     ination.   The  possible  reduction  in  spin  contamination
+PAW  pseudopotentials.   Fig.3shows  the  well-known                         would align with the findings of Huang  et  al.  [77] that
+result  of  PBE  underestimating  the  diamond  band  gap,                   more correlated wave functions reduce the spin contam-
+while HSE06 with the 215-atom simulation cell gives a                        ination.
+band  gap  very  close  to  the  experimental  value  of  5.47                  The different orbitals and spin projections of the 3E
+eV.                                                                          state provided similar energy discrepancies as with the
+                                                                             3A2 state, and the backflow was seen to reduce the dis-
+                                                                             crepancies also in this case.  However, the effect of back-
+                        C.    QMC results                                    flow was slightly smaller for the 3E state.
+                                                                                The  orbitals  with  lowest  fixed-node  errors  can  also
+                         1.    Total energies                                be  chosen  for  the  excitations  that  maintain  the  varia-
+                                                                             tional  principle  (see  Appendix).   For  the  y-component
+  Figure6shows DMC results of the vertical excitation                        and  Sz  =  1-projection  of  the  triplet  3E-state,  we  see,
+energies ∆ of states in 3A2, 1E, 1A1, and 3E for a rep-                      as noted above, that again the S.U. HSE06 orbitals give
+resentative set of wavefunctions.  The Slater-Jastrow re-                    the lowest energy in both cell sizes.  As anticipated, we
+sults are for 63- (a) and 215-atom (b) simulation cells.                     encountered problems when simulating the singlet states
+Results with backflow in the 63-atom cell are also pre-                      with S.U. orbitals: in the 63-atom cell, the ordering of the
+sented (c).  In both cell sizes, excitations are calculated                  singlets is qualitatively wrong with S.U. HSE06 orbitals.
+with 4 different sets of DFT orbitals, as distinguished in                   Also the degeneracy of the 1E-state with S.U. PBE or-
+Fig.3:  PBE S.U., PBE S.R., HSE S.U., and HSE S.R.,                          bitals is broken with a split between x- and y-components
+presented in this order in the panels (a) and (b).   The                     of ∼ 2 eV. The S.R. orbitals with both functionals main-
+Sz  = 0 projections of the triplet states are shown only                     tain the 1E  degeneracy in both cell sizes,  and also the
+with HSE06 S.R. orbitals.  In panel (c), the energies of                     ordering of the singlets matches the well-known picture
+the Sz  = 0 states are computed with S.R. orbitals and                       with  S.R.  orbitals.   Thus  we  restrict  the  description  of
+the Sz  = 1 states with S.U. orbitals.  In each panel the                    the singlet states to S.R. orbitals. Within this restriction
+results are shown relative to the lowest energy obtained                     we find that HSE06 orbitals give lower singlet energies in
+for the 3A2 state in the given cell.                                         both cells.
+  We can see that the lowest 3A2 ground-state energies                          The conclusion from the results of Fig.6is thus that
+are obtained for the Sz = 1 projection with S.U. HSE06                       one should use HSE06 orbitals to construct the Slater de-
+orbitals in both cell sizes.  According to the variational                   terminants for all of the many-body states, S.U. orbitals
+principle these sets of orbitals have the lowest fixed-node                  for the Sz = 1 projections of the triplet states and S.R.
+errors.   We  tried  to  optimize  the  nodal  surface  errors               orbitals for the multideterminant states with Sz = 0.
+further by altering the exchange mixing parameter α in                          Finally,  Fig.6shows  DMC  results  for  the  ∆          1E  and
+the HSE06 functional, but found no changes in 3A2 → 3E                       ∆1A1, when the coupling of the states to singly and dou-
+excitation with exchange parameters between α = 0.15-                        bly excited determinants, respectively, are added and op-
+0.25 within the statistical errorbar of 0.7 eV.                              timized for the wavefunctions.  In both cell sizes, we can
+  We  estimated  the  DMC  energies  of  the  Sz   =   0-                    see  that  the  coupling  is  not  significant.   This  is  under-
+projection  of  the  3A2  state  with  HSE06  S.R.  orbitals.                standable,  as  DMC  projects  out  the  lowest  state  of  a
+This gave ∼ 230 meV higher energies with SJ wave func-                       certain symmetry,  and the coupling to determinants of
+tions  than  for  the  Sz  =  1  projection  of  the  3A2  state             equivalent symmetry does not alter the symmetry of the
+with HSE06 S.U. orbitals. Also the energy of the Sz = 1-                     states.
+projection of the 3A2 state with S.R. orbitals gave higher
+energies  than  with  S.U.  orbitals  in  the  SJ  level.   From                               2.    Infinite system size energies
+these results we know that the S.R. orbitals cause larger
+nodal surface errors than S.U. orbitals.  For the Sz  = 0                       Figure7shows the ground state (a) and vertical exci-
+projection,  also  the  determinants  are  different,  which                 tation (b) energies in both cell sizes, with extrapolation
+may  increase  the  nodal  errors.   The  Sz  =  0  projection               to infinite system size according to Eq.  (4) and with the
+of  the  ground  state  may  also  suffer  from  spin  contam-               backflow corrections.  Based on the findings of the previ-
+ination  with  the  singlet  states  in  the  Sz  =  0  manifold             ous section, the triplet-to-triplet excitation is estimated
+[77].  If we used S.U. orbitals for the      Sz  = 0 projection
+                                                                                                                                                     9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  Results of the QMC energies of the states of the NV−-center against the lowest obtained ground state energy in the
+63- (a) and 215-atom (b) simulation cells with the Slater-Jastrow (SJ) wave function, and in the 63-atom cell with a backflow
+correction (c).  The SJ wave function results are computed with electronic orbitals prepared using PBE and HSE06 correlation
+functionals in S.U. and S.R. DFT calculations.  The results with backflow are computed with HSE06 S.R orbitals for the Sz = 0
+and with HSE06 S.U. orbitals for the Sz = 1 spin manifold.  Results for the states 3A2 (blue), 1E x-and y-components (violet
+and pink),  1A1  (green),  and 3E  x-and y-components (orange and red) are shown.  For the triplets represented with HSE06
+S.R. orbitals, also the triplet states with Sz = 0 spin projections are shown (lighter orange).  In the 216-atom simulation cell,
+we do not present results for the triplets with PBE S.R. orbitals and for the singlets with HSE06 S.U. orbitals.  For some of
+the results, such as for the energies of the x- and y-components of the 3E  state with HSE06 S.U. orbitals,  the energies are
+overlapping although it is not visible from the figure.
+
+
+with Sz = 1 projections of the wave functions represented                     statistical accuracy of ∼ 70 meV for the 3E  state.  An
+with S.U. orbitals,  but the triplet-to-singlet excitations                   earlier study found a value of 70 meV as the finite-size
+are computed with S.R. orbitals and by using the Sz = 0                       correction due to electrostatics for the triplet-to-triplet
+projection of the ground state, so that the Kohn-Sham                         transition [78].   Overall the finite-size effects are small,
+ansatzes  of  the  ground  and  excited  states  are  coherent                with  the  215-atom  simulation  cell  having  the  same  en-
+when estimating excitation energies.  The backflow func-                      ergies  as  the  extrapolated  results  within  the  statistical
+tions are included in the smaller 63-atom simulation cell                     accuracy.  The backflow corrections are also small; only
+and the differences between results with and without the                      for the vertical excitation energy of the 3E state we see a
+backflow are added to the extrapolated results.  HSE06                        change in energy due to backflow (160 meV) larger than
+was used to prepare the orbitals for all of the states.  For                  the statistical uncertainty.
+1E  and  3E  states  we  computed  the  energies  of  the  y-                    After  infinite-size  extrapolation  and  backflow  correc-
+components of the degenerate states.                                          tion, the absorption energy corresponding to 3A2 → 3E
+  Fig.7(a) shows that, while the representations of the                       from the QMC simulations overestimates the experimen-
+ground state with S.R. orbitals remain higher in energy                       tal value by ∼ 200 meV, with an errorbar of 100 meV.
+than with S.U. orbitals when SJ wave functions are used,                      The vertical excitation energy results of the singlets are
+backflow mainly corrects the discrepancies.  The Sz = 0                       overestimating more when compared to experiment, but
+projection of the 3A2  state remains little higher in en-                     it should be noted that the singlet-to-singlet transition,
+ergy  than  the  other  two  representations  even  after  the                known from experiments to be 1.19 eV, is correct within
+backflow  correction,  but  this  discrepancy  is  very  small                the errorbars. It is possible that the cancellation of fixed-
+with the given statistical accuracy of ∼  100 meV. The                        node  errors  is  not  as  large  in  vertical  excitation  ener-
+finite-size effects of the different ground state represen-                   gies ∆1A1  and ∆1E  as in ∆3E, as the singlets may have
+tations are identical.  These results indicate that neither                   stronger multireference character than the ground state
+the spin projection of the 3A2 wave function nor the spin                     triplet, as found in [45] for the 1    E state.  This could ex-
+restrictions  of  the  orbitals  (with  Sz  =  1  wave  function              plain the larger overestimation of the excitation for the
+projections) makes a difference when estimating the ver-                      singlets.  On the other hand,  we found the overestima-
+tical excitation energies.                                                    tion of the excitation energy of the 3E state comparable
+  In Fig.7(b) the 1        E singlet has neglible finite-size ef-             to the overestimation of the singlet energies when S.R.
+fects within the statistical accuracy of the calculations.                    orbitals were used (results with HSE06 S.R. orbitals in
+The 1A1  singlet has an excitation energy of 2.02(3) eV                       Fig.6(a) and (b)).  Hence further optimization schemes
+in the 63-atom cell, while the energy extrapolated to in-                     for the singlet orbitals could be inspected to reduce the
+finite system size is 2.2(1) eV. The extrapolated energy                      nodal surface errors of the singlet states.
+of  the  3E  state  is  100  meV  lower  than  the  energy  of
+the  63-atom  cell,  which  is  barely  visible  in  the  current
+                                                                                                                                                    10
+
+                                                                              orbitals  populated  by  6  electrons.   Two  extra  orbitals
+                                                                              were  found  to  localize  to  the  defect  region  and  to  give
+                                                                              important contributions in description of the correlation
+                                                                              of the many-body states.  The identification and inclu-
+                                                                              sion of more orbitals to the multideterminant expansions
+                                                                              in  QMC  trial  wave  functions  could  also  very  well  im-
+                                                                              prove the nodal surfaces of this study.  Overall, CASSCF
+                                                                              gives a good match to experimental energies, but under-
+                                                                              estimates the energy of the 1E state and therefore over-
+                                                                              estimates  the  singlet-to-singlet  transition  energy.   Refs.
+                                                                              [79] and [64] employ Bethe-Salpeter equation (BSE) ap-
+                                                                              proaches, with the former allowing also spin flips.  These
+                                                                              studies  have  a  good  match  with  experiment  in  the  en-
+                                                                              ergy  of  the  3E  state,  and  get  similar  singlet  energies,
+                                                                              underestimating  the  1A  state.   Interestingly,  the  study
+                                                                              employing spin-flip BSE found that the energy of the 3E
+                                                                              state with S.R. orbitals was 300 meV higher than with
+                                                                              S.U. orbitals, which is similar to what we found at the SJ
+                                                                              wave function level.  Constrained random-phase approx-
+FIG. 7.   Energies compared against the Sz = 1 projection of                  imation of [32] works in a Kohn-Sham CI basis and uses
+the 3A2 ground state with HSE06 S.R. orbitals.  Results are                   a screened effective interaction potential, and has a good
+presented for Slater-Jastrow wave functions as a function of                  match against experiment.
+the inverse number of electrons in the simulation cell (right                    Fig.8shows that ∆          3E  from QMC is in line with the
+panels), for SJ wave functions with energies extrapolated to                  other methods and experiment with minor variation, but
+infinite system size (vertical line at 0), and for the extrapo-               that  the  vertical  excitation  energies  of  the  singlets  are
+lated results with a backflow correction (left panel, results at              larger than for any of the other methods and experiment.
+0 − SJB(63)).  In (a), the energies of the Sz = 0 and Sz = 1                  However, the singlet-to-singlet transition of 1.19 eV from
+projections of the 3A2  state, represented with S.R. orbitals,                experiments  is  well  repeated  by  QMC.  Other  methods
+are compared.  In (b), the vertical excitation energies of the
+1E-, 1A1-, and 3E-states, drawn with pink, green and red, re-                 able to capture both the triplet-to-triplet and singlet-to-
+spectively, are presented.  The singlets were represented with                singlet transitions with similar accuracy include only the
+S.R. orbitals, and the 3E  with S.U. orbitals and the Sz  = 1                 hybrid time-dependent DFT.
+projection of the triplet.                                                       The  DMC  directly  simulates  the  many-body  wave
+                                                                              function, as opposed to methods utilizing effective Hamil-
+                                                                              tonians.    The  only  sources  of  errors  in  DMC  simula-
+                  3.    Comparison to other work                              tions  are  in  the  nodal  surface.   We  are  explicitly  sim-
+                                                                              ulating  the  electron  correlations  in  simulation  cells  up
+  Figure8shows the DMC vertical excitation energies                           to 215 atoms and extrapolating to infinite system size,
+from Fig.7,  after extrapolation to infinite system size                      which has not been done before by an explicitly corre-
+and the backflow correction, against experimental values                      lated method.  The variational principle that applies for
+and results from other theoretical methods.  Previous ex-                     the many-body states (see Appendix) also allows system-
+perimental  studies  have  identified  the  zero-phonon-line                  atic improvement of the results with, e.g.  larger multi-
+transitions between the triplets [48] and singlets [49] that,                 determinant  expansions  in  the  trial  wave  functions  for
+together with the energy interval between 344 and 430                         reducing the nodal surface errors.
+meV for the 3E → 1A1 transition from the study in pub-
+lications [52,53], allow one to draw the estimated vertical
+excitation energies for the states in Fig.8.                                         VI.    CONCLUSIONS AND DISCUSSION
+  Hybrid time-dependent density functional theory (Hy-
+brid TDDFT) was used to compute the vertical excita-                             In  this  work  we  examined  best  practices  and  work-
+tion  energies  in  Ref.   [50],  that  also  showed  the  struc-             flows for using QMC in the study of optical properties
+tural relaxations of the singlet states to have only a mi-                    of point defect qubits.  By using the NV−-center in di-
+nor effect  on the energy,  hence not explaining  the cur-                    amond  as  a  test  system,  we  calculated  the  vertical  ex-
+rent overestimation of the singlet energies by QMC. Hy-                       citation  energies  of  the  many-body  states  relevant  for
+brid  TDDFT  is  fairly  accurate,  but  shows  overestima-                   qubit operation.  The results were extrapolated to infi-
+tion  in  the  vertical  excitation  energies.   In  Ref.   [31],             nite system size and backflow corrections were included
+hydrogen-passivated atomic clusters were used to model                        to  the  extrapolated  excitation  energies.   The  final  re-
+the NV−center with complete active space self-consistent                      sults  showed  overestimation  in  vertical  excitation  ener-
+field  (CASSCF)  calculations,  where  multideterminant                       gies when compared against experimental estimates, but
+wave  functions  were  optimized  in  a  space  of  6  virtual                the singlet-to-singlet transition energy from QMC, 1.2(1)
+                                                                                                                                                   11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 8.   Vertical excitation energies of the 1E (pink), 1A1 (green), and 3E states (red) against the ground state (blue).  Results
+are  shown  from  experiments  [48, 49, 52, 53]  and  QMC  (this  work),  compared  against  results  from  a  number  of  theoretical
+methods:  hybrid time-dependent DFT (hybrid TDDFT) [50], complete active space multiconfiguration SCF (CASSCF) [31],
+spin-flip Bethe-Salpeter equation approach (Spin-flip BSE) [79], GW approximation and BSE (GW+BSE) [64], and constrained
+random-phase approximation (cRPA) [32].
+
+
+eV,  was  correct  against  the  experimental  value  of  1.19                out  of  this  problem  would  be  to  only  use  S.R.  orbitals
+eV. The triplet-to-triplet absorption energy from QMC,                        for representing all the states, but at least in this study
+2.43(9) eV, was overestimated by approximately 0.23(9)                        this led to larger errors in the excitation energy of the
+eV against experiment.                                                        3E  state.  Further improvements to the wave functions
+  We  have  removed  the  finite  DMC  time  step  errors,                    can be obtained with new orbital optimization schemes
+finite-size  errors,  and  tested  different  pseudopotentials.               or larger multideterminant expansions, which could also
+We  use  backflow  to  optimize  the  nodal  surfaces.   The                  resolve the aforementioned problems.
+energies were computed by explicitly simulating the cor-                         It should be noted that while larger multideterminant
+relations of electrons in the defect and the surrounding                      expansions could resolve many issues here, it is extremely
+medium.  Remaining sources of error in the simulations                        hard to extrapolate simultaneously to infinite system size
+should  only  be  in  the  nodal  surface,  which  makes  our                 and full CI limit, and the improvement of the nodal sur-
+simulations very thorough as compared to many previ-                          faces with larger determinantal expansions will only work
+ous computational studies of the NV center in diamond.                        if the nodal errors decay quickly with the number of de-
+However, it was found that while the qualitative features                     terminants.
+were  well  reproduced  and  some  transitions  very  accu-                      After resolving the issue of overestimation in the ex-
+rately calculated, DMC was not able to match the triplet-                     cited state energies, many interesting studies may follow.
+singlet gaps with experimental values when only the or-                       The  use  of  fully  correlated  QMC  can  allow  new,  more
+bitals in the band gap were used in the multideterminant                      complicated  many-body  studies  of  the  magneto-optical
+expansions.                                                                   properties  of  spin  qubits.   For  example,  the  effects  of
+  DMC  is  devised  for  ground-state  simulations,  so  the                  surfaces,  interfaces,  or  other  defects  to  the  excitation
+nodal surface errors could be larger for the excited states.                  energies are difficult to simulate with cluster-based ap-
+This would explain the overestimation of the excitation                       proaches or embedding schemes, but would be accessible
+energies in this study, even with the measures taken to                       with the > 200 atom simulation cells used in this study.
+optimise the nodal surfaces.  The use of HSE06 hybrid                            Many  properties  relevant  for  spin  qubits  require  fur-
+correlation functional for obtaining the electronic orbitals                  ther development with QMC methods.  For example, the
+was found to improve the wave functions when compared                         study of structural properties and potential energy sur-
+to PBE orbitals.  Also S.U. orbitals were found to give                       faces  with  QMC  would  be  very  useful.   Studies  on  the
+better  description  of  the  triplet  states  with  Sz=1  spin               estimation of atomic forces with QMC [80,81] and struc-
+projection.                                                                   tural optimization with stochastic forces [82] already ex-
+  The use of different set of orbitals for the singlets and                   ist.  Another issue is the simulation of electron-phonon
+the Sz = 0 projections of the triplets than for the Sz = 1                    interactions, that play a key role in non-radiative tran-
+projections  of  the  triplets  can  prove  to  be  problematic               sitions  [53].   The  phononic  effects  can  be  estimated  by
+for the generalization of the QMC method for new solid-                       sampling atomic configurations based on the vibrational
+state  qubit  systems  where  experimental  or  theoretical                   states estimated at DFT level, but DFT cannot treat the
+reference  data  is  not  available.   A  straightforward  way                singlets.
+                                                                                                                                                  12
+
+  Also the understanding of spin-orbit interactions and                         The  symmetry  group  of  the  interacting  Hamiltonian
+zero-field  splittings  are  very  important  in  harnessing                 G( ˆH) has also representations of the form in Eq.  (A1),
+the utility of the NV−-center and related point defects.                     but the many-body symmetry operations Tg1,g2,...,gN  =
+Studying  observables  dependent  on  spin  would  require                   Tg1Tg2...TgN , with gi referring to operation in particle i,
+QMC to include spin degree of freedom to the wave fun-                       are restricted: Tg1 = Tg2 = ... = TgN . This is because the
+tions, as has been done in a recent implementation [83].                     interparticle  interactions  described  by  ˆH2  are  invariant
+  The structural relaxation with QMC would be expen-                         under rotation of one particle only if all the other parti-
+sive,  and  certain  DFT  studies  show  that  estimation  of                cles are rotated equivalently.  Hence G( ˆH) is isomorphic
+spin-related quantities would require simulation cells con-                  to G( ˆHi0) [85], and both are subgroups of    G( ˆH0).
+sisting of up to thousand atoms [27].
+  The development of embedding schemes for QMC are
+very possibly required in order to perform in-depth stud-                                       2.    Single-particle states
+ies  of  spin  defects.   Embedding  schemes  allowing  large
+multideterminant  expansions  with  QMC  already  exist                         The many-body states can be derived using the single-
+[84].  DMC embedding could be done in much larger vol-                       particle  states  with  the  molecular  orbital  method  [54],
+umes  or  orbital  spaces  than  with  the  current  quantum                 as  has  been  done  in  numerous  works  before  [86, 87].
+chemistry embedding approaches. This would reduce the                        However,  we  repeat  the  process  here  as  our  basis  of
+errors  introduced  by  current  embedding  schemes  origi-                  Slater determinants decomposed into spin up- and down-
+nating from coupling of the states from embedding region                     components gives rise to different forms of the wavefunc-
+to the bulk material.                                                        tions than previously.
+                                                                                The  single-particle  states  localized  around  the  NV−-
+                  ACKNOWLEDGMENTS                                            center are treated in the basis of four dangling bonds σi
+                                                                             created in the removal of a carbon atom from the per-
+  We would like to thank Dr.  Neil Drummond for use-                         fect diamond lattice.  Dangling bonds σ1, σ2, and σ3 are
+ful discussions and insights related to QMC simulation of                    attached to the carbon atoms neighbouring the vacancy,
+defects.  We acknowledge the generous computational re-                      and σN  to  the  nitrogen  impurity.   The  dangling  bonds
+sources provided by CSC (Finnish IT Centre for Science),                     constitue a basis for the Hilbert space of  ˆHi0.
+in particular to Mahti and Lumi clusters.  This work was                        By applying a group theoretic projection operator,
+partially supported by the Academy of Finland Grants                                                     ∑
+No.  285809, No.  293932, No.  319178, No.  334706, and                              Pα =    nαλG( ˆHi0)        χ(α)∗(g)ΓG( ˆHi0)(g)          (A2)
+No.  334707.                                                                                          g∈G( ˆHi0)
+
+                                                                             to  σi  we  can  find  the  orbitals  transforming  according
+                           Appendix A                                        to the irreducible representations α of G( ˆHi0), i.e.  C3v.
+                                                                             α = {A1, A2, E}, meaning that C3v consists of two com-
+     1.    The Hamiltonian and Symmetry Groups                               pletely  symmetric  (A1, A2)  and  one  doubly  degenerate
+                                                                             (E) irreducible representations.  Above, nα is the dimen-
+                                                                             sionality of the irreducible representation α, λG( ˆHi0)  the
+  The Hamiltonians  ˆH, ˆH0, and  ˆHi0, as presented in Eq.                  order  of  the  group G( ˆHi0),  and  χα(g)  is  the  character
+(1), are invariant under operations of their corresponding                   of the group member g under the irreducible symmetry
+symmetry groups G( ˆH),G( ˆH0), and G( ˆHi0). The symme-                     representation Γα
+try group of both  ˆH  and  ˆHi0  is C3v.  Each Hamiltonian                                       G( ˆHi0).  The orbitals are [87]
+and operations of its symmetry group commute and have                                           aN = σ4
+common eigenstates.                                                                              a1 = [ σ1 + σ2 + σ3] /3
+  Any  symmetry  operation  Tg  of  the  group  member  g                                                                                      (A3)
+of the symmetry group G( ˆHi0) can be represented as a                                           ex = [2σ1 − σ2 − σ3] /√6
+matrix acting in a 3-dimensional coordinate space.  The                                          ey = [         σ2 − σ3] /√2.
+choice of appropriate matrices for all g ∈ G( ˆHi0) defines a
+representation ΓG( ˆHi0) that maps the symmetry operation                    aN  and a1 are completely symmetric and transform ac-
+Tg into a matrix ΓG( ˆHi0)(g).                                               coring to ΓA1G( ˆHi0), and ex  and ey  are degenerate orbitals
+  As  ˆH0 = ∑i  ˆHi0, the representations of G( ˆH0) are ten-                transforming  as  ΓEG( ˆHi0).   aN  is  energetically  below  the
+sor products of the representations of G( ˆHi0):                             valence band, and is assumed to be filled by 2 electrons.
+     ΓG( ˆH0) = ΓG( ˆH10) ⊗ ΓG( ˆH20) ⊗ ... ⊗ ΓG( ˆHN0 ),       (A1)         a1, ex and ey are depicted in Fig.2, and are within the
+                                                                             diamond band gap, as shown in Fig.3.
+
+Each  particle  in  the  non-interacting  picture  experience( ˆHi0)( ˆHj)
+the same set of symmetries G                  = G       0   ∀i, j.
+                                                                                                                                                    13
+
+                     3.    Many-body states                                      Because both 1E and 3E transform according to a 2-
+                                                                              dimensional irreducible representation, they may collapse
+  In  the  Slater-Jastrow  type  wave  functions  (see  Eq.                   to lower states during a DMC simulation.  However, as
+(2)),  the  Jastrow  factor     J(R)  is  fully  symmetric  and               the spin is conserved during the simulations, we can close
+the  Slater  determinants  Dn  =  D↑nD↓n  consists  of  N↑                    out the possibility of a spin-up (or -down) projection of
+spin-up  and  N↓  spin-down  electrons  filling  the  single-                 the 3E  state to collapse to 1E-state.  There is still the
+particle  orbitals.   The  determinants  transform  as  basis                 possibility of any of the spin projections of the 3E-state
+functions  of  the  irreducible  representations  of G( ˆH0).                 to collapse to  the 3A2-state.   Also the  singlet 1E-state
+As G( ˆH) ⊂ G( ˆH0),  we  can  decompose  this  irreducible                   can collapse to the zero-spin projection of the 3A2 state.
+representation according to irreducible representations of                       According  to  Foulkes  et  al.   [38],  we  can  establish  a
+G( ˆH) as                                                                     weaker, or even the original strong variational principle
+                                                                              for  states  transforming  as  multidimensional  irreducible
+        ΓG( ˆH0) = Γ1                                                         representations  under  certain  conditions.   This  is  done
+                       G( ˆH) ⊗ Γ2G( ˆH) ⊗ ... ⊗ ΓMG( ˆH),          (A4)      by considering the subgroups of G( ˆH),  and finding the
+based  on  the  character  system  of  the  representations.                  compatible irreducible representations of the subgroups.
+Above, the irreducible representations Γα                                     If  there  is  a  subgroup  that  has  one-dimensional  irre-
+                                                    G( ˆH) are said to        ducible representations compatible with the excited state
+be compatible with ΓG( ˆH0).                                                  symmetry, but not compatible with the ground state, a
+  For the symmetry analysis of the many-body states, it                       weaker variational principle holds.
+is sufficient to only consider the open shell of the states,                     The irreducible representation E of C3v can be decom-
+i.e.  electrons in the a1  and ex,y  states.  Instead of con-                 posed  with  respect  to  irreducible  representations  of  its
+sidering the states filled by electrons we can consider the                   subgroup Cs as
+holes in the open shell to simplify the analysis.  In the
+ground state occupation, 2 electrons fill the a1 state and 2                                           ΓEC3v = ΓA1Cs ⊗ ΓA2Cs                       (A6)
+electrons occupy the degenerate e states. Thus we have 2
+holes of E symmetry. The optical excitation in the single-                    Out of the irreducible representations A1 and A2 of Cs,
+particle picture corresponds to promotion of an electron                      A1  is  not  compatible  with  the  ground  state  symmetry
+from the a1 to one of the degenerate e states, and hence                      of  the  NV−-center,  A2.   This  means  that  both  the  3E
+there are 2 holes of symmetries A and E.  The symmetry                        and 1E states have a weaker variational principle stating
+representations ΓG( ˆH0) for these two occupations can be                     that  the  DMC  energy  of  the  states  is  greater  than  or
+decomposed accoring to Eq.  (A4) as                                           equal to the many-body state transforming according to
+                                                                              the irreducible representation ΓA1Cs.  Using the projection
+      ΓEG( ˆH0) ⊗ ΓEG( ˆH0) =ΓA1G( ˆH) ⊗ ΓA2G( ˆH) ⊗ ΓEG( ˆH)                 operator
+      ΓA1                                                         (A5)                                        ∑
+        G( ˆH0) ⊗ ΓEG( ˆH0) =ΓEG( ˆH)                                                         P A1 = nA1            χA1(g)ΓA1Cs(g),            (A7)
+                                                                                                        λCs   g∈Cs
+  To find the eigenstates of  ˆH,  we apply the projector                     we can project this state out of the spin-up projection of
+operator of Eq. (A2), but with a representation Γ      G( ˆH), to             3E and 1E:
+all the possible Slater determinants formed by populating
+the orbitals a1, ex, and ey  of both spin channels with 4                                               P A1Ψ3Ex,1 = 0
+electrons.  TableIshows the many-body wavefunctions,                                                    P A1Ψ3Ey,1 = Ψ3Ey,1
+without the Jastrow factor for clarity, obtained with the                                                                                        (A8)
+projector method.                                                                                       P A1Ψ1Ex   = 0
+                                                                                                        P A1Ψ1Ey   = Ψ1Ey
+  4.    Variational principle of the many-body states                         Equation (A8) shows that the       y-components of the spin-
+
+  In  VMC  the  variational  principle  holds  for  excited                   up state  of 3E  and 1E  already transform  according to
+states  that  are  orthogonal  to  the  lower  states,  for  ex-              ΓA1Cs. Therefore the variational principle of ΓA1Cs is also the
+ample in cases where the excitation represents a differ-                      variational principle of ΓEˆH.  Since spin-up component of
+ent irreducible representation of the symmetry group of                       3E cannot collapse into the singlet states during DMC it
+the  system  than  the  lower  states.   In  fixed-node  DMC                  is the lowest spin-up state that ΓA1Cs  is compatible with.
+the orthogonality of the excited state against the ground                     1E  is the lowest spin-zero state that ΓA1Cs  is compatible
+state  is  not  enough  to  quarantee  the  variational  prin-                with.  Therefore we see that the strong variational prin-
+ciple  [38].   Only  states  both  orthogonal  to  the  ground                ciple applies for the y-components of both spin-up (and
+state and transforming according to one-dimensional ir-                       -down) 3E and 1E.
+reducible representations of the symmetry group of the
+system have a variational principle.  This means that the
+variational principle applies only to the 1A1 state.
+                                                                                                                                                           14
+
+
+
+
+
+ [1]Romana  Schirhagl,  Kevin  Chang,  Michael  Loretz,  and                            Trupke,   Tokuyuki   Teraji,   Junichi   Isoya,   and   Fedor
+     Christian L Degen. Nitrogen-vacancy centers in diamond:                            Jelezko. Photoelectrical imaging and coherent spin-state
+     nanoscale  sensors  for  physics  and  biology.   Annu.  Rev.                      readout  of  single  nitrogen-vacancy  centers  in  diamond.
+     Phys. Chem, 65(1):83–105, 2014.                                                    Science, 363(6428):728–731, 2019.
+ [2]C.   T.   Nguyen,   D.   D.   Sukachev,   M.   K.   Bhaskar,                  [17]L. Childress, M. V. Gurudev Dutt, J. M. Taylor, A. S.
+     B. Machielse, D. S. Levonian, E. N. Knall, P. Stroganov,                           Zibrov,  F.  Jelezko,  J.  Wrachtrup,  P.  R.  Hemmer,  and
+     R.  Riedinger,  H.  Park,  M.  Lonˇcar,  and  M.  D.  Lukin.                       M. D. Lukin. Coherent dynamics of coupled electron and
+     Quantum network nodes based on diamond qubits with                                 nuclear spin qubits in diamond.  Science, 314(5797):281–
+     an  efficient  nanophotonic  interface.    Phys.  Rev.  Lett.,                     285, 2006.
+     123:183602, Oct 2019.                                                        [18]Gerald   Waldherr,   Ya   Wang,   S   Zaiser,   M   Jamali,
+ [3]JR  Weber,  WF  Koehl,  JB  Varley,  Anderson  Janotti,                             T  Schulte-Herbr¨uggen,  H  Abe,  T  Ohshima,  J  Isoya,
+     BB Buckley, CG Van de Walle, and David D Awschalom.                                JF Du, P Neumann, et al.  Quantum error correction in
+     Quantum computing with defects. PNAS, 107(19):8513–                                a solid-state hybrid spin register. Nature, 506(7487):204–
+     8518, 2010.                                                                        207, 2014.
+ [4]Jingfu Zhang, Swathi S. Hegde, and Dieter Suter.  Effi-                       [19]Takayuki    Iwasaki,    Fumitaka    Ishibashi,    Yoshiyuki
+     cient implementation of a quantum algorithm in a single                            Miyamoto,  Satoshi  Kobayashi,  Takehide  Miyazaki,  Ko-
+     nitrogen-vacancy  center  of  diamond.   Phys.  Rev.  Lett.,                       suke  Tahara,  Kay  D  Jahnke,  Lachlan  J  Rogers,  Boris
+     125:030501, Jul 2020.                                                              Naydenov, Fedor Jelezko, et al. Germanium-vacancy sin-
+ [5]MH   Abobeih,   Y   Wang,   J   Randall,   SJH   Loenen,                            gle color centers in diamond.  Sci. Rep., 5(1):1–7, 2015.
+     CE Bradley, M Markham, DJ Twitchen, BM Terhal, and                           [20]D.  D.  Sukachev,  A.  Sipahigil,  C.  T.  Nguyen,  M.  K.
+     TH Taminiau. Fault-tolerant operation of a logical qubit                           Bhaskar,  R.  E.  Evans,  F.  Jelezko,  and  M.  D.  Lukin.
+     in  a  diamond  quantum  processor.   Nature,  pages  1–1,                         Silicon-vacancy spin qubit in diamond: A quantum mem-
+     2022.                                                                              ory exceeding 10 ms with single-shot state readout. Phys.
+ [6]Igor Aharonovich, Dirk Englund, and Milos Toth. Solid-                              Rev. Lett., 119:223602, Nov 2017.
+     state single-photon emitters. Nat. Photonics, 10(10):631–                    [21]David J Christle, Abram L Falk, Paolo Andrich, Paul V
+     641, 2016.                                                                         Klimov, Jawad Ul Hassan, Nguyen T Son, Erik Janz´en,
+ [7]Igor  Aharonovich,  Andrew  D  Greentree,  and  Steven                              Takeshi  Ohshima,  and  David  D  Awschalom.   Isolated
+     Prawer.  Diamond photonics.  Nat. Photonics, 5(7):397–                             electron spins in silicon carbide with millisecond coher-
+     405, 2011.                                                                         ence times.  Nat. Mater, 14(2):160–163, 2015.
+ [8]Miles Blencowe. Quantum ram.     Nature, 468(7320):44–45,                     [22]David D Awschalom,  Ronald Hanson,  J¨org Wrachtrup,
+     2010.                                                                              and Brian B Zhou. Quantum technologies with optically
+ [9]C.  E.  Bradley,   J.  Randall,   M.  H.  Abobeih,   R.  C.                         interfaced solid-state spins.   Nat.  Photonics,  12(9):516–
+     Berrevoets,  M.  J.  Degen,  M.  A.  Bakker,  M.  Markham,                         527, 2018.
+     D. J. Twitchen, and T. H. Taminiau.  A ten-qubit solid-                      [23]Alexandre Bourassa, Christopher P Anderson, Kevin C
+     state  spin  register  with  quantum  memory  up  to  one                          Miao,  Mykyta  Onizhuk,  He  Ma,  Alexander  L  Crook,
+     minute.  Phys. Rev. X, 9:031045, Sep 2019.                                         Hiroshi   Abe,   Jawad   Ul-Hassan,   Takeshi   Ohshima,
+[10]J¨org  Wrachtrup  and  Fedor  Jelezko.   Processing  quan-                          Nguyen T Son, et al. Entanglement and control of single
+     tum information in diamond.  J. Phys. Condens. Matter,                             nuclear  spins  in  isotopically  engineered  silicon  carbide.
+     18(21):S807, 2006.                                                                 Nat. Mater, 19(12):1319–1325, 2020.
+[11]Hosung  Seo,  Abram  L  Falk,  Paul  V  Klimov,  Kevin  C                     [24]Cyrus  E  Dreyer,  Audrius  Alkauskas,  John  L  Lyons,
+     Miao, Giulia Galli, and David D Awschalom.  Quantum                                Anderson  Janotti,  and  Chris  G  Van  de  Walle.   First-
+     decoherence dynamics of divacancy spins in silicon car-                            principles calculations of point defects for quantum tech-
+     bide.  Nat. Commun., 7(1):1–9, 2016.                                               nologies.  Annu. Rev. Mater. Res., 48:1–26, 2018.
+[12]M. V. Gurudev Dutt, L. Childress, L. Jiang, E. Togan,                         [25]  ´Ad´am Gali. Ab initio theory of the nitrogen-vacancy cen-
+     J.  Maze,  F.  Jelezko,  A.  S.  Zibrov,  P.  R.  Hemmer,  and                     ter in diamond.  Nanophotonics, 8(11):1907–1943, 2019.
+     M.  D.  Lukin.    Quantum  register  based  on  individual                   [26]Adam Gali, Erik Janz´en, P´eter De´ak, Georg Kresse, and
+     electronic and nuclear spin qubits in diamond.  Science,                           Efthimios Kaxiras.  Theory of spin-conserving excitation
+     316(5829):1312–1316, 2007.                                                         of  the  n − V −  center  in  diamond.    Phys.  Rev.  Lett.,
+[13]William F Koehl,  Bob B Buckley,  F Joseph Heremans,                                103:186404, Oct 2009.
+     Greg  Calusine,  and  David  D  Awschalom.   Room  tem-                      [27]Gerg ˝o Thiering and Adam Gali. Ab initio calculation of
+     perature coherent control of defect spin qubits in silicon                         spin-orbit coupling for an nv center in diamond exhibiting
+     carbide.  Nature, 479(7371):84–87, 2011.                                           dynamic jahn-teller effect.  Phys. Rev. B, 96:081115(R),
+[14]Marcus W Doherty, Neil B Manson, Paul Delaney, Fedor                                Aug 2017.
+     Jelezko, J¨org Wrachtrup, and Lloyd CL Hollenberg. The                       [28]Aron  J  Cohen,  Paula  Mori-S´anchez,  and  Weitao  Yang.
+     nitrogen-vacancy colour centre in diamond.  Phys. Rep.,                            Insights into current limitations of density functional the-
+     528(1):1–45, 2013.                                                                 ory.  Science, 321(5890):792–794, 2008.
+[15]Swathi S. Hegde, Jingfu Zhang, and Dieter Suter.  Effi-                       [29]Aleksei V. Ivanov,  Yorick L. A. Schmerwitch,  Gianluca
+     cient quantum gates for individual nuclear spin qubits by                          Levi, and Hannes J´onsson.  Electronic excitations of the
+     indirect control.  Phys. Rev. Lett., 124:220501, Jun 2020.                         charged nitrogen-vacancy center in diamond obtained us-
+[16]Petr Siyushev, Milos Nesladek, Emilie Bourgeois, Michal                             ing time-independent variational density functional cal-
+     Gulka,   Jaroslav  Hruby,   Takashi  Yamamoto,   Michael                           culations.  SciPost Phys., 15:009, 2023.
+                                                                                                                                                           15
+
+[30]Paul  Delaney,  James  C  Greer,  and  J  Andreas  Larsson.                  [46]Miguel  A  Morales,  Jeremy  McMinis,  Bryan  K  Clark,
+     Spin-polarization  mechanisms  of  the  nitrogen-vacancy                          Jeongnim Kim, and Gustavo E Scuseria.  Multidetermi-
+     center in diamond.  Nano Lett., 10(2):610–614, 2010.                              nant wave functions in quantum monte carlo.  J. Chem.
+[31]Churna  Bhandari,  Aleksander  L.  Wysocki,  Sophia  E.                            Theory Comput., 8(7):2181–2188, 2012.
+     Economou, Pratibha Dev, and Kyungwha Park.  Multi-                          [47]Lu Rao and Fan Wang.  Diffusion quantum monte carlo
+     configurational study of the negatively charged nitrogen-                         method on diradicals using single-and multi-determinant-
+     vacancy  center  in  diamond.   Phys.  Rev.  B,  103:014115,                      jastrow trial wavefunctions and different orbitals. Chem.
+     Jan 2021.                                                                         Phys., 156(12):124308, 2022.
+[32]Michel Bockstedte, Felix Sch¨utz, Thomas Garratt, Vik-                       [48]Gordon Davies and MF Hamer.  Optical studies of the
+     tor Iv´ady, and Adam Gali. Ab initio description of highly                        1.945 ev vibronic band in diamond.  Proc.  Math.  Phys.
+     correlated states in defects for realizing quantum bits. npj                      Eng.  Sci.  P  ROY  SOC  A-MATH  PHY, 348(1653):285–
+     Quantum Mater., 3(1):1–6, 2018.                                                   298, 1976.
+[33]Qiming  Sun  and  Garnet  Kin-Lic  Chan.   Quantum  em-                      [49]LJ Rogers,  S Armstrong,  MJ Sellars,  and NB Manson.
+     bedding  theories.   Acc.  Chem.  Res.,  49(12):2705–2712,                        Infrared emission of the nv centre in diamond:  Zeeman
+     2016.                                                                             and uniaxial stress studies. New J. Phys., 10(10):103024,
+[34]He  Ma,  Nan  Sheng,  Marco  Govoni,  and  Giulia  Galli.                          2008.
+     Quantum embedding theory for strongly correlated states                     [50]Yu Jin, Marco Govoni, and Giulia Galli. Vibrationally re-
+     in  materials.    J.  Chem.  Theory  Comput.,  17(4):2116–                        solved optical excitations of the nitrogen-vacancy center
+     2125, 2021.                                                                       in diamond.  Npj Comput. Mater., 8(1):1–9, 2022.
+[35]Nan Sheng, Christian Vorwerk, Marco Govoni, and Giu-                         [51]Gerg ˝o Thiering and Adam Gali.  Theory of the optical
+     lia Galli. Green’s function formulation of quantum defect                         spin-polarization loop of the nitrogen-vacancy center in
+     embedding theory.  J. Chem. Theory Comput., 2022.                                 diamond.  Phys. Rev. B, 98:085207, Aug 2018.
+[36]Lukas  Muechler,  Danis  I.  Badrtdinov,  Alexander  Ham-                    [52]M. L. Goldman, A. Sipahigil, M. W. Doherty, N. Y. Yao,
+     pel, Jennifer Cano, Malte R¨osner, and Cyrus E. Dreyer.                           S. D. Bennett, M. Markham, D. J. Twitchen, N. B. Man-
+     Quantum  embedding  methods  for  correlated  excited                             son, A. Kubanek, and M. D. Lukin. Phonon-induced pop-
+     states of point defects: Case studies and challenges. Phys.                       ulation  dynamics  and  intersystem  crossing  in  nitrogen-
+     Rev. B, 105:235104, Jun 2022.                                                     vacancy centers. Phys. Rev. Lett., 114:145502, Apr 2015.
+[37]W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,  and  G.  Ra-               [53]M. L. Goldman, M. W. Doherty, A. Sipahigil, N. Y. Yao,
+     jagopal. Quantum monte carlo simulations of solids. Rev.                          S. D. Bennett,  N. B. Manson,  A. Kubanek,  and M. D.
+     Mod. Phys., 73:33–83, Jan 2001.                                                   Lukin.  State-selective intersystem crossing in nitrogen-
+[38]W. M. C. Foulkes, Randolph Q. Hood, and R. J. Needs.                               vacancy centers.  Phys. Rev. B, 91:165201, Apr 2015.
+     Symmetry  constraints  and  variational  principles  in  dif-               [54]Charles Alfred Coulson and Mary J Kearsley. Colour cen-
+     fusion quantum monte carlo calculations of excited-state                          tres in irradiated diamonds. i.   Proc.  Math.  Phys.  Eng.
+     energies.  Phys. Rev. B, 60:4558–4570, Aug 1999.                                  Sci.  P  ROY  SOC  A-MATH  PHY,  241(1227):433–454,
+[39]Randolph  Q.  Hood,  P.  R.  C.  Kent,  R.  J.  Needs,  and                        1957.
+     P. R. Briddon. Quantum monte carlo study of the optical                     [55]N. D. Drummond, M. D. Towler, and R. J. Needs.  Jas-
+     and diffusive properties of the vacancy defect in diamond.                        trow correlation factor for atoms, molecules, and solids.
+     Phys. Rev. Lett., 91:076403, Aug 2003.                                            Phys. Rev. B, 70:235119, Dec 2004.
+[40]D. Alf`e and M. J. Gillan.  Schottky defect formation en-                    [56]Abdulgani  Annaberdiyev,  Guangming  Wang,  Cody  A.
+     ergy in mgo calculated by diffusion monte carlo.  Phys.                           Melton,  M.  Chandler  Bennett,  and  Lubos  Mitas.   Co-
+     Rev. B, 71:220101(R), Jun 2005.                                                   hesion  and  excitations  of  diamond-structure  silicon  by
+[41]William D Parker, John W Wilkins, and Richard G Hen-                               quantum  monte  carlo:  Benchmarks  and  control  of  sys-
+     nig. Accuracy of quantum monte carlo methods for point                            tematic biases.  Phys. Rev. B, 103:205206, May 2021.
+     defects in solids.  Phys. Status Solidi B, 248(2):267–274,                  [57]Jon  Baker,  Andrew  Scheiner,  and  Jan  Andzelm.   Spin
+     2011.                                                                             contamination in density functional theory. Chem. Phys.
+[42]Randolph  Q.  Hood,  P.  R.  C.  Kent,  and  Fernando  A.                          Lett., 216(3-6):380–388, 1993.
+     Reboredo.  Diffusion quantum monte carlo study of the                       [58]Yongkyung Kwon, D. M. Ceperley, and Richard M. Mar-
+     equation of state and point defects in aluminum.  Phys.                           tin. Effects of three-body and backflow correlations in the
+     Rev. B, 85:134109, Apr 2012.                                                      two-dimensional  electron  gas.   Phys.  Rev.  B,  48:12037–
+[43]Elif  Ertekin,  Lucas  K.  Wagner,  and  Jeffrey  C.  Gross-                       12046, Oct 1993.
+     man. Point-defect optical transitions and thermal ioniza-                   [59]Yongkyung  Kwon,  D.  M.  Ceperley,  and  Richard  M.
+     tion energies from quantum monte carlo methods:  Ap-                              Martin.    Effects  of  backflow  correlation  in  the  three-
+     plication  to  the f-center  defect  in  mgo.   Phys.  Rev.  B,                   dimensional  electron  gas:  Quantum  monte  carlo  study.
+     87:155210, Apr 2013.                                                              Phys. Rev. B, 58:6800–6806, Sep 1998.
+[44]Kayahan Saritas, Wenmei Ming, Mao-Hua Du, and Fer-                           [60]P. L´opez R´ıos, A. Ma, N. D. Drummond, M. D. Towler,
+     nando A Reboredo.  Excitation energies of localized cor-                          and R. J. Needs.  Inhomogeneous backflow transforma-
+     related defects via quantum monte carlo: A case study of                          tions  in  quantum  monte  carlo  calculations.   Phys.  Rev.
+     mn4+-doped phosphors. J. Phys. Chem. Lett., 10(1):67–                             E, 74:066701, Dec 2006.
+     74, 2018.                                                                   [61]R. J. Hunt, M. Szyniszewski, G. I. Prayogo, R. Maezono,
+[45]Yilin  Chen,  Tonghuan  Jiang,  Haoxiang  Chen,  Erxun                             and  N.  D.  Drummond.   Quantum  monte  carlo  calcula-
+     Han,  Ali  Alavi,  Kuang  Yu,  Enge  Wang,  and  Ji  Chen.                        tions of energy gaps from first principles.  Phys. Rev. B,
+     Multiconfigurational nature of electron correlation within                        98:075122, Aug 2018.
+     nitrogen  vacancy  centers  in  diamond.    Phys.  Rev.  B,                 [62]RJ   Needs,    MD   Towler,    ND   Drummond,    Pablo
+     108:045111, Jul 2023.                                                             Lopez Rios, and JR Trail. Variational and diffusion quan-
+                                                                                                                                                            16
+
+     tum monte carlo calculations with the casino code. Chem.                           consistent  pseudopotentials  for  correlated  electron  sys-
+     Phys., 152(15):154106, 2020.                                                       tems.  Chem. Phys., 146(20):204107, 2017.
+[63]Adam Gali, Maria Fyta, and Efthimios Kaxiras. Ab initio                       [76]Michele  Casula.   Beyond  the  locality  approximation  in
+     supercell calculations on nitrogen-vacancy center in dia-                          the standard diffusion monte carlo method.  Phys. Rev.
+     mond:  Electronic structure and hyperfine tensors.  Phys.                          B, 74:161102, Oct 2006.
+     Rev. B, 77:155206, Apr 2008.                                                 [77]Chien-Jung  Huang,  Claudia  Filippi,  and  CJ  Umrigar.
+[64]Yuchen Ma, Michael Rohlfing, and Adam Gali.  Excited                                Spin contamination in quantum monte carlo wave func-
+     states  of  the  negatively  charged  nitrogen-vacancy  color                      tions.  J. Chem. Phys., 108(21):8838–8847, 1998.
+     center in diamond. Phys. Rev. B, 81:041204(R), Jan 2010.                     [78]E.  Londero,  E.  Bourgeois,  M.  Nesladek,  and  A.  Gali.
+[65]P. R. C. Kent, Randolph Q. Hood, A. J. Williamson, R. J.                            Identification of nickel-vacancy defects by combining ex-
+     Needs, W. M. C. Foulkes, and G. Rajagopal.  Finite-size                            perimental and ab initio simulated photocurrent spectra.
+     errors  in  quantum  many-body  simulations  of  extended                          Phys. Rev. B, 97:241202, Jun 2018.
+     systems.  Phys. Rev. B, 59:1917–1929, Jan 1999.                              [79]Bradford  A  Barker  and  David  A  Strubbe.    Spin-flip
+[66]Markus   Holzmann,   Raymond   C.   Clay,   Miguel   A.                             bethe-salpeter equation approach for ground and excited
+     Morales,  Norm  M.  Tubman,  David  M.  Ceperley,  and                             states of open-shell molecules and defects in solids. arXiv
+     Carlo Pierleoni. Theory of finite size effects for electronic                      preprint arXiv:2207.04549, 2022.
+     quantum monte carlo calculations of liquids and solids.                      [80]Pablo L´opez R´ıos and Gareth J. Conduit. Tail-regression
+     Phys. Rev. B, 94:035126, Jul 2016.                                                 estimator for heavy-tailed distributions of known tail in-
+[67]Jochen  Heyd,  Gustavo E  Scuseria,  and Matthias Ernz-                             dices and its application to continuum quantum monte
+     erhof.  Hybrid functionals based on a screened coulomb                             carlo data.  Phys. Rev. E, 99:063312, Jun 2019.
+     potential.  Chem. Phys., 118(18):8207–8215, 2003.                            [81]Hongwei  Niu,  Yubo  Yang,  Scott  Jensen,  Markus  Holz-
+[68]G. Kresse and D. Joubert.  From ultrasoft pseudopoten-                              mann,  Carlo Pierleoni,  and David M. Ceperley.  Stable
+     tials  to  the  projector  augmented-wave  method.   Phys.                         solid  molecular  hydrogen  above  900  k  from  a  machine-
+     Rev. B, 59:1758–1775, Jan 1999.                                                    learned potential trained with diffusion quantum monte
+[69]G. Kresse and J. Furthm¨uller. Efficient iterative schemes                          carlo.  Phys. Rev. Lett., 130:076102, Feb 2023.
+     for ab initio total-energy calculations using a plane-wave                   [82]Siyuan Chen and Shiwei Zhang.  A structural optimiza-
+     basis set.  Phys. Rev. B, 54:11169–11186, Oct 1996.                                tion algorithm with stochastic forces and stresses.  Nat.
+[70]Georg Kresse and J¨urgen Furthm¨uller.  Efficiency of ab-                           Comput. Sci, 2(11):736–744, 2022.
+     initio total energy calculations for metals and semicon-                     [83]Cody  A.  Melton,  Minyi  Zhu,  Shi  Guo,  Alberto  Am-
+     ductors  using  a  plane-wave  basis  set.   Comput.  Mater.                       brosetti,  Francesco  Pederiva,  and  Lubos  Mitas.   Spin-
+     Sci., 6(1):15–50, 1996.                                                            orbit interactions in electronic structure quantum monte
+[71]Paolo Giannozzi, Oscar Baseggio, Pietro Bonf`a, Davide                              carlo methods.  Phys. Rev. A, 93:042502, Apr 2016.
+     Brunato,  Roberto  Car,  Ivan  Carnimeo,  Carlo  Cavaz-                      [84]Evelin Martine Christlmaier, Daniel Kats, Ali Alavi, and
+     zoni, Stefano De Gironcoli, Pietro Delugas, Fabrizio Fer-                          Denis  Usvyat.   Full  configuration  interaction  quantum
+     rari Ruffino, et al.  Quantum espresso toward the exas-                            monte carlo treatment of fragments embedded in a peri-
+     cale.  Chem. Phys., 152(15):154105, 2020.                                          odic mean field.  Chem. Phys., 156(15):154107, 2022.
+[72]R.  M.  Lee,  G.  J.  Conduit,  N.  Nemec,  P.  L´opez  R´ıos,                [85]MD Towler, Randolph Q Hood, and RJ Needs. Minimum
+     and N. D. Drummond.  Strategies for improving the effi-                            principles and level splitting in quantum monte carlo ex-
+     ciency of quantum monte carlo calculations.  Phys. Rev.                            citation energies: Application to diamond. Phys. Rev. B,
+     E, 83:066706, Jun 2011.                                                            62(4):2330, 2000.
+[73]JR Trail and RJ Needs.  Norm-conserving hartree–fock                          [86]A.  Lenef  and  S.  C.  Rand.   Electronic  structure  of  the
+     pseudopotentials and their asymptotic behavior.  Chem.                             n-v center in diamond:  Theory.  Phys. Rev. B, 53:13441–
+     Phys., 122(1):014112, 2005.                                                        13455, May 1996.
+[74]JR Trail and RJ Needs. Smooth relativistic hartree–fock                       [87]Jeronimo  R  Maze,  Adam  Gali,  Emre  Togan,  Yiwen
+     pseudopotentials for h to ba and lu to hg.  Chem. Phys.,                           Chu, Alexei Trifonov, Efthimios Kaxiras, and Mikhail D
+     122(17):174109, 2005.                                                              Lukin.    Properties  of  nitrogen-vacancy  centers  in  dia-
+[75]John  R  Trail  and  Richard  J  Needs.   Shape  and  energy                        mond:   the  group  theoretic  approach.    New  J.  Phys.,
+                                                                                        13(2):025025, 2011.

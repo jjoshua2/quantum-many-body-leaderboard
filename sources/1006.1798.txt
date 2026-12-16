@@ -1,0 +1,684 @@
+        Strategies for improving the eﬃciency of quantum Monte Carlo calculations
+
+                  R. M. Lee,1  G. J. Conduit,2, 3  N. Nemec,1, 4  P. L´opez R´ıos,1  and N. D. Drummond1, 5
+                                    1Theory  of  Condensed  Matter  Group,  Department  of  Physics,
+                           Cavendish  Laboratory,  19  J.J.  Thomson  Avenue,  Cambridge,  CB3  0HE,  UK
+               2Department  of  Condensed  Matter  Physics,  Weizmann  Institute  of  Science,  Rehovot  76100,  Israel
+                              3Physics  Department,  Ben  Gurion  University,  Beer  Sheva  84105,  Israel
+              4Department  of  Earth  Sciences,  University  College London,  Gower  Street,  London  WC1E 6BT, UK
+                              5Department  of  Physics,  Lancaster  University,  Lancaster  LA1  4YB,  UK
+                                                          (Dated:  October 28, 2018)
+                  We describe a number of strategies for minimizing and calculating accurately the statistical uncer-
+                tainty in quantum Monte Carlo calculations.  We investigate the impact of the sampling algorithm
+                on the eﬃciency of the variational Monte Carlo method.  Our ﬁnding that a relative time-step ratio
+                of 1 : 4 is optimal in DMC is in agreement with the result of [J. Vrbik and S. M. Rothstein, Intern.
+                J. Quantum Chem.  29, 461-468 (1986)].  Finally, we discuss the removal of serial correlation from
+                data sets by reblocking, setting out criteria for the choice of block length and quantifying the eﬀects
+                of the uncertainty in the estimated correlation length.
+
+                PACS numbers:  02.70.Ss, 31.15.A-, 71.15.-m
+
+
+                    I.   INTRODUCTION                                       has a certain amount of computer time available within
+                                                                            which one wishes to achieve the smallest possible statisti-
+  Quantum Monte Carlo (QMC) methods are a class of                          cal error in the ﬁnal result.  In addition, the extraction of
+stochastic ab initio techniques for solving the many-body                   an accurate statistical error bar from serially correlated
+Schr¨odinger equation [1, 2].  They are capable of achiev-                  data  is  itself  nontrivial.   In  this  paper,  we  outline  how
+ing  accuracy  comparable  to  that  of  post-Hartree-Fock                  to choose the optimal parameters and algorithms at the
+quantum-chemistry  techniques  but  with  a  much  lower                    diﬀerent stages of a QMC calculation and describe how
+computational cost.  The diﬀusion Monte Carlo (DMC)                         to process the resulting data.
+method in particular has no close competitors for calcu-                       This  paper  is  structured  as  follows.   Section  II  gives
+lations of the energy of bulk periodic systems.                             an analysis of the  many related  factors contributing to
+  The utility of QMC stems from the fact that the cost                      the eﬃciency of VMC calculations.  Section III describes
+of achieving a given error bar scales as∼ N 3 for typical                   how to improve the eﬃciency of DMC time step extrap-
+systems [26], where N  is the number of quantum parti-                      olation.  In Sec. IV we discuss the calculation of accurate
+cles.  The method is most useful when studying systems                      error bars  using  the  reblocking  method  and  describe  a
+for which quantum-chemistry calculations are infeasible                     robust  scheme  for  choosing  block  lengths.   We  demon-
+and density functional theory does not give a suﬃciently                    strate in Sec. V that uncertainty in the estimated corre-
+accurate description of electronic correlation.  The algo-                  lation length results in an error in the statistical error bar
+rithms  are  intrinsically  parallel,  allowing QMC  to  take               that can signiﬁcantly enhance the probability of observ-
+full advantage of developments in computer technology.                      ing outliers.  Finally, we draw our conclusions in Sec. VI.
+The variational Monte Carlo (VMC)  algorithm, for ex-                       We use Hartree atomic units (ℏ =|e| = me = 4πǫ0 = 1)
+ample,  is  almost  perfectly  parallelizable.   Furthermore,               throughout this article.
+existing  QMC  implementations  are  easily  extended  to
+diﬀerent systems.  One may apply the same basic algo-                          II.    EFFICIENCY OF VMC CALCULATIONS
+rithms, changing only the form of the trial wave function
+and the Hamiltonian, to systems comprising any combi-
+nation of particles and interparticle interactions. Because                                             A.   Method
+the trial wave function can be an explicit function of in-
+terparticle distances, the Kato cusp conditions and other                      In this section, we discuss practical schemes for achiev-
+correlation eﬀects  can  be  described  compactly,  without                 ing maximal eﬃciency within the VMC method.  We fo-
+the need for large expansions of many determinants and                      cus  on  three  aspects  of  a  VMC  calculation.   The  ﬁrst
+other  unwieldy  functional  forms  [3].   For a  comprehen-                is the sampling algorithm, which is how moves are pro-
+sive overview of VMC and DMC, the reader is directed                        posed. The second is the use of decorrelation loops, which
+to Refs. 1, 2, 4, 5.                                                        consist of additional moves for which we avoid evaluat-
+  The practical challenges facing QMC are largely con-                      ing the local energy.  We will demonstrate that decorre-
+cerned  with  improving  the  eﬃciency  of  the  algorithms                 lation loops can oﬀer a twofold increase in eﬃciency.  To
+and the design of new trial wave functions.  The compu-                     our knowledge,  there  are no  quantitative investigations
+tational expense of a large calculation necessitates care-                  of  decorrelation loops  in  the  literature.   The  third  fac-
+ful selection of the operational parameters. Typically one                  tor we consider is the choice of time step, which governs
+                                                                                                                                                 2
+
+the width of the transition probability density function                       A  simple,  commonly  used  choice  for T (R′i← Ri)  is
+(PDF).  Our ﬁndings are summarized by the set of rec-                       the product of Gaussian distributions of variance τ (stan-
+ommendations in Sec. II E.                                                  dard deviation√τ) for each of the Cartesian components
+  Variational  Monte  Carlo  is  the  simplest  and  least                  of  the  displacement  of  each  electron.   By  analogy with
+computationally expensive QMC method.  In the VMC                           DMC,  τ  is  often  referred  to  as  the  VMC  “time  step,”
+method, the expectation value of the Hamiltonian  ˆH with                   although there is no notion of time  in the VMC formal-
+respect to a trial wave function ΨT is calculated using a                   ism.  We shall restrict our analysis to the case of Gaus-
+stochastic integration technique, giving a variational es-                  sian transition probabilities.  Alternatives to this choice
+timate for the ground state energy,                                         have been proposed [9, 10], but these studies focus on the
+                     ∫ dR|ΨT(R)|2EL(R)                   n∑                 statistical improvement for a given number of iterations,
+  ⟨ΨT| ˆH|ΨT⟩             ∫ dR|ΨT(R)|2  ≈  1                Ei ,   (1)      and  do not  analyze the  total  eﬃciency.   The  simplicity
+    ⟨ΨT|ΨT⟩    =                                     n                      of the Gaussian distribution represents an eﬃciency ad-
+                                                       i=1                  vantage that is hard to oﬀset with more exotic distribu-
+where EL(R) = Ψ−1                                                           tions. Nonetheless, the conclusions presented here should
+                      T  (R) ˆHΨT(R) is the local energy and                mostly be applicable to other transition probabilities.
+R is a vector describing all the particle positions.  The
+set{Ei}i=1,...,n  contains n energies and is produced by
+evaluating Ei = EL(Ri) at n points{Ri}i=1,...,n in con-                      1.    Conﬁguration-by-conﬁguration  and electron-by-electron
+ﬁguration space distributed according to|ΨT(R)|2.                                                         sampling
+  Due to the ﬁnite number of samples n, the VMC es-
+timate  of  the  energy  of  Eq.  (1)  has  a  statistical  error              In the sampling algorithm we have just described, to
+∆0  = σ0(n/ncorr)−1/2,  where σ0  is the  standard devia-                   go from Ri  to Ri+1  we propose an entire conﬁguration
+tion of the local-energy distribution and ncorr is the cor-                 move,  and  we  accept  it  or  reject  it  with  a  single  deci-
+relation length [6] of the sequence of local energies.                      sion.  This is what we call conﬁguration-by-conﬁguration
+  The quantity σ0  only depends on the system and the                       sampling (CBCS).
+trial  wave  function,  whereas ncorr  also  depends  on  the                  However,  it  is  possible to  generate Ri+1  from Ri  by
+sampling algorithm.  Thus, for a given system, trial wave                   proposing N successive single-electron moves and accept-
+function,  and  sampling  algorithm,  the  statistical  error               ing  or  rejecting  each  of  them  individually.   The  result-
+diminishes with the number of conﬁgurations sampled as                      ing  algorithm  is  electron-by-electron sampling  (EBES),
+n−1/2. Suppose one VMC step takes a time Titer. A VMC                       which  allows  larger  moves  to  be  accepted,  greatly  re-
+calculation  is  more eﬃcient  the  less  time  it  requires  to            ducing ncorr.   This  comes  at  the  cost  of  an  increase  in
+reach a given statistical error ∆0, so if a VMC run takes                   Titer, because evaluating the N  acceptance probabilities
+a CPU time of T = nTiter to sample n conﬁgurations, an                      in EBES takes longer than computing the single accep-
+appropriate measure of its eﬃciency is                                      tance probability in CBCS.
+
+           E =(∆20nTiter)−1 =(σ20ncorrTiter)−1  ,          (2)
+                                                                                   2.    Averaging local energies over proposed moves
+which is independent of n. The eﬃciency of a VMC calcu-
+lation can be improved by reducing the product ncorrTiter.                     It  is  possible  to  replace  the  average  in  Eq.  (1)  with
+                                                                            an expression where the local energies at R′i and Ri are
+                      B.   VMC sampling                                     multiplied by the acceptance and rejection probabilities,
+                                                                            respectively, and summed together.  For CBCS, the ex-
+                                                                            pression is [11]:
+  The  electronic  conﬁgurations{Ri}i=1,...,n  are  gener-                                                  n∑
+ated  using  the  Metropolis  algorithm  [7],  where  a  move                      ⟨ΨT| ˆH|ΨT⟩                 {A(R′i← Ri)EL(R′i)
+from Ri to R′i is proposed with probability T (R′i← Ri),                             ⟨ΨT|ΨT⟩ ≈   1n
+and is accepted (i.e., Ri+1 = R′i) with probability                                                        i=1
+                          (                                  )                                      +   [1− A(R′i← Ri)] EL(Ri)}  .    (4)
+ A(R′i← Ri) = min           1, T (Ri← R′i)      |ΨT(R′i)|2      ,  (3)      This expression is also a valid approximation to the VMC
+                               T (R′i← Ri)      |ΨT(Ri)|2                   energy,  with  the  advantage  that  rejected  moves  con-
+                                                                            tribute to the sum, adding new data and improving the
+or otherwise rejected (i.e., Ri+1  = Ri).   In  fact,  if  the              statistics,  especially  when  the  acceptance  ratio  is  low.
+wave function can be factorized, one can greatly improve                    This  translates  into  a  reduction  in  ncorr.   The  evalua-
+eﬃciency using multi-level sampling [8].  All of our cal-                   tion of the additional local energies increases Titer, how-
+culations use two-level sampling, in which we accept or                     ever.  We investigate the balance of these factors below
+reject the move ﬁrst based on the Slater determinant part                   for CBCS.
+of ΨT(R) and then (if the Slater part of the move was                          We have avoided averaging the energy over proposed
+accepted) based on the Jastrow factor [1].                                  moves in EBES since even with reﬁnements it has been
+                                                                                                                                                  3
+
+found  to  be  less  eﬃcient  than  the  unmodiﬁed  algo-                                C.   Automatic optimization of τ
+rithm [12].
+                                                                               Although the VMC algorithm is valid for any positive
+                      3.    Decorrelation loops                             time step, the eﬃciency of the method depends strongly
+                                                                            on  τ.   An  appropriate  time  step  for  EBES  VMC  can
+                                                                            be very roughly estimated as being such that the root-
+  It  is  possible  to  go  from Ri  to Ri+1  by  proposing p               mean-square (RMS) distance moved by each electron at
+conﬁguration moves in turn instead of just one.  In this                    each time step is equal to the  most important physical
+scheme one generates a sample of n local energies by per-                   length  scale  in  the  problem.   Assuming  the  acceptance
+forming a calculation consisting of pn moves and evalu-                     probability of electron moves is approximately 50%, the
+ating the local energy at every pth conﬁguration.                           RMS distance diﬀused is√3τ/2 in three dimensions.  In
+  The cost of one step of a VMC calculation with a decor-                   an electron gas the only physical length scale is the radius
+relation loop of length p is                                                rs of the sphere that contains one electron on average, so
+                  Titer(p) = pTmove + Tenergy ,                  (5)        the  required  time  step  is  τ ≈  2r2s /3.   In  an  atom  the
+                                                                            length scale is somewhere between the Bohr radius 1/Z,
+where Tmove is the time it takes to propose and accept or                   where Z is the atomic number, and 1 a.u.  However, it is
+reject a single conﬁguration move and Tenergy is the time                   clear that these crude choices are far from optimal.
+it takes to evaluate the local energy [27].                                    There  are  two  commonly-used  approximate  methods
+  It is possible to establish the precise form of the corre-                for choosing τ; aiming to achieve an acceptance ratio of
+lation length ncorr(p) as a function of p.  When n→∞,                       50% (the 50% rule),  and maximizing the diﬀusion con-
+ncorr is                                                                    stant. Both can be implemented so that this optimization
+                                                                            occurs automatically and inexpensively at the beginning
+                                              ∞∑                            of a VMC run.
+               ncorr = ncorr(1) = 1 + 2           Ak ,               (6)       In  the  “50%  rule”  it  is  assumed  that  the  ratio  a  of
+                                             k=1                            accepted  moves  to  proposed  moves  is  representative  of
+whereAk  is  the  autocorrelation  of  local  energies  sepa-               the sampling eﬃciency, and that a value of 50% is near-
+rated by k steps,                                                           optimal. In general, the two limits of 0% and 100% accep-
+                       ⟨                              ⟩                     tance correspond to a failure to properly explore phase
+            Ak =  1      (El−⟨E⟩)(Ek+l−⟨E⟩)                                 space,  but  there  is  no  particular  reason  why  a  =  50%
+                   σ20                                  l .          (7)    should correspond to optimal sampling.
+If we assume that the autocorrelation is dominated by a                        The diﬀusion constant D can be computed as the av-
+single exponential term,  i.e.,Ak  = exp(−αk)  then  Eq.                    erage  of  the  squared  displacement  between  consecutive
+(6) becomes                                                                 conﬁgurations Ri and Ri+1  [28].  One might reasonably
+                                                                            assume  that  choosing  τ  to  maximize  D  is  an  eﬃcient
+                    ∞∑                                                      strategy,  although  maximization  of  D  does  not  neces-
+  ncorr = 1 + 2         exp(−αk) = 1 + 2    exp(−α)1− exp(−α) .   (8)       sarily correspond to optimal sampling.  For example, in
+                   k=1                                                      a CBCS study of the homogeneous electron gas, rigidly
+Hence exp(−α) = (ncorr− 1)/(ncorr + 1), and the corre-                      translating all of the electrons together results in a very
+lation length at p is                                                       large diﬀusion constant but clearly corresponds to poor
+                                                                            exploration of phase space.
+                              ∞∑
+       ncorr(p)  =  1 + 2         Apk
+                             k=1                                                         D.   Empirical data and analysis
+
+                  =  1 + 2            (ncorr− 1)p(ncorr + 1)p− (ncorr− 1)p  ,     (9)We  shall  consider  four  basic  choices  to  be  made
+                                                                            when  performing  a  VMC  calculation  with  a  Gaussian
+which  falls  oﬀ  as  p−1  if  ncorr  is  large.   From  Eqs.  (2),         transition-probability density:  whether to use CBCS or
+(5), and (9) we can build the full expression forE, and                     EBES, whether to average local energies over proposed
+it  is  possible  to  ﬁnd  the  value  of  p  that  maximizesE              moves, the value of the “time step” τ, and the length of
+analytically from estimates of Tmove, Tenergy, and ncorr.                   the decorrelation loop p.
+  The usefulness of decorrelation loops depends on how                         In order to study the eﬀect of these choices, we have
+costly it is to evaluate local energies and how much serial                 performed VMC calculations for a set of six representa-
+correlation is present. Were it the case that local energies                tive systems:  a pseudopotential N atom, an all-electron
+took no time to evaluate (i.e., Tenergy = 0), the inclusion                 O atom, a pseudopotential NiO molecule, an all-electron
+of decorrelation loops would not increase the eﬃciencyE,                    N2H4  molecule,  a  three-dimensional  homogeneous elec-
+and if no serial correlation were present then ncorr(p) = 1,                tron  gas  (HEG)  composed  of  38  electrons  at  a  den-
+and increasing p would simply increase the cost of each                     sity  parameter  of  rs  =  1  a.u.,  and  a  16-atom  super-
+step.                                                                       cell  of  a  pseudopotential  C  diamond  crystal  [29].   For
+                                                                                                                                                        4
+
+each system, we tested two trial wave functions:  one of                       within 10% of the maximum, with the exception of the
+Slater-Jastrow form [1, 13] and another of Slater-Jastrow-                     N2H4  molecule,  where  the  optimal  acceptance  ratio  is
+backﬂow form [14, 15].                                                         larger.  Maximization of the diﬀusion constant in EBES
+                                                                               consistently gives time steps that are too large and yields
+System      τopt   popt  aopt  E50%/Eopt EDmax/Eopt Ep=1/Eopt                  eﬃciencies  below  about  50%  of  the  maximum  possible
+N (pp)       0.20     3    55%      1.00          0.52            0.65         for  ﬁnite  systems,  and  between  65%  and  95%  of  the
+O               0.05     3    58%      0.94          0.40            0.68      maximum  for  periodic  systems.   In  CBCS,  maximizing
+                                                                               the diﬀusion constant achieves reasonable eﬃciencies, of-
+NiO (pp)    0.20     5    44%      0.94          0.39            0.41          ten within 10% of the maximum value, while the “50%
+N2H4         0.05     3    64%      0.62          0.09            0.71         rule”  gives  increasingly  poor  results  as  the  system  size
+HEG          1.00     3    37%      0.93          0.96            0.73         increases.  Decorrelation loops improve the eﬃciency in
+Diamond    1.00     3    32%      0.94          0.66            0.60           EBES by  between  50%  and  150%.   In  CBCS  these  be-
+                                                                               come more important and enhanceE by up to a factor of
+TABLE  I:  Optimal  parameters  and  comparison  of  diﬀerent                  seven.
+eﬃciencies  for  EBES  using  Slater-Jastrow  wave  functions.
+Pseudopotentials (pp) were used in some of the calculations.                           System       N      SJ      SJB          SJ       SJBEEBES/ECBCS    ECBCS/ECBCS2
+
+                                                                                       N (pp)         5     1.05     0.90        1.22     1.24
+                                                                                       O                 8     1.47     1.07        1.10     1.17
+System      τopt   popt  aopt  E50%/Eopt EDmax/Eopt Ep=1/Eopt                          NiO (pp)    16     1.65     1.22        1.38     1.52
+N (pp)       0.10     8    32%      0.87          0.90            0.33                 N2H4         18     1.93     0.83        1.11     1.53
+O               0.01     8    27%      0.82          0.82            0.64              HEG          38     3.11     1.95        1.27     1.25
+NiO (pp)    0.02   36    17%      0.70          1.00            0.13                   Diamond    64     4.70     2.36        1.14     1.24
+
+N2H4         0.01   13    16%      0.59          1.00            0.42          TABLE III: Comparison of the eﬃciency of EBES and CBCS
+HEG          0.05   36     9%      0.54          0.88            0.47          for  Slater-Jastrow  (SJ)  and  Slater-Jastrow-backﬂow  (SJB)
+Diamond    0.02   36    11%      0.25          0.79            0.13            wave  functions,  and  also  for  averaging  local  energies  over
+                                                                               proposed  moves  (CBCS2)  and  computing  a  single  energies
+TABLE II: Optimal parameters and comparison of diﬀerent                        (CBCS).
+eﬃciencies for CBCS using Slater-Jastrow wave functions.
+
+                                                                                  In Table III  we compare the  maximum eﬃciency en-
+   For each system and wave function, we have performed                        countered in EBESEEBES with that in CBCSECBCS for
+calculations using EBES and CBCS, and  for CBCS  we                            Slater-Jastrow  (SJ)  and  Slater-Jastrow-backﬂow  (SJB)
+have  run  calculations  with  and  without  averaging over                    wave functions.  The ﬁfth and sixth columns of Table III
+proposed moves. Finally, for each system, wave function,                       show the comparison for CBCS when a single energy is
+and sampling method, we have performed 160 VMC cal-                            evaluated per conﬁguration move (ECBCS), and where av-
+culations covering 16 diﬀerent values of τ and 10 diﬀerent                     erages of local energies over proposed moves are carried
+values  of p.   In  each  case  we  have  identiﬁed  the  maxi-                out (ECBCS2).
+mum  eﬃciencyEopt  =E(τopt, popt).   To assess the  per-                          EBES  is  more  eﬃcient  in  all  cases,  with  the  excep-
+formance of the  “50% rule,”  we have located the  value                       tion of the backﬂow calculations on the pseudopotential
+of  the  time  step τ50%  whose  acceptance ratio is  closest                  N  atom  and  the  all-electron  N2H4  molecule.   The  im-
+to 50% and compared the eﬃciencyE50% =E(τ50%, popt)                            provement in eﬃciency that EBES oﬀers over CBCS in-
+withEopt.  To assess the performance of maximizing the                         creases with  system  size.   Averaging energies  over pro-
+diﬀusion constant, we have located the value of the time                       posed moves is found to be less eﬃcient in every case.
+step τDmax  with the maximum D and compared the ef-
+ﬁciencyEDmax  =E(τDmax, popt) withEopt.  To assess the
+importance of decorrelation loops, we have compared the                                              E.   Recommendations
+eﬃciencyEp=1 =E(τopt, 1) withEopt. The results of these
+comparisons are given in Table I for EBES and Table II                            Our key ﬁnding is that decorrelation loops increase the
+for CBCS, in both cases for the Slater-Jastrow wave func-                      eﬃciency of EBES by roughly a factor of two and that of
+tion only; the data for the Slater-Jastrow-backﬂow wave                        CBCS by much more. One can use the expressions in Sec.
+function are nearly identical and are not shown.                               II B 3 to determine the optimal loop length p, although
+   For the periodic systems the acceptance ratio in EBES                       in practice a decorrelation period of p = 3 delivers near-
+does  not  reach  zero  as  τ  is  increased,  and  as  a  conse-              optimal eﬃciency in the EBES algorithm for a wide range
+quence  the  eﬃciency  presents  a plateau  in  that  region,                  of systems.
+where we ﬁnd thatE  is close toEopt.  In EBES we also                             Based on the data presented in Sec. II D, we suggest
+ﬁnd  that  the  “50%  rule”  consistently  gives  eﬃciencies                   that  EBES should  nearly always be  used  in  VMC,  the
+                                                                                                                                                  5
+
+only  possible  exception  being  for  small  systems  with                 Assuming the data are Gaussian-distributed, the square
+fewer  than  about  20  electrons  when  backﬂow  is  used.                 of the standard error in the extrapolate E0 is
+(Even in this case, CBCS is not much more eﬃcient than                                         [   ∂E0    ]2
+EBES.)   When  using  EBES,  one  should  use  the  “50%                               R∑
+rule” to optimize the time step τ.  If CBCS is used, one                     ∆20 ≈         ∆2k   ∂E(τk)
+should maximize the diﬀusion constant to optimize the                                 k=1             [   ∑R                                 ]2
+time step τ.  Finally, we ﬁnd that accumulation methods                                      R∑
+which average local energies over proposed moves are less                         =  4C2        Tkτk    ∑R     ∑Rj=1 Tjτ2j (τj− τk)              .
+eﬃcient for every system tested.                                                            k=1            i=1    j=1 TiTjτiτj(τj− τi)2
+                                                                                                                                              (12)
+
+        III.    OPTIMIZING DMC TIME-STEP                                    As expected the standard error falls oﬀ as the time steps
+                     EXTRAPOLATION                                          {τi}  are  increased  and  as  more  time{Ti}  is  dedicated
+                                                                            to the calculations.  However, τ  should not be increased
+  DMC is a Green’s function projector method for solv-                      beyond τmax,  the  limit  of  the  region  in  which  the  bias
+ing the Schr¨odinger equation in imaginary time. In DMC,                    is linear.  The eﬀort allocated to the calculations cannot
+the ground state distribution is represented by the den-                    be  increased  indeﬁnitely  because  one  is  constrained  by
+sity of walkers (points in conﬁguration space) rather than                  the  total  time  T  = ∑Ri=1 Ti  for  all  of  the  simulations.
+by an analytic function.  Propagation of a population of                    We now minimize ∆20 subject to the constraint that T  is
+walkers in imaginary time projects out the ground-state                     ﬁxed.
+component of the initial DMC wave function [1, 16].                            Let us ﬁrst suppose that we are to perform just R = 2
+  The  DMC  algorithm  is  only  accurate  in  the  limit  of               simulations.  We start by ﬁxing the time steps τ1 and τ2,
+small  time  step  τ.   However,  the  computational  eﬀort                 and minimizing ∆20 with respect to the run lengths in the
+required to achieve a given error bar goes as 1/τ, ruling                   presence of a Lagrange multiplier to constrain the total
+out the use of inﬁnitesimal time steps in practice. Hence,                  run time T . This yields the optimal simulation durations
+where high accuracy is required, two or more ﬁnite time                     T1 = T τ3/22   /(τ3/21    + τ3/22    ) and T2 = T τ3/21   /(τ3/21    + τ3/22    ).
+steps{τi}  are  generally  used  and  the  ground-state  en-                This  deployment  attempts  to  reduce  the  error  bar  on
+ergy is obtained by extrapolating to τ  = 0 [1, 2].  Here                   the  calculation with  the  smallest time  step  beyond  the
+we explain how the  statistical error in  a zero-time-step                  distribution  of  eﬀort  T1/T  =  τ2/(τ1 + τ2)  that  would
+extrapolate may  be  minimized  by  a  judicious  choice of                 ensure error bars of equal size. Without loss of generality,
+time steps{τi}, and the prudent deployment of a limited                     we now assume that τ2 > τ1, with τ2 = τmax pinned near
+total  computing  time  between  those  time  steps.   Note:                the boundary of the linear regime, and we search for the
+since our paper was published, it has been drawn to our                     optimal time step τ1. Using the optimal durations T1 and
+attention that the principal result obtained in this section                T2,  minimization of ∆20  reveals that the  optimal choice
+was previously derived in Ref. 17.                                          of  time  step  is  τ1  =  τ2/4.   The  corresponding  optimal
+  For  suﬃciently  small  τ,  the  DMC  energy  scales  lin-                physical  run  times  are  therefore T1  =  8T/9  and  T2  =
+early with  the  time  step  as E(τ)  = E0 + κτ.   Suppose                  T/9.   The  full  dependence  of  the  ﬁnal  error  upon  the
+we calculate E(τ)  at R  diﬀerent time steps{τi} in the                     relative time step τ1/τ2 is shown in Fig. 1.
+linear-bias  regime,  where  each E(τi)  has  an  associated                   Now suppose that more than two time steps are used to
+statistical  uncertainty  ∆i.   The  error  bars  fall  oﬀ  with            perform the extrapolation. We ﬁnd that ∆20 is minimized
+the time step τi  and the CPU time devoted to the cal-                      when all the computational eﬀort is dedicated to the two
+culation Ti as ∆i = C/√τiTi, where C is a constant.  To                     points that are nearest to having a relative time step of
+determine the ground-state energy at zero time step E0,                     4 and have the largest maximum value of τ.  Computa-
+we minimize the χ2 error of the linear ﬁt,                                  tional  eﬀort  should  therefore  be  focused  solely  on  that
+                                                                            optimal pair as long as the linear regime is well-deﬁned.
+                      R∑                                                    There is  thus  no advantage to  using  more than R  =  2
+           χ2  =         [E(τi)− E0− κτi]2                                  data points.
+                     i=1           ∆2i                                         Our  scheme  is  the  optimal  extrapolation  procedure
+                          R∑                                                when the extent of the linear regime is known. The strat-
+                =    1        Tiτi[E(τi)− E0− κτi]2         (10)            egy is thus highly applicable to studies of many similar
+                     C2  i=1                                                systems where the linear regime can be assumed to be the
+                                                                            same for multiple runs.  For systems where the behavior
+with      respect      to     κ      and     E0.               Setting      of the time step bias has not been established, one has
+∂χ2/∂κ = ∂χ2/∂E0 = 0, we obtain                                             no alternative but to perform multiple runs over a wide
+                      ∑R                                                    domain of time steps and determine where the spectrum
+                                                                            ﬁrst increases superlinearly.  In such cases, one can use
+     E0 = 2∑R∑Ri=1      ∑Rj=1 E(τi)TiTjτiτ2j (τj− τi)                       the  RMS  distance diﬀused  by  an electron over a single
+
+                    i=1    j=1 TiTjτiτj(τj− τi)2      .       (11)          step as an initial order-of-magnitude estimate for where
+                                                                                                                                                     6
+
+
+                        Analytic, T2 / T1 = (τ1 / τ2)3/2                      and there is a danger of numerical stability and branching
+          14            Analytic, T2 / T1 = τ1 / τ2                           problems aﬀecting calculations for very large τ.  Linear
+                        DMC, T2 / T1 = (τ1 / τ2)3/2                           extrapolation is always an option since the leading-order
+                        DMC, T2 / T1 = τ1 / τ2                                term in the bias is known to be O(τ).
+          12                                                                     We  highlight  the  beneﬁts  of  the  two-run  extrapola-
+                                                                              tion  procedure  with  an  example  calculation  on  the  1D
+                                                                              HEG.  Once the maximum allowed time step τmax in the
+                                                                              linear  regime  had  been  determined,  pairs  of  runs  were
+          10                                                                  performed at τ2  = τmax  and incrementally smaller time
+                                                                              steps τ1.  The pairs of runs were each performed using the
+                                                                              same total amount of computing time.  The time was dis-
+            0.1              0.2              0.3              0.4              0.5tributed either to ensure equal-sized error bars or accord-
+                                   τ1 / τ2                                    ing to the prescription T1/T2 = (τ2/τ1)3/2  to guarantee
+                                                                              minimal ﬁnal extrapolated error.  The simulation times
+FIG.  1:  (Color  online) The  uncertainty in the extrapolated                were suﬃcient to ensure that the data could be reblocked
+DMC  energy  against  relative  step  size,  τ1/τ2.    The  solid             for accurate error estimates.  The ﬁnal extrapolated en-
+line and circles show the uncertainty in the extrapolated re-                 ergy estimates all agreed to within the expected uncer-
+sults obtained with the optimal relative run times [T1/T2  =                  tainty, consistent with the assertion that all of the time
+(τ2/τ1)3/2],  and  the  dashed  line  and  the  triangles  with  the          steps are within the linear regime.  The results shown in
+eﬀort distributed such that the energies have equally sized er-               Fig. 1 highlight that, for the range of τ2/τ1 tested, there is
+ror bars (T1/T2 = τ2/τ1).  The symbols are DMC data from                      strong agreement between the analytical prediction and
+the one-dimensional HEG.  The error bars are normalized by                    the DMC results.  In particular, the error bar on the ex-
+∆τmax, the error bar of a DMC run at the upper time step τ2                   trapolate with the optimal distribution of eﬀort is clearly
+if all of the computational resources (T1 + T2) were dedicated                minimized by the choice τ2/τ1 = 4.  The distribution of
+to it.                                                                        eﬀort  according to T1/T2  =  (τ2/τ1)3/2  yields  a  modest
+                                                                              computational advantage over the choice T1/T2 = τ2/τ1.
+the linear regime begins. For all-electron atomic systems,                       In  summary,  to minimize  the  statistical error bar on
+for example, one would expect the linear regime to occur                      the  DMC  energy  extrapolated  to  zero  time  step,  one
+for time steps less than of the order τ = 1/(3Z2), where                      should perform one DMC calculation at the largest time
+Z is the largest atomic number occurring in the system.                       step τmax for which the bias is still linear in the time step
+This choice of time step ensures that the RMS distance                        and  a  second  DMC  calculation  with  time  step  τmax/4.
+diﬀused is equal to one Bohr radius of the largest atom                       Eight times as much computational eﬀort should be de-
+under study.  For a homogeneous electron gas, where the                       voted  to  the  latter  calculation  as  to  the  former.   One
+only physically-signiﬁcant length scale is deﬁned by the                      could use a similar approach to optimize the eﬃciency of
+density,  the  equivalent time  step  would be τ  =  (r2s )/d,                extrapolating to inﬁnite population or to inﬁnite system
+where rs  is the  radius of the sphere (circle in 2D) that                    size in a QMC study of condensed-matter systems.
+contains one electron on average, and d is the dimension-
+ality.  Time step bias is reduced when the modiﬁcations
+of  Ref.  5  are  made  to  the  DMC  Green’s  function,  and                                      IV.   REBLOCKING
+also when higher-quality wave functions are used.
+  If one has accumulated a signiﬁcant set of results for
+τ < τmax in determining the extent of the linear regime,                         The use of small time steps in DMC results in serially-
+the prescription for minimizing the error in the extrap-                      correlated data.   For  accurate estimates  of  the  statisti-
+olate  has  the  potential  to  diﬀer  from  the  two-run  pro-               cal uncertainties of  DMC  expectation values,  the serial
+cedure.   If  one  has  a  large  amount  of  computing  time                 correlation must be accounted for.  Here, we investigate
+remaining after determining τmax, the two-run approach                        reblocking [18], which is advantageous due to its compu-
+is  unchanged.   In  the  event  that  little  computing  time                tational  convenience  and  ease  of  implementation.   We
+remains  after  determining τmax,  one  should  devote  the                   propose  a  scheme  for  the  choice  of  block  length  such
+remaining time  to  the  run  whose  contribution  falls  the                 that accurate error bars may be reliably determined when
+quickest  with  computer  time,  i.e.,  the  run  i  with  the                an estimate for the correlation length is unavailable and
+most  negative  value  of  ∂∆0/∂Ti,  which  may  be  found                    must be obtained directly from the data.
+from Eq. (12).                                                                   For most random processes used in Monte Carlo meth-
+  Avoiding higher order ﬁtting functions and using only                       ods  the  serial  correlation  is  purely  positive,  so  that
+data from within the linear regime for the extrapolation                      the standard error (treating all samples as independent)
+is the most robust strategy.  Though the formalism here                       should be multiplied by an error factor ηerr≥ 1.  Let the
+can be extended to study higher-order ﬁtting functions,                       new estimate of the standard error be ∆, and let ν be n
+ﬁnding  the  appropriate  regimes  for  higher-order  terms                   divided by the  estimated  correlation length,  i.e., ν≤ n
+would  require  a  larger  amount  of  computational  eﬀort                   measures  the  estimated  eﬀective  number  of  steps.   We
+                                                                                                                                                        7
+
+may express ∆ as                                                                    9
+             ∆ = ηerr√var[Ei]/n =√var[Ei]/ν,          (13)                          8
+                                                                                    7       Best ηerr = 6.3 ± 0.2
+where var[Ei] is the sample variance of the n data points                           6
+{Ei} and the error factor ηerr  is the square root of the
+estimated correlation length [6].  As each step of a QMC                            5
+calculation is associated with a time step τ  measured in                           4
+physical  units,  a  correlation time  in  physical  units  can
+be deﬁned as tcorr = τncorr(τ).  In the limit τ→ 0, the                             3
+integrated correlation time tcorr becomes independent of                            2
+τ  and  takes  a  value  characteristic of  the  system  under
+study.                                                                              1             Best block size = 2048
+   To  estimate  ηerr  from  a  set  of  data  points  Ei,  there                   0
+are  several  commonly-used  approaches:  computing  the                             0                  5                 10                15                20
+correlation length, reblocking, or using resampling tech-                                                   log2(block size)
+niques like the jackknife and bootstrap methods [6, 18–
+20].  Here we have focused on the reblocking method be-                        FIG. 2:  (Color online) Reblocking analysis of a typical DMC
+cause it is computationally convenient (and conceptually                       run (Li atom, with τ = 0.01 a.u. and 900000 time steps).  The
+very simple) to apply reblocking continuously as local ob-                     optimal block size is chosen by the algorithm described in the
+servable data are appended to the stored results, vastly                       text.
+reducing memory requirements [21].  A naive calculation
+of the correlation-corrected statistical error necessitates                                        log2 B           Estimated ncorr
+the storage of O(n) observable values, whereas reblocking                                          1                   1.762(4)
+on-the-ﬂy reduces this to O[log(n)].                                                               2                   3.140(9)
+   Reblocking is a method in which a sequence of n se-
+rially  correlated  data  points  is  divided  into  contiguous                                    3                   5.51(2)
+blocks of length B, and the raw data are averaged within                                           4                   9.34(5)
+each  of  these  blocks,  deﬁning  a  new  data  set  of  length                                   5                   14.7(1)
+n/B.  The naive variance of the reblocked estimate of the                                          6                   21.0(2)
+mean is larger than that of the original data, although the                                        7                   28.9(5)
+mean itself  is unchanged.  The estimated error initially                                          8                   34.0(8)
+increases with B, reaching a plateau once the serial cor-                                          9                   36(1)
+relation has approximately been removed from the data.                                             10                 39(2)
+When B approaches n, the plot becomes very noisy due                                               11                 40(3)
+to the small number of blocks.
+   The reblocking analysis of a typical DMC run is shown                                           12                 37(3)
+in Fig. 2.  The fundamental diﬃculty in interpreting this                                          13                 42(6)
+kind  of data is  the  choice of  an appropriate block size.                                       14                 44(8)
+In the case presented here, the run time of 900000 time
+steps was suﬃciently long to form a clear plateau in the                       TABLE  IV:   The  estimated  correlation  length  found  from
+reblock  plot.   However,  individually  inspecting  the  re-                  reblocking DMC data with block size B.  The system was the
+blocked data of each calculation to make a choice by eye                       Li atom with τ = 0.01 a.u. and 900000 time steps.
+is neither objective nor eﬃcient.  Table IV shows the es-
+timated correlation lengths from reblocking the Li data
+with diﬀerent block lengths.                                                   runs on similar systems are needed or the knowledge of
+   A simple yet robust algorithm for automatically choos-                      tcorr can be used to extrapolate ncorr to small time steps.
+ing the best block size is as follows.  Following Ref. 6, the                  In such cases it is best to estimate ncorr  once and reuse
+block size                                                                     it for the choice of Bopt in subsequent calculations, pro-
+                         Bopt =   3√2nn2corr                         (14)      vided that the physical system and wave-function quality
+                                                                               (and thus the correlation length) are unchanged. The er-
+oﬀers an appropriate balance between the systematic and                        ror factor ηerr obtained in each case can then be used to
+the statistical error in the estimate of the standard error                    double-check the transferability of the estimated correla-
+for any set of n data points with the integrated correla-                      tion length without inﬂuencing the choice of Bopt, so that
+tion length ncorr.  If a good estimate for ncorr is available                  there is no bias from manually making a data-dependent
+before the data are analyzed,  it is best to use this  and                     choice.
+thereby make the choice of the block size independent of                          If an independent estimate for ncorr is not available, it
+the statistical data themselves.  In many studies, several                     has to be obtained from the analyzed data themselves. In
+                                                                                                                                                   8
+
+this case, the estimated correlation length η2err  depends                  If there are suﬃcient data points, the linear ﬁt is a good
+on  the  choice  of B,  so  the  condition  for Bopt  becomes               estimate of the underlying mean; one would usually ex-
+recursive.  We consider block sizes that are powers of 2                    pect, by the central limit theorem (CLT), a fraction 0.32
+and start with the largest block size possible, decreasing                  of the points to deviate from the ﬁtted function by more
+B and examining the error factor. The optimal block size                    than a single error bar.  Here we address the observation
+is then the last value of B for which the inequality B3 >                   that QMC estimates can lie outside statistical error bars
+2nη4err(B) is satisﬁed.  We may restrict B to powers of 2                   of the underlying mean more often than one would expect
+since the block length is expected to be logarithmically                    were the error bars correctly describing the width of an
+distributed.                                                                underlying Gaussian distribution.  We will demonstrate
+  In a reblocking analysis for n data points, the relative                  that  uncertainty  in  the  estimated  correlation  length  is
+error in  the  error factor for  a given  block size  depends               largely responsible for this eﬀect.
+only on the number of blocks as                                                We  begin  with  direct  observation  of  the  numbers  of
+                                       √                                    outliers for two systems, the C atom and the Si crystal.
+                        δηerr (B)          B                                By performing a large number of short VMC calculations
+                         ηerr (B)  =       2n.                        (15)  for each system, we count directly the number of energies
+                                                                            occurring  more  than Q  error bars  from  the  underlying
+Assuming that a user would typically expect at least one                    mean,  where  the  error is  estimated  separately  for  each
+signiﬁcant digit in the standard error, we can further de-                  run.  Each estimate of the statistical error is also implic-
+ﬁne  a  straightforward criterion  for  the  success  of  a  re-            itly an estimate of the correlation length, as described by
+blocking analysis: if Bopt < n/50, the analysis can be ac-                  Eq. (13).
+cepted as successful, otherwise the reliability of the result                  To complement the direct approach, we then derive an
+is questionable and one should gather more data.  Except                    analytic expression for the fraction of points expected to
+for systems with distinct correlation times at extremely                    lie more than Q error bars from the mean under the as-
+diﬀerent  scales,  this  criterion is  expected  to be  reliable            sumption that the distribution of local energies is Gaus-
+in  all  typical  cases  occurring  in  QMC.   More  than  one              sian.  The resulting expression depends on the distribu-
+correlation time might occur in weakly bound molecules;                     tion  of  estimated  correlation lengths.   Finally,  we  com-
+the longest correlation time is deﬁned by the size of the                   pare the expected result from this purely Gaussian model
+molecule and the shortest is determined by the Bohr ra-                     process with that found earlier from VMC, forming con-
+dius of the nucleus with the highest atomic number.  In                     clusions about the  validity  of the  Gaussian assumption
+such cases, it may be necessary to accumulate more data;                    and the origin of outliers.
+the block size should clearly be determined by the longest
+correlation length.
+  In  summary,  when  using  reblocking  to  remove  serial                                      B.   VMC calculations
+correlation  from  QMC  data,  one  should  ideally  obtain
+an  accurate estimate  of  the  correlation length  separate                   We  have  performed  a  large  number  of  VMC  calcu-
+from the data being analyzed and use Bopt =   3√2nn2corr                    lations  for  two  typical  systems;  the  all-electron  carbon
+to determine the block length [6].  If this is not possible,                atom and a periodic crystalline silicon system.  For the C
+one should aim to satisfy the inequalities B3 > 2nη4err(B)                  atom we performed 5×104, 2×104, and 104 calculations
+and Bopt < n/50 for a reliable and accurate estimate of                     of length 200, 500, and 1000 steps, respectively.  The Si
+the error.                                                                  system used a periodic simulation cell containing 54 sil-
+  All  methods  of  accurately  calculating  the  error  bar                icon atoms, where the 1s22s22p6 electrons are described
+from serially-correlated data implicitly estimate the cor-                  by  pseudopotentials.   For  the  Si  system,  we  performed
+relation length.  The noise and associated uncertainty in                   1.5× 105,  7.5× 104,  and 3× 104  calculations of length
+estimates  of  the  correlation length  introduce  error into               100, 200, and 500 steps, respectively.
+the  estimated  statistical error bar.   In  the  next  section                A  short  calculation  yields  an  energy  and  estimated
+we describe how this can increase the apparent number                       error.     From  the  data  we  estimate  the  probability
+of outlying results.                                                        P(δ ¯E > Q∆)  of  observing  a  VMC  energy  ¯E  at  a  po-
+                                                                            sition  more  than  Q∆  from  the  true  mean  E0,  where
+          V.   OUTLIERS IN QMC RESULTS                                      δ ¯E =| ¯E−E0| and ∆ is the estimated error bar, itself also
+                                                                            a random variable. The underlying mean E0 is calculated
+                                                                            accurately using a much longer run.  If the error bars ex-
+                        A.   Introduction                                   actly described the width of an underlying Gaussian dis-
+                                                                            tribution, one would expect P(δ ¯E > Q∆) = erfc(Q/√2).
+  In this section, we investigate the frequency with which                  The symbols in Figs. 4 and 5 show the deviation of the
+“outliers” occur in QMC results.  We deﬁne an outlier as                    VMC results from this ideal case.
+a result located more than a given number of  estimated                        By estimating the statistical error bar for each run, we
+error bars from the underlying mean value.  For example,                    are able to estimate pind, which is the distribution of the
+one may ﬁt a straight line to DMC energies at small τ.                      estimated eﬀective number of steps ν = n/η2err, where n
+                                                                                                                                                    9
+
+       10-1   ν = ν0              ν = n                                      The statistical error bar on  ¯E is calculated from the same
+                                                                             set of local energies as the estimate itself.  However, since
+                                                                             estimates of the correlation length are subject to noise,
+      10-2                                                                   there is uncertainty in the eﬀective number of indepen-
+                                                                             dent samples.  Although this leaves  ¯E unaﬀected, it does
+                                                                             inﬂuence the estimated error.  As before, we deﬁne ν  as
+       10-3                                                                  the  random estimate of ν0  and again refer to the  PDF
+                                                                             pind from which ν is drawn.
+                                                                                It  is  well-known  that  a  sum  of  squares  of  normally-
+      10-4                                                                   distributed random numbers follows the chi-square dis-
+                                                                             tribution  [22].   Since  the  error  bar  ∆  is  related  to  the
+                                                                             sample  variance  through  Eq.  (13),  we  can  write  down
+                                                                             the bivariate PDF perr for ∆ and ν,
+       10-50          100        200        300        400        500                                          [              ]
+                                      ν                                                            ∆ν−2 exp      − ν(ν−1)∆2     pind(ν)
+                                                                                                                       2σ20
+FIG. 3:  (Color online) Distribution of ν  = n/η2err  from per-                   perr(∆, ν) =       ( ν(ν−1)  ) 1−ν                 )    ,      (18)
+                                                                                                                  2   2ν−3
+forming 5×104 all-electron VMC calculations for the C atom.                                               σ20            2   Γ( ν−12
+Each calculation consisted of n = 200 steps and the error fac-
+tors were obtained by reblocking.  The dashed lines show the                 where ∆ is only allowed to take positive values and Γ is
+accurate eﬀective number of steps, ν0, and the eﬀective num-                 the Gamma function.  It is straightforward to ﬁnd analyt-
+ber of steps corresponding to no serial correlation, ν = n.                  ically the probability of observing an energy more than
+                                                                             Q error bars from the mean as a function of Q and ∆.
+is  the  number  of  VMC  steps  and  ηerr  is  the  error  fac-             This is done by integrating Eq. (17),
+tor  of  Eq.  (13).   An  example  kernel estimate  of  pind  is                     ∫  ∞                              (Q∆√       ν0)
+shown in Fig. 3; one can see that ν is occasionally larger                         2                                       σ0      2     .        (19)
+than n.  This is clearly unphysical, stemming from noise                               E0+Q∆ d ¯E pave( ¯E) = erfc
+in the estimate of the correlation length, and results in                    To ﬁnd the desired probability, P(δ ¯E > Q∆), we evalu-
+underestimation of the statistical error bar.  The distri-                   ate the expectation value of Eq. (19) with respect to the
+bution pind appears to decay at large ν as ν−A, where A                      distribution of ∆ and ν,
+is between 4.5 and 6.5.                                                                                     ∫  ∞      ∫  ∞
+
+                                                                                     P(δ ¯E > Q∆)  =
+                      C.   Gaussian model                                                                     2    dν(Q∆0    d∆ perr(∆, ν)√)
+                                                                                                        ×  erfc             ν0     ,               (20)
+  We  now  attempt  to  replace  VMC  sampling  with  an                                                             σ0      2
+ideal  process  where  the  underlying  distributions  are                   where we have used the fact that the sample mean and
+Gaussian.   Our  starting  point  is  the  distribution  of  lo-             sample variance are independent for Gaussian distributed
+cal energies, ploc, from which energies are drawn at suc-                    random variables [23, 24].  To evaluate the integral of Eq.
+cessive  points  along  the  random  walk  in  conﬁguration                  (20),  we  require  the  distribution  pind  and  an  accurate
+space.  The quantity of interest is again the probability                    estimate  of  the  true  eﬀective  number  of  steps,  ν0.   We
+P(δ ¯E > Q∆) of observing a sample mean energy  ¯E at a                      will take these quantities from the VMC results of Sec.
+position more than Q∆ from the true mean E0.                                 V B, so that the integral of Eq. (20) represents an ideal
+  Let us assume that the distribution of local energies is                   Gaussian process accompanied by the uncertainty in the
+Gaussian,                                                                    number of independent samples (and thus the correlation
+                                    (−(EL− E0)2)                             length) that we observe in VMC.  The integral of Eq. (20)
+      ploc(EL) =      1√2πσ0 exp            2σ20           ,        (16)     can then be evaluated numerically.
+
+
+where σ20  is  the  variance  of  the  distribution.   Consider                                          D.   Results
+drawing n samples{Ei}i=1,...,n from the PDF of Eq. (16)
+using the Metropolis algorithm; this yields ν0≤ n inde-
+pendent samples due to serial correlation. For this simple                      Figures 4 and  5 show the  actual fractions of  outliers
+case the sample mean,  ¯E  = (1/n)∑ni=1 Ei, has the dis-                     from  the  VMC  calculations  compared  with  those  pre-
+tribution                                                                    dicted  by  Eq.  (20),  which  used  pind  and  ν0  from  the
+                     √              (−( ¯E− E0)2      )                      VMC calculations but otherwise assumed a model Gaus-
+       pave( ¯E) =        ν0                              .         (17)     sian process.  The fraction of points occurring more than
+                        2πσ20 exp         2σ20/ν0                            Q error bars from the mean has been oﬀset by erfc(Q/√2)
+                                                                                                                                                     10
+
+      0.07                                                                    ing the sampling eﬃciency.  In the case of the C atom, in-
+                                                    VMC (n = 100)             stead of the 0.13 probability of observing an energy more
+      0.06                                          Theory (n = 100)          than 1.5 error bars from the mean that one would expect
+                                                    VMC (n = 200)             on the basis of Gaussian statistics, the VMC results are
+      0.05                                          Theory (n = 200)
+                                                    VMC (n = 500)             consistent with a 0.25 probability (for runs of 200 local
+                                                    Theory (n = 500)          energies).  For the C and Si systems, estimating the er-
+      0.04                                                                    ror bars for each short run using a single more accurate
+      0.03                                                                    estimate of the  correlation length (from a single longer
+                                                                              run or by averaging the estimates from each shorter run),
+      0.02                                                                    results in a return to P(δ ¯E > Q∆) = erfc(Q/√2).
+                                                                                 For systems exhibiting singularities in the local energy,
+      0.01                                                                    the  CLT converges only very slowly and one might  ex-
+                                                                              pect  the  non-Gaussian  character  of  pEL  to  play  a  role
+          00            1            2            3            4            5 in determining the frequency with which outliers are ob-
+                                        Q                                     served [25].  Singularities in the local energy arise when
+                                                                              the description of the wave-function nodes is inexact, as
+FIG.  4:   (Color  online)  Enhancement  to  the  probability  of             is the case for the C and Si systems considered here, and
+observing an energy more than Q error bars from the mean                      when the cusp conditions are unfulﬁlled.
+for 54-atom (216-electron) bulk Si.  The square, circular and                    We ﬁnd that the contribution from the non-Gaussian
+triangular  symbols show the results of VMC calculations  of                  parts of the energy PDF towards the frequency of out-
+n = 100, 200 and 500 local energies, respectively. The number                 liers  is  statistically  insigniﬁcant.   The  evidence  for  this
+of calculations for each set was (1.5 × 107)/n.  The lines show               is  twofold;  ﬁrst,  the  integrals  based  on  a  purely  Gaus-
+the results of evaluating the integral of Eq. (20), where ν0 and              sian ploc agree very well with the VMC data, suggesting
+pind were determined from the VMC data.                                       that uncertainty in the correlation length is almost solely
+                                                                              responsible for the eﬀect.  Secondly, attempting to ﬁt a
+       0.2                                                                    function with power law tails (of the form suggested in
+                                                  VMC (n = 200)               Ref.  25)  to  the  VMC  energies  yields  very  small  values
+                                                  Theory (n = 200)            for the weight under the tails (usually within error bars
+                                                  VMC (n = 500)               of zero), even though the distribution of local energies is
+      0.15                                        Theory (n = 500)            itself manifestly non-Gaussian [30].
+                                                  VMC (n = 1000)
+                                                  Theory (n = 1000)              In conclusion, when there is too little data to make an
+                                                                              accurate estimate of the correlation length, the estimated
+        0.1                                                                   error is subject to an uncertainty that increases the prob-
+                                                                              ability of observing outliers.  For isolated calculations of
+                                                                              a  single  run,  the  problem  amounts  to  the  gathering  of
+      0.05                                                                    suﬃcient data for an accurate estimate of the correlation
+                                                                              length.   Where  dependence  upon  several  parameters  is
+                                                                              being  investigated  for  large  systems,  one  should  calcu-
+          0                                                                   late accurately the correlation length from a single long
+           0            1            2            3            4            5 run or by averaging many estimates from shorter runs.
+                                        Q                                     The accurate estimate of the correlation length can then
+                                                                              be interpreted as the square of the error factor, ηerr, and
+FIG.  5:   (Color  online)  Enhancement  to  the  probability  of             used  to  calculate  the  error bars on  related calculations
+observing an energy more than Q error bars from the mean for                  in two ways:  either by guiding the choice of block length
+the C atom.  The circles, squares and triangles represent all-                (B3 = 2nη4err) or by multiplying the unreblocked error by
+electron VMC calculations with n = 200, 500, and 1000 local                   ηerr; the two estimates should be roughly consistent.
+energies, respectively. The number of calculations for each set
+was 107/n.  The lines represent the results of evaluating the
+integral of Eq. (20), where ν0 and pind were determined from                                        VI.   CONCLUSIONS
+the VMC data.
+
+                                                                                 In this paper we have developed and carefully tested
+in  the  ﬁgures  to  highlight  the  deviation  from  the  re-                new  ways  of  improving  the  eﬃciency  of  QMC  calcula-
+sult  when  the  correlation length  is  known  exactly,  i.e.,               tions.
+pind(ν) = δ(ν− ν0).                                                              Our analysis of VMC eﬃciency shows that the use of
+  When  n  takes  smaller  values,  the  uncertainty  in  the                 decorrelation loops approximately doubles the eﬃciency
+correlation  length  is  greater  and  the  fraction  of  points              of EBES, with a loop of three moves providing the great-
+which may be classiﬁed as outliers is larger. A poor trial                    est beneﬁt for a wide range of systems. The improvement
+wave function could also contribute to the eﬀect by reduc-                    in eﬃciency for CBCS is much greater. However, we ﬁnd
+                                                                                                                                                    11
+
+that EBES rather than CBCS yields a higher eﬃciency,                          system and wave function.  One can alleviate the prob-
+except in small systems where backﬂow transformations                         lem by calculating the statistical error using an accurate
+are used.  Of the automatic schemes for optimizing the                        estimate of the correlation length from a longer run. Oth-
+time step that we have considered, attempting to achieve                      erwise, our ﬁndings highlight the importance of suﬃcient
+a move acceptance ratio of 50% leads to the greatest ef-                      statistics-gathering and caution when interpreting DMC
+ﬁciency within EBES.                                                          results for large systems.
+  For  the  extrapolation  of  DMC  energies  to  zero  time                     Quantum  Monte  Carlo  techniques  are  not  as  widely
+step  there  is  a  clear  optimal  strategy.   One  must  ﬁrst               used  as  other  methods  due  to  their  computational  ex-
+ﬁnd the largest time step τ2 for which the energy can be                      pense and the complexity of carrying out a calculation.
+considered to vary linearly with time step.  One should                       In  addition  to  improving  the  statistical  and  computa-
+then minimize the error in the extrapolate by performing                      tional eﬃciency of QMC calculations, the strategies we
+calculations at two diﬀerent time steps; the ﬁrst at τ1 =                     have  described  are  straightforward to  automate.   With
+τ2/4 with computational eﬀort 8T/9, and the second at                         the implementation of such schemes, QMC has the po-
+τ2  with  computational eﬀort T/9,  where T  is the  total                    tential  to  evolve  into  a  true  black-box  tool.   This  will
+computing time available.                                                     facilitate wider use of the method and improve its relia-
+  The reblocking method of removing serial correlation                        bility.
+from QMC data oﬀers a signiﬁcant computational advan-
+tage over other methods.  Ideally, when choosing a block
+size, one should estimate the correlation length for a sys-                                 VII.   ACKNOWLEDGMENTS
+tem independently of the serially-correlated data them-
+selves. The optimal block length B should be chosen such
+that B3 > 2nη4err and B < n/50 [where n is the number                            The authors thank John Trail and Richard Needs for
+of  data  points  and ηerr  is  the  error factor of  Eq.  (13)].             many helpful conversations. RML is grateful for the sup-
+This  allows automated  data  processing with  a  warning                     port  of  the  Engineering and  Physical Sciences  research
+criterion for insuﬃcient data that works reliably in the                      council (EPSRC) of the UK.  GJC acknowledges the sup-
+absence of multiple correlation periods occurring on dis-                     port of the Royal Commission for the Exhibition of 1851,
+tinctly diﬀerent scales.                                                      the Kreitman Foundation, the Feinberg Graduate School
+  Finally,  we  note  that  uncertainty  in  the  correlation                 and  the  National  Science  Foundation  under  Grant  No.
+length  leads  to  estimated  error  bars  that  have  the  po-               NSF PHY05-51164.  NN thanks the DAAD, the EPSRC
+tential to increase the probability of observing outliers in                  and the HECToR dCSE programme, and NDD acknowl-
+QMC results.  The size of the eﬀect is dependent on the                       edges support from the Leverhulme Trust.
+
+
+
+
+
+ [1]  W. M. C.  Foulkes,  L. Mitas,  R. J.  Needs,   and G. Ra-               [14]  Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev.
+     jagopal, Rev. Mod. Phys., 73, 33 (2001).                                      B, 48, 12037 (1993).
+ [2]  R.  J.  Needs,  M.  D.  Towler,  N.  D.  Drummond,    and               [15]  P. L´opez R´ıos, A. Ma, N. D. Drummond, M. D. Towler,
+     P.  L´opez  R´ıos,  J.  Phys.:  Condens.  Matter, 22,  023201                 and R. J. Needs, Phys. Rev. E, 74, 066701 (2006).
+     (2010).                                                                  [16]  D.  M.  Ceperley  and B.  J.  Alder, Phys. Rev. Lett., 45,
+ [3]  T. Kato, Communications on Pure and Applied Mathe-                           566 (1980).
+     matics, 10, 151 (1957), ISSN 1097-0312.                                  [17]  J.  Vrbik  and  S.  M.  Rothstein,  International  Journal  of
+ [4]  R.   J.   Needs,    M.   D.   Towler,    N.   D.   Drummond,                 Quantum Chemistry, 29, 461 (1986), ISSN 1097-461X.
+     and P. L´opez R´ıos, CASINO user’s guide, version 3.0.0                  [18]  H.  Flyvbjerg  and  H.  G.  Petersen,  J.  Chem.  Phys., 91,
+     (University of Cambridge, UK, 2009).                                          461 (1989).
+ [5]  C. J. Umrigar, M. P. Nightingale,   and K. J. Runge, J.                 [19]  J.   Shao   and   D.   Tu,   The   jackknife   and   bootstrap,
+     Chem. Phys., 99, 2865 (1993).                                                 Springer series in statistics (Springer Verlag, 1995) ISBN
+ [6]  U. Wolﬀ, Comput. Phys. Commun., 156, 143 (2004).                             9780387945156.
+ [7]  N.  Metropolis,  A.  W.  Rosenbluth,  M.  N.  Rosenbluth,               [20]  M. Chernick, Bootstrap methods:  a guide for practitioners and researchers,
+     A. H.  Teller,   and  E.  Teller,  J.  Chem.  Phys., 21,  1087                Wiley   series   in   probability   and   statistics   (Wiley-
+     (1953).                                                                       Interscience, 2008) ISBN 9780471756217.
+ [8]  M. Dewing, J. Chem. Phys., 113, 5123 (2000).                            [21]  D.  R.  Kent,  IV,  R.  P.  Muller,  A.  G.  Anderson,  W.  A.
+ [9]  C. J. Umrigar, Phys. Rev. Lett., 71, 408 (1993).                             Goddard, III,  and M. T. Feldmann, J. Comput. Chem.,
+[10]  M. L. Stedman, W. M. C. Foulkes,   and M. Nekovee, J.                        28, 2309  (2007).
+     Chem. Phys., 109, 2630 (1998).                                           [22]  W.  Cochran,  in  Mathematical  Proceedings  of  the  Cam-
+[11]  D. Ceperley, G. V. Chester,  and M. H. Kalos, Phys. Rev.                     bridge  Philosophical  Society,  Vol.  30  (Cambridge  Univ
+     B, 16, 3081 (1977).                                                           Press, 1934) pp. 178–191, ISSN 0305-0041.
+[12]  N. D. Drummond, PhD Thesis, Ph.D. thesis, University                    [23]  R. C. Geary, Suppl. J. Royal Stat. Soc., 3, 178 (1936).
+     of Cambridge, UK (2004).                                                 [24]  D. D. Boos and J. M. Hughes-Oliver, Am. Stat., 52, 218
+[13]  N. D. Drummond, M. D. Towler,  and R. J. Needs, Phys.                        (1998).
+     Rev. B, 70, 235119 (2004).                                               [25]  J. R. Trail, Phys. Rev. E, 77, 016703 (2008).
+                                                                                                                                                              12
+
+[26]  Ultimately, for large N  the scaling of DMC with system                            those for which the energy is evaluated.
+     size becomes exponential as discussed in N. Nemec, Phys.                      [29]  Our  calculations  were  performed  on  a  cluster  of  eight
+     Rev. B 81, 035119 (2010).                                                           24GB, dual-socket, quad-core, 2.66GHz Intel Core i7 pro-
+[27]  The details of the implementation may need to be taken                             cessors. However, we have only quoted ratios of eﬃcien-
+     into account in this expression. An implementation could                            cies in this paper, which should be largely architecture-
+     detect  whether  all  moves  have  been  rejected  between                          independent.
+     evaluations of the local energy to avoid unnecessary re-                      [30]  We form a biased estimate for the weight of the power-
+     evaluations.  In  this  case,  the  probability  of  not  having                    law tails by ﬁtting Eq. (48) of Ref. 25 to the distribution
+     to  calculate  a  local  energy  is  the  probability  of  hav-                     of  energies  obtained from  104  VMC  runs,  each of  1000
+     ing  rejected  p  consecutive  moves,  and  Titer(p)  becomes                       steps.  We  ﬁnd  λ3  =  1.1(8)  and  λ3  =  0.2(4)  for  the  C
+     pTmove + [1 − (1 − a)p] Tenergy.                                                    atom and the bulk Si system, respectively. The χ2 error
+[28]  When  we  use  decorrelation  loops,  we  deﬁne  D  as  the                        in the ﬁt was 0.95 per data point for the C atom and 1.03
+     average of the squared displacement between consecutive                             per data point for the bulk Si system
+     conﬁgurations within the decorrelation loop, not between

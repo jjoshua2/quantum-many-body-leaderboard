@@ -1,0 +1,528 @@
+           Laplacian-level density functionals for the exchange-correlation energy of
+                                               low-dimensional nanostructures
+
+                                                    S.  Pittalis1, ∗  and  E.  R¨as¨anen2, †
+               1Department  of  Physics  and  Astronomy,  University  of  Missouri,  Columbia,  Missouri  65211,  USA
+              2Nanoscience  Center,  Department  of  Physics,  University  of  Jyv¨askyl¨a,  FI-40014  Jyv¨askyl¨a,  Finland
+                                                         (Dated:  December 28, 2018)
+                  In  modeling  low-dimensional  electronic  nanostructures,  the  evaluation  of  the  electron-electron
+                interaction  is  a  challenging  task.   Here  we  present  an  accurate  and  practical  density-functional
+                approach to the two-dimensional many-electron problem.  In particular, we show that spin-density
+                functionals  in  the class  of  meta-generalized-gradient  approximations  can  be  greatly  simpliﬁed  by
+                reducing the explicit dependence on the Kohn-Sham orbitals to the dependence on the electron spin
+                density  and  its  spatial  derivatives.   Tests  on  various  quantum-dot systems  show  that  the  overall
+                accuracy is well preserved, if not even improved, by the modiﬁcations.
+
+                PACS numbers:  71.15.Mb, 31.15.E-, 73.21.La
+
+
+                    I.   INTRODUCTION                                        self-consistently) as well as the (case-dependent) numer-
+                                                                             ical burden in the applications.  In order to simplify both
+  With  the  present  technology the  electron gas can  be                   the mentioned tasks, we explore here to which extent and
+conﬁned  in  various ways to  create nanoscale devices of                    how the explicit dependence on the KS orbitals may be
+lower  dimension.    The  ﬁeld  of  two-dimensional  (2D)                    reduced to  the  dependence on the electron density and
+physics has grown rapidly alongside the development of                       its spatial derivatives,  yet possibly maintaining  a satis-
+electronic devices such as quantum Hall bars and point                       factory level of accuracy. In other words, we examine the
+contacts, and semiconductor quantum dots.  When mod-                         path  from  implicit  to  explicit  density functionals in the
+eling these systems, the ﬁnite extent in the growth direc-                   class of meta-GGAs.  A similar study has been already
+tion (say z) can often be neglected,  so that the system                     carried out for 3D systems, introducing some Laplacian-
+is  well  described  by  a  2D  Hamiltonian  in  the  eﬀective-              level  meta-GGA  functionals.21  With  the  present  work,
+mass approximation.1 In this respect, the building block                     we explore this possibility for low-dimensional systems.
+is the 2D electron gas (2DEG), whose properties are well                     We ﬁnd that the performance after the simpliﬁcations is
+known in the literature.2                                                    well preserved, and in some cases even improved.
+  Density-functional  theory  (DFT)  and  its  extensions
+have  become  the  method  of  choice  to  describe  the
+electronic properties of  three-dimensional (3D)  systems
+such as atoms, molecules and solids.3,4  Despite the fact
+that the many 3D density functionals developed for the
+exchange-correlation  (xc)  energy  and  potential  fail  in
+the quasi-2D limit,5–8  the derivation of  explicitly  2D xc
+functionals  has  started  only  very  recently.9–17  In  ﬁnite
+2D  systems,  most  of  these  functionals  overperform the                    II.    REVIEW AND MODIFICATIONS OF THE
+2D  local  spin-density  approximation  (LSDA),  which  is                                           FUNCTIONALS
+a  combination  of  the  analytic  exchange  energy  of  the
+2DEG18  and the  corresponding correlation energy hav-
+ing  a  parametrized  form.19,20  The  encouraging  results
+obtained with the new functionals indicate that DFT in                          In  the  following,  we  review  the  main  ingredients  of
+2D has entered in a more mature phase.                                       recently  derived  functionals  and  suggest  how  their  ex-
+  Among  the  newly  proposed  functionals,   our  focus                     pressions may be signiﬁcantly simpliﬁed in a consistent
+is  on  those  approximations  that  have  as  ingredients                   fashion.  Ideally, the ultimate goal is to obtain the best
+the  electron  density  and  its  spatial  derivatives,  the  ki-            performance  with  the  least  (numerical)  eﬀort.   In  par-
+netic  energy density  and  the  paramagnetic current.9–15                   ticular,  we  consider  (i)  an  exchange-energy  functional
+In  other  words,   the  expressions  of  these  functionals                 obtained through the modeling of the exchange-hole (x-
+are current-dependent meta-generalized-gradient approx-                      hole) functions,9  (ii)  an exchange-energy functional ob-
+imations (meta-GGAs), and therefore they explicitly de-                      tained  from  the  one-body-density-matrix11  (1BSDM),
+pend  on  the  Kohn-Sham  (KS)  orbitals.   As  it  is  valid                and (iii) correlation-energy functionals obtained through
+for 3D systems, also for 2D systems the meta-GGAs are                        the modeling of the correlation hole.12,13  Details of the
+very accurate.  However, the price for their  accuracy is                    derivation of the functionals can be found the in the men-
+the more involved numerical implementation (if applied                       tioned literature.
+                                                                                                                                                    2
+
+    A.   Exchange energy from the exchange-hole                              obtained within the standard LSDA when applied to few-
+                             functions                                       electron quantum dots.
+                                                                                Next we proceed from the review of the functional to its
+  The exchange energyEx can be expressed through the                         modiﬁcation.  As discussed above, the task is to remove
+x-hole functions as3,4 hσx(r1, r2)                                           the  explicit  reference  to  the  KS  orbitals,  yet  retaining
+           ∑∫                  ∫  ∞      ∫  2π                               some degree of ﬂexibility in dealing with inhomogeneous
+ Ex = 1            d2rρσ(r)                                                  systems.  This may be achieved by introducing  the  fol-
+         2   σ                   0  ds    0  dφshσx(r, r+s),  (1)            lowing modiﬁcation:15,29,30
+with                                                                                    Nσ∑
+                                                                             τσ(r) =        ψkσ(r) → ˜τσ(r) = 2πρ2σ(r)+13∇2ρσ(r)+ j2p,σ(r)ρσ(r) .
+                                k=1ψ∗k,σ(r1)ψk,σ(r2)|2                                  k=1
+         hσx(r1, r2) = −|∑Nσ            ρσ(r1)       ,       (2)                                                                                  (6)
+                                                                             Correspondingly, we obtain
+whereψkσ(r) are the KS (spin) orbitals. From Eq. (1), it                                                                               (∇ρσ(r))2
+is apparent that an approximation of the x-hole also pro-                    Cσx (r) →  ˜Cσx (r) = −πρ2σ(r) +  112∇2ρσ(r) + 18            ρσ(r)  .
+vides an approximation for the exchange energies.  Equa-                                                                                          (7)
+tion (1) also suggests that the details of the angular de-                   It  is  worth  mentioning  that  due  to  the  last  (current-
+pendence of the x-hole are energetically negligible: all we                  dependent) term on the right hand side of Eq. (6),  the
+need is the cylindrical average of the x-hole, i.e.  ¯hσx(r;s).              modiﬁed x-hole curvature manifestly preserves its gauge
+  As the basis of our model,9 we have chosen                                 invariance.  As described in Ref. 9, the functions a andb
+                              ∫  2π                                          are determined from
+          ¯hσx(r;s)  =    1
+                          2π    0  dφs hσx(r; r + s)                                                   a =πρσ exp (y),                           (8)
+                      ≈  −aπ exp[−a(r)(b(r) +s2)]                            and
+                             (                 )
+                      × I0     2a(r)√b(r)s        ,                      (3)                         b = y
+                                                                                                           πρσ exp (−y)                           (9)
+where I0(x)  is  the  zeroth-order  modiﬁed  Bessel  func-                   where y =ab satisﬁes
+tion  of  the  ﬁrst  kind.    This  model  provides  the  cor-
+rect  sign  of  the  x-hole  and  the  correct  normalization                                                              ∇2ρσ           (∇ρ)2
+∫ d2s hσx(r, s)  = −1.   The  non-negative  functions a(r)                     (y − 1) exp(y) =   ˜Cσx
+andb(r) are introduced to reproduce the short-range be-                                              πρ2σ  = −1 +   112π     ρ2σ    +  18π   ρ3σ  .
+havior  of  the  x-hole.   It  is  important  to  note  that  the                                                                               (10)
+curvature of the x-hole in 2D is given by9                                   If a solution does not exist, we set9 y ≡ 0.  This corre-
+              [                                                        ]     sponds to the 2DEG limit mentioned just above.  From
+                                            (∇ρσ(r))2                        Eq. (10), it is apparent that the second and third terms
+Cσx (r) = 14   ∇2ρσ(r) − 2τσ(r) + 12           ρσ(r)     + 2 j2p,σ(r)ρσ(r),  are relevant when the curvature and the gradient of the
+                                                                             spin-density are non-negligible.
+                                                                    (4)         Going  back  to  the  ﬁrst  modiﬁcation τσ  →   ˜τσ,  we
+where τσ  is  (twice)  the  spin-dependent  kinetic-energy                   refer  to  the  new  (angular-averaged)  x-hole  function  as
+density, and jp,σ is the spin-dependent paramagnetic cur-                    ˜¯hσx(r,s).  The corresponding x-hole potentials denoted as
+rent density.                                                                 ˜U σx,model(r), read as follows9
+  In  Ref.  9,  we  have  applied  the  above  scheme  in  two                                                    ∫  ∞
+ways. In the ﬁrst instance, we have employed it in its full                                  ˜U σx,model(r) = 2π
+spirit by numerically determining a and b at each point                                                             0  ds ˜¯hσx(r,s)              (11)
+in  space.    Then,  in  a  fully  self-consistent  application,
+the scheme should be implemented within the optimized-                       from which, the exchange energy is obtained as
+eﬀective-potential (OEP) method.22–26 This is necessary                                                    ∑   ∫
+because τσ  and  jp,σ  (in  non-current-spin-density  func-                                 ˜Emodelx       = 1     d2rρσ(r) ˜U σx (r).           (12)
+tional calculations27,28) make the overall scheme explic-                                               2   σ
+itly dependent on the KS orbitals. As a consequence, the                     The last two quantities calculated without the modiﬁca-
+corresponding numerical task would be highly nontrivial.                     tion  of τσ  are  denoted  below  simply  without  the  tilde
+  In  the  second  instance,  we  have  analyzed  the  2DEG                  symbols, i.e., U σx,model andEσx,model.
+limit, for which                                                                Finally, we point out that the above modiﬁcations of-
+                 Cσx (r) →Cσh,x(r) = −πρ2σ(r).                 (5)           fer  a  straightforward  way  to  calculate  the  correspond-
+                                                                             ing  KS exchange potential as a  a  functional derivative,
+In this way, a local density functional has been recovered,                  vσx  = δ ˜Ex/(δρσ).   The  properties  and  performance  of
+which  was  seen  to  improve  over  the  exchange  energies                 these potentials will be assessed elsewhere.
+                                                                                                                                                   3
+
+              B.   Exchange energy from the                                 where  ˜Aσ  is determined through the normalization as
+               one-body-spin-density matrix                                                        ∫       [           ]
+                                                                                         Nσ =π        d2r   1 + 2 ˜Aσ    ρ2σ(r) ˜βσ(r).         (19)
+  Another way to express the exchange energy is to make
+use of the 1BSDM γσ (r1, r2),3,4 so that                                    Equation  (18)  together  with  Eq.  (19)  provide  another
+                            ∑    ∫       ∫  ∞                               density functional for the exchange energy.  Finally, the
+            Ex  =  −1                d2r                                    x-hole potential has a form
+                        2 σ=↑,↓            0  ds                                                        [√              ]
+                      ∫  2π     ⏐⏐⏐γσ(                )⏐⏐⏐2          (13)        ˜U σx,1BSDM(r) = −π        π + 3         ρσ(r) ˜β1/2σ   (r).     (20)
+                  ×                   r +  s                                                                      4 ˜Aσ
+                       0  dφs               2, r −  s2                      Similarly to the previous section, the exchange-hole po-
+with                                                                        tentials  and  exchange  energies  calculated  without  the
+                                                                            modiﬁcation ofτσ are denoted below simply without the
+                              Nσ∑                                           tilde symbols, i.e., U σx,1BSDM and Eσx,1BSDM.
+              γσ(r1, r2) =        ψk,σ(r1)ψ∗k,σ(r2),           (14)
+                              k=1
+                                                                               C.   Correlation energy from the correlation-hole
+where ψkσ(r) are the KS (spin) orbitals.  Clearly, an ap-                                                 functions
+proximation  for  the  1BSDM  implies  an  approximation
+for the exchange energy. Also, it is apparent that the an-                     High  predictive  power  in  the  application  of  DFT  re-
+gular dependence of the 1BSDM is energetically of minor                     quires the accurate treatment of the electronic correlation
+importance.  Therefore, as a basis of our approximation                     in both inhomogeneous systems and in the limit of the
+we have considered the following expression11                               homogeneous electron gas.   We  have achieved this  goal
+     1  ∫  ∞       ⏐⏐⏐γσ(                )⏐⏐⏐2  ≈ ρ2σ(r)e−   s2             in 2D by generalizing our previous approximation12 to a
+                         r +  s                              βσ (r)         parameter-free form,13 which reproduces the correlation
+    2π    0  dφs{ [  s     ]22, r −  s2}                                    energy of the 2DEG while preserving the ability to deal
+                                                                            with inhomogeneous systems (quantum dots).
+        ×    1 +    βσ(r)      Aσ(Nσ)       ,                          (15)    The  correlation  energy  is  expressed  in  terms  of  the
+                                                                            cylindrical average of the (coupling-constant dependent)
+whereβ(r) is chosen to reproduce the exact-short behav-                     correlation-hole (c-hole) functions ¯hσσ′c,λ (r,s) as follows:3,4
+ior of the 1BSDM                                                                             ∫             ∫  ∞      ∫  1
+                                                ( jp,σ(r))2                      Eσσ′c     =π   drρσ(r)                        c,λ (r,s).     (21)
+   β−1            τσ(r)        ∇2ρσ(r)                            (16)                                       0  ds    0 dλ ¯hσσ′
+     σ  (r) = 12  ρσ(r) − 18     ρσ(r)   − 12      ρσ(r)                    It is obvious that an approximation for ¯hσσc,λ(r,s) implies
+
+andAσ(Nσ) is obtained through the normalization of the                      an approximation forEσσ′c    .  In modeling these quantities,
+particle number for each spin channel. In Ref. 11 we have                   we have proposed a form12
+employed this scheme leading to accurate results for vari-                                         [(s −zσσ(r))Dσ(r)        ]      (               )
+ous quantum-dot systems. In addition, we have observed                      ¯hσσc,λ(r,s) ≈ 2λs23                              exp    −    9πs216z2σσ(r)
+that  this approach and the  one of Sec. II A  coincide in                                              1 +  23λzσσ(r)
+the 2DEG limit.                                                                                                                                (22)
+  Here we suggest to simplify the present functional by                                                [ s −zσ¯σ(r)       ]      (             )
+making use of Eq. (6) in Eq. (16).  This yields                               ¯hσ¯σc,λ(r,s) ≈ 2λρ¯σ(r)                      exp    −  πs2
+                                                                                                         1 + 2λzσ¯σ(r)                4z2σ¯σ(r)
+                                           ∇2ρσ(r)                                                                                             (23)
+               ˜β−1σ  (r) =πρσ(r) +  1                                      for  the  same-  and  opposite-spin  cases, σσ′  = σσ  and
+                                        24   ρσ(r)  .             (17)      σσ′ =σ¯σ, respectively.  Here
+We emphasize that no gradients of the spin-density ap-                                                 (                             )
+                                                                                        Dσ(r) := 1        τσ − 1   (∇ρσ)2                      (24)
+pear in this expression.  The resulting expression is man-                                           2          4     ρσ    −  j2p,σρσ
+ifestly  gauge  invariant.   The  relevance  of  the  gauge in-
+variance of the expression in Eq. (16) has been already                     and
+veriﬁed in Ref. 11.  The ﬁnal expression reads as
+                               ∑     ∫       [√             ]                         zσσ(r)  :=  2cσσ|U σx (r)|−1,                             (25)
+         ˜E1BSDMx           =  −π       d2r      π + 3                                zσ¯σ(r)  := cσ¯σ[|U σx (r)|−1 + |U ¯σx (r)|−1] .      (26)
+                            2 σ=↑,↓                   4 ˜Aσ
+                                                                            Equations (25) and (26) are proportionality relations that
+                     × ρ2σ(r) ˜β1/2σ   (r),                              (18)may be enforced locally in space [see Eqs. (27) and (28)
+                                                                                                                                                    4
+
+below].  It is apparent that zσσ′(r) set the characteristic                          III.    TESTING THE MODIFICATIONS
+sizes of the c-hole functions in terms of the sizes of the
+x-hole functions.  The idea behind this assumption is the                       Next   we   test   the   modiﬁcations   for   diﬀerent   2D
+following: the smaller the x-hole around each electron is,                   quantum-dot  systems.   As  a  standard  test  set  we  con-
+the  more tightly the  electrons are screened.  Therefore,                   sider parabolic (harmonic) dots consisting ofN electrons
+they are expected to be correlated much less.                                conﬁned in an external potentialvext(r) =ω2r2/2.  First
+  The above modeling provides12: (i) zero correlation en-                    we  use  the octopus  code31  to  solve  the  KS  problem
+ergy for one-particle systems (as the exact one); (ii) exact                 self-consistently  using  the  exact-exchange  (EXX)  func-
+short-range behavior of theλ-dependent c-hole functions;                     tional  within  the  Krieger-Li-Iafrate  (KLI)  approxima-
+(iii) a “reasonable” decay in the limit s → ∞; (iv) exact                    tion.32  Then  the  resulting  KS  orbitals  –  and  for  the
+normalization of the λ-dependent c-hole functions.  Fur-                     modiﬁed  functionals  solely  the  electron  density  and  its
+thermore, (v)cσσ′  can be deﬁned in such a way that the                      gradients – are used to compute the energy expressions
+total  correlation  energy  of  the  2DEG  is  exactly  repro-               and their ingredients introduced in the previous sections.
+duced.13  As  a  result,  when  the  (average) density  has a                The obtained exchange energies can be directly compared
+realistic range,  0 < rs  =  1/√πρ <  20,  we can  use  the                  with the EXX-KLI resultsEEXXx     .  In addition to this test
+following (approximate) parameterizations:                                   set, we also consider a large quantum dot where we com-
+                   cσσ[rs] =α log(rs) +βrγs                   (27)           pare with the LSDA, as well as a rectangular quantum
+                                                                             slab.  In the case of correlation, we exploit the numeri-
+with α = −0.1415 1,β = 1.226 1,γ = 0.144 99, and                             cally exact conﬁguration-interaction data33 for the total
+                                                                             energiesEreftot, so that the reference correlation energy can
+                           cσ¯σ[rs] =δrξs                            (28)    be evaluated fromErefc    =Ereftot −EEXXtot   .
+
+with δ  =  0.663 25  and ξ  =  0.123 96.   When  using  the
+present correlation functional, the coeﬃcientscσσ′[rs](r)                                         A.   Exchange energies
+must be calculated at each point in space by making use
+of the density, that is, rs(r) = 1/√πρ(r).                                      First we test the ingredients entering in the expressions
+  Here we propose a few simpliﬁcations along the lines of                    for the exchange energy in Secs. II A and II B.
+the previous sections.  First, we may replace U σx  with an                     Figure  1(a)  shows  the  original  and  modiﬁed  kinetic-
+approximate expression obtained in Sec. II A.  Secondly,                     energy densities [as deﬁned in Eq. (6)] of a spin-polarized
+we apply Eq. (6) to Eq. (24) leading to                                      three-electron parabolic quantum dot withω = 1/4. The
+                                                        (∇ρσ(r))2            characteristic step in τσ  at the shell of the quantum dot
+ Dσ(r) →  ˜Dσ(r) =πρ2σ(r) + 16∇2ρσ(r) − 18                 ρσ(r)  .          at r ∼ 3  is signiﬁcantly smoother in  ˜τσ.  However, this
+                                                                   (29)      diﬀerence is partly washed away in the local curvature of
+Now, conditions (i) and (ii) given above are no longer sat-                  the x-hole shown in Fig. 1(b).
+isﬁed.  The latter modiﬁcation clearly aﬀects the  same-                        In  the  exchange-hole  potential  shown  in  Fig.  2(a)  –
+spin  c-hole  functions.   Applying  both  of  the  described                computed  with  the  functional  described  in  Sec.  II B  –
+simpliﬁcations – which is naturally required in order to                     the diﬀerence is reduced further, so that the results are
+                                                                             almost  identical.   Moreover,  they  agree  very  well  with
+make the functional orbital-free – the correlation energy                    the EXX-KLI result corresponding to the Slater potential
+can be expressed in terms of the (spin-dependent) c-hole                     (dotted line).  Naturally, this similarity leads to precise
+potentials,U σσ′c    (r), as follows:                                        exchange energies as explicitly shown below.
+                             ∫                                                  In Fig. 2(b) we show the exchange-hole potentials cal-
+                 ˜Eσσ′c     = 12 drρσ(r) ˜U σσ′c    (r),               (30)  culated with the functional described in Sec. II B.  Again,
+                                                                             the  results  with  and  without  the  modiﬁcation  of  the
+with                                                                         functional are similar, although the relative diﬀerence is
+                                                                             larger than in the previous case [Fig. 2(a)].  Both poten-
+        ˜U σσc   (r)  =    16                                                tials, however, deviate rather strongly from the EXX-KLI
+                      [81π (8 − 3π) ˜Dσ(r)˜z2σσ(r)(2       )]                result.  This tendency is already present in the original
+                  ×     2˜zσσ(r) − 3 ln                         ,   (31)     functional,  which  has  been  tailored  mainly  to  produce
+                                            3 ˜zσσ(r) + 1                    accurate exchange energies,11 which is indeed the case as
+                                                                             shown below.
+and                                                                             Table I shows the exchange energies calculated for sev-
+          ˜U σ¯σc   (r)  =  (2 −π)ρ¯σ(r)                                     eral quantum dots.  The set includes four cases with or-
+                                                                             bital  currents  (rows  1,  3,  4,  and  7),  in  two  cases  aris-
+                     ×  [2˜zσ¯σ(r) − ln (2˜zσ¯σ(r) + 1)] ,      (32)         ing from an external magnetic ﬁeld perpendicular to the
+                                                                             2D  plane  (rows  3  and  7).34  We  consider  modiﬁcations
+where  ˜zσσ′(r) are obtained by replacing U σx  with  ˜U σx  in              for both Emodelx        and E1BSDMx         , respectively.  Overall, the
+Eqs. (25) and (26).                                                          modiﬁcations preserve the excellent performance of the
+                                                                                                                                                        5
+
+
+             0.04                                                                             0
+                   (a)                                                                           (a)
+
+
+             0.03
+
+
+
+             0.02                                                                          −0.5
+
+                                                                                                                                  Uσx, model
+                                                          τσ
+             0.01                                         τ∼                                                                      U~σx, model
+                                                           σ
+                                                                                                                                  Uσx, EXX
+
+                00           2           4           6          8                            −1
+                                      r (a.u.)                                                 0           2            4           6           8
+                                                                                                                     r (a.u.)
+                                                                                              0
+                   (b)                                                                           (b)
+
+                0
+
+
+
+
+                                                                                           −0.5
+           −0.01                                                                                                                 Uσ
+                                                                                                                                   x, 1BSDM
+                                                        Cσx
+                                                                                                                                 U~σx, 1BSDM
+                                                        C~σx                                                                     Uσ
+                                                                                                                                   x, EXX
+
+           −0.020            2           4           6          8                            −1
+                                      r (a.u.)                                                 0           2            4           6           8
+                                                                                                                    r (a.u.)
+
+FIG. 1:  (color  online) (a) Comparison  of the original  (solid               FIG.  2:   (color  online)  Exchange-hole  potentials  of  a  spin-
+line)  and  modiﬁed  (dashed  line)  kinetic-energy  density  of  a            polarized three-electron parabolic (ω = 1/4)quantum dot. (a)
+spin-polarized  three-electron  parabolic  (ω  =  1/4)  quantum                Result of the functionals in Ref. 9 without (solid line) and with
+dot.  (b) Local curvature of the exchange hole calculated from                 (dashed line) the modiﬁcation (see Sec. II A).  (b) The same
+the  original  (solid  line)  and  modiﬁed  (dashed  line)  kinetic-           as (a) for the functional in Ref. 11 (see Sec. II B).  The dotted
+energy density.                                                                line corresponds to the EXX-KLI result.
+
+
+functionals very well (see the last row of Table I).  For the                  inal  and  modiﬁed τσ  for  both  spin-up  and  spin-down
+1BSDM  approximation  the  modiﬁcation  even  improves                         electrons  are  very  similar,  and  the  resulting  exchange-
+the performance.  The LSDA is giving clearly the worst                         hole potentials are practically the same.  The exchange
+accuracy of the tested functionals.                                            energies  are Emodelx         =  −22.18  and   ˜Emodelx         =  −22.25
+   In addition to the test set of Table I that covers only                     (diﬀerence  of  0.3%).   In  comparison,  the  LSDA  yields
+few-electron quantum dots, we now consider two rather                          ELSDAx        = −21.11.   In  lack  of  a  reliable  EXX  reference
+diﬀerent  cases.    First  we  focus  on  a  large  48-electron                result for a system of this size it is not possible to judge
+parabolic quantum  dot with ω  =  0.3373 at  a  magnetic                       whether the exchange energy from the model(s) or from
+ﬁeld of B = 3.05 T. This partially spin-polarized (total                       the LSDA is more accurate.  However, knowing that the
+spin S  = 3) ground state has a compact “spin droplet”                         LSDA  typically  underestimates  the  (absolute  value  of)
+on the second-lowest Landau level, and its existence has                       Ex, our results for Emodelx        and  ˜Emodelx        deviate from the
+been conﬁrmed in recent spin-blockade experiments.35,36                        LSDA  in  the  correct  direction.   Most  importantly,  the
+Here  we  have  performed  a  LSDA  calculation  and  use                      exchange-hole potentials from the model are more accu-
+that  density  as  an  input  in  the  functionals.   Figure  3                rate, especially in the asymptotic region.9
+shows the kinetic-energy densities and exchange-hole po-                          Our  second  example  of  a  quantum-dot  system  that
+tentials calculated with the functionals obtained from the                     diﬀers  from  those  in  Table  I  is  a  16-electron  rectan-
+modeling of the exchange hole (see Sec. II A).  The orig-                      gular  hard-wall  quantum  slab  with  size  2√2π × √2π
+                                                                                                                                                           6
+
+
+TABLE I: Exchange energies for fully spin-polarized parabolic                                 0.3   (a)                                       τσ
+quantum  dots  calculated  using  the  functional  of  Ref.  9                                                                                τ∼
+(Emodelx      ),  its  modiﬁcation  described  in  Sec.  2  ( ˜Emodelx      ),  the                                                             σ
+functional in of Ref. 11 (E1BSDM                                                                                                              ρσ
+                                x        ), its modiﬁcation ( ˜E1BSDMx        )
+described in Sec. II B, and the local spin-density approxima-                                 0.2   σ =
+tion (ELSDAx      .  They are compared with the EXX-KLI result
+(EEXXx     ), so that the last row shows the mean absolute error
+in percentage.
+N   B(T )  Emodelx         ˜Emodelx        E1BSDMx            ˜E1BSDMx          ELSDAx        EEXXx
+2      0      -0.626    -0.634     -0.618      -0.620     -0.583   -0.626                     0.1
+3      0      -1.038    -1.043     -1.029      -1.021     -0.963   -1.021                                     σ =
+3      2      -1.038    -1.056     -1.029      -1.037     -0.979   -1.039
+4      0      -1.421    -1.435     -1.416      -1.408     -1.332   -1.374
+5      0      -1.865    -1.876     -1.846      -1.842     -1.745   -1.816                       00                   5                  10
+6      0      -2.267    -2.275     -2.249      -2.241     -2.126   -2.214                                               r (a.u.)
+6      3      -2.349    -2.391     -2.344      -2.362     -2.241   -2.357                       0
+               1.5        2.4         1.4          0.9         4.9                                  (b)
+
+
+corresponding  to ∼   90 nm × 45 nm  in  SI  units.34  In                                    −0.4
+Fig. 4 we compare the exchange-hole potentials given by
+the 1BSDM functionals (see Sec. II B) to the EXX-KLI
+(Slater) potential computed.  The overall shapes are very                                           σ =
+similar, but as expected, the EXX-KLI potential is con-                                      −0.8
+siderably smoother.  Interestingly, however, the modiﬁed
+potential  is  qualitatively  closer  to  the  EXX-KLI  result                                                                         Uσ
+than the original one.  Regarding the exchange energies                                                                                 x, model
+both  functionals  perform  similarly: E1BSDMx           =  13.13,                                  σ =                                U~σx, model
+˜E1BSDM                                                                                      −1.2
+  x          =  13.15,  and EEXXx       =  12.7.   Thus,  the  modi-
+ﬁcation inτσ is well justiﬁed also when considering a 2D                                         0                 5                10
+system with a hard-wall geometry.                                                                                      r (a.u.)
+
+                                                                                 FIG.  3:   (color  online)  (a)  Original  (solid  lines)  and  modi-
+                    B.   Correlation energies                                    ﬁed  (dashed  lines)  kinetic-energy  densities  for  spin-up  and
+                                                                                 spin-down electrons in a 48-electron  parabolic  (ω = 0.3373)
+                                                                                 quantum dot at B = 3.05 T. The dotted lines show the spin
+   Figure   5   shows   the   spin-pair   components   of   the                  densities.  (b) Resulting spin-up and spin-down exchange-hole
+correlation-hole potentials  for  a  spin-unpolarized  (total                    potentials using the functionals obtained from the modeling
+spin S  =  0)  six-electron  parabolic  quantum  dot  (ω  =                      of the exchange hole (see Sec. II A).
+1/4) calculated with the model of Ref. 13 in comparison
+with its modiﬁcations introduced in Sec. II C.  The mod-
+iﬁcation induces clear devitations from the original po-                         mations, where we either do  not approximate Ux  in the
+tential, especially for the same-spin component aﬀected                          same framework but use the EXX result, or then we apply
+by modiﬁcations inDσ.  For example, the bump atr ∼ 4                             the modiﬁcation also toUx.  Interestingly, the best result
+is due to the change of sign in  ˜Dσ in that regime.  In con-                    – apart from the original functional which is very close
+trast, the opposite-spin component is independent ofDσ                           in accuracy – is given by  ˜Ec( ˜U σx ) for both spin-polarized
+[see Eq. (32)], so that the modiﬁed functionals are almost                       and  unpolarized  cases.   This  ﬁnding  may  demonstrate
+the same; here the choice of  ˜U σx,model instead of U σx,EXX                    the  compatibility  between  the  corresponding  exchange-
+has  a  negligible  eﬀect  (solid  and  dashed  lines  overlap).                 and correlation-energy functionals.  Nevertheless, all the
+In lack of an exact reference result we cannot assess the                        functionals  introduced  here  are  superior  to  the  LSDA,
+quality  of  the  correlation-hole  potential(s).   Hence,  in                   whose error is an order of magnitude larger.12,13
+the  following  we  will  focus  on  the  correlation  energies                     Finally,  in  Fig.  6  we  plot  the  relative  errors  of  the
+for which reference results can be obtained as described                         correlation-energy functionals as a function ofN (cf.  Fig.
+in the beginning of Sec. III.                                                    2 in Ref. 13). It is interesting to note that, at least for this
+   In Table II we test the eﬀect of the modiﬁcations for                         set of systems, the modiﬁed functionals show consistent
+the accuracy of the correlation-energy functional.  As dis-                      behavior as a function of the number of electrons.  Thus,
+cussed at the end of Sec. II C, we consider two approxi-                         it may be expected that the good performance continues
+                                                                                                                                                               7
+
+
+
+
+           (a)  −Uσ
+                        x,1BSDM
+                                                                                                    0    σσ  = ’
+
+
+
+                                                                                               −0.04
+
+
+
+                                                                                               −0.08                                 Uσσ’
+                                                                                                                                      c
+           (b)     −U~  σ                                                                                σσ  = ’                     U~σσ’c   (Uσx, EXX)
+                        x,1BSDM                                                                                                      U~σσ’
+                                                                                               −0.12                                  c   (U~σx, model)
+
+
+                                                                                                     0       2       4        6       8      10       12
+                                                                                                                          r (a.u.)
+
+                                                                                   FIG.   5:      (color   online)   Spin-pair   components   of   the
+                                                                                   correlation-hole  potential for a spin-unpolarized  six-electron
+                                                                                   parabolic (ω = 1/4) quantum dot calculated using the func-
+                                                                                   tional  obtained  from  the  correlation-hole  modeling13  (solid
+                       σ                                                           line), its modiﬁcation described in Sec. II C with U σx,EXX (ob-
+           (c)    −Ux,EXX                                                          tained  within  the  KLI  approximation)  as  an  input  (dashed
+                                                                                   line), and with  ˜U σx,model as an input (dotted line).
+
+
+
+
+
+                                                                                   TABLE II: Correlation energies for spin-polarized (S = N/2)
+                                                                                   and unpolarized (S = 0) parabolic quantum dots calculated
+                                                                                   using the functional in  Ref.  13 (see  Sec. II C),  its  modiﬁca-
+                                                                                   tion with U σx,EXX (in the KLI approximation) as an input, the
+FIG.  4:   (color  online)  Exchange-hole  potentials  of  a  16-                  modiﬁed form with  ˜U σx  as an input, and the local-spin-density
+electron rectangular quantum dot calculated with the original                      approximation.37 The last column shows the numerically ex-
+(a) and modiﬁed (b) functionals obtained from the one-body                         act reference  result.  The last row shows the mean absolute
+spin-density  matrix  (see  Sec.  II B)  in  comparision  with  the                error in percentage.
+exact-exchange (Slater) potential (c).                                             N   S     ω       Ec      ˜Ec(U σx,EXX)  ˜Ec( ˜U σx,model)  ELSDA
+                                                                                                                                                  c          Erefc
+                                                                                    2    1    1/4  -0.0115     -0.0073         -0.0085      -0.0345  -0.0100
+further  to  larger N.   Unfortunately,  a  throughout test-                        3  3/2  1/4  -0.0225     -0.0189         -0.0200      -0.0564  -0.0226
+ing of this is beyond the capability of numerically exact                           4    2    1/4  -0.0399     -0.0337         -0.0330      -0.0730  -0.0337
+methods to provide accurate reference data.                                         5  5/2  1/4  -0.0570     -0.0465         -0.0468      -0.0929  -0.0484
+                                                                                    6    3    1/4  -0.0681     -0.0617         -0.0613      -0.1125  -0.0640
+                                                                                    6    0    1/4   -0.390       -0.379            0.380        -0.458   -0.396
+        IV.   CONCLUSIONS AND OUTLOOK                                               3  3/2  1/16  -0.0138     -0.0106         -0.0122      -0.0382  -0.0167
+                                                                                    5  5/2  1/16  -0.0348     -0.0278         -0.0299      -0.0659  -0.0357
+   In  this  work  we  have  explored  the  possibility  to                         6    3   1/16  -0.0426     -0.0372         -0.0393      -0.0796  -0.0459
+modify meta-generalized-gradient approximations (meta-                              6    0   1/16  -0.228       -0.214           -0.220        -0.282   -0.250
+GGAs) for the exchange and correlation energies of two-                                               9.5            15                 11             99
+dimensional systems to Laplacian-level meta-GGA ones.
+We have analyzed the eﬀects of the according modiﬁca-
+tions on various systems.  Although the diﬀerences in the
+kinetic-energy  densities  can  be  considerable,  the  func-
+tionals considered in this work preserve well the quality                          ticality  and  numerical  eﬃciency  in  the  application  of
+of the exchange- and correlation-hole potentials, and in                           the  functionals.   Therefore,  a  self-consistent  and  multi-
+particular  the  corresponding energies.   Overall,  we  ﬁnd                       purpose implementation of the present toolbox of func-
+that  the  performance is  well preserved,  if  not  even im-                      tionals  is  now  within  reach,  enabling  the  investigation
+proved, by the modiﬁcations.                                                       of  (quasi-)two  dimensional  electronic  nanostructures  of
+   The  simpliﬁed  meta-GGAs  provide  signiﬁcant  prac-                           experimental and technological relevance.
+                                                                                                                                                             8
+
+
+            30                                                                                             Acknowledgments
+                                                    Ec (Ux EXX )
+            25
+            20                                      E~    EXX )
+                                                     c (Ux
+            15                                      E~
+                                                     c (U~x)
+            10
+
+              5
+
+              0
+
+            −5
+
+           −10
+
+           −15
+
+           −202            3            4            5            6
+                                        N
+
+FIG.  6:   (color  online)  Error  in  the  correlation  energy  of
+spin-polarized  parabolic  (ω  =  1/4)  quantum  dots  with  N
+electrons  obtained  using  diﬀerent  approximations.   The  cir-
+cles correspond to the functional of Ref. 13 and the squares
+show the performance of the modiﬁed functional introduced
+in  Sec.  II C,  when  the  exact  exchange-energy  potential  has
+been used in the expression.  The triangles correspond to the                        This  work  has  been  supported  by  DOE  grant  DE-
+case when also the exchange-energy potential has been used                        FG02-05ER46203 (S.P.) and by the Academy of Finland
+in a (similar) modiﬁed form.                                                      (E.R.).
+
+
+
+
+
+
+
+
+ ∗  Electronic address: pittaliss@missouri.edu                                    12  S. Pittalis, E. R¨as¨anen, C. R. Proetto, and E. K. U. Gross,
+ †  Electronic address: erasanen@jyu.ﬁ                                               Phys. Rev. B 79, 085316 (2009).
+ 1  T.  Ando,  A.  B.  Fowler,  and  F.  Stern,  Rev.  Mod.  Phys.                13  E. R¨as¨anen, S. Pittalis, and C. R. Proetto, Phys. Rev. B
+   54, 437 (1982); L. P. Kouwenhoven, D. G. Austing, and S.                          81, 195103 (2010).
+   Tarucha, Rep. Prog. Phys. 64, 701 (2001); S. M. Reimann                        14  S. Pittalis, E. R¨as¨anen, and C. R. Proetto, Phys. Rev. B
+   and M. Manninen, Rev. Mod. Phys. 74, 1283 (2002).                                 81, 115108 (2010).
+ 2  G.  F.  Giuliani  and  G.  Vignale,  Quantum  Theory  of  the                 15  S. Pittalis, E. R¨as¨anen, J. G. Vilhena, and M. A. L. Mar-
+   Electron Liquid, (Cambridge University Press, Cambridge,                          ques, Phys. Rev. A 79, 012503 (2009).
+   2005).                                                                         16  S. Pittalis, E. R¨as¨anen, and M. A. L. Marques, Phys. Rev.
+ 3  R.  G.  Parr  and  W.  Yang,  Density-functional  Theory  of                     B 78, 195322 (2008).
+   Atoms and Molecules (Oxford University Press - New York,                       17  S.  Pittalis  and  E.  R¨as¨anen,  Phys.  Rev.  B  80,  165112
+   Clarendon  Press,  Oxford,  1989);  R.  M.  Dreizler  and  E.                     (2009).
+   K. U. Gross, Density Functional Theory (Springer, Berlin,                      18  A. K. Rajagopal and J. C. Kimball, Phys. Rev. B 15, 2819
+   1990).                                                                            (1977).
+ 4  J. P. Perdew and S. Kurth, A Primer in Density Functional                     19  B. Tanatar, D. M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+   Theory,  Lecture  Notes  in  Physics  Vol.  620,  edited  by  C.               20  C.  Attaccalite,   S.  Moroni,   P.  Gori-Giorgi,   and  G.  B.
+   Fiolhais, F. Nogueira, and M. Marques (Springer, Berlin,                          Bachelet, Phys. Rev. Lett. 88, 256601 (2002).
+   2003).                                                                         21  J.  P.  Perdew  and  L.  A.  Constantin,  Phys.  Rev.  B  75,
+ 5  Y.-H. Kim, I.-H. Lee, S. Nagaraja,  J.-P. Leburton, R. Q.                        155109 (2007).
+   Hood, and R. M. Martin, Phys. Rev. B 61, 5202 (2000).                          22  R. Sharp and G. Horton, Phys. Rev. 90, 317 (1953).
+ 6  L.  Pollack  and  J.  P. Perdew,  J. Phys.:  Condens.  Matter                 23  J. D. Talman and W. F. Shadwick, Phys. Rev. A 14, 36
+   12, 1239 (2000).                                                                  (1976).
+ 7  L. A. Constantin, Phys. Rev. B 78, 155106 (2008).                             24  S. K¨ummel, L. Kronik, Rev. Mod. Phys. 80, 3 (2008).
+ 8  L. A. Constantin, J. P. Perdew, and J. M. Pitarke, Phys.                      25  E. Engel, A Primer in Density Functional Theory, Vol. 620
+   Rev. Lett. 101, 016406 (2008). See also erratum.                                  of Lecture Notes in Physics, edited by C. Fiolhais, F. No-
+ 9  S.  Pittalis,  E.  R¨as¨anen,  N.  Helbig,  and  E.  K.  U.  Gross,              gueira, and M. Marques (Springer, Berlin, 2003), p. 1.
+   Phys. Rev. B 76, 235314 (2007).                                                26  T.  Grabo,  T.  Kreibich,  S.  Kurth,  and  E.  K.  U.  Gross,
+10  E. R¨as¨anen, S. Pittalis, C. R. Proetto, and E. K. U. Gross,                    Strong  Coulomb Correlations  in Electronic  Structure  Cal-
+   Phys. Rev. B 79, 121305(R) (2009).                                                culations:   Beyond  Local  Density  Approximations,  edited
+11  S. Pittalis, E. R¨as¨anen, and E. K. U. Gross, Phys. Rev. A                      by V. Anisimov (Gordon and Breach, Amsterdam, 2000),
+   80, 032515 (2009).                                                                p. 203.
+                                                                                                                                                              9
+
+
+27  G.  Vignale  and  M.  Rasolt,  Phys.  Rev.  Lett.  59,  2360                      paper to SI units, we use the eﬀective-mass approximation
+   (1987).                                                                            with  the  typical  GaAs  parameters:  m∗  =  0.067 m0  and
+28  G. Vignale and M. Rasolt, Phys. Rev. B 37, 10685 (1988).                          ε  =  12.4 ε0.  Hence,  the  energies,  lengths,  and  magnetic-
+29  K. Berkane and K. Bencheikh,  Phys. Rev. A 72,  022508                            ﬁeld  strengths  scale  as  E∗h   =   (m∗/m0)/(ε/ε0)2Eh  ≈
+   (2005).                                                                            12 meV,  a∗0  =  (ε/ε0)/(m∗/m0)a0  ≈  10 nm,  and  B∗0   =
+30  M.  Brack  and  B.  P.  van  Zyl,  Phys.  Rev.  Lett. 86,  1574                   (m∗/m0)2/(ε/ε0)2B0 ≈  6.9 T,  respectively.  In  the  paper
+   (2001).                                                                            the magnetic ﬁelds are always given in Tesla for clarity.
+31  M. A. L.  Marques,  A.  Castro,  G. F.  Bertsch,  A.  Rubio,                  35  M. C. Rogge, E. R¨as¨anen, and R. J. Haug, Phys. Rev. Lett.
+   Comput.  Phys.  Commun. 151,  60  (2003);  A.  Castro,  H.                         105, 046802 (2010).
+   Appel, M. Oliveira, C. A. Rozzi, X. Andrade, F. Lorenzen,                      36  E. R¨as¨anen, H. Saarikoski, A. Harju, M. Ciorga, and A. S.
+   M. A. L. Marques,  E. K. U. Gross,  and A. Rubio, Phys.                            Sachrajda, Phys. Rev. B 77, 041302(R) (2008).
+   Stat. Sol. (b) 243, 2465 (2006).                                               37  Note that  here the LSDA  correlation  energies  have been
+32  J. B. Krieger, Y. Li, and G. J. Iafrate, Phys. Rev. A 46,                         calculated  from  the  self-consistent  EXX-KLI  densities,
+   5453 (1992).                                                                       whereas  in  Refs.  12  and  13  the  LSDA  correlation  ener-
+33  M. Rontani, C. Cavazzoni, D. Bellucci, and G. Goldoni, J.                         gies  have  been  obtained  self-consistently.  The  diﬀerences
+   Chem. Phys. 124, 124102 (2006).                                                    between the results are small.
+34  When transforming the (eﬀective) atomic units given in the

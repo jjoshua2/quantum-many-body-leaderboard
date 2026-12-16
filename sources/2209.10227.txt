@@ -1,0 +1,363 @@
+    Correlation energy of the paramagnetic electron gas at the thermodynamic limit
+
+                                    Sam  Azadi,1,∗  N.  D.  Drummond,2  and  Sam  M.  Vinko1, 3
+                                1Department  of  Physics,  Clarendon  Laboratory,  University  of  Oxford,
+                                            Parks  Road,  Oxford  OX1  3PU,  United  Kingdom
+                       2Department  of  Physics,  Lancaster  University,  Lancaster  LA1  4YB,  United  Kingdom
+              3Central Laser Facility,  STFC Rutherford Appleton Laboratory,  Didcot OX11 0QX, United Kingdom
+                                                          (Dated:  February 17, 2023)
+                  The variational and diﬀusion quantum Monte Carlo methods are used to calculate the correlation
+                energy  of  the  paramagnetic  three-dimensional  homogeneous  electron  gas  at  intermediate  to  high
+                density.   Ground  state  energies  in  ﬁnite  cells  are  determined  using  Slater-Jastrow-backﬂow  trial
+                wave  functions,  and  ﬁnite-size  errors  are  removed  using  twist-averaged  boundary  conditions  and
+                extrapolation of the energy per particle to the thermodynamic limit of inﬁnite system size.  Our
+                correlation energies in the thermodynamic limit are lower (i.e., more negative, and therefore more
+                accurate  according  to  the  variational  principle)  than  previous  results,  and  can  be  used  for  the
+                parameterization of density functionals to be applied to high-density systems.
+
+
+                    I.   INTRODUCTION                                        density regimes of the correlation energy of the 3D HEG.
+                                                                             Their  data  have  been  used  in  parameterizations  of  the
+  The pairwise Coulomb repulsion between electrons re-                       correlation energy over a wide density range and are fre-
+sults  in  many-body  correlations  in  electronic  systems                  quently  used  in  DFT  calculations.   Well-known  param-
+such as the homogeneous electron gas (HEG) [1, 2].  The                      eterizations  that  make  use  of  Ceperley  and  Alder’s  re-
+so-called  correlation  energy  is  a  negative  correction  to              sults were provided by Perdew and Zunger (PZ81) [27],
+the  mean-ﬁeld  Hartree-Fock  energy.   Although  the  cor-                  Vosko, Wilk, and Nusair (VWN80) [28], and Perdew and
+relation energy is usually only a small percentage of the                    Wang (PW92) [29], among others.  The PW92 functional
+total energy of an electronic system, it is crucial for an                   includes  ﬁve  parameters,  two  determined  from  analytic
+accurate  description  of  chemical  and  electronic  proper-                high-density constraints and three by ﬁtting to the QMC
+ties [3–5].  Unfortunately it is also the most complicated                   data.    A  density  parameter  interpolation  (DPI)  [12],
+part of the energy to calculate accurately.                                  which  was  constructed  by  imposing  four  high-density
+  The three-dimensional (3D) HEG plays a crucial role                        and three low-density constraints on a seven-parameter
+in our understanding of the nature of electronic correla-                    functional  form,  provided  a  check  based  purely  on  the
+tion in real materials [6–8].  Moreover, the HEG is one of                   satisfaction  of  the  exact  constraints.   Spink  et  al.  [23]
+the most important models for our understanding of bulk                      performed  QMC  calculations  for  spin-unpolarized  and
+systems under extreme conditions,  such as warm dense                        spin-polarized 3D HEGs over the high- and intermediate-
+matter,  which  is  an  exotic,  highly  compressed  state  of               density ranges, which can be regarded as the most accu-
+matter  that  exists  between  solid  and  plasma  phases  at                rate  QMC  data  reported  so  far.   In  the  present  work,
+high temperatures [9–11].  The correlation energy of the                     we  provide  new  QMC  data  for  the  correlation  energy
+3D HEG as a function of density [12–14] is a fundamen-                       of  the  paramagnetic  (i.e.,  spin  unpolarized)  3D  HEG,
+tal  element  in  the  description  of  the  electronic  proper-             which are lower than previously reported results.  We use
+ties of real systems by density functional theory (DFT)                      long-range backﬂow correlations to make ﬁxed-node er-
+[15, 16].  However, calculating the correlation energy ac-                   rors more consistent between diﬀerent cell sizes.  Instead
+curately requires many-body wave function-based meth-                        of  using  the  analytic  ﬁnite-size  corrections,  we  extrap-
+ods [17] such as quantum Monte Carlo (QMC) techniques                        olate  our  results  to  inﬁnite  system  size  which  provides
+[18–25].  The variational (VMC) and diﬀusion quantum                         more  accurate  results  at  the  thermodynamic  limit  [1].
+Monte Carlo (DMC) methods [18, 26] are stochastic ap-                        QMC  energies  in  ﬁnite  simulation  cells  obey  the  varia-
+proaches for obtaining expectation values of quantum op-                     tional principle and it is reasonable to assume that the
+erators.  These techniques are especially eﬃcient for cal-                   QMC energy per particle extrapolated to inﬁnite system
+culating the ground state energies of interacting fermions.                  size is also an upper bound on the true energy per parti-
+The main object is an approximate trial wave function,                       cle.  Hence the fact that our energies are lower than pre-
+whose accuracy governs the ﬁnal energy and intrinsic sta-                    vious works strongly suggests that our results are more
+tistical ﬂuctuations in the simulations.                                     accurate.
+  The DMC simulations of Ceperley and Alder [18] pre-                           We have used the VMC and DMC methods to obtain
+sented  important  data  connecting  the  high-  and  low-                   3D  HEG  correlation  energies  at  diﬀerent  densities.   In
+                                                                             the  VMC  method,  parameters  in  a  trial  wave  function
+                                                                             are optimized according to the variational principle, with
+∗ sam.azadi@physics.ox.ac.uk
+                                                                             energy expectation values calculated by Monte Carlo in-
+                                                                                                                                                2
+
+tegration in the 3N-dimensional space of electron posi-                    electrons.  To satisfy the Kato cusp conditions [33, 34],
+tion  vectors.   In  the  DMC  method,  the  imaginary-time                we  ﬁx α1  =  Γ/(−Lu)C +α0C/Lu,  where  Γ  =  1/2  for
+Schr¨odinger equation is used to evolve a statistical ensem-               opposite-spin electrons and Γ = 1/4 for same-spin elec-
+ble of electronic conﬁgurations towards the ground state.                  trons.  We chose Nu = 8.  The p term has the symmetry
+Fermionic antisymmetry is maintained by the ﬁxed-phase                     of the simulation-cell Bravais lattice and allows a descrip-
+approximation, in which the complex phase of the wave                      tion of correlation in the “corners” of the simulation cell.
+function is constrained to equal that of an approximate                    Its form is
+trial wave function optimized within VMC.                                                                     ∑
+  The  simplest  fermionic  wave  function  is  a  Slater  de-                              p(r) =∑      aA         cos(G· r),                (3)
+terminant, which describes exchange eﬀects but not cor-                                               A      G∈A+
+relation.   Multideterminant  wave  functions  and  pairing                where A   represents   a   star   of   symmetry-equivalent,
+(geminal) wave functions [30] can also be used.  The most                  nonzero, simulation-cell reciprocal-lattice vectors G, and
+eﬃcient method of going beyond the Slater wave function                    A+ is a subset of A that consists of one out of each±G
+is to multiply it by a Jastrow factor exp(J), resulting in                 pair.   The{aA}  are  optimizable  parameters.   We  used
+a Slater-Jastrow wave function [20, 21].  The Jastrow fac-                 46  stars  of G  vectors  in p.   The  Jastrow  also  includes
+tor usually depends explicitly on the distances between                    symmetric three-electron terms [35, 36]
+particles, introducing correlation into the wave function.
+The Jastrow factor is positive everywhere and symmetric                                          Nh∑  Nh∑  Nh∑
+with respect to the exchange of indistinguishable parti-                        h(r,r′,r′′) =                  clmnrl(r′)m(r′′)n
+cles, so it does not change the nodal surface deﬁned by                                          l=0 m=0   n=0
+the rest of the wave function.  By evaluating the orbitals                                       × (r−Lh)C(r′−Lh)C(r′′−Lh)C
+in the Slater determinant at quasiparticle coordinates X,                                        × Θ(Lh−r)Θ(Lh−r′)Θ(Lh−r′′)
+which are functions of all the electron positions, we intro-
+duce a backﬂow transformation [31, 32], and the resulting                                                                                     (4)
+wave function is referred to as a Slater-Jastrow-backﬂow                   where Lh is a cutoﬀ length and clmn are linear parame-
+(SJB) wave function.                                                       ters.  Constraints were placed on the linear parameters to
+                                                                           ensure that h is cuspless.  We chose Nh = 4.  Diﬀerent h
+             II.   TRIAL WAVE FUNCTION                                     terms, meaning diﬀerent{clmn}, may be used for electron
+                                                                           triplets involving diﬀerent combinations of spins.  How-
+  We  used  a  SJB  trial  spatial  wave  function  Ψ(R)  =                ever,  in this work,  the parameters in the three-electron
+eJ(R)S(X(R)) for all the systems we have studied, where                    Jastrow  factors  were  constrained  to  be  independent  of
+R = (r1,..., rN) is the 3N-dimensional vector of electron                  spin.
+coordinates.  The antisymmetric Slater part S is a prod-                      Including a backﬂow transformation in the trial wave
+uct of determinants of single-particle orbitals for spin-up                function, the Slater part of the wave function S is evalu-
+and spin-down electrons.  The single-particle orbitals in                  ated at transformed “quasiparticle” coordinates X(R) =
+S are of the free-electron formψk(r) = exp(ik·r), where                    R + ξ(R), where
+wavevector k  is  a  reciprocal  lattice  vector  of  the  simu-                         ξi(R) =∑η(rij)rij +∑               π(rij)             (5)
+lation cell oﬀset by twist vector ks, where ks  lies in the                                          j⁄=i              j⁄=i
+supercell Brillouin zone.  The Jastrow exponent, which is
+symmetric under electron exchange, takes the form                          is the backﬂow displacement of electron i. η  is a cusp-
+    J =U +P +H                                                             less,  smoothly  truncated,  isotropic  polynomial  function
+                                                                           of  minimum-image  electron-electron  distance rij.   The
+       =∑     u(rij) +∑       p(rij) + ∑       h(rjk,rik,rij),             polynomial coeﬃcients are optimizable parameters, and
+          i<j            i<j            i<j<k                              are diﬀerent for parallel- and antiparallel-spin electrons
+                                                                  (1)      [32].   The  form  of η(r)  is  mathematically  equivalent  to
+where                                                                      that  of  the  Jastrow u(r)  term  [Eq.  (2),  with  Γ  =  0
+                                                                           for same-spin electrons and optimizable for opposite-spin
+                      Nu∑                                                  electrons].  Typically we used Nη = 8 in the polynomial
+            u(r) =        αlrl(r−Lu)CΘ(Lu−r),            (2)               expansions.  The π term has the form of the gradient of
+                      l=0                                                  a Jastrow p term [Eq. (3)]:
+wherer is the minimum-image distance between two elec-                                                        ∑
+trons,  the  cutoﬀ  length Lu  is  less  than  or  equal  to  the                        π(r) =−∑        cA         sin(G· r) G,            (6)
+radius of the largest sphere that can be inscribed in the                                             A      G∈A+
+Wigner-Seitz cell of the simulation cell, C  = 3 speciﬁes                  where the cA are optimizable parameters.  As the gradi-
+how smooth the function is at the cutoﬀ length, Θ is the                   ent of a scalar ﬁeld, the π term is irrotational.  We used
+Heaviside  step  function,  and {αl}  are  optimizable  pa-                44 stars of G vectors in π.  The backﬂow parameters were
+rameters, which diﬀer for parallel- and antiparallel-spin                  allowed to depend on the spins of the electron pairs.
+                                                                                                                                                   3
+
+  The wave functions were optimized by variance min-                         per  electron,  where  the  latter  is  approximated  by  our
+imization [37, 38] followed by energy minimization [39].                     SJB-DMC results extrapolated to the limit of inﬁnite sys-
+The casino package was used for all our QMC calcula-                         tem size.
+tions [40].                                                                     Table  I  summarizes  the  contribution  of  each  term  of
+                                                                             the trial wave function to the correlation energy per par-
+                                                                             ticle  in  a  simulation  cell  containing N  =  54  electrons.
+               III.   FINITE-SIZE EFFECTS                                    We considered two systems with rs  = 0.5 and rs  = 20.
+                                                                             Figure 1 shows the improvements in the VMC and DMC
+  Monte    Carlo-sampled    canonical    ensemble    twist-                  correlation energies resulting from the inclusion of diﬀer-
+averaged (TA) boundary conditions were used to reduce                        ent terms in the Jastrow and backﬂow functions.
+quasirandom single-particle ﬁnite-size errors in total en-
+ergies  due  to  momentum  quantization  eﬀects  [41–45].
+The  Hartree-Fock  kinetic  and  exchange  energies  were
+used as control variates to improve the precision of the
+twist-averaged energy.  Systematic ﬁnite-size errors due
+to  the  use  of  the  Ewald  interaction  rather  than  1/r  to
+evaluate  the  interaction  between  each  electron  and  its
+exchange-correlation hole and the incomplete description
+of long-range two-body correlations were removed by ﬁt-
+ting E(N) = E(∞) +b/N  to the TA DMC energy per
+particle at diﬀerent system sizes [46].  Unlike the previous
+work of Spink et al. [23], we do not rely on analytic ﬁnite-
+size correction formulas [43, 46], but instead use the an-
+alytic results to provide the exponents used in ﬁnite-size
+extrapolation  formulas.   All  our  calculations  were  per-
+formed using face-centered cubic simulation cells, maxi-
+mizing the distance between each particle and its closest
+periodic image.
+  At very high density rs≪ 1, systematic ﬁnite-size ef-
+fects  are  more  challenging.   In  this  regime,  the  QMC
+energy is close to the Hartree-Fock energy, and hence the
+QMC energy per particle initially shows the Hartree-Fock
+O(N−2/3) scaling with system size [43], before eventually
+crossing over to the asymptoticO(N−1) scaling when the
+ﬁnite-size error becomes small compared with the corre-
+lation energy.
+
+
+           IV.   CORRELATION ENERGIES
+
+  We studied the paramagnetic 3D HEG at density pa-
+rameters rs = 0.5, 0.75, 1, 2, 3, 4, 5, 7, 10, and 20.  For
+each density, QMC calculations were performed for sim-
+ulation cells with N = 130, 226, and 338 electrons.  Our
+DMC  energies  were  extrapolated  linearly  to  zero  time
+step τ,  with  the  target  walker  population  being  varied
+in inverse proportion to the time step [47].  The diﬀer-
+ence  between  the  twist-averaged  DMC  energy  at  small                   FIG. 1.   Twist averaged VMC and DMC correlation energies
+rs  (  i.e., rs≤  1.0)  obtained  with  time  step τ  =  0.02r2s             at system sizeN = 54 as a function of variance, relative to the
+and  the  energy  at  zero  time  step  is  not  statistically               correlation energy with a Slater-Jastrow (SJ) wave function in
+signiﬁcant.   The  same  behavior  was  observed  at  large                  which the Jastrow factor only contains the isotropic two-body
+rs  with τ  =  0.01r2s .    The  energies  and  variances  cal-              term U.   Results  are  shown  at  density  parameters rs  =  0.5
+culated  using  SJB  wave  functions  for  diﬀerent  system                  (top panel) and 20 (bottom panel).
+sizes  are  reported  in  the  Supplemental  Material  [47].
+The  correlation  energy  is  deﬁned  as  the  diﬀerence  be-                   According to Spink et al. [23], the TA VMC energy of
+tween  the  Hartree-Fock  energy  per  electron  [which  is                  the  spin-unpolarized  3D  HEG  at rs  =  0.5  at  a  system
+EHF  =  3(9π/4)2/3/(10r2s )− 3(9π/4)1/3/(4πrs)  for  the                     size  of N  =  118  is  3.41378(2)  Ha/elec.   Our  TA  VMC
+paramagnetic  HEG]  and  the  exact  ground-state  energy                    simulation for the same system size yields the energy as
+                                                                                                                                                      4
+
+3.412460(4) Ha/elec., which is∼ 36 meV/elec. lower, be-                          Following Ceperley [21], we ﬁt
+cause of the inclusion of the π term in our work.
+                                                                                                 Ec(rs) =      γ1 +β1√rs +β2rs                   (7)
+TABLE I.  TA VMC and DMC correlation energies for N =
+54 system size obtained using diﬀerent terms in the Jastrow                   to our SJB-DMC correlation energies (Fig. 2).  The ﬁt-
+exponent and using both SJB and SJ wave functions.  Where                     ting parameters γ, β1, and β2 are−0.151(5) Ha 1.18(7),
+Jastrow  terms  are  not  speciﬁed, U, P ,  and H  terms  were                and  0.338(5),  respectively.   The χ2  value  of  the  ﬁt  is
+used;  where  the  backﬂow  terms  are  not  speciﬁed, η  and π               307.48 per degree of freedom.  Equation (7) is accurate
+terms were used.                                                              for large rs, as we have shown in our recent work on the
+
+                           Correlation energy (eV/elec.)                      low-density phase diagram of the HEG, where our DMC
+   Wave fn             rs = 0.5             rs = 20
+                  VMC           DMC             VMC               DMC         correlation energies for 30≤rs≤ 100 were ﬁtted to Eq.
+   SJ(U)   −2.5112(3) −2.5684(4) −0.311717(2) −0.317465(4)                    (7) giving a χ2  per degree of freedom of 0.521 [1].  We
+   SJ(U +H) −2.5161(3) −2.5680(5) −0.313798(3) −0.317469(5)                   found that the χ2  per degree of freedom becomes 0.698
+   SJ    −2.5381(3) −2.5685(4) −0.314464(3) −0.317492(5)                      by ﬁtting DMC correlation energies for 20≤rs≤ 100 to
+   SJB(η)  −2.6056(5) −2.6166(5) −0.319082(3) −0.320579(5)                    Eq. (7) and we found the ﬁtting parameters γ, β1, and
+   SJB   −2.6331(3) −2.6366(4) −0.319346(2) −0.320756(4)                      β2 to be−0.1278(55) Ha/elec., 0.897(53), and 0.299(12),
+                                                                              respectively.
+  Our VMC and DMC energies extrapolated to the limit                             According to the all-orders perturbation theory of Gell-
+of inﬁnite system size are listed in Table II. To obtain the                  Mann and Brueckner [17] the correlation energy at high
+best linear ﬁt and reduce the noise in the energies as a                      density is given by Ec(rs) =A ln(rs) +C +O(rs ln(rs)),
+function of the number of particles N, a larger number                        where A =   1π2 [1− ln(2)]≈ 0.0311 Ha and C≈−0.0465
+of twists was used for higher densities and smaller sys-                      Ha.  The appearance of powers of ln(rs) in this formula
+tem  sizes.   The  smallest  and  largest  number  of  twists                 shows that the correlation energy is a nonanalytic func-
+were 120 and 104, respectively.  Comparing our inﬁnite-                       tion  of rs  for rs →  0  and  describes  the  failure  of  the
+system VMC and DMC results with the DMC energies                              naive  perturbation  approach.   The  constant  term C  is
+of Spink et  al. [23] demonstrates not only the improve-                      the  sum  of  the  second  order  Onsager’s  exchange  inte-
+ment  of  the  trial  wave  function  due  to  the  inclusion  of             gral  and  a  numerical  constant  caused  by  the  sum  over
+long-range π backﬂow terms, but also the importance of                        divergent contributions [48].  In practice, this asymptotic
+removing ﬁnite-size eﬀects by extrapolation rather than                       formula is accurate only for very small rs≪ 1.  We ﬁt-
+relying on analytic correction formulas.                                      ted  our  VMC  and  DMC  correlation  energies  for rs  =
+                                                                              0.5, 0.75, and 1 to the Gell-Mann-Brueckner expression
+                                                                              (Fig. 2).  The ﬁtting parameters are AVMC = 0.0250(5)
+TABLE II.  TA VMC and DMC energies of the 3D HEG ex-                          Ha, CVMC  =−0.06030(2)  Ha, ADMC  =  0.0250(5)  Ha,
+trapolated to the thermodynamic limit from diﬀerent system                    and CDMC  =−0.06040(1)  Ha.   The  diﬀerence  between
+sizes (N  = 130, 226, and 338), compared with the DMC re-                     the VMC and DMC ﬁtting parameters is small because
+sults of Spink et  al. [23], and Ceperley and Alder [18].  Our                the random errors due to twist averaging at high density
+DMC energies have been extrapolated to zero time step.                        dominate.  Figure 2 shows that at rs≤ 0.1 the correla-
+                           Total energy (Ha/elec.)                            tion  energy  predicted  by  the  Gell-Mann-Brueckner  for-
+ rs        VMC                                           DMC                  mula becomes smaller than VMC and DMC.
+         Pres. wk.         Pres. wk.       Spink et al.    Ceperley & Alder      One can include an additional term in the Gell-Mann-
+ 0.5       3.4255(1)        3.42541(8)        3.43011(4)                 . . .Brueckner expansion and write the high-density expan-
+ 0.75    1.28625(5)       1.28620(5)             . . .                       . . .sion of the correlation energy per electron as
+ 1.0      0.58643(4)       0.58640(2)        0.58780(1)            0.5870(5)
+ 2.0      0.00195(2)      0.001917(9)      0.002380(5)         0.002050(2)             Ec(rs) =A ln(rs) +C +Brs ln(rs) +O(rs),      (8)
+ 3.0 −0.06728(1) −0.067309(9) −0.067075(4)              . . .
+ 4.0 −0.07767(1) −0.07771(1)            . . .                       . . .     where  the  exact  value  of  the  coeﬃcient  of rs ln(rs)  is
+ 5.0 −0.07594(1) −0.07597(1) −0.075881(1)  −0.07560(5)                        B  =  0.00922921  [13].   We  ﬁtted  our  DMC  correlation
+ 7.0 −0.066304(5) −0.066348(2)           . . .                       . . .    energies for rs = 0.5, 0.75, 1.0, and 2.0 to the extended
+ 10.0 −0.053503(2) −0.053527(5) −0.0535116(5) −0.0533750(2)                   expansion, and we found that the ﬁtting parameters A,
+ 20.0 −0.031720(6) −0.031755(3) −0.0317686(5) −0.0316450(1)                   C,  and B  are  0.0275(4), −0.06001(7),  and−0.0031(2)
+                                                                              Ha/elec., respectively, with a χ2 value of 3.52579.
+  Table  III  compares  our  VMC  and  DMC  results  for                         We ﬁtted all our DMC correlation energies for 0.5≤
+the correlation energy with the PZ81 [27], VWN80 [28],                        rs ≤  100,  which  are  reported  in  this  work  and  in  our
+PW92  [29],  and  DPI  [12]  parameterizations,  as  well  as                 recently published paper [1], to Eq. (7) plus Eq. (8) and
+the DMC data of Spink et al.  [23].  Our correlation en-                      we found the χ2  per degree of freedom to be 54.3.  We
+ergies are the lowest.  Even at the high density rs = 0.5                     searched for the best ﬁt with the smallest χ2  value and
+our DMC correlation energy is lower than the DPI pa-                          discovered  that  by  adding  a r−3/4s       term  to  the  sum  of
+rameterization by−16 meV/elec.                                                Eqs. (7) and (8) the χ2 value is reduced to 1.26.  Hence,
+                                                                                                                                                              5
+
+
+TABLE III.  Correlation energies for the spin-unpolarized 3D HEG from the PZ81 [27], VWN80 [28], PW92 [29], and DPI [12]
+parameters, DMC (Spink et al. [23]), and this work (VMC and DMC).
+
+                            rs                                          Correlation energy (eV/elec.)PZ81   VWN80  PW92    DPI    DMC (Spink et al.)      VMC          DMC
+
+                            0.5   −2.069  −2.097  −2.085 −2.108          −1.996           −2.121(3)   −2.124(2)
+                            0.75     . . .         . . .         . . .        . . .                  . . .               −1.829(1)   −1.831(1)
+                            1.0   −1.623  −1.633  −1.627 −1.637          −1.605           −1.642(1)  −1.6432(5)
+                            2.0   −1.227  −1.219  −1.218 −1.215          −1.218          −1.2301(5) −1.2310(2)
+                            3.0   −1.013  −1.004  −1.005 −0.996          −1.010          −1.0159(3) −1.0166(2)
+                            4.0      . . .         . . .         . . .        . . .                  . . .              −0.8758(3) −0.8769(3)
+                            5.0   −0.771  −0.766  −0.768 −0.755          −0.774          −0.7756(3) −0.7764(3)
+                            7.0      . . .         . . .         . . .        . . .                  . . .              −0.6368(1) −0.6380(1)
+                            10.0 −0.505  −0.485  −0.505 −0.495          −0.510          −0.5098(1) −0.5105(2)
+                            20.0 −0.313  −0.302  −0.314 −0.308          −0.316          −0.3149(1) −0.3159(1)
+
+
+the DMC results indicate that the correlation energy                                                      V.   CONCLUSION
+
+          Ec(rs) =A ln(rs) +C +Brs ln(rs) + D
+                                                             r3/4s
+                       +      γ                                                       In conclusion, we have performed VMC and DMC sim-
+                           1 +β1√rs +β2rs,                         (9)            ulations using SJB trial wave functions to calculate the
+can describe the correlation energy of the 3D paramag-                            correlation energy of the paramagnetic 3D HEG at high
+netic  HEG  within  the  density  range  0.5 ≤ rs ≤  100,                         and  intermediate  densities.   We  corrected  ﬁnite-size  er-
+which covers the high-, middle-, and low-density regimes.                         rors by twist averaging and extrapolation to the thermo-
+The ﬁtting parameters are listed in Table IV.                                     dynamic limit.  Our correlation energies, which are lower
+                                                                                  than previously reported results, can be used to param-
+                                                                                  eterize the correlation energy of the 3D HEG for use in
+    TABLE IV.  Fitting parameters of Eq. (9) in Hartree.                          DFT calculations.
+  Fitting parameter          Value          Asymptotic std. err.                                      ACKNOWLEDGMENTS
+
+  A (Ha/elec.)              0.000435098              0.0001665
+  C (Ha/elec.)            −0.00221852             0.0008169
+  B (Ha/elec.)         −3.02312 × 10−7        1.493 × 10−7                            S.A.  and  S.M.V.  acknowledge  support  from  the  UK
+  D (Ha/elec.)             −0.0134875              0.0006189                      EPSRC grants EP/P015794/1 and EP/W010097/1, the
+  γ (Ha/elec.)              −0.077337                0.004517                     Royal  Society,  and  PRACE  (Partnership  for  Advanced
+  β1                                 0.470881                  0.05071            Computing  in  Europe)  for  awarding  us  access  to  the
+  β2                                 0.262613                 0.004956            High-Performance  Computing  Center  Stuttgart,   Ger-
+                                                                                  many, through the Project No. 2020235573.
+
+
+
+
+ [1]S.  Azadi  and  N.  D.  Drummond,  Phys.  Rev.  B     105,                      [8]P.-F.  Loos  and  P.  M.  W.  Gill,  Wiley  Interdiscip.  Rev.:
+     245135 (2022).                                                                     Comput. Mol. Sci. 6, 410 (2016).
+ [2]G.   Cassella,   H.   Sutterud,   S.   Azadi,   N.   D.   Drum-                 [9]T.  Dornheim,  S.  Groth,  T.  Sjostrom,  F.  D.  Malone,
+     mond,  D.  Pfau,  J.  S.  Spencer,  and  W.  M.  C.  Foulkes,                      W. M. C. Foulkes, and M. Bonitz, Phys. Rev. Lett. 117,
+     arXiv:2202.05183  (2022).                                                          156403 (2016).
+ [3]P.-O. L¨owdin, Phys. Rev.    97, 1509 (1955).                                 [10]S.  Groth,  T.  Dornheim,  T.  Sjostrom,  F.  D.  Malone,
+ [4]R. O. Jones, Rev. Mod. Phys.    87, 897 (2015).                                     W. M. C. Foulkes, and M. Bonitz, Phys. Rev. Lett. 119,
+ [5]R. M. Dreizler and E. K. U. Gross,     Density  Functional                          135001 (2017).
+     Theory  (Springer-Verlag:  Berlin, 1990).                                    [11]T. Dornheim, J. Vorberger, Z. A. Moldabekov, and P. To-
+ [6]D. Pines and P. Nozi´eres,     The Theory of Quantum Liq-                           lias, Phys. Rev. Res. 4, 033018 (2022).
+     uids (W.A. Benjamin, Inc., New York, 1966).                                  [12]J.  Sun,  J.  P.  Perdew,  and  M.  Seidl,  Phys.  Rev.  B      81,
+ [7]G. Giuliani and G. Vignale,     Quantum Theory of the Elec-                         085123 (2010).
+     tron  Liquid  (Cambridge  University  Press,  Cambridge,                     [13]P.-F. Loos and P. M. W. Gill, Phys. Rev. B      84, 033103
+     UK, 2005).                                                                         (2011).
+                                                                                                                                                              6
+
+                                                                                  [19]M.  Holzmann  and  S.  Moroni,  Phys.  Rev.  Lett.      124,
+                                                                                        206404 (2020).
+                                                                                  [20]D. M. Ceperley, G. V. Chester, and M. H. Kalos, Phys.
+                                                                                        Rev. B 16, 3081 (1977).
+                                                                                  [21]D. M. Ceperley, Phys. Rev. B     18, 3126 (1978).
+                                                                                  [22]S. Azadi, N. D. Drummond, and W. M. C. Foulkes, Phys.
+                                                                                        Rev. Lett. 127, 086401 (2021).
+                                                                                  [23]G. G. Spink, N. D. Drummond, and R. J. Needs, Phys.
+                                                                                        Rev. B 88, 085121 (2013).
+                                                                                  [24]J. J. Shepherd, A. Gr¨uneis, G. H. Booth, G. Kresse, and
+                                                                                        A. Alavi, Phys. Rev. B 86, 035111 (2012).
+                                                                                  [25]M. Ruggeri, P. R´ıos L´opez, and A. Alavi, Phys. Rev. B
+                                                                                        98, 161105 (2018).
+                                                                                  [26]W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,  and  G.  Ra-
+                                                                                        jagopal, Rev. Mod. Phys. 73, 33 (2001).
+                                                                                  [27]J.  P.  Perdew  and  A.  Zunger,  Phys.  Rev.  B      23,  5048
+                                                                                        (1981).
+                                                                                  [28]S. H. Vosko, L. Wilk, and M. Nusair, Can. J. Phys.      58,
+                                                                                        1200 (1980).
+                                                                                  [29]J.  P.  Perdew  and  Y.  Wang,  Phys.  Rev.  B      45,  13244
+                                                                                        (1992).
+                                                                                  [30]M. Marchi, S. Azadi, M. Casula, and S. Sorella, J. Chem.
+                                                                                        Phys. 131, 154116 (2009).
+                                                                                  [31]Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+                                                                                        B 58, 6800 (1998).
+                                                                                  [32]P. L´opez R´ıos, A. Ma, N. D. Drummond, M. D. Towler,
+                                                                                        and R. J. Needs, Phys. Rev. E 74, 066701 (2006).
+                                                                                  [33]T. Kato, Commun. Pure Appl. Math.     10, 151 (1957).
+                                                                                  [34]R. T. Pack and W. B. Brown, J. Chem. Phys.      45, 556
+                                                                                        (1966).
+                                                                                  [35]Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+                                                                                        B 48, 12037 (1993).
+                                                                                  [36]P.  L´opez  R´ıos,  P.  Seth,  N.  D.  Drummond,  and  R.  J.
+                                                                                        Needs, Phys. Rev. E 86, 036703 (2012).
+                                                                                  [37]C. J. Umrigar, K. G. Wilson, and J. W. Wilkins, Phys.
+                                                                                        Rev. Lett. 60, 1719 (1988).
+                                                                                  [38]N.  D.  Drummond  and  R.  J.  Needs,  Phys.  Rev.  B      72,
+                                                                                        085124 (2005).
+                                                                                  [39]J.  Toulouse  and  C.  J.  Umrigar,  J.  Chem.  Phys.      126,
+                                                                                        084102 (2007).
+FIG. 2.   Correlation energy of the spin-unpolarized 3D HEG                       [40]R.   J.   Needs,    M.   D.   Towler,    N.   D.   Drummond,
+as a function ofrs.  (Top panel) The VMC and DMC correla-                               P.  L´opez  R´ıos,  and  J.  R.  Trail,  J.  Chem.  Phys.  152,
+tion energies are ﬁtted to Eq. (7) and are compared with the                            154106 (2020).
+PZ81 [27] parameterization.  (Middle panel) VMC and DMC                           [41]C. Lin,  F. H. Zong, and D. M. Ceperley, Phys. Rev. E
+correlation  energies  at  high  density  (rs  =  0.5,  0.75,  and  1)                  64, 016702 (2001).
+are ﬁtted to Gell-Mann and Brueckner’s asymptotic formula.                        [42]S.  Azadi  and  W.  M.  C.  Foulkes,  J.  Chem.  Phys.      143,
+The ﬁtting parameters are presented in the main text.  (Bot-                            102807 (2015).
+tom panel) Diﬀerence between our DMC correlation energy                           [43]N. D. Drummond, R. J. Needs, A. Sorouri, and W. M. C.
+(Pres. wk-DMC) and the PZ81 [27], VWN80 [28], PW92 [29],                                Foulkes, Phys. Rev. B 78, 125106 (2008).
+and DPI [12] DFT functionals.                                                     [44]M.  Holzmann,  R.  C.  Clay,  III,  M.  A.  Morales,  N.  M.
+                                                                                        Tubman, D. M. Ceperley, and C. Pierleoni, Phys. Rev. B
+                                                                                        94, 035126 (2016).
+[14]P. Bhattarai, A. Patra, C. Shahi, and J. P. Perdew, Phys.                     [45]S. Azadi and W. M. C. Foulkes, Phys. Rev. B     100, 245142
+     Rev. B 97, 195128 (2018).                                                          (2019).
+[15]P.  Hohenberg  and  W.  Kohn,  Phys.  Rev.      136,  B864                    [46]S. Chiesa, D. M. Ceperley, R. M. Martin, and M. Holz-
+     (1964).                                                                            mann, Phys. Rev. Lett. 97, 076404 (2006).
+[16]W. Kohn and L. J. Sham, Phys. Rev.     140, A1133 (1965).                     [47]Raw quantum Monte Carlo data for all the system sizes
+[17]M. Gell-Mann and K. A. Brueckner, Phys. Rev.     106, 364                           studied are presented in the supplemental material.
+     (1957).                                                                      [48]L.  Onsager,  L.  Mittag,  and  M.  J.  Stephen,  Ann.  Phys.
+[18]D. M. Ceperley and B. J. Alder, Phys. Rev. Lett.     45, 566                        473, 71 (1966).
+     (1980).

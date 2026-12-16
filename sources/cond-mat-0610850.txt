@@ -1,0 +1,776 @@
+               Pfaﬃan pairing and backﬂow wave functions for electronic structure
+                                               quantum Monte Carlo methods
+
+                                              M.  Bajdich,∗  L.  Mitas,  and  L.  K.  Wagner
+                                Center  for  High  Performance  Simulation  and  Department  of  Physics,
+                                          North  Carolina  State  University,  Raleigh,  NC  27695
+
+                                                                K.  E.  Schmidt
+                                 Department  of  Physics,  Arizona  State  University,  Tempe,  AZ  85287
+                                                           (Dated:  October 17, 2018)
+                  We investigate pfaﬃan trial wave functions with singlet and triplet pair orbitals by quantum Monte
+                Carlo methods.  We present mathematical identities and the key algebraic properties necessary for
+                eﬃcient  evaluation  of  pfaﬃans.   Following  upon  our  previous  study,1  we  explore  the  possibilities
+                of  expanding  the  wave  function  in  linear  combinations  of  pfaﬃans.   We  observe  that  molecular
+                systems  require  much  larger  expansions  than  atomic  systems  and  linear  combinations  of  a  few
+                pfaﬃans lead to rather small gains in correlation energy.  We also test the wave function based on
+                fully-antisymmetrized product of independent pair orbitals.  Despite its seemingly large variational
+                potential,  we  do  not  observe  additional  gains  in  correlation  energy.   We  ﬁnd  that  pfaﬃans  lead
+                to substantial improvements in fermion nodes when compared to Hartree-Fock wave functions and
+                exhibit the minimal number of two nodal domains in agreement with recent results on fermion nodes
+                topology.  We analyze the nodal structure diﬀerences of Hartree-Fock, pfaﬃan and essentially exact
+                large-scale conﬁguration interaction wave functions.  Finally, we combine the recently proposed form
+                of backﬂow correlations2,3 with both determinantal and pfaﬃan based wave functions.
+
+                PACS numbers:  02.70.Ss, 71.15.Nc, 71.15.-m
+
+
+                    I.     INTRODUCTION                                      ing better approximations for the nodes.  This approach
+                                                                             has an additional beneﬁt in forcing us to think about the
+  One of the most promising many-body electronic struc-                      relevant correlation eﬀects and their compact and com-
+ture  approaches  is  the  quantum  Monte  Carlo  (QMC)                      putationally eﬃcient description.
+method,  which  employs  stochastic  techniques  for  solv-                     The  commonly  used  QMC  trial  wave  functions  have
+ing the stationary Schr¨odinger equation and for evalua-                     the Slater–Jastrow form, which can be written as ΨT  =
+tion of expectation values.4,5,6,7  QMC methodology has                      ΨA exp[Ucorr] where ΨA is the antisymmetric part while
+an  important virtue  that  it  enables us  to  test  and  em-               Ucorr  describes  the  electron-electron  and  higher-order
+ploy  variety  of  many-body  wave  functions  (WFs)  with                   correlations.  The antisymmetric component is typically
+explicit electron–electron correlation.  This opens a pos-                   one  or  a  linear  combination  of  several  Slater  determi-
+sibility to explore wave functions, which are very diﬃcult                   nants of one-particle orbitals, such as Conﬁguration In-
+to  use  with  traditional  methods  based  on  one-particle                 teraction (CI) expansion.11 To overcome the limit of one-
+basis expansions and on orthogonality of one-particle or-                    particle orbitals, the two-particle or pair orbital has been
+bitals.  These high accuracy wave functions enable us to                     suggested.   In  condensed  systems,  one  such  example  is
+understand the nature of many-body eﬀects and also to                        the  Bardeen–Cooper–Schrieﬀer (BCS)  wave  function,12
+decrease  the  QMC  ﬁxed-node  errors  which  come  from                     which is an antisymmetrized product of identical singlet
+the necessity to circumvent the fermion sign problem.8,9                     pairs.
+Fixed-node  QMC  has  been  very  eﬀective  in  providing                       The pair orbital is also referred to as geminal and the
+high  accuracy  results  for  many  real  systems  such  as                  resulting wave function as the antisymmetrized product
+molecules,  clusters  and solids  with  hundreds  of valence                 of geminals (APG).13,14 In its full variational limit, say,
+electrons.  Typically,  for  cohesive and  binding  energies,                for a system with M pairs of fermions, such a wave func-
+band  gaps,  and  other  energy diﬀerences  the  agreement                   tion  is  an  antisymmetrized  product  of  M  distinct  pair
+with experiments is within 1-3%.7,10  The key challenge                      orbitals.  However this freedom leads to computationally
+for  successful  application  of  ﬁxed-node  QMC  is  to  de-                very demanding form, since the number of terms grows
+velop methods, which can eliminate the ﬁxed-node bias                        exponentially with the number of pairs.  In this work, we
+or at least make it smaller than experimental error bars                     have actually tested the APG wave functions on a few-
+for the given quantity. This is a diﬃcult task, once we re-                  particle systems as will be reported later.  On the other
+alize that the fermion nodes (the subset of position space                   hand, if all the geminals in the product are identical, then
+where the wave function vanishes) are complicated high-                      this  special  case  of APG  is  called  the  antisymmetrized
+dimensional manifolds determined by the many-body ef-                        geminal power (AGP).15 It can be shown that for a sin-
+fects.  So far, improvement in the accuracy of trial wave                    glet  type  geminal  with  a  ﬁxed  number  of  particles  the
+functions has proved to be one realistic approach to ﬁnd-                    AGP and BCS wave functions are identical16 and can be
+                                                                                                                                                  2
+
+expressed in the form of single determinant.17                              ple gives pfaﬃan of a A(4 × 4) skew-symmetric matrix:
+  The  BCS  wave  function  has  been  recently  used  to                          0      a12     a13    a14
+calculate  several  atoms  and  molecules  as  well  as  su-                    −a12     0      a23    a24 = a12a34 − a13a24 + a14a23.
+perﬂuid Fermi gases.18,19,20  The results show promising                     pf   −a13  −a23     0     a34
+gains when compared to the single-determinant Hartree–                            −a14  −a24  −a34    0
+Fock (HF) wave functions, nevertheless, in partially spin-                                                                                      (2)
+polarized systems the improvements are less pronounced
+due to the lack of pair correlations in the spin-polarized                  It can be also evaluated recursively as
+subspace.18,19  The  spin-polarized (triplet)  pairing wave
+functions naturally lead to pfaﬃans (instead of determi-                                  2n∑      ∑
+nants).   In  this  respect,  pfaﬃan  have  been  mentioned                    pf[A] =        a1,j      sgn(α1,j) ai1,j1ai2,j2 . . . ain−1,jn−1
+a few times and applied to model systems21,22,23  in the                                 j=2       α1,j
+past.                                                                                     2n∑
+  In this paper, we follow upon our previous letter,1  in                             ≡       a1,jPc(a1,j),                                           (3)
+which we have proposed the description of electron sys-                                  j=2
+tems by pfaﬃan wave functions with variational freedom                      where α1,j  is partition with ik, jk ⁄= 1, j  and Pc(a1,j) is
+beyond HF and BCS wave functions.  The pfaﬃan form                          deﬁned as pfaﬃan cofactor of a1,j.  The cofactor for an
+proved to be the right algebraic form, which can accom-                     element aj,k is given by a formula
+modate pair orbitals with singlet and triplet pair chan-
+nels, together with unpaired one-particle orbitals, into a                               Pc(aj,k) = (−1)j+k+1pf[A(j, k; j, k)],           (4)
+single compact wave function.  Here we present a set of                     where the matrix A(j, k; j, k) has the rank 2(n−1)×2(n−
+key  mathematical  identities  and  formulas  for  pfaﬃans,                 1) and is obtained from A by eliminating rows j  and k
+some of them derived for the ﬁrst time.  We investigate                     and columns j and k.
+generalizations to linear combinations of pfaﬃans and to
+antisymmetrized independent singlet pairs and compare
+the results from the point of view of recovered energies                                     B.    Calculation of a pfaﬃan
+and compactness of the wave functions.  We analyze the
+fermion nodes for some of the wave functions and point
+out the topological diﬀerences between HF, pfaﬃan and                          There  exist  several  identities  involving  pfaﬃans  and
+essentially  exact  wave  functions  for  a  given  test  exam-             determinants.  For any 2n × 2n skew-symmetric matrix
+ple.   Finally,  we  explore  the  possibility  of  further  im-            A and arbitrary matrices B(2n × 2n) and M(n × n) we
+provements of nodal structure of pfaﬃans by using the                       have the following relations:
+recently proposed form of backﬂow correlations.2,3                                                   pf[AT ] = (−1)npf[A]                   (5a)
+
+                                                                                               [ A1    0pf[A]2 = det[A]                           (5b)]
+
+            II.    ALGEBRA OF PFAFFIANS                                                     pf     0   A2     = pf[A1]pf[A2]                  (5c)
+
+                                                                                            [     0      Mpf[BABT ] = det[B]pf[A]                   (5d)]
+                         A.    Deﬁnitions                                                                              n(n−1)
+                                                                                         pf   −MT    0        = (−1)      2    det[M]         (5e)
+
+  First  introduced  by  Arthur  Cayley  in  1852,24  the                   Proofs:
+pfaﬃan  is  named  after  German  mathematician  Johann                        (5a) Each permutation contains product of n pairs re-
+Friedrich Pfaﬀ.  Given a 2n × 2n skew-symmetric matrix                      sulting in an overall (−1)n factor.
+A = [ai,j], the pfaﬃan of A is deﬁned as antisymmetrized                       (5b)  This  is  a  well-known  Cayley’s  relationship  be-
+product                                                                     tween  the  pfaﬃan  and  the  determinant  of  a  skew-
+                                                                            symmetric matrix.  Since it has been proved many times
+           pf[A] = A[a1,2a3,4 . . . a2n−1,2n]                               before in variety of ways,25,26,27 we do not give this proof
+                  = ∑     sgn(α) ai1,j1ai2,j2 . . . ain,jn,         (1)     here.   Using  this  relation  we  rather  prove  a  more  gen-
+                                                                            eral version of Cayley’s identity27 in the Appendix  (A),
+                      α                                                     which we were not able to ﬁnd anywhere else except in
+                                                                            the original Cayley’s paper.27
+where the sum runs over all possible (2n−1)!! pair parti-                      (5c) Use the expansion by pfaﬃan cofactors.
+tions α = {(i1, j1), (i2, j2), . . . , (in, jn))} of {1, 2, . . . , 2n}        (5d) By squaring (4d), using Eq. (5b), and taking the
+with ik  < jk.  The sign of permutation associated with                     square root one ﬁnds pf[BABT ] = ±det[B]pf[A].  Sub-
+the partition α is denoted as sgn(α).  The pfaﬃan for a                     stituting the identity matrix I  for B  one ﬁnds + to be
+matrix of odd order equals to zero.  The following exam-                    the correct sign.
+                                                                                                                                                           3
+
+   (5e) Assume                                                                   Any real skew-symmetric matrix can be brought to block-
+                  ( M   0    )                   (  0    I   )                   diagonal form by an orthogonal transformation.  Recur-
+            B =                    and   A =                                     sive evaluation [Eq. (3)] then implies that the pfaﬃan of
+                      0   I                          −I  0                       block-diagonal matrix is directly given by
+
+in Eq. (5d).  The overall sign is given by value of pf[A].
+   The  identities  listed  above  imply  several  important                              0     λ1                             
+properties.   First,  Eqs.  (5d)  and  (5e)  show  that  every                         −λ1    0                            0
+determinant can be written as a pfaﬃan, but on the con-                                                0     λ2
+trary, only the absolute value of pfaﬃan can be given by                            pf               −λ2    0                      = λ1λ2 . . . λn.   (6)
+determinant [Eq. (5b)].  The pfaﬃan is therefore a gener-                                                        ...
+alized form of the determinant.  Second, by substituting                                         0                            0     λn
+suitable matrices28 for M  in Eq. (5d) one can verify the                                                             −λn    0
+following  three  properties  of  pfaﬃans,29  similar  to  the
+well-known properties of determinant:
+
+  (a) multiplication  of  a  row  and  a  column  by  a  con-                    Therefore  by  employing  a  simple  Gaussian  elimination
+       stant is equivalent to multiplication of pfaﬃan by                        technique with row pivoting we can transform any skew-
+       the same constant,                                                        symmetric  matrix  into  block-diagonal  form  and  obtain
+  (b) simultaneous interchange of two diﬀerent rows and                          its pfaﬃan value in O(n3) time.
+       corresponding columns changes the sign of pfaﬃan,                            However, in QMC applications one often needs to eval-
+  (c) a  multiple  of  a  row  and  corresponding  column                        uate  the  wave  function  after  a  single  electron  update.
+       added to to another row and corresponding column                          Since Cayley27 showed [for proof see App. (A)] that
+       does not change the value of pfaﬃan.
+
+
+
+            0        b12       b13     . . .   b1,n          0        a12       a13     . . .  a1,n       0        b12       b13     . . .   b1,n
+       −a12       0        a23     . . .  a2,n = pf−a12       0        a23     . . .  a2,n pf−b12       0        a23     . . .  a2,n ,    (7)
+   det     −a13   −a23       0      . . .  a3,n              −a13   −a23       0      . . .  a3,n            −b13   −a23       0      . . .  a3,n
+              ...          ...          ...       ...     ...   ...          ...          ...       ...     ......          ...          ...       ...     ...
+
+          −a1,n  −a2,n  −a3,n   . . .     0                  −a1,n  −a2,n  −a3,n   . . .     0              −b1,n  −a2,n  −a3,n   . . .     0
+
+
+
+we can relate the pfaﬃan of original matrix pf[A] to the                         ﬁan:
+pfaﬃan of a matrix with updated ﬁrst row and column                                                   1    ∂pf[A]            [           ]
+pf[B] using the inverse matrix A−1  in only O(n) opera-                                                                        A−1 ∂A                    (9)
+tions by                                                                                           pf[A]     ∂ci    = 12tr           ∂ci
+
+
+                            j b1jA−1j1                                           and
+    pf[B] = det[A]∑pf[A]           = pf[A]∑             b1jA−1j1 .      (8)                                 [               ]          [                      ]
+                                                     j                              1    ∂2pf[A]
+                                                                                 pf[A]   ∂ci ∂cj  =12tr      A−1  ∂2A∂ci∂cj    − 12tr   A−1 ∂A∂ci A−1 ∂A∂cj
+The second part of Eq. (8) was obtained by taking ad-                                                          [            ]    [            ]
+vantage of the identity in Eq. (5b).  Slightly more com-                                               + 14tr    A−1 ∂A∂ci    tr   A−1 ∂A∂cj    ,        (10)
+plicated  relation  between  pf[A]  and  pf[B]  can  be  de-
+rived if one considers simultaneous change of two separate                       where A−1 is again the inverse of A.
+rows/columns, which represents a two electron update of
+the wave function.
+
+                                                                                           III.     PAIRING WAVE FUNCTIONS
+           C.    Gradient and Hessian of pfaﬃan
+                                                                                    In order to contrast the properties of pair wave func-
+   If the elements of matrix A depend on some variational                        tions with the wave functions build from one-particle or-
+parameters {ci}, one can derive the following useful ex-                         bitals  we  will  ﬁrst  recall  the  well-known  fact  from  the
+pressions (see Sec. IV) for gradient and Hessian of pfaf-                        Hartree-Fock theory.  The simplest antisymmetric wave
+                                                                                                                                                    4
+
+function  for  N  electrons  constructed  from  one-particle                 case.  Let us deﬁne the Slater matrix C = [ϕi(j)], where
+orbitals is the Slater determinant                                           {ϕi} is a set of HF occupied orbitals.  Then we can write
+
+  ΨHF  = det[ ˜ϕk(ri, si)] = det[ ˜ϕk(i)];    i, k = 1, . . . , N,               ΨHF  = det[C]det[C] = det[CCT ] = det[Φ↑↓HF ],     (15)
+                                                                   (11)      where
+
+where tilde means that the one-particle states depend on                                                                N∑
+both space and spin variables.  Clearly, for N  electrons,                              (Φ↑↓HF )i,j = φHF (i, j) =          ϕk(i)ϕk(j).       (16)
+this requires N  linearly independent spin-orbitals which                                                              k=1
+form an orthogonal set in canonical HF formulation.                          On the other hand, we can think of the BCS wave func-
+  Let  us  now  consider  the  generalization  of  the  one-                 tion as a natural generalization of the HF one.  To do so
+particle orbital to a two-particle (or pair) orbital  ˜φ(i, j),              we write the singlet pair orbital as
+where tilde again denotes dependence on both spatial and
+spin  variables.   The  simplest  antisymmetric  wave func-                                     >N∑
+tion for 2N electrons constructed from the pair orbital is                          φ(i, j) =       Sk,lϕk(i)ϕl(j) = ϕ(i)S ϕ(j),         (17)
+a pfaﬃan                                                                                        k,l
+  Ψ = A[˜φ(1, 2), ˜φ(3, 4) . . . ˜φ(2N − 1, 2N)] = pf[˜φ(i, j)].             where the sum runs over all (occupied and virtual) single-
+                                                                   (12)      particle orbitals and S is some symmetric matrix.  There-
+                                                                             fore, we can deﬁne one-particle orbitals which diagonal-
+The  antisymmetry  is  guaranteed  by  the  deﬁnition  (1),                  ize this matrix and call them natural orbitals of a singlet
+since the signs of pair partitions alternate depending on                    pair.
+the  parity  of  the  corresponding  permutation.   The  im-                    The BCS wave function is eﬃcient for describing sys-
+portant diﬀerence from Slater determinant is that in the                     tems with single-band correlations such as Cooper pairs
+simplest case only one pair orbital is necessary. (This can                  in  conventional BCS  superconductors where  pairs form
+be generalized, of course, as will be shown later.)  If we                   from one-particle states close to the Fermi level.
+further restrict our description to systems with collinear
+spins, the pair orbital  ˜φ(ri, si;rj, sj) for two electrons in                           B.   Triplet pairing wave function
+positions ri and rj  and with spins projections si and sj
+and can be expressed as
+    ˜φ(ri, si;rj, sj) = φ(i, j)⟨sisj|[| ↑↓⟩ − | ↓↑⟩]/√                          Let us assume, in our system of 2N electrons, that the
+                                                             2     (13)      ﬁrst M1  are spin-up and remaining M2 = 2N − M1  are
+                      + χ↑↑(i, j)⟨sisj| ↑↑⟩                                  spin-down.  Further we restrict M1  and M2  to  be  even
+                                                                             numbers.  Then  by allowing only χ↑↑(i, j)  and χ↓↓(i, j)
+                      + χ↑↓(i, j)⟨sisj|[| ↑↓⟩ + | ↓↑⟩]/√2                    in (13) to be non-zero, we obtain from (12) by the use of
+                      + χ↓↓(i, j)⟨sisj| ↓↓⟩.                                 Eq. (5c)
+                                                                                                     [ξ↑↑    0   ]
+Here φ(i, j) = φ(ri,rj) is even, while χ↑↑,  χ↑↓  and χ↓↓                                 ΨT  = pf      0   ξ↓↓    = pf[ξ↑↑]pf[ξ↓↓],          (18)
+are odd functions of spatial coordinates.  In  the rest of
+this section we will discuss special cases of wave function                  where we have introduced M1 × M1(M2 × M2) matrices
+(12).                                                                        ξ↑↑(↓↓)  = [χ↑↑(↓↓)(i, j)].   To  our  knowledge,  this  result
+                                                                             was never explicitly stated and only the weaker statement
+                                                                             that the square of wave function simpliﬁes to a product
+            A.   Singlet pairing wave function                               of determinants has been given.17
+                                                                                The  connection  to  a  restricted HF  wave function  for
+  Let us consider the ﬁrst i = 1, 2, ..., N  electrons to be                 the above state can be again established as follows.  In
+spin-up  and  the  rest j  =  N + 1, ..., 2N  electrons  to  be              accord with what we deﬁned above, det[C↑(↓)] are spin-
+spin-down  and  allow  only  φ(ri,rj)  in  ˜φ(ri, si;rj, sj)  to             up(-down) Slater determinants of some HF orbitals {ϕi}.
+be non-zero. Using the pfaﬃan identity [Eq. (5e)] we can                     Then, by taking advantage of Eq. (5e) we can write
+write the wave function for N  singlet pairs, also known                                  ΨHF  = det[C↑]det[C↓]                              (19)
+as the BCS wave function, in the following form
+                          [     0     Φ↑↓]                                                       = pf[C↑A1C↑T ]pf[C↓A2C↓T ]
+           ΨBCS = pf       −Φ↑↓T     0        = det[Φ↑↓],        (14)                                         pf[A1]pf[A2]           ,
+                                                                             given A1 and A2 are some skew-symmetric non-singular
+which is simply a determinant of the N×N matrix Φ↑↓ =                        matrices.   In  the  simplest  case,  when  A1  and  A2  have
+[φ(i, j)] as was shown previously.17                                         block-diagonal form with all values λi = 1, one gets
+  It is straightforward to show that the BCS wave func-                                           ΨHF  = pf[ξ↑↑
+tion contains the restricted HF wave function as a special                                                       HF ]pf[ξ↓↓HF ].                   (20)
+                                                                                                                                                   5
+
+The pair orbitals can be then expressed as                                  pfaﬃan  pairing  wave  functions.   As  we  mentioned  ear-
+                                                                            lier,  the  trial  variational wave  function  is  a  product  of
+(ξ↑↑(↓↓)HF    )i,j = χ↑↑(↓↓)HF    (i, j)                                           (21)an antisymmetric part ΨA times the Jastrow correlation
+                 M1(M2)/2                                                   factor
+              =     ∑       [ϕ2k−1(i)ϕ2k(j) − ϕ2k−1(j)ϕ2k(i)].
+                                                                                ΨT (R) = ΨA(R) exp[Ucorr({rij}, {riI}, {riJ})],    (24)
+                    k=1
+                                                                            where  Ucorr  depends  on  electron-electron,  electron-ion
+Similarly to the singlet pairing case, one can also think                   and,  possibly,  on  electron-electron-ion  combinations  of
+of triplet  pairing as a  natural generalization of the  HF                 distances.7,30,31 Previously, we have reported1 the results
+wave function.  To do so we write the triplet pair orbitals                 with  antisymmetric  part  being  equal  to  ΨA  =  ΨHF ,
+as                                                                          ΨA  =  ΨBCS  and  ΨA  =  ΨSTU.   We  extend  this  work
+                            >M1(M2)                                         to  diﬀerent  linear  combinations  of  pfaﬃans.   The  pair
+                               ∑                                            orbitals were expanded in products of a one-particle or-
+          χ(i, j)↑↑(↓↓) =              A↑↑(↓↓)k,l     ϕk(i)ϕl(j)            bital  basis  according to  Eqs.  (17,  22).   The  expansions
+                                k,l                                         include  both  occupied  and  virtual  one-particle  orbitals
+                         = ϕ(i)A↑↑(↓↓) ϕ(j),                   (22)         from either Hartree-Fock or CI correlated calculations.11
+                                                                            The  pair  orbital  expansion  coeﬃcients  were  then  opti-
+where  again  the  sum  runs  over  all  (occupied  and  vir-               mized in VMC  by minimizations of energy, variance or
+tual) single-particle orbitals and A↑↑(↓↓) are some skew-                   a combination of energy and  variance.30  The  optimiza-
+symmetric  matrices.     Therefore,   we  can  deﬁne  one-                  tion  procedure requires  the  calculation  of  gradient and
+particle  orbitals  which  block-diagonalize  these  matri-                 the  Hessian  of  the  wave function  according to  Eqs.  (9,
+ces  and  call  them  natural  orbitals  of  a  triplet  spin-up-           10).  We used pseudopotentials32 to eliminate the atomic
+up(down-down)  pair.                                                        cores.
+
+
+         C.   Generalized pairing wave function                                    A.    Single- and multi-pfaﬃan calculations
+
+  Let us now consider a partially spin-polarized system                        The results of a single-pfaﬃan wave function calcula-
+with unpaired electrons. In order to introduce both types                   tions  when  applied  to  the  ﬁrst  row  atoms  and  dimers
+of pairing we allow χ↑↑(i, j), χ↓↓(i, j) and φ(i, j) in (13)                were reported in our previous paper.1 However, for com-
+to  be  non-zero.   However,  we  omit  the  χ↑↓(i, j)  term.               pleteness, we summarize all total and correlation energies
+Then  our  usual  ordered  choice  of  electron  labels,  with              in Table III Appendix B.  A systematic high percentage
+all spin-up electrons ﬁrst and remaining electrons spin-                    of  recovered  correlation  energy  on  the  level  of  94-97%
+down, enables us to directly write from (12) the singlet–                   in DMC method with generally low triplet contributions
+triplet–unpaired (STU) orbital pfaﬃan wave function1                        was observed.
+                                                                             Further, the tests of multi-pfaﬃan (MPF) wave func-
+                                                                            tion of the form
+              ΨSTU = pf        ξ↑↑     Φ↑↓   ϕ↑−Φ↑↓T    ξ↓↓    ϕ↓ ,           (23)ΨMPF  = pf[χ↑↑
+                               −ϕ↑T   −ϕ↓T   0                                                 1  , χ↓↓1  , φ1, ϕ1] + pf[χ↑↑2  , χ↓↓2  , φ2, ϕ2] + . . .(25)
+
+where the bold symbols are block matrices and vectors of                    for  atomic  systems  were  also  discussed  in  our  previous
+corresponding orbitals as deﬁned in sections III A, III B                   study.1 A small number of pfaﬃans was shown to recover
+and T  denotes transposition.  Let us note that for a spin-                 another signiﬁcant fraction of the missing correlation en-
+restricted STU wave function  the  pair and  one-particle                   ergy  comparable  to  much  more  extensive  conﬁguration
+orbitals of spin-up and -down channels would be identi-                     interaction expansions in determinants.
+cal.                                                                           In this work, we extend the application of MPF wave
+  The above pfaﬃan form can accommodate both singlet                        functions  to  the  diatomic  cases  (Table  I).    However,
+and triplet pairs as well as one-particle unpaired orbitals                 only very limited gain over single STU pfaﬃan WF was
+into  a  single,  compact  wave  function.   The  correspon-                achieved for MPF wave functions with few pfaﬃans.  We
+dence of STU pfaﬃan wave function to HF wave function                       therefore conclude that for obtaining signiﬁcantly larger
+can be established in a similar way to the pure singlet and                 gains in correlation energy the molecular wave functions
+triplet pairing cases.                                                      require much larger expansions.
+
+
+   IV.    PAIRING WAVE FUNCTION RESULTS                                                         B.   APG wave function
+
+  We  perform  the  variational  and  ﬁxed-node  diﬀusion                      We have also tested the fully antisymmetrized product
+Monte Carlo (VMC and DMC) calculations6,7  with the                         of geminals (or singlet independent pairs) wave function,
+                                                                                                                                                            6
+
+
+TABLE I: Total energies for C and N dimers with amounts of correlation energy recovered in VMC and DMC methods with
+wave functions as discussed in the text.  The corresponding number of pfaﬃans/determinants n for each wave function is also
+shown.  See caption of Table III for a more detailed description.
+Method               WF                   n                       C2                      Ecorr[%]                 n                       N2                      Ecorr[%]
+VMC                   MPF                 5                 -11.0187(2)                87.8(1)                  5                 -19.8357(3)                89.2(1)
+                      APG                 4!                -11.0205(4)                88.3(1)                  5!                -19.8350(3)                89.0(1)
+                      CIa                  148               -11.0427(1)                93.7(1)                143               -19.8463(9)                91.6(2)
+DMC                   MPF                 5                 -11.0437(4)                94.0(1)                  5                 -19.8623(5)                95.3(1)
+                      APG                 4!                -11.0435(7)                94.0(2)                  5!                -19.8611(3)                95.0(1)
+                      CIa                  148               -11.0573(2)                97.3(1)                143                -19.875(2)                 98.3(5)
+
+ aThe   determinantal   weights   were   re-optimized   in   the   VMC
+method.
+
+
+which introduces one pair orbital per each electron pair.                         dependence  of spin-up and  -down channels in  HF.  The
+For system of 2N fermions in singlet state, the APG wave                          pfaﬃan  smooths-out  the  crossings  and  fuses  the  com-
+function can be written as                                                        partments of the same sign into the single ones.  These
+ ΨAPG = A[˜φ1(1, 2), ˜φ2(3, 4), . . . , ˜φN(2N − 1, 2N)]  (26)                    topology changes therefore lead to the minimal number of
+                                                                                  two nodal cells, an eﬀect observed in correlated context
+          = ∑      pf[˜φi1(1, 2), ˜φi2(3, 4), . . . , ˜φiN (2N − 1, 2N)],         previously.36,37,38,39  However,  the  nodes  of  the  pfaﬃan
+               P                                                                  wave functions could be further improved if the scheme
+where the last equation corresponds to the sum over all                           for direct  optimization  of nodes  of trial wave functions
+N! possible permutations of N  diﬀerent pair orbitals  ˜φi                        were used.20,40  Additional  result from  our work is  that
+for each pfaﬃan.  Recently, the APG wave function was                             despite such a substantial change in the nodal structure
+used  also  by  Rassolov33  in  the  form  of  an  strongly  or-                  the  amount  of  missing  correlation  energy  is  still  non-
+thogonal geminals. Our results for C and N dimers using                           negligible.
+APG wave functions in the VMC and DMC methods are
+given in Table I.
+   Consideration of independent pairs results in an expo-                                V.   BACKFLOW CORRELATED WAVE
+nential  increase  of  number  of  pfaﬃans.   However,  cap-                                                  FUNCTIONS
+tured correlation energy is on the level of small MPF ex-
+pansion and signiﬁcantly less than CI with re-optimized                              Another route to improvement of the trial wave func-
+weights using the same one-particle orbitals.  This sug-                          tion and its nodal structure is through the introduction of
+gests  that  to  achieve  more  correlation  energy  in  larger                   backﬂow correlations.2,3,41,42,43,44,45,46,47,48,49  Given  the
+systems, we have to go beyond double pairing.                                     form of our trial wave function, Eq. (24), its nodal struc-
+                                                                                  ture  is  completely  deﬁned  by  the  nodes  of  the  anti-
+                      C.    Nodal properties                                      symmetric  part  ΨA(R).   The  backﬂow  correlations are
+                                                                                  then  introduced by  replacing ΨA(R) by  ΨA(X),  where
+   The  fermion  node  is  deﬁned  by  an  implicit  equa-                        X = (x1,x2, . . .) are some quasi-coordinates dependent
+tion   Ψ(R)     =    0   and   for   N    electrons   it   is   a                 on  all  electron  positions R,  such  that  overall  antisym-
+(3N − 1)-dimensional  hypersurface.   With  exception  of                         metry is preserved.  Consequently,  if X is made depen-
+few exact cases, the nodes of trial/variational wave func-                        dent on some variational parameters, we can decrease the
+tions introduce bias into ﬁxed-node DMC energies.  Re-                            ﬁxed-node errors by further optimizing ΨA(X).
+cently a number of authors have reported improvement                                 The implementation of the backﬂow correlations into
+in nodal structure of trial wave functions.1,2,18,19,34,35                        Slater  determinant  and  pfaﬃan  wave  functions  closely
+   The eﬀect of pairing correlations on nodes can be high-                        follows the  approach of  Kwon  et  al.46  and  Rios  et  al.3
+lighted  by  direct  comparison.   Fig.   1  shows the  exam-                     The  quasi-coordinate  of  i-th  electron  at  position ri  is
+ple  of  nodal  structure  of  oxygen  atom.   Here  we  com-                     given as
+pare the nodal surfaces of HF (no pairing), MPF pfaﬃan                                        xi = ri + ξi(R)
+(STU pairing) and a high accuracy CI wave function with
+more than 3000 determinants, which gives essentially ex-                                          = ri + ξeni  (R) + ξeei  (R) + ξeeni    (R),        (27)
+act fermion nodes [i.e., 99.8(3)% of correlation energy in
+ﬁxed-node DMC].                                                                   where  ξi  is  the  i-th  electron’s  backﬂow  displacement
+   It  is clear that the  changes in  the nodal surfaces are                      divided  to  the  contributions  from  one-body  (electron-
+signiﬁcant,  the  most  important  one  being  the  elimina-                      nucleus),  two-body  (electron-electron)  and  three-body
+tion  of  artiﬁcial  four  nodal  cells  resulting  from  the  in-                (electron-electron-nucleus) terms.   They  can  be  further
+                                                                                                                                                      7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1:   (color online) A three-dimensional cut through the fermion node hypersurface of oxygen atom obtained by scanning
+the wave function with a spin-up and -down (singlet) pair of electrons at equal positions,  while keeping the rest of electrons
+at a given VMC snapshot positions (small green spheres).  Nucleus is depicted in the center of the cube by the blue sphere.
+The three colors (from left to right) show nodes of:  Hartree-Fock (red/dark gray); multi-pfaﬃan nodes (orange/medium gray);
+and the nodes of the CI wave function (yellow/light gray) in two diﬀerent views (upper and lower rows).  The CI nodal surface
+is  very close  to the exact one  (see text).  The  HF node  clearly  divides the space  into four  nodal  cells  while  pfaﬃan  and CI
+wave functions partitioning leads to the minimal number of two nodal cells.  The changes in the nodal topology occur on the
+appreciable spatial scale of the order of 1 a.u.
+
+
+expressed as                                                                  further expanded as
+
+                                                                                                µ(r) = ∑      ckak(r),
+                                                                                                           k
+ ξeni  (R) = ∑     µ(riI)riI,                                                                   η(r) = ∑      dkbk(r),
+               I                                                                                           k
+ ξeei  (R) = ∑     η(rij)rij,                                                   θ1(2)(rij, riI, rjI) = ∑      g1(2)klmak(riI)al(rjI)bm(rij).   (29)
+              j⁄=i                                                                                       klm
+ξeen               ∑[θ1(rij, riI, rjI)rij + θ2(rij, riI, rjI)riI],
+ i    (R) = ∑
+               I   j⁄=i                                                        VI.    BACKFLOW WAVE FUNCTION RESULTS
+                                                                   (28)
+                                                                                 In this section, we present VMC and DMC results ob-
+                                                                              tained  with  above  implementation  of  backﬂow  correla-
+                                                                              tions for determinant and pfaﬃan wave functions.  The
+where rij  = ri − rj, riI  = ri − rI  and we sum over all                     Jastrow factors and pseudopotentials are identical to ones
+nuclei I  and electrons j.  The µ, η and θ1 with θ2 terms                     used  in  Sec.  IV.    The  distance-dependent  basis  func-
+are  similar  to  one,  two  and  three-body  Jastrow  terms                  tions  {a}  and  {b}  used  in  the  Eq.  (29)  are  chosen  ei-
+present in Ucorr of trial wave function, Eq. (24), and are                    ther as Gaussians centered on the nucleus or polynomial
+                                                                                                                                                        8
+
+TABLE II: VMC and ﬁxed-node DMC energies per electron                                           B.    Carbon atom and dimer
+and variances of local energies for various trial wave functions
+(S, Slater; SJ, Slater–Jastrow; SJBF, backﬂow correlated SJ)                      The    backﬂow    correlations    in    single-determinant
+for 3D unpolarized HEG of 54 electrons.                                        Slater–Jastrow trial wave functions were recently applied
+rs        Method     WF        E/N[a.u./electron]       σ2[a.u.2]              also to inhomogeneous systems.2,3,52  They were demon-
+1.0       HF            S                  0.56925(2)               19.3(1)    strated to capture additional few percent of the correla-
+         VMC        SJ                0.53360(4)               1.26(4)         tion energy but being somewhat shy of the goal of more
+                      SJBF            0.53139(4)               0.81(4)         than 99%, with the only exception of Li atom.  It was also
+         DMC        SJ                0.53087(4)                    -          suggested that the backﬂow by itself is unlikely to change
+                      SJBF            0.52990(4)                    -          the number of nodal cells.  These observations let to fur-
+5.0       HF            S                 -0.056297(7)             0.776(4)    ther  studies  of  backﬂow combined  with  the  wave func-
+         VMC        SJ               -0.075941(6)            0.0636(1)         tions that have the minimal number of nodal cells — an
+                      SJBF          -0.078087(4)            0.0236(1)          important  topological  property  associated  with  ground
+         DMC        SJ                -0.07862(1)                    -         state  wave  functions.36,37,38,39  One  of  the  successes  of
+                      SJBF           -0.07886(1)                    -          this scheme are the very recent results of Brown et  al.53
+20.0     HF            S                 -0.022051(2)            0.0482(1)     obtained from backﬂow correlated CI–Jastrow wave func-
+         VMC        SJ               -0.031692(2)          0.000711(4)         tions applied to ﬁrst row all-electron atoms. In this study,
+                      SJBF          -0.031862(1)          0.000437(1)          we further test the limits of the backﬂow correlations to
+         DMC        SJ               -0.031948(2)                   -          decrease  the  ﬁxed  node  errors  of  the  CI–Jastrow  wave
+                      SJBF          -0.032007(2)                   -
+                                                                               functions  and,  for  the  ﬁrst  time,  also  include  backﬂow
+                                                                               into the pfaﬃan–Jastrow pairing wave functions.  Below
+                                                                               is a brief discussion of our implementation and results for
+Pad´e  functions31  to  preserve  the  electron-electron  and                  carbon atom and dimer systems.
+electron-nucleus (when used with pseudopotentials) cusp                           In  the  inhomogeneous  backﬂow,  each  electron’s  co-
+conditions.50,51  The  sets  of  variational  parameters {c},                  ordinate  is  correlated  by  the  displacement  as  given  by
+{d} and {g} are minimized in  the similar fashion as in                        Eq. (27), while the functions η and θ1,2 are allowed to be
+Sec. IV with respect to energy or mixture of energy and                        spin-dependent.   We  use up  to 11 Gaussian basis func-
+variance.30  In addition,  all electron-electron coeﬃcients                    tions to ﬁt the µ and η  functions, while the three-body
+({dk} and {g1(2)klm} with ﬁxed k  and l) are allowed to be                     functions θ1,2 are limited to a product of 4 × 4 × 4 Gaus-
+diﬀerent for spin-like and for spin-unlike electron pairs.                     sians.  The main results are plotted in Figs. 2 and 3 and
+                                                                               detailed numerical results are summarized in Tables IV
+                                                                               and V of Appendix B.  The backﬂow correlations are able
+                                                                               to capture additional few percent of the correlation en-
+               A.    Homogeneous electron gas                                  ergy for both Slater–Jastrow and pfaﬃan–Jastrow wave
+                                                                               functions.  Another important feature of backﬂow is 20-
+                                                                               30% decrase in variances of local energy with respect to
+   We  benchmark  our  implementation  of  the  backﬂow                        the  wave  functions  without  backﬂow  correlations.   We
+correlations  on  the  homogeneous  electron  gas  (HEG).                      ﬁnd that for the fully optimized backﬂow, the spin-unlike
+The HEG system of 54 unpolarized electrons in the sim-                         electron-electron functions are almost order of magnitude
+ple cubic simulation cell with periodic boundary condi-                        larger than spin-like ones as well as electron-nucleus func-
+tions was studied before.3,48,49 We use the backﬂow dis-                       tions.  The gains are systematic with increasing number
+placement,  Eq.  (27),  with  only ξeei    being  non-zero  and                of  parameters,  however  we  do  not  ﬁnd  the  three-body
+let η(r)  in Eq. (28) to be diﬀerent for spin-like and for                     terms as important as reported in previous study.3 This
+spin-unlike electron pairs. These functions are further ex-                    diﬀerence can be attributed to two main reasons—we use
+panded in the basis of polynomial Pad´e functions31 with                       a diﬀerent basis to expand the three-body functions θ1,2
+cutoﬀ equal to half of the simulation cell.                                    and we also eliminate atomic cores by pseudopotentials.
+   We compare our results for the following three densities                    It  is  plausible  that  for  systems  with  core  electrons  the
+of rs = 1, 5 and 20 (see Table II).  First, it is clear that the               three-body  correlations are  more  important  due  to  the
+HF  and  Slater–Jastrow  (SJ)  ﬁxed-node  DMC  energies                        strong variations of orbitals close to the nucleus.
+are in good agreement with  previous results.3,48,49  Sec-                        Finally,  let us discuss the diﬀerence between the two
+ond, due to the omission of the three-body correlations                        systems with respect to missing correlation energy.  For
+from Jastrow factor and also from backﬂow displacement,                        the  C  atom,  we  have  shown  previously1  that  less  than
+it is expected that we obtain higher VMC energies and                          100  determinants  gives  more  than  99%  of  correlation
+variances for SJ and backﬂow displaced SJ (SJBF) trial                         energy  (Ecorr).    The  C  dimer’s  ﬁxed  node  errors  are
+wave functions.  Nevertheless, our ﬁxed-node DMC ener-                         more  pronounced,  since  the  148  determinants  with  re-
+gies for SJBF trial wave functions closely match the re-                       optimized  weights  give  only  97.5(1)%  in  a  close  agree-
+sults of Kwon et al.,48 and only slightly deviate at higher                    ment with recent calculations by Umrigar  et  al..35  Em-
+densities from results od Rios et  al.3                                        ploying backﬂow correlations for our 148 determinant CI-
+                                                                                                                                                  9
+
+
+       80                                                                          80
+
+                         VMC/SJBF                                                                                  VMC/SJBF
+       85                                                                          85
+
+                                                                                                                   VMC/PFBF
+       90                                  DMC/SJBF                                90                              DMC/SJBF
+
+                         VMC/PFBF                                                                                  DMC/PFBF
+       95                VMC/CIBF                                                  95                              VMC/CIBF
+                                           DMC/PFBF                                                                DMC/CIBF
+     100                                   DMC/CIBF                               100
+                                                                                 0.15
+     0.05                                                                          0.1
+
+                                                                                 0.05
+        0None            2B(33)            3B(256)           23B(268)                0None                     2B(33)                    23B(268)
+
+                      Backflow type (No. of parms.)                                                Backflow type (No. of parms.)
+
+
+
+FIG.  2:    (color  online)  Upper  ﬁgure:  Percentages  of  corre-             FIG. 3:  (color online) Same as Fig. 2 but for C dimer.
+lation  energy  from  VMC and DMC methods  versus a  num-
+ber of backﬂow parameters with backﬂow correlated Slater–
+Jastrow  (SJBF),  pfaﬃan–Jastrow  (PFBF)  and  CI–Jastrow
+(CIBF) trial wave functions for C atom (2B, electron-nucleus                tion in pfaﬃan form and we have found that it does not
+and electron-electron terms; 3B, all electron-electron-nucleus              lead to additional gains in correlation energy.  We there-
+terms;  23B  for  all  terms  together).    Lines  connecting  the          fore conclude that more general functional forms together
+points serve only as a guide to the eye.  Lower ﬁgure: Variance
+of the local energy versus a number of backﬂow parameters.                  with more robust large-scale optimization methods might
+                                                                            be  necessary  in  order  to  obtain  further  improvements.
+                                                                            The gains in correlation energy for pfaﬃans come from
+Jastrow wave function gives no apparent gain in Ecorr ex-                   improved fermion nodes which are signiﬁcantly closer to
+cept for decrease in the variance of local energy.  The im-                 the exact ones than the HF nodes and exhibit the correct
+provement for the pfaﬃan-Jastrow wave function is also                      topology with the minimal number of two nodal cells.
+very modest (less than 1%).  Our results suggest that to                       In  the  second  part  of  the  paper,  we  have  presented
+reach beyond 99% of correlation one still needs compli-                     the application of pfaﬃan and multi-determinantal wave
+cated multi-reference wave functions, even after including                  functions with backﬂow correlations to chemical systems.
+quite general forms of the backﬂow correlations.                            Results  for  two  testing  cases  of  C  atom  and  its  dimer
+                                                                            show promising gains in correlation energies, decreases in
+                   VII.     CONCLUSIONS                                     variances and improvements in the nodal structure.  Our
+                                                                            results also indicate that accurate description of molec-
+  To summarize, we have proposed pfaﬃans with singlet                       ular  systems  with  ﬁxed-node  errors  bellow  1%  of  cor-
+pair,  triplet  pair  and  unpaired  orbitals  as  variationally            relation energy requires optimized multi-reference wave
+rich and compact wave functions.  They oﬀer signiﬁcant                      functions and inclusion of backﬂow then appears less fa-
+and systematic improvements over commonly used Slater                       vorable considering signiﬁcant computational cost, espe-
+determinant-based wave functions.  We have included a                       cially for evaluation of the nonlocal pseudopotential op-
+set of key mathematical identities with proofs, which are                   erators.
+
+needed for the evaluation and update of the pfaﬃans. We
+have also shown connections of HF and BCS wave func-
+tions  to  more  general  pfaﬃan  wave  function.   Further,
+we  have  explored  multi-pfaﬃan  wave  functions,  which
+enabled us to capture additional correlation.  While for                                            Acknowledgments
+atomic systems the results are comparable to large-scale
+CI wave functions,1 equivalent accuracy in molecular sys-
+tems  most  probably  require  much  larger  multi-pfaﬃan                      We gratefully acknowledge the support by NSF Grants
+expansions  than  we  have  explored.   As  another  test  of               No.    DMR-0121361,  PHY-0456609,  and  EAR-0530110
+the  variational  potential  of  pairing,  we  have  employed               and the computer time at PAMS NCSU and NCSA fa-
+the fully-antisymmetrized independent pairs wave func-                      cilities as well the INCITE allocation at ORNL.
+                                                                                                                                                          10
+
+APPENDIX A: PROOF OF CAYLEY’S IDENTITY                                           given by
+
+   In order to prove the statement in Eq. (7) we will pro-                                vr =(−a2,l, . . . , −ak−1,l, −ak+1,l, . . .
+ceed by induction.  For n = 2 it is true that                                                    . . . , −al−1,l, al,l+1, . . . , al,n, −ak,l),          (A5)
+       [    0     b12  ]        [    0     b12  ]     [    0     a12  ]          while the last column is given as following
+  det     −a12    0       = pf     −b12    0      pf    −a12    0       .
+                                                                                     vTc  =(a2,k, . . . , ak−1,k, −ak,k+1, . . .
+For even n greater than 2, determinant of the matrix of                                      . . . , −ak,l−1, −ak,l+1, . . . , −ak,n, −ak,l)T .    (A6)
+interest can be expanded through its cofactors as
+                                                                               The only non-zero diagonal element −ak,l  can be elimi-
+          0        b12       b13    . . .  b1,n                                  nated, once we realize that its cofactor contains a deter-
+    −a12      0        a23    . . .  a2,n   = ∑                        minant of a skew-symmetric matrix of odd degree which
+det     −a13   −a23      0      . . .  a3,n                −a1,kC(k, 1)          always vanishes (proof by Jacobi).54
+           ...          ...          ...      ...     ...k                          Now  we  are  ready  to  perform  the  induction  step,
+       −a1,n  −a2,n  −a3,n  . . .    0                                           namely  to  use  the  property  that  the  determinant  of  a
+             ∑                                                                   2(n− 1)× 2(n− 1) matrix can be written as given by the
+     = ∑          −a1,kb1,lC(k, 1; 1, l).                            (A1)        Cayley’s identity Eq. (7).  We obtain
+         k     l
+The cofactor can be written as                                                     det[UkA(k, 1; 1, l)Ul] = det[A′(k, 1; 1, l)]                  (A7)
+                                                                                                               = pf[A′(1, k; 1, k)] pf[A′(1, l; 1, l)].
+       C(k, 1; 1, l) = (−1)k+l+1det [A(k, 1; 1, l)] ,         (A2)               We  can  now  apply  the  inverse  unitary  transformations
+where the cofactor matrix is given by                                            and shift back the columns (and by the skew-symmetry
+                                                                               the  corresponding rows)  in  the  ﬁrst  pfaﬃan  and,  simi-
+                            0        a23     . . .    a2,k    . . .  a2,n        larly, the rows (and corresponding columns) in the sec-
+                      −a23       0      . . .    a3,k    . . .  a3,nond.  This enables us to write
+                            ...          ...       ...       ...       ...     ...
+   A(k, 1; 1, l) =       −a2,l  −a3,l   . . .  −ak,l   . . .   al,n    .               pf[A′(1, k; 1, k)] pf[A′(1, l; 1, l)]
+                            ...          ...       ...       ...       ...     ...         = pf[U −1l   A(1, k; 1, k)Ul] pf[UkA(1, l; 1, l)U −1k   ]
+                         −a2,n  −a3,n   . . .  −ak,n   . . .     0                         = pf[A(1, k; 1, k)] pf[A(1, l; 1, l)],                    (A8)
+                                                                     (A3)        where we have used the identity given by Eq. (5d).  We
+
+At this point we would like to use an induction step and                         can therefore ﬁnally write
+rewrite the determinant cofactor as a product of two pfaf-                          C(k, 1; 1, l) = (−1)k+l+1pf[A(1, k; 1, k)]pf[A(1, l; 1, l)]
+ﬁans [Cayley’s identity Eq. (7)].  This would allow us to
+demonstrate that the expansion is identical to the expan-                                          = −Pc(a1,k)Pc(a1,l),                            (A9)
+sion of pfaﬃans in minors. In order to do so, however, we
+have to shift the k-th column by pair column exchanges,                          where  Pc  denotes  a  pfaﬃan  cofactor  as  deﬁned  in  (4).
+so it becomes the last column and, similarly, we have to                         Therefore, the determinant expansion in Eq. (A1) equals
+shift  the l-th row by pair exchanges, so it becomes the                         to
+last row.  This involves k pair exchanges of columns and                            ∑
+l pair exchanges or rows and can be represented by uni-                                  −a1,kb1,lC(k, 1; 1, l) = ∑          a1,kb1,lPc(a1,k)Pc(a1,l)
+tary matrices Uk and Ul.  It is necessary to invoke these                            k,l                                k,l
+operations so that  the  matrix gets  into a form  directly                                                         = pf[A]pf[B]                   (A10)
+amenable for the  Cayley’s identity,  i.e.,  the  matrix has
+to  be  in  a  manifestly  skew-symmetric  form.   (The  sign                    with matrices A and B  deﬁned as in Eq. (8).  This con-
+change from the row/columns exchanges will prove irrel-                          cludes the proof of the more general form of the Cayley’s
+evant as we will show below.)  The transformed matrix is                         identity.  Note, if B = A, we trivially obtain well-known
+given by                                                                         formula for the square of pfaﬃan [Eq. (5b)].
+
+                 A′(k, 1; 1, l) = UkA(k, 1; 1, l)Ul             (A4)
+and has all zeros on the diagonal with the exception of                                                      APPENDIX B
+the last element which is equal to −ak,l.  The last row is
+                                                                                                                                                                    11
+
+
+TABLE III:  Total energies for C, N and O atoms and their dimers with amounts of the correlation energy recovered in VMC
+and DMC methods with wave functions as discussed in the text.  Unless noted otherwise, the numbers in parentheses are the
+statistical  errors  in  the last  digit from  corresponding  QMC calculation.  Energies  are  in Hartree atomic  units.  For C,  N, O
+atoms  we  used  the correlation  energies  by Dolg55(0.1031,  0.1303,  0.1937  a.u.).  For  the estimation  of correlation  energies  of
+dimers we needed accurate HF energies at experimental distances56  and the estimated exact total energies.  Each exact total
+energy was estimated as a sum of total energies of constituent atoms minus experimental binding energy56,57,58  adjusted for
+experimental zero-point energy.58
+Method      WF                       C                     Ecorr[%]                      N                    Ecorr[%]                    O                    Ecorr[%]
+HF             S                −5.31471                 0                  −9.62892                0               −15.65851                0
+VMC          SJ               −5.3939(4)            76.8(4)             −9.7375(1)            83.3(1)          −15.8210(6)            83.9(3)
+                BCS             −5.4061(2)            88.6(2)             −9.7427(3)            87.3(2)          −15.8250(3)            86.0(2)
+                STU             −5.4068(2)            89.3(2)             −9.7433(1)            87.8(1)          −15.8255(3)            86.2(2)
+DMC          SJ               −5.4061(3)            88.6(2)             −9.7496(2)            92.6(2)          −15.8421(2)            94.8(1)
+                BCS             −5.4140(2)            96.3(2)             −9.7536(2)            95.7(2)          −15.8439(4)            95.7(2)
+                STU             −5.4139(2)            96.2(2)             −9.7551(2)            96.8(1)          −15.8433(3)            95.4(2)
+Est.            Exact           −5.417806           100                  −9.759215           100               −15.85216             100
+Method      WF                      C2                    Ecorr[%]                     N2                   Ecorr[%]                   O2                   Ecorr[%]
+HF             S               −10.6604                   0                 −19.4504                  0               −31.3580                  0
+VMC          SJ              −10.9579(4)            72.9(1)           −19.7958(5)            80.0(1)          −31.7858(6)            79.6(1)
+                BCS            −11.0059(4)            84.7(1)           −19.8179(6)            85.0(1)          −31.8237(4)            86.7(1)
+                STU           −11.0062(3)            84.8(1)           −19.821(1)              85.8(2)          −31.8234(4)            86.6(1)
+DMC          HF             −11.0153(4)            87.0(1)           −19.8521(3)            93.0(1)          −31.8649(5)            94.3(1)
+                BCS            −11.0416(3)            93.5(1)           −19.8605(6)            94.9(1)          −31.8664(5)            94.6(1)
+                STU           −11.0421(5)            93.6(1)           −19.8607(4)            95.0(1)          −31.8654(5)            94.4(1)
+Est.            Exactc         −11.068(5)a           100.0(10)          −19.8825(6)b         100.0(1)          −31.8954(1)b         100.0(1)
+
+ aThere is rather  large discrepancy  in the  experimental  values  of
+C2 binding energy (141.8(9),56  143(3)58  and 145.2(5) kcal/mol).57
+For the estimation of exact energy we have taken the average value
+of 143(3) kcal/mol.
+ bExperimental binding energies taken from ref.  [56].
+ cThe error bars on estimated exact total energies are due to ex-
+periment.
+
+
+
+
+
+
+
+
+ ∗  Electronic address:  mbajdic@ncsu.edu                                                 ory  (Dover, 1996).
+ 1  M. Bajdich, L. Mitas, G. Drobn´y, L. K. Wagner, and K. E.                          12  J. Bardeen, L. N. Cooper, and J. R. Schrieﬀer, Phys. Rev.
+   Schmidt, Phys. Rev. Lett. 96, 130201 (2006).                                           108, 1175 (1957).
+ 2  N.  D. Drummond,  P. L.  Rios,  A. Ma,  J.  R. Trail,  G.  G.                      13  V. A. Fock, Dokl. Acad. Nauk. SSSR 73 (1950).
+   Spink, M. D. Towler, and R. J. Needs, J. Phys. Chem. 124,                           14  A. C. Hurley, J. Lennard-Jones, and J. A. Pople, Proc. R.
+   224104 (2006).                                                                         Soc. London, Ser. A 220, 446 (1953).
+ 3  P. L. Rios, A. Ma, N. D. Drummond, M. D. Towler,  and                              15  A. J. Coleman, J. of Math. Phys. 6, 1425 (1965).
+   R. J. Needs, Phys. Rev. E 74, 066701 (2006).                                        16  J.    R.    Schrieﬀer,    The    Theory    of    Superconductivity
+ 4  D. M.  Ceperley  and M.  H. Kalos,  in  Monte  Carlo  Meth-                           (Addison–Wesley, Reading, MA, 1994).
+   ods  in  Statistical  Physics,  edited by K. Binger  (Springer,                     17  J. P. Bouchaud, A. S. George, and C. L’huillier, J. Phys.
+   Berlin, 1979), pp. 145–194.                                                            France(Paris) 49 (1988).
+ 5  K. E. Schmidt and D. M. Ceperley, in Monte Carlo Meth-                             18  M. Casula and S. Sorella, J. Phys. Chem. 119, 6500 (2003).
+   ods in Statistical Physics 2, edited by K. Binger (Springer,                        19  M. Casula, C. Attaccalite, and S. Sorella, J. Phys. Chem.
+   Berlin, 1984), pp. 279–355.                                                            121, 7110 (2004).
+ 6  B.  L.  Hammond,  W.  A.  Lester Jr.,  and  P.  J.  Reynolds,                      20  J. Carlson, S.-Y. Chang, V. R. Pandharipande, and K. E.
+   Monte  Carlo  Methods  in  ab  initio  quantum  chemistry                              Schmidt, Phys. Rev. Lett. 91, 050401 (2003).
+   (World Scientiﬁc, Singapore, 1994).                                                 21  J. P. Bouchaud and C. L’huillier, Europhys. Lett. 3, 1273
+ 7  W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal,                            (1987).
+   Rev. Mod. Phys. 73, 33 (2001).                                                      22  M. Bhattacharjee, Z. Phys. B 82 (1991).
+ 8  J. B. Anderson, J. Phys. Chem. 63, 1499 (1975).                                    23  A.  Fabrocini,  S.  Fantoni,  A.  Y.  Illarionov,  and  K.  E.
+ 9  P.  J.  Reynolds,  D.  M.  Ceperley,  B.  J.  Alder,  and  W.  A.                     Schmidt,  Phys.  Rev.  Lett.  95,  192501  (2005),  also  at
+   Lester Jr., J. Phys. Chem. 77, 5593 (1982).                                            arXiv:nucl-th/0607034v1.
+10  J. Grossman, J Chem. Phys. 117, 1434 (2002).                                       24  A.  Cayley,  Cambridge  and  Mathematical  Journal  7,  40
+11  A.  Szabo  and  N.  S.  Ostlund,  Modern  Quantum  Chem-                              (1852), reprinted in The collected mathematical papers of
+   istry:  Introduction  to Advanced Electronic Structure  The-                           Arthur  Cayley,  Cambridge  [Eng.]  The  University  Press,
+                                                                                                                                                                                                             12
+
+
+
+TABLE  IV:  VMC and  DMC energies  and  variances  of  local  energy  for  Slater–Jastrow  (SJ),  pfaﬃan–Jastrow  (PF)  and  CI-
+Jastrow (CI) trial wave functions with backﬂow (BF) correlations for C atom.  Notation is the same as in Fig. 2.
+
+Method               WF               Nµ          Nη          Nθ1           Nθ2           Np             E [a.u.]            σ2 [a.u.2]          Ecorr[%]
+HF                        S                   -              -              -               -               -              -5.31471                  -                     0.0
+VMC                    SJ                  -              -              -               -               -            -5.3990(1)            0.0677              81.8(1)
+                         SJBF2B            11           22             -               -             33           -5.4011(2)            0.0544              83.8(2)
+                         SJBF3B             -              -            128           128          256          -5.4023(3)            0.0504              85.0(3)
+                        SJBF23B            4             8            128           128          268          -5.4020(2)            0.0498              84.7(2)
+                              PF                  -              -              -               -               -            -5.4083(2)            0.0626              90.8(2)
+                         PFBF2B            11           22             -               -             33           -5.4097(1)            0.0427              92.1(1)
+                        PFBF23B            4             8            128           128          268          -5.4107(1)            0.0411              93.1(1)
+                             CIa                 -              -              -               -               -            -5.4127(1)            0.0447              95.0(1)
+                         CIBF2B            11           22             -               -             33           -5.4131(3)            0.0427              95.4(3)
+                        CIBF23B            4             8            128           128          268          -5.4140(1)            0.0342              96.3(1)
+DMC                    SJ                  -              -              -               -               -            -5.4065(3)                 -                  89.0(3)
+                         SJBF2B            11           22             -               -             33           -5.4090(3)                 -                  91.5(3)
+                         SJBF3B             -              -            128           128          256          -5.4085(3)                 -                  91.0(3)
+                        SJBF23B            4             8            128           128          268          -5.4094(3)                 -                  91.8(3)
+                              PF                  -              -              -               -               -            -5.4137(3)                 -                  96.0(3)
+                         PFBF2B            11           22             -               -             33           -5.4145(3)                 -                  96.8(3)
+                        PFBF23B            4             8            128           128          268          -5.4152(3)                 -                  97.5(3)
+                              CI                  -              -              -               -               -            -5.4178(1)                 -                 100.0(1)
+                         CIBF2B            11           22             -               -             33           -5.4177(3)                 -                  99.9(3)
+                        CIBF23B            4             8            128           128          268          -5.4174(2)                 -                  99.6(2)
+Est.                    Exact               -              -              -               -               -             -5.417806                 -                   100.0
+
+ aWave  function  consists  of  100  determinants  re-optimized  in
+VMC.
+
+
+
+
+TABLE V: Slater–Jastrow  (SJ), pfaﬃan–Jastrow  (PF) and CI–Jastrow (CI) wave functions with backﬂow (BF) correlations
+for C dimer.  Notation is the same as in Fig. 2.
+Method               WF               Nµ          Nη          Nθ1          Nθ2           Np              E [a.u.]             σ2 [a.u.2]          Ecorr[%]
+HF                        S                   -              -              -               -               -              -10.6604                   -                     0.0
+VMC                   SJa                 -              -              -               -               -            -10.9936(4)             0.179              81.7(1)
+                         SJBF2B            11           22             -               -             33           -11.0012(3)             0.144              83.5(1)
+                        SJBF23B            4             8            128           128          268          -11.0014(2)             0.141              83.6(1)
+                            PFb                 -              -              -               -               -            -11.0171(2)             0.160              87.4(1)
+                        PFBF2B            11           22             -               -             33           -11.0223(3)             0.123              88.7(1)
+                        PFBF23B            4             8            128           128          268          -11.0223(2)             0.128              88.7(1)
+                             CIc                 -              -              -               -               -            -11.0420(4)             0.112              93.6(1)
+                         CIBF2B            11           22             -               -             33           -11.0440(3)             0.100              94.0(1)
+                        CIBF23B            4             8            128           128          268          -11.0438(3)             0.123              94.0(1)
+DMC                    SJ                  -              -              -               -               -            -11.0227(2)                 -                  88.8(1)
+                         SJBF2B            11           22             -               -             33           -11.0269(4)                 -                  89.9(1)
+                        SJBF23B            4             8            128           128          268          -11.0280(3)                 -                  90.1(1)
+                             PF                 -              -              -               -               -            -11.0419(9)                 -                  93.5(2)
+                        PFBF2B            11           22             -               -             33           -11.0443(6)                 -                  94.1(2)
+                        PFBF23B            4             8            128           128          268          -11.0447(3)                 -                  94.2(1)
+                              CI                  -              -              -               -               -            -11.0579(5)                 -                  97.5(1)
+                         CIBF2B            11           22             -               -             33           -11.0580(4)                 -                  97.5(1)
+                        CIBF23B            4             8            128           128          268          -11.0585(5)                 -                  97.7(1)
+Est.                   Exact               -              -              -               -               -             -11.068(5)                  -                   100.0
+
+ aSlater determinant contains PBE DFT orbitals.
+ bSame PBE DFT orbitals are used also in PF wave function.
+ cUses  natural  orbitals  with  weights  of  the  148  determinants  re-
+optimized in VMC.
+                                                                                                                                                         13
+
+   Cambridge, vol. 2, pp. 19 (1889).                                            42  K. E. Schmidt, M. A. Lee, M. H. Kalos, and G. V. Chester,
+25  M. Nakahara, Geometry,  Topology and Physics  (Institute                        Phys. Rev. Lett. 47, 807 (1981).
+   of Physics, Bristol, 2003).                                                  43  R.  M.  Panoﬀ  and  J.  Carlson,  Phys.  Rev.  Lett. 62,  1130
+26  J. R. Stembridge, Adv. Math. 83 (1990).                                         (1989).
+27  A. Cayley, J. Reine Angew. Math. 38, 93 (1849), reprinted                   44  J. W. Moskowitz and K. E. Schmidt, J. Phys. Chem. 97,
+   in  The  collected  mathematical  papers  of  Arthur  Cayley,                    3382 (1992).
+   Cambridge  [Eng.]  The  University  Press,  Cambridge,  vol.                 45  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+   1, pp. 410-413 (1889).                                                           B 48, 12037 (1993).
+28  F.   R.   Gantmacher,   The   Theory   of   Matrices,   vol.   1            46  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+   (Chelsea, New York, 1959).                                                       B 50, 1684 (1994).
+29  G. Galbiati and F. Maﬃoli, Discrete Applied Mathematics                     47  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+   51, 269 (1994).                                                                  B 53, 7376 (1996).
+30  C. J. Umrigar and C. Filippi, Phys. Rev. Lett. 94, 150201                   48  Y. Kwon, D. M. Ceperley, and R. M. Martin, Phys. Rev.
+   (2005).                                                                          B 58, 6800 (1998).
+31  L. K. Wagner, M. Bajdich, and L. Mitas, arXiv:0710.4361                     49  M. Holzmann, D. M. Ceperley, C. Pierleoni, and K. Esler,
+   (2007), URL http://www.qwalk.org/.                                               Phys. Rev. E 68, 046707 (2003).
+32  I. Ovcharenko, A. Aspuru-Guzik, and W. A. Lester, Jr., J.                   50  T. Kato, Commun. Pure Appl. Math. 10, 151 (1957).
+   Phys. Chem. 114, 7790 (2001).                                                51  R.  T.  Pack  and  W.  B.  Brown,  J.  Phys.  Chem. 45,  556
+33  V. A. Rassolov, J. Phys. Chem. 117, 5978 (2002).                                (1966).
+34  D. Bressanini, G. Morosi, and S. Tarasco, J. Phys. Chem.                    52  I.  G.  Gurtubay  and  R.  J.  Needs,  J.  Chem.  Phys. 127,
+   123, 204109 (pages 11) (2005).                                                   124306 (2007).
+35  C. J. Umrigar, J. Toulouse, C. Filippi, S. Sorella, and R. G.               53  M. D. Brown, J. R. Trail, P. L. R´ıos, and R. J. Needs, J.
+   Hennig, Phys. Rev. Lett. 98, 110201 (2007).                                      Chem. Phys. 126, 224110 (2007).
+36  D. M. Ceperley, J. Stat. Phys. 63 (1991).                                   54  C. G. J. Jacobi, J. Reine Angew. Math. 2, 347 (1827).
+37  D.  Bressanini,  D.  M.  Ceperley,  and  P.  Reynolds  (World               55  M. Dolg, Chemical Physics Letters 250, 75 (1996).
+   Scientiﬁc, Singapore, 2002).                                                 56  M. W. Chase, Jr., NIST-JANAF Tables 4, vol. 9 (1998).
+38  L. Mitas, Phys. Rev. Lett. 96, 240402 (2006).                               57  Y. B. Randall S. Urdahl and W. M. Jackson, Chem. Phys.
+39  L. Mitas, arXiv:cond-mat/0605550v1 (2007), submitted.                           Lett. 178, 425 (1991).
+40  S. Y. Chang and V. R. Pandharipande,  Phys. Rev. Lett.                      58  K.  P.  Huber  and  G.  Herzberg,  Molecular  Spectra  and
+   95, 080402 (2005).                                                               Molecular  Structure:   Constants  of  Diatomic  Molecules,
+41  R.  P.  Feynman  and  M.  Cohen,  Phys.  Rev.  102,  1189                       vol. 4 (Van Nostrand Reinhold, New York, 1979).
+   (1956).

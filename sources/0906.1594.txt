@@ -1,0 +1,488 @@
+     Equation of state of metallic hydrogen from Coupled Electron-Ion Monte Carlo
+                                                                 simulations
+
+                               Miguel  A.  Morales,1,∗  Carlo  Pierleoni,2,†  and  David  Ceperley3,‡
+                                  1Department  of  Physics,  University  of  Illinois  Urbana-Champaign
+                                 2Consorzio  Nazionale  Interuniversitario  per  le  Scienze  Fisiche  della
+                                    Materia  and  Physics  Department,  University  of  L’Aquila,  Italy
+                              3Department  of  Physics,  National  Center  of  Supercomputer  Applications,
+                       and  Institute  of  Condensed  Matter  Physics,  University  of  Illinois  Urbana-Champaign
+                                                           (Dated:  October 30, 2018)
+                  We present a study of hydrogen at pressures higher than molecular dissociation using the Coupled
+                Electron-Ion Monte Carlo method.  These calculations use the accurate Reptation Quantum Monte
+                Carlo method to estimate the electronic energy and pressure while doing a Monte Carlo simulation
+                of the protons.  In addition to presenting simulation results for the equation of state over a large
+                region of phase space, we report the free energy obtained by thermodynamic integration.  We ﬁnd
+                very  good  agreement  with  DFT  calculations  for  pressures  beyond  600  GPa  and  densities  above
+                ρ = 1.4g/cm3.  Both thermodynamic as well as structural properties are accurately reproduced by
+                DFT calculations.  This agreement gives a strong support to the diﬀerent approximations employed
+                in DFT, speciﬁcally the approximate exchange-correlation potential and the use of pseudopotentials
+                for the range of densities considered.  We ﬁnd disagreement with chemical models, which suggests a
+                reinvestigation of planetary models, previously constructed using the Saumon-Chabrier-Van Horn
+                equations of state.
+
+
+                    I.    INTRODUCTION                                          Many  theoretical  techniques  have  been  used  includ-
+                                                                             ing:  free  energy  minimization  methods  in  the  chemical
+  Although hydrogen is the ﬁrst element in the periodic                      picture  [5,  6,  7],  restricted  Path  Integral  Monte  Carlo
+table, its phase diagram has diverse phases.  As the most                    (PIMC) [8] and density functional theory (DFT) based
+abundant element in the universe, it is important to have                    molecular dynamics (MD) [9, 10, 11, 12, 13, 14, 15].  All
+an  accurate  understanding  of  its  properties  for  a  large              of  these  methods  employ  diﬀerent  approximations  that
+range  of  pressure  and  temperature.   A  qualitative  de-                 can aﬀect properties in ways that are diﬃcult to quan-
+scription  is  not  suﬃcient  because;  for  example,  models                tify  due  to  the  lack  of  conclusive  experimental  results.
+of  hydrogenic  planets  require  accurate  results  to  make                While free energy methods are typically accurate in the
+correct predictions [1].                                                     molecular  phase  at  low  pressures,  where  molecules  are
+  The  high  pressure  phases  of  hydrogen  have  received                  tightly bound and there are enough experimental results
+considerable  attention  in  recent  years,  both  from  the-                to produce accurate empirical potentials, at higher den-
+ory and experiment.  At lower temperatures, static com-                      sity,  with the onset of dissociation and metallization in
+pression experiments using diamond anvil cells can reach                     the liquid, they become unreliable.  Restricted PIMC, on
+pressures of 320 GPa, where the quest to ﬁnd the metal-                      the  other  hand,  is  accurate  at  very  high  temperatures
+insulator  and  molecular-atomic  transitions  in  the  solid                where  the  nodes  of  the  density  matrix  are  known,  but
+phase  still  continues  [2].   Dynamic  compression  experi-                at temperatures below approximately 20,000K its accu-
+ments using either isentropic compression or shock waves,                    racy  (and  eﬃciency)  has  been  limited.   For  intermedi-
+are used at higher temperatures and can now reach pres-                      ate temperatures and high pressures,  DFT has become
+sures above 200 GPa [3,  4].  Even though experimental                       the computational method of choice over the last decade,
+techniques at high pressure have improved considerably                       mainly due to its advanced development stage and easy
+over the last decade, they are still not accurate enough                     accessibility  with  many  available  codes.   Practical  im-
+to  provide  conclusive  answers  to  many  of  the  relevant                plementations of DFT employ pseudopotentials and ap-
+questions.  Although this situation might change in the                      proximate  exchange-correlation  functionals  and  do  not
+near future with the construction of more powerful ma-                       typically estimate quantum proton eﬀects; these approx-
+chines  such  as  the  National  Ignition  Facility,  computer               imations  limit  its  accuracy  and  applicability,  especially
+simulations today provide the most reliable method for                       at high pressures.  Despite its possible limitations, DFT
+determining the thermodynamic properties at high pres-                       is  state  of  the  art  in  ab  initio  simulations.   For  exam-
+sures and temperatures.                                                      ple, planetary models are being built with its equation of
+                                                                             state, superseding the well known Saumon-Chabrier-Van
+                                                                             Horn (SCVH) multiphase equation of state [5, 16].
+                                                                                Because  of  its  wide  spread  use  and  potential  impact
+
+∗mmorale3@illinois.edu                                                       in the near future, it is important to test the validity of
+†carlo.pierleoni@aquila.infn.it                                              the DFT approximations at extreme conditions, and to
+‡ceperley@illinois.edu                                                       determine its range of applicability.  In order to obtain
+                                                                                                                                                 2
+
+more accurate results, especially at intermediate temper-                     We start from the non-relativistic Hamiltonian
+atures, we need to employ methods that can go beyond                                               2N∑               ∑
+the  usual  single-body  mean  ﬁeld  approximations  typi-                                ˆH =−        λi∇2i + e2            zizj
+cally  used.   Quantum  Monte  Carlo  (QMC)  is  a  perfect                                        i=1            2       |ˆ⃗ri− ˆ⃗rj|             (1)
+candidate  for  the  task,  presenting  a  good  balanced  be-                                                       i⁄=j
+tween speed and accuracy.  It does not rely on pseudopo-                    zi, mi,  ˆ⃗ri  represent  respectively  the  valence,  mass  and
+tentials,  and correlation eﬀects are treated explicitly in                 position operators of particlei, andλi = ℏ2/2mi.  Let us
+the full many-body problem.  At present, QMC has the                        denote with R = (⃗r1,··· ,⃗rN) and S = (⃗rN+1,··· ,⃗r2N)
+potential  to  be  more  accurate  for  electronic  properties              the set of coordinates of all electrons and protons respec-
+than DFT while being considerably less expensive than                       tively.  [37]
+quantum chemistry methods [17, 18, 19].                                       Within the Born-Oppenheimer approximation, the en-
+  Coupled Electron-Ion Monte Carlo (CEIMC) is a QMC                         ergy of the system for a given nuclear stateS is the expec-
+based ab initio method developed to use QMC electronic                      tation value of the hamiltonian  ˆH over the corresponding
+energy in a Monte Carlo simulation of the ionic degrees                     exact ground state|Φ0(S)⟩
+of freedom [20, 21].  Thanks to recent advances in QMC                                                   ⟨         ⏐⏐⏐ ˆH⏐⏐⏐ Φ0(S)⟩
+methodology we can now obtain results with small sys-                                       EBO(S) =       Φ0(S)                  ,               (2)
+tematic  errors.   Speciﬁcally,  the  use  of  Twist  Averaged
+Boundary Conditions (TABC) [23] together with recently                      which is a 3N-dimensional integral over the electron co-
+developed ﬁnite-size correction schemes [24, 25] allow us                   ordinates in conﬁguration space
+to produce energies that are well converged to the ther-
+modynamic limit with∼100 atoms;  see appendix B for                                                ∫
+additional  details.   Improvements  in  the  wavefunctions                        EBO(S)  =          dR Φ∗0(R|S) ˆH(R,S)Φ0(R|S)
+used for high pressure hydrogen allow us to get very ac-                                           ∫
+curate results [26] and avoid the main limitations of pre-                                     =      dR|Φ0(R|S)|2EL(R|S),             (3)
+vious applications of the CEIMC method.
+  The impressive increase in computational power in re-                     with the local  energy  deﬁned as
+cent  years  made  possible  a  comprehensive  study  of  the
+equation of state of hydrogen.  In this paper we present
+the results of free energy calculations of hydrogen in its                                  EL(R|S) =  ˆH(R,S)Φ0(R|S)Φ0(R|S)   .                (4)
+atomic  liquid  phase  for  pressures  beyond  150  GPa.   In
+section II, we present a brief description of the CEIMC                     In  this  work,  we  use  Reptation  Quantum  Monte  Carlo
+method.  In section III and appendix A we present the                       (RQMC) [28] with the bounce algorithm [29] to solve the
+equation  of  state  (EOS),  including  the  free  energy  cal-             electronic problem.
+culations.   In  section  IV  we  present  a  comparison  with                With  the  ability  to  compute  the  Born-Oppenheimer
+other  methods,  with  a  special  attention  to  DFT-based                 electronic energy, the Metropolis algorithm is able to gen-
+MD  results,  while  in  section  V  we  draw  some  conclu-                erate a sequence of ionic states according to the Boltz-
+sions.  Finally in appendices B and C we describe details                   mann distributionP (S)∝e−βEBO(S) at the inverse tem-
+of the method to estimate the ﬁnite size corrections and                    perature β.   In  CEIMC  the  estimate  of EBO(S)  for  a
+of the RQMC implementation, respectively.                                   given trial function is computed by QMC and it is there-
+                                                                            fore  aﬀected  by  statistical  noise  which,  if  ignored,  will
+                                                                            bias the result.  In the Penalty Method[22] we require de-
+     II.    COUPLED ELECTRON-ION MONTE                                      tailed balance to hold on average (over the noise distri-
+                      CARLO METHOD                                          bution).  The noise on the energy diﬀerence causes extra
+                                                                            rejection with respect to the noiseless case.
+  CEIMC, in common with the large majority of ab initio                       The accuracy of the calculations depend crucially on
+methods, is based on the Born-Oppenheimer separation                        the  choice  of  wavefunction.   The  Slater-Jastrow  wave-
+of electronic and ionic degrees of freedom.  In addition,                   function has the form:
+
+the electrons are considered to be in their ground state,                                        ΨT (R,S) =D↑D↓e−U,                      (5)
+for some particular arrangement of the protons.  Protons,
+either considered as classical or quantum particles [27],                   where  U  is  the  sum  over  all  distinct  pairs  of  particles
+are instead assumed to be at thermal equilibrium with a                     of  the  RPA-Jastrow  function  [30].   The  orbitals  in  the
+heat bath at a temperatureT .  In the present calculation,                  Slater determinant are obtained from a DFT calculation
+the system of N  protons and N  electrons is enclosed in                    in a planewave basis, using the local density approxima-
+a ﬁxed volume V  at a number density n = N/V , which                        tion for the exchange-correlation functional, as parame-
+we often express with the parameter rs = (3/4πn)(1/3).                      terized by Perdew, et.  al.  [31, 32].  The resulting orbitals
+The mass density is related to rs by: ρ = (3mh)/(4πr3s),                    are transformed to a cubic spline basis from which they
+with mh the mass of a hydrogen atom.                                        are  interpolated  in  the  QMC  calculations.   The  use  of
+                                                                                                                                                3
+
+                                                                                              rs   ∆E (mHa)       ∆P  (GPa)
+                                                                                             1.05     4.0 (7)        7 (3)
+                                                                                             1.10     3.8 (3)        9 (1)
+                                                                                             1.25     2.8 (5)        5 (1)
+
+                                                                           TABLE I: Corrections to the energy and pressure of hydro-
+                                                                           gen  from  quantum  eﬀects  of  the  protons,  from  PIMC  sim-
+                                                                           ulations  with  CEIMC,  at  a  temperature  of  2000  K:  ∆E  =
+                                                                           (E −Eclassical)/N and ∆P  =P −Pclassical.  Errors in paren-
+                                                                           theses.
+
+
+                                                                           length used in RQMC were chosen to reach a convergence
+                                                                           of the energy of 0.2-0.3 mHa/atom;  see appendix C for
+                                                                           details.  We used TABC with a grid of 64 twists (96 for
+FIG.  1:    Free  energy  surface  of  hydrogen  as  a  function  of       rs≤ 1.10),  which together with the use of recently de-
+temperature and density.                                                   veloped ﬁnite-size correction schemes for QMC energies,
+                                                                           allows a signiﬁcant reduction of size eﬀects; see appendix
+a spline basis in the RQMC runs represents a large in-                     B for details and discussion.
+crease in the eﬃciency of the simulations.  To reduce the                     We performed a 36 CEIMC simulations (not including
+computational  overhead  produced  by  the  DFT  calcula-                  those related to the coupling constant integration),  the
+tions,  which  must  be  converged  to  self-consistency  for              results are reported in Table III of appendix A. Our sim-
+every ionic step, we perform a single self-consistent DFT                  ulations were ﬁrst equilibrated using eﬀective pair poten-
+calculation at the gamma point.  Using the resulting elec-                 tials built from reﬂected Yukawa functions,  which were
+tron  density,  we  build  and  diagonalize  the  Kohn-Sham                chosen such they reproduced the radial distribution func-
+hamiltonian at the speciﬁc points in the Brillouin zone                    tions of the QMC systems. We then performed 2000-3000
+used in the TABC calculations.                                             equilibration steps with CEIMC. Statistics were gathered
+  We apply a backﬂow transformation to the electron co-                    in the following 5000-15000 steps, the number depending
+ordinates in the Slater determinant; this introduces cor-                  on temperature and density.
+relations  and  improves  the  nodal  surfaces  of  the  DFT                  The protons are treated as classical particles in the re-
+orbitals.  The form of the transformation is:                              sults presented in Table III and in the free energy calcu-
+                                                                           lations discussed below.  Quantum eﬀects of the protons
+                  ⃗xi =⃗ri +∑      ηij (|rij|)⃗rij,                   (6)  could be important at low temperatures at the densities
+                                j                                          considered in this work.  In order to assess their eﬀect on
+                                                                           the thermodynamic properties, we performed Path Inte-
+whereη is either a parameterized electron-electron back-                   gral Monte Carlo (PIMC) calculations for the protons on
+ﬂow function or an analytic forms derived using Bohm-                      the potential energy surface deﬁned by the zero temper-
+Pines collective coordinates approach [33].  As shown in a                 ature RQMC method.  This is an extension of CEIMC to
+recent publications [18, 26], the use of backﬂow transfor-                 path integral calculations [21].  The resulting corrections
+mations  improves  the  trial  wavefunction,  especially  for              to the energy and pressure are given in Table I, at T=
+small  projection  times.   The  use  of  DFT  orbitals  with              2000K for 3 densities.  At this temperature, which is the
+RPA-derived Jastrow and backﬂow functions represent a                      lowest temperature studied in this work, the corrections
+good balance between accuracy and eﬃciency.                                to the pressure are below 1%.
+
+
+
+  III.    EQUATION OF STATE OF HYDROGEN
+                                                                                           A.    Free Energy Integration
+  In this paper we calculate the free energy of hydrogen
+as  a  function  of  temperature  and  density.   We  explore                 We used Coupling Constant Integration (CCI) [34] to
+the range 2 000K< T< 10 000K and 0.7 g cm−3 <ρ<                            calculate the free energy of hydrogen at a reference point
+2.4 g cm−3.  For ρ < 0.7 g cm−3, molecular dissociation                    chosen as T=6000K andrs = 1.25. In CCI aλ-dependent
+becomes  the  dominant  feature  in  the  EOS,  requiring  a               potential energy,V (λ), is a linear combination of two dif-
+more detailed study than the one performed here to reach                   ferent potentials: V (λ) =V0 +λ(V1−V0).  The diﬀerence
+a similar level of accuracy.  Simulations of the molecular                 in free energy between systems 0 and 1 is then:
+liquid are in progress.                                                                                ∫  1
+  The CEIMC calculations were performed with 54 hy-                                      F1−F0 =
+drogen atoms using RQMC. The time step and projection                                                   0 dλ⟨(V1−V0)⟩V (λ).             (7)
+                                                                                                                                             4
+
+                                                                          is  much  smaller  than  this.   Figures  1  and  2  show  plots
+                                                                          of the free energy and entropy in the region of the phase
+                                                                          diagram  studied.   The  coeﬃcients  of  the  expansion  are
+                                                                          given in Table II.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2:   The entropy per atom as a function of temperature
+and density.
+
+
+We chose the reference potential to be a reﬂected Yukawa
+pair potential:
+              {e−br
+    V0(r) =       r    + e−b(L−r)(L−r) − 4e−bL/2L   r≤L/2,
+                0                  r>L/2,      (8)
+
+where  b=2.5  a.u.   and  L  is  the  length  of  the  simula-
+tion cell.  The reﬂection makes the function and its ﬁrst
+derivative continuous at the cut-oﬀ, r  = L/2.  We ﬁrst
+used CCI to calculate the free energy diﬀerence between
+the  Yukawa  potential  and  a  system  of  non-interacting
+particles.  We performed a second CCI with CEIMC to                       FIG. 3:   Comparison of EOS data with DFT-based BOMD
+calculate the free energy diﬀerence between the Yukawa                    simulations.
+model and the QMC system.  We obtained a value of -
+0.5737(1) Ha/atom for the free energy and 1.98(1)∗10−5
+(Ha/K) for the entropy at the reference point.
+                                                                           IV.    COMPARISON WITH OTHER METHODS
+
+                       B.    Fits to EOS                                    Figure 3 shows a comparison of the pressure and en-
+                                                                          ergy between CEIMC simulations and DFT based Born-
+  The free energy as a function of temperature and den-                   Oppenheimer Molecular Dynamics (BOMD) simulations.
+sity was obtained by using the functional form:                           The  BOMD  simulations  were  performed  in  the  NVT-
+                                                                          ensemble (with a weakly coupled Berendsen thermostat)
+                            4∑  5∑                                        using the Qbox code [38].  We used the Perdew-Burke-
+              F (T,ρ) =            cik gi(T ) gk(ρ),              (9)     Ernzerhof (PBE) exchange-correlation functional and a
+                           i=1 k=1                                        Hamman type [35] local pseudopotential with a core ra-
+where gi(x)  = {1,x,x2,x lnx,x2 lnx}.   We  do  a  least                  dius of rc  = 0.3 a.u. to represent hydrogen.  The simu-
+squares  ﬁt  between  the  analytical  function  and  the                 lations  were  performed  with  250  hydrogen  atoms  using
+CEIMC data using derivatives of this expansion:                           a plane-wave cutoﬀ of 90 Ry (115 Ry for rs≥ 1.10)with
+                                   (∂F    )                               periodic boundary conditions (Γ point).  Corrections to
+                                                                          the EOS were added to extrapolate results to inﬁnite cut-
+                P (T,ρ)  = ρ2mh       ∂ρ                        (10)      oﬀ and to account for the Brillouin zone integration.  To
+                                           (FT )]                         do this we studied 15-20 statistically independent static
+                E(T,ρ)  = −T 2[ ∂                                         conﬁgurations at each density by using a 4x4x4 grid of
+                                      ∂T     T     ρ               (11)   k-points with a plane-wave cutoﬀ of at least 300 Ry.  See
+                                                                          ref.  [36] for additional details of the DFT simulations.
+  The free energy ﬁt reproduces the energies and pres-                      There  is  a  good  agreement  between  the  two  meth-
+sures  obtained  from  the  CEIMC  simulations  to  within                ods,  especially  at  higher  densities  where  the  diﬀerence
+0.5% and 1.5% respectively,  although the average error                   in pressure is within error bars.  At lower densities, the
+                                                                                                                                               5
+
+                                k         c1k                c2k                 c3k                c4k
+                                1    -0.529586        -2.085591·10−4      -3.365628·10−9      2.294411·10−5
+                                2  2.227221·10−6      -1.452601·10−4      -2.488880·10−9      1.894880·10−5
+                                3 -6.266619·10−5       4.210279·10−4      6.174066·10−9      -5.144879·10−5
+                                4  9.977346·10−2      -6.220508·10−4      -8.564851·10−9      7.499558·10−5
+                                5 -1.437627·10−2      -9.867541·10−5      -1.598083·10−9      1.225739·10−5
+
+TABLE II: Coeﬃcients of the expansion of the free energy; energy in Hartree/atom, temperature in K and density in g cm−3
+
+
+pressure diﬀerence increases reaching an average of ap-
+proximately 5% close to the dissociation regime.  There
+is less reason to expect exact agreement of the energies
+calculated since the DFT calculations use pseudopoten-
+tials  as  well  as  approximate  exchange-correlation  func-
+tionals  which  can  modify  the  zero  of  energy.   However,
+the  temperature  and  density  dependence  is  well  repro-
+duced with an almost uniform energy diﬀerence of 0.8%
+on the entire phase diagram.  Figure 4 shows a compar-
+ison  of  the  proton-proton  distribution  function  for  sev-
+eral thermodynamic conditions.  The agreement between
+the two methods is again remarkable.  The structure of
+the  liquid  is  reproduced  by  the  DFT  simulations  quite
+accurately,  even  the  short  range  correlation  peak  that
+develops at the lower temperatures and higher densities.
+Figure 5 shows a comparison of the entropy as a function
+of density along several isotherms.  We can see that for
+densities  beyond ρ  =  1.4g/cm3,  the  entropies  obtained
+with the two methods are undistinguishable.  In general,
+we obtain very good agreement between the two methods
+for pressures beyond 600 GPa.  At lower pressures,  the
+agreement is not perfect, but still very good, with BOMD
+predicting a slightly higher entropy than CEIMC. We are
+currently expanding our calculations to lower density to
+provide  an  additional  benchmark  of  the  DFT  method
+close to the molecular dissociation region.
+  Figure 6 shows a comparison of the pressure as a func-
+tion of density obtained with CEIMC and BOMC and the
+SCVH equation of state at T=6000 K. At pressures well                      FIG. 4:   Comparison of radial distribution functions between
+below the dissociation regime, SCVH produces very good                     BOMD (blue) and CEIMC (red).
+results, but at higher densities the model can not capture
+all the features which result from strong atomic coupling;
+it predicts a qualitatively diﬀerent behavior with higher
+pressures at lower densities.
+
+
+
+                    V.    CONCLUSIONS
+                                                                           curate  methods.   We  provide  such  a  critical  test.   Our
+  In summary, we performed a comprehensive study of                        results indicate that DFT-based BOMD simulations pro-
+the free energy and the equation of state of warm dense                    vide a very good description of both thermodynamic and
+liquid hydrogen in its atomic phase using energies com-                    structural properties of hydrogen for the studied condi-
+puted with quantum Monte Carlo methods.  We provide                        tions.  The equation of state of SCVH, used in the study
+a  ﬁt  to  the  free  energy  which  can  be  used  as  input  to          of planetary interiors for more than a decade, is shown
+models of Jovian planets or in the formulation of more                     to produce inaccurate results in the atomic regime.  This
+accurate  chemical  models.   Given  the  current  status  of              suggests that planetary models should be reinvestigated
+DFT and its possible limitations at these conditions, it                   with a more accurate equations of state, such as the one
+is crucial to benchmark its predictions against more ac-                   presented in this work.
+                                                                                                                                                         6
+
+                                                                                          T (K)   rs   Energy (Ha) Pressure(GPa)
+                                                                                           2000   1.05   -0.3846 (3)        1576 (2)
+                                                                                           3000   1.05   -0.3777 (2)        1607 (1)
+                                                                                           4000   1.05   -0.3707 (5)        1640 (3)
+                                                                                           6000   1.05   -0.3569 (4)        1701 (2)
+                                                                                           8000   1.05   -0.3458 (4)        1753 (2)
+                                                                                          10000  1.05   -0.3316 (8)        1814 (4)
+                                                                                           2000   1.10   -0.4170 (2)        1157 (2)
+                                                                                           3000   1.10   -0.4097 (2)        1190 (1)
+                                                                                           4000   1.10   -0.4026 (3)        1219 (1)
+                                                                                           6000   1.10   -0.3898 (4)        1270 (2)
+                                                                                           8000   1.10   -0.3777 (5)        1315 (2)
+FIG.  5:    The  entropy/atom  at  5000K  and  8000K  as  deter-                          10000  1.10   -0.3660 (4)        1362 (2)
+mined with BOMD and CEIMC.                                                                 2000   1.15   -0.4419 (2)         861 (1)
+                                                                                           3000   1.15   -0.4356 (3)         883 (2)
+                                                                                           4000   1.15   -0.4285 (7)         911 (3)
+                                                                                           6000   1.15   -0.4151 (6)         956 (3)
+                                                                                           8000   1.15   -0.4018 (9)        1003 (3)
+                                                                                          10000  1.15   -0.3891 (8)        1048 (2)
+                                                                                           2000   1.25   -0.4790 (2)         485 (1)
+                                                                                           3000   1.25   -0.4721 (2)         504 (1)
+                                                                                           4000   1.25   -0.4673 (4)         517 (2)
+                                                                                           6000   1.25   -0.4549 (6)         556 (1)
+                                                                                           8000   1.25   -0.4419 (7)         590 (3)
+                                                                                          10000  1.25   -0.4324 (7)         619 (2)
+                                                                                           2000   1.40   -0.5117 (4)         214 (1)
+                                                                                           3000   1.40   -0.5057 (2)         222 (1)
+FIG. 6:    Comparison of pressure (divided by ρ2) as a func-                               4000   1.40   -0.4993 (5)         234 (1)
+tion of density computed with SCVH, BOMD and CEIMC at                                      6000   1.40   -0.4869 (5)         257 (3)
+T=6000 K.                                                                                  8000   1.40   -0.4767 (5)         277 (1)
+                                                                                          10000  1.40   -0.4674 (4)         297 (1)
+  APPENDIX A: EQUATION OF STATE TABLE                                                      2000   1.55   -0.5330 (2)         111 (1)
+                                                                                           3000   1.55   -0.5230 (2)         105 (1)
+   Table III gives the energy per atom and pressure as cal-                                4000   1.55   -0.5157 (3)         117 (1)
+culated by CEIMC on a grid in temperature and density.                                     6000   1.55   -0.5027 (4)         134 (1)
+Finite size corrections (see next section) are included in                                 8000   1.55   -0.4938 (2)         143 (1)
+the  reported  results,  as  well  as  corrections  to  the  pres-                        10000  1.55   -0.4831 (6)         163 (2)
+sure from non-zero time step and ﬁnite projection time in
+RQMC. The latter corrections are negligible in the case                         TABLE  III:  Energy/atom  and  pressure  as  calculated  with
+of total energies.                                                              CEIMC. Statistical errors are given in parentheses.
+
+
+        APPENDIX B: FINITE SIZE EFFECTS
+                                                                                simulation box are deﬁned by:
+   Due to the high computational demands of QMC, our
+simulations are restricted to systems with 128 atoms or                                      Ψθ(...,⃗rj +⃗L,...) =eiθΨθ(...,⃗rj,...).         (B1)
+fewer.  Many techniques have been developed in order to
+obtain useful results with ﬁnite systems.  In this work we                      Observables are then averaged over the all twist vectors,
+use TABC (the generalization of Brillouin zone integra-                         similar to one-body theories:
+tion to many-body quantum systems) to eliminate shell                                                      ∫ π
+eﬀects in the kinetic energy of metallic systems.  Twisted                                     <  ˆA>=             d⃗θ
+boundary conditions when an electron wraps around the                                                       −π   (2π)3 < Ψθ| ˆA|Ψθ >.         (B2)
+                                                                                                                                                  7
+
+This has been shown to restore the 1/N  dependence of                       system and 32 twists for the 54 and 108 atoms.  Figure 7
+the energy in QMC calculations, absent when PBC are                         shows a comparison of the radial distribution functions
+used.                                                                       between the systems with diﬀerent number of atoms, for
+  As  ﬁrst  shown  by  Chiesa  et.al.   [24],  most  of  the  re-           the  two  densities  studied.   As  can  be  seen,  the  agree-
+maining ﬁnite size errors in the potential and kinetic en-                  ment  between  the  3  simulations  is  very  good,  with  no
+ergies of QMC simulations come from discretization er-                      noticeable  diﬀerence  between  the  systems  with  54  and
+rors induced by the use of PBC. To see this, notice that                    108 atoms.  Using the fact that TABC restores the 1/N
+we can write the potential energy of a system of N elec-                    dependence of the properties, we can compare the results
+trons as:                                                                   of the size correction formulas with a 1/N extrapolation.
+                              ∑                                             Table  IV  shows  a  comparison  of  ﬁnite  size  corrections
+              <  ˆV >=   1         v(⃗k)[SN(⃗k)− 2N],         (B3)          taking  the  system  with  54  atoms  as  the  reference.   As
+                         2Ω   ⃗k⁄=0                                         can be seen, the correction for the lower density system
+                                                                            agrees very well with the extrapolated value.  In the case
+where  Ω  is  the  volume  of  the  supercell, v(⃗k)  is  the               of the higher density system, the agreement is less good
+                                                                            but  still  acceptable.   We  attribute  the  disagreement  at
+Fourier  transform  of  the  Coulomb  potential, SN(⃗k)  =                  higher densities to the diﬀerences in TABC used for the
+<ρ(⃗k)ρ(−⃗k)> is the structure factor,ρ(⃗k) =∑iziei⃗k·⃗ri                   systems with diﬀerent sizes.
+[39]  and ⃗k  is  the  set  of  lattice  vectors  in  reciprocal
+space  of  the  supercell.    As  we  approach  the  thermo-                             rs    Energy (mHa)        Pressure (GPa)
+dynamic  limit N →∞,  the  structure  factor  converges                                        ∆EN       ∆ES       ∆PN        ∆PS
+(SN(⃗k) → S∞(⃗k))  and  the  sum  becomes  an  integral:∑                               1.25    7.7      10.0       10.8      17.6
+1     ⃗k⁄=0 → ∫  d⃗k
+V                  (2π)3 .   If  we  assume  that  the  structure                       1.85    5.4       5.5       3.3        3.1
+factor is essentially converged for some ﬁnite number of
+atoms, then most of the ﬁnite size error in the potential                   TABLE  IV:  Comparison  of  ﬁnite-size  corrections  between
+energy comes from the omission of the⃗k = 0 term in the                     a  size  extrapolation  (∆EN,∆PN)  and  formulas  B5  and  B6
+sum. This can be estimated using the Poisson summation                      (∆ES,∆PS).
+formula:
+      ∫  d⃗k
+         (2π)3 ˆη(⃗k)−∑       ˆη(⃗k) =η(0)−∑         η(⃗L).       (B4)
+                         ⃗k⁄=0                    ⃗L
+We know from the RPA, exact in the limit of⃗k→ 0, that                                APPENDIX C: DETAILS OF RQMC
+S(⃗k)≈k2 as k→ 0.  The leading order correction to the                                              CALCULATIONS
+potential energy is:
+                                                                               As  mentioned  in  the  text,   the  parameters  of  the
+                     δV  =     3          S(⃗k)                             RQMC  calculations  were  varied  with  density  to  obtain
+                             2Nr3s  lim⃗k→0 k2 .                    (B5)    uniform accuracy over the whole phase diagram.  Table
+                                                                            V shows the time steps and projection times used in the
+By estimating the structure factor for small k during our                   simulations for the diﬀerent densities studied.  As is well
+simulation and extrapolating its behavior to k=0, we ob-                    known,  total  energies  converge  faster  as  a  function  of
+tain  the  desired  corrections.   In  the  case  of  the  kinetic          imaginary time because their convergence error is second
+energy,  following  a  similar  argument  we  obtain  for  the              order with respect to the trial wavefunction.  The kinetic
+correction to second order [24, 25]:                                        and potential energies, and hence the pressure, are only
+                      ∫  d⃗k                                                ﬁrst order, which means that longer projection times are
+            δK  =                                 u(⃗k)k2                   needed  to  obtain  converged  results.   During  the  course
+                          (2π)3u(⃗k)k2−∑                                    of the simulations, we only require accurate energies, so
+                                             ⃗k⁄=0                          a smaller projection time is used; one that is insuﬃcient
+                         √3                                                 for  accurate  pressures.    In  order  to  obtain  converged
+                  =    4Nr3/2s   −       5.2642πr2s(2N)4/3,               (B6)results  for  the  pressure,  we  calculated  a  correction  for
+                                                                            the  ﬁnite  projection  time  and  non-zero  time  step  by
+where u(⃗k) is the electron-electron Jastrow; we used its                   studying approximately a dozen protonic conﬁgurations
+RPA form.                                                                   at  each  density.     The  corrections  were  found  to  be
+                                                                            independent  of  the  precise  proton  conﬁguration  but
+  To check the ﬁnite-size corrections for dense hydrogen,                   density dependent.  The corrections to the total energy
+we performed simulations with 32, 54 and 108 atoms at                       are negligible within errors.
+rs=1.85 and rs=1.25.  We used TABC with Variational
+Monte  Carlo  energies  with  108  twists  for  the  32  atom
+                                                                                                                                                       8
+
+                                                                                       rs   projection time (a.u.)−1         time step (a.u.)
+                                                                                     1.05               0.456                      0.008
+                                                                                     1.10               0.504                      0.008
+                                                                                     1.15               0.550                       0.01
+                                                                                     1.25               0.660                      0.012
+                                                                                     1.40               0.732                      0.012
+                                                                                     1.55               0.975                      0.015
+
+                                                                               TABLE V: Projection time and time step used in the RQMC
+                                                                               calculations.
+
+
+
+
+
+
+
+
+                                                                                                  ACKNOWLEDGMENTS
+
+
+
+
+                                                                                  We thank M. Holzmann for useful discussions on the
+                                                                               ﬁnite size corrections.  MAM acknowledges support from
+                                                                               the  SSGF  program,  DOE  grant  DE-FG52-06NA26170
+FIG.  7:     Comparison  of  proton-proton  radial  distribution               and  computer  time  from  the  DOE  INCITE  program.
+functions between systems with diﬀerent number of electrons.                   C.P.  thanks  the  Institute  of  Condensed  Matter  The-
+In the upper panel, the temperature is 4000K and rs=1.25.  In                  ory  at  the  University  of  Illinois  at  Urbana-Champaign
+the lower panel, the temperature is 3000K and rs=1.85.  Elec-                  for  a  short  term  visit,  and  acknowledges  ﬁnancial  sup-
+tronic energies in CEIMC were calculated using Variational                     port from Ministero dell’Universit e della Ricerca, Grant
+Monte Carlo.                                                                   PRIN2007.
+
+
+
+
+
+ [1]  Guillot T., Annu Rev Earth Planet Sci 33, 493 (2005).                    [17]  Umrigar CJ, et al, Phys. Rev. Lett. 98, 110201 (2007).
+ [2]  Loubeyre  P,  Occelli  F,  LeToullec  R.,  Nature  (London)              [18]  Rios PL, et al, Phys Rev E 74, 066701 (2006).
+     416, 613 (2002).                                                          [19]  Grossman J, et al, Phys Rev Lett 86, 472 (2000).
+ [3]  Hicks D.G., et.al., Phys. Rev. B 79, 014112 (2009).                      [20]  Dewing M, Ceperley DM, Pierleoni C, Lecture Notes in
+ [4]  Nellis WJ, Rep. Prog. Phys. 69, 1479 (2006).                                  Physics 605, 473-499 (2002).
+ [5]  Saumon  D,  Chabrier  G,  Van  Horn  HM,  Astrophys  J                   [21]  Pierleoni C, Ceperley DM, Lecture Notes in Physics 714,
+     Suppl S 99, 713 (1995).                                                        641-683 (2006).
+ [6]  Sandia Report                                                            [22]  Ceperley DM, Dewing M, J. Chem. Phys. 110, 9812-9820
+ [7]  R Redmer et al, J. Phys. A: Math. Gen. 39, 4479 (2006).                       (1999).
+ [8]  Militzer  B,  Ceperley  DM,  Phys.  Rev.  Lett.  85,  1890               [23]  Lin C, Zong FH, Ceperley DM, Phys Rev E 64, 016702
+     (2000).                                                                        (2001).
+ [9]  Lenosky  TJ,  Bickham  SR,  Kress  JD,  Collins  LA,  Phys               [24]  Chiesa S, Ceperley DM, Martin RM, Holzmann M, Phys.
+     Rev B 61, 1 (2000), Lenosky LA et al, Phys Rev B 63,                           Rev. Letts. 97, 076404 (2006).
+     184110 (2001).                                                            [25]  Drummond  N,  Needs  RJ,  Sorouri  A,  Foulkes  M,  Phys
+[10]  Desjarlais MP, Phys Rev B 68, 064204 (2003).                                  Rev B 78, 125106 (2008).
+[11]  Scandolo S, Proc Natl Acad Sci USA 100, 3051 (2003).                     [26]  Pierleoni  C,  Delaney  KT,  Morales  MA,  Ceperley  DM,
+[12]  Bonev SA, Militzer B, Galli G, Phys. Rev. B 69, 014101                        Holzmann M, Comput Phys Commun 179 89 (2008).
+     (2004).                                                                   [27]  Pierleoni C, Ceperley DM, Holzmann M, Phys Rev Lett
+[13]  Bonev  SA,  Schwegler  E,  Ogitsu,  Galli  G,  Nature  431,                   93, 146402 (2004).
+     669 (2004).                                                               [28]  Baroni  S,  Moroni  S,  Phys.  Rev.  Lett. 82,  4745  -  4748
+[14]  Vorberger J, Tamblyn I, Militzer B, Bonev SA, Phys Rev                        (1999).
+     B 75, 024206 (2007).                                                      [29]  Pierleoni C, Ceperley DM, ChemPhysChem 6, 1 (2005).
+[15]  Holst  B,  Redmer  R,  Desjarlais  M,Phys.  Rev.  B  77,                 [30]  Kwon  Y,  Ceperley  DM,  Martin  RM,  Phys.  Rev.  B 48,
+     184201 (2008).                                                                 12037 (1993).
+[16]  Militzer B, et al, Astrophys J Lett 688 (2008) L45.                      [31]  Perdew J, Zunger A, Phys. Rev. B 23, 5048 - 5079 (1981).
+                                                                                                                                                           9
+
+[32]  Ceperley DM, Alder BJ, Phys. Rev. Lett. 45, 566 (1980).                    [37]  We  restrict  the  discussion  to  spin-unpolarized  systems,
+[33]  Holzmann M, Ceperley DM, Pierleoni C, Esler K, Phys.                            i.e., systems with a vanishing projection of the total spin
+     Rev. E 68, 046707:1-15 (2003).                                                   along any given direction, say Sz = 0.
+[34]  Kirkwood JG, J. Chem. Phys. 3, 315 (1935).                                 [38]  http://eslab.ucdavis.edu/software/qbox
+[35]  Hamman DR, Phys. Rev. B 40, 2980-2987 (1989).                              [39]  The sum over i includes both protons and electrons.
+[36]  Morales MA et al, PNAS 106, 1324-1329 (2009).

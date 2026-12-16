@@ -1,0 +1,1568 @@
+    Linear Ensemble-Constrained Quantum Monte Carlo:  From Dilute Fermi Gas to
+                                                     Flat-Band Ferromagnetism
+
+                                           Tu  Hong,1  Kun  Chen,2,∗   and  Xiao  Yan  Xu1, 3,†
+                      1Key  Laboratory  of  Artificial  Structures  and  Quantum  Control  (Ministry  of  Education)
+                    School  of  Physics  and  Astronomy,  Shanghai  Jiao  Tong  University,  Shanghai  200240,  China
+                           2Institute  of  Theoretical  Physics,  Chinese  Academy  of  Sciences,  Beijing,  China
+                                              3Hefei  National  Laboratory,  Hefei  230088,  China
+                                                            (Dated:  October 18, 2026)
+                   We present a finite-temperature canonical-ensemble determinant quantum Monte Carlo algorithm
+                that  enforces  an  exact  fermion  number  and  enables  numerically  stable  simulations  of  correlated
+                lattice fermions. We propose a stabilized QR update that reduces the computational complexity from
+                standard cubic scalingO(βN                   3) to linear scalingO(βNN                   2e ) with respect to the system sizeN, where
+                Ne  is the particle number.  This yields a dramatic speedup in dilute regimes (N  e ≪N), opening
+                unbiased access to large-scale simulations of strongly correlated low-density phases. We validate the
+                method on the dilute Fermi gas with onsite Hubbard interactions, observing the suppression of the
+                fermion sign problem in the dilute limit.  Furthermore, we apply this approach to a one-dimensional
+                flat-band system, where the canonical ensemble allows for precise control over filling.  We reveal a
+                ferromagnetic instability at low temperatures in the half-filling regime.  Our linear-scaling approach
+                provides a powerful tool for investigating emergent phenomena in dilute quantum matter.
+
+
+   Introduction—  Low  carrier  density  regimes  of  corre-                    achieving  fine-grained  exact  particle-number  control  at
+lated  electron  systems  host  a  variety  of  quantum  phe-                   very low densities on feasible lattice sizes, mitigating the
+nomena driven by a common mechanism:  the quenching                             fermionic sign problem, and managing the steep growth
+of  kinetic  energy  relative  to  Coulomb  interactions.   As                  of  computational  cost  with  system  size  and  interaction
+the  average  interparticle  spacing—captured  by  the  di-                     strength  [20–25].   Taking  finite-temperature  DQMC  as
+mensionless Wigner–Seitz radiusr           s—increases,  the col-               an  example,  the  computational  complexity  isO(βN           3),
+lapsing Fermi energy (E  F ∝n    2/d  ) drives the system away                  whereNis  the  system  size,  andβis  the  inverse  tem-
+from a simple Fermi liquid.  In the clean continuum limit,                      perature.  Numerous optimizations,  including the delay
+this  evolution  produces  enhanced  effective  masses,  di-                    update [26], the submatrix update [27], and self-learning
+verging spin susceptibilities, and ultimately Wigner crys-                      updates  [28–30],  enhance  performance  but  fail  to  alter
+tallization at larger         s [1–5].  In complex material environ-            this  underlying  scaling.    While  truncation  algorithms
+ments,  such  as  dilute  doped  oxides  and  semiconductor                     can reachO(βNN          2e ) [31,32] (with particle numberN               e),
+heterostructures,  the  depressed  Fermi  energy  often  be-                    they  introduce  a  systematic  error  that  requires  careful
+comes comparable to phonon or dielectric modes.  This                           control.  Therefore, developing an algorithm that is both
+breakdown of the adiabatic approximation facilitates un-                        unbiased and achieves subcubic scaling remains a central
+conventional superconducting phases that defy the stan-                         challenge in computational many-body physics.
+dard BCS description, exhibiting nonmonotonic critical                             Several  studies  have  imposed  the  canonical  ensemble
+temperature dependence and strong-coupling features [6–                         in  DQMC  [33–38].   In  parallel,  other  efforts  have  inte-
+8].  Furthermore, in lattice systems where low filling co-                      grated real-space Fock-state sampling into DQMC, pri-
+incides with narrow bandwidths or nontrivial topology—                          marily to enhance the efficiency of simulating cold-atom
+including Landau levels and moir´e superlattices—the ki-                        “snapshots” [39].  More recently, the Fock-state DQMC
+netic quenching is amplified by band geometry.  This in-                        framework  [40]  was  proposed,  offering  a  new  path  by
+terplay can stabilize exotic phases ranging from fractional                     sampling  both  auxiliary  fields  and  Fock-state  configu-
+Chern insulators [9–14] to anomalous Hall crystals, where                       rations,  which  is  highly  flexible  for  imposing  ensemble
+spontaneous symmetry breaking coexists with a topolog-                          constraints.  Crucially,  however,  all of these approaches
+ical phase [15–19].  Collectively, these studies emphasize                      remain limited by the inherent cubic complexity.
+that  interaction-driven  ordering  tendencies,  whether  in                       In  this  work,  we  go  beyond  the  conventional  cubic
+the continuum or on a lattice, are dramatically strength-                       scaling by introducing a numerically stable and efficient
+ened  in  the  dilute  limit,  necessitating  nonperturbative                   scheme for a canonical-ensemble constrained Fock-state
+approaches  to  capture  the  competition  between  long-                       DQMC  [40],  built  upon  a  stabilized  QR  update  algo-
+range correlations and quantum fluctuations.                                    rithm [41]. This advance reduces the computational com-
+   From  a  computational  standpoint,   unbiased  finite-                      plexity fromO(βN                3) down toO(βNN            2e ) while remaining
+temperature    determinant    quantum    Monte    Carlo                         numerically  exact  and  unbiased.   It  enables  large-scale
+(DQMC),   diagrammatic   Monte   Carlo,   and   related                         and unbiased simulations of dilute systems,  making di-
+methods  in  this  regime  face  the  coupled  challenges  of                   rect  validation  of  cold-atom  experiments  feasible.   Fur-
+                                                                                                                                                         2
+
+thermore, because this efficient, fixed-particle framework                         The previous algorithm implicitly relies on the full ma-
+is structurally similar to the projection version of DQMC,                      trixB        s(β,0) [40], which amounts to precalculating evo-
+it seamlessly inherits the rich ecosystem of optimizations                      lution for allNspatial positions regardless of occupancy.
+previously developed there, establishing it as a powerful,                      To avoid this, we introduce an “on-the-fly” strategy that
+general, and unbiased approach.                                                 computes evolution data only for the specific particle be-
+   Ensemble-constrained  quantum  Monte  Carlo—   We                            ing added,  precisely when it is needed.  This approach,
+start with the partition function of the Hubbard model                          realized via a QR update algorithm [41], fundamentally
+in  the  canonical  ensemble  using  the  Fock-state  basis                     reduces the computational complexity of the Fock state
+|η⟩=    ∏i(c †i↑ )ni↑ (c †i↓ )ni↓ |0⟩[40]:                                      update.
+                                                                                   Forparticle additionat sitej, we append a columnp
+         Z= Tr   η[e −βH   ] = ∑      det[P†ηBs(β,0)P       η] ,      (1)       toP    η.  Instead of forming the full propagator, we prop-
+                                  η,s                                           agate  only  the  new  columnpthrough  the  time  slices.
+                                                                                To ensure stability, we perform orthogonalization against
+whereP           η  projects onto the occupied sites of configura-              the  existing  stable  basisQ         η  (from  the  decomposition
+tionη,  andB                  s(β,0) =   ∏Lτℓ=1  Bsℓ  is the imaginary-time     BsPη =Q   ηRη) at each stabilization interval.  Atτ=β,
+evolution matrix under auxiliary fieldssfrom a discrete                         this yields an updated decomposition:
+Hubbard-Stratonovich  transformation.    The  procedure                                                                    (Rη      v     )
+for  auxiliary-fields  updates  is  similar  to  the  projection                             Qη′ = [Q η|q],    R     η′ =     0 r  Ne+1      .          (3)
+version of DQMC, and the traditional fast update algo-
+rithm has a computational cost ofO(βNN           2e ) to update                 The weight ratio simplifies to:
+all space-time lattice points, while the newly developed
+delay  update  [26, 27, 42]  and  submatrix  algorithm  [27]                                r=  [p†q−p     †Qη(P  †ηQη)−1  P†η q] rNe+1.        (4)
+can  further  enhance  the  speed  by  leveraging  computer
+cache.                                                                          Crucially, (P  †ηQη)−1   is already available from the Green’s
+   However, ensemble-constrained quantum Monte Carlo                            function calculation.  The cost is dominated by the prop-
+(EC-QMC)  introduces  an  additional  Monte  Carlo  step                        agation of one vector, scaling asO(βNN         e).Particle re-
+for sampling Fock states.  To implement the importance                          movalis implemented via Givens rotations to restore the
+sampling of the Fock states, we need to calculate the ratio                     upper-triangular form ofRafter deleting a column, also
+of weights when we propose the updateη→η            ′,                          scaling asO(βNN         e).
+                           P      †                                                Canonical sampling is achieved via particle-hole swap
+                     r=   det[    η′Bs(β,0)P       η′]                          updates (one removal followed by one addition).  A full
+                           det[P      †ηBs(β,0)P       η] .                   (2)sweep  ofN   e  particles  thus  scales  asO(βNN            2e ).   In  the
+To update the Fock state, a method proposed in Ref. [40]                        dilute limit whereN           e is fixed andN→ ∞, the scaling is
+maintains a matrix which depends on the full matrix el-                         strictly linear inN.
+ements ofB    s(β,0).  Because the matrixB                 s(β,0) is sin-          Time  scaling  of  the  LEC-QMC  method—  To  bench-
+gular at low temperatures and needs to be calculated in                         mark the performance of LEC-QMC, we apply it to the
+a numerically stable way, the complexity of updating the                        repulsive  Hubbard  model  on  a  two-dimensional  square
+Fock state is at leastO(βN                  3), which is larger than that       lattice,
+
+for updating the auxiliary fields.                                                       H=−t        ∑    (c †iσcjσ + H.c.) +U   ∑       ni↑ ni↓ .     (5)
+   Linear ensemble-constrained quantum Monte Carlo—                                                ⟨i,j⟩,σ                            i
+To  overcome  the  bottleneck  in  Fock  state  updates,  we
+propose  a  stable  QR  update  algorithm  that  reduces                        We first examine the scaling with the system size.  Fig-
+the computational scaling from cubic to linear, thereby                         ure1(a) compares the average CPU time per full Monte
+establishing  the  linear  ensemble-constrained  quantum                        Carlo  sweep  between  standard  DQMC  and  LEC-QMC
+Monte Carlo (LEC-QMC).                                                          at  fixed  particle  numberN    e  =N   ↑ +N   ↓  =  100,  with
+   Any Fock state update involves particle removal and                          U/t=  2.0  andT/t=  1.0.   Standard  DQMC  exhibits
+addition.      While   removing   a   particle   is   physically                the expected cubic scaling with the system size,O(N                 3),
+trivial—amounting to the deletion of existing data—its                          whereas LEC-QMC scales linearly withNwhenN                     e andβ
+implementation is structurally involved, as it necessitates                     are held fixed.  This behavior is consistent with the the-
+permuting the columns to reorganize the matrix.  In con-                        oretical  sweep  complexityO(βNN          2e )  and  demonstrates
+trast,  adding  a  particle  is  algorithmically  nontrivial:  it               the advantage of LEC-QMC in the dilute regime, where
+requires calculating new imaginary-time evolution under                         Ne ≪N.
+the auxiliary fields.  Since the propagatorB                                  s(β,0) be-We further verify the particle-number dependence at
+comes singular at low temperatures, a direct calculation                        fixed  system  size.   As  shown  in  Fig.1(b),  forL=  100
+is unstable.                                                                    andN       e  =  2,4,8, . . . ,4096,  the  CPU  time  for  a  single
+                                                                                                                                                            3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                 FIG.  2.      Average  sign⟨sign⟩versus  linear  system  sizeL.
+                                                                                 On approaching the dilute limitN=L                 2 ≫N    e, the system
+                                                                                 asymptotically has no sign problem.
+
+
+                                                                                 ing to an acceleration of more than 4 orders of magnitude
+                                                                                 compared with the extrapolated standard-DQMC sweep
+                                                                                 time.    Together,  the  system-size  and  particle-number
+                                                                                 benchmarks establish that LEC-QMC reduces the cubic
+                                                                                 bottleneck of determinant methods to a particle-number-
+                                                                                 controlled cost, making large-scale canonical simulations
+                                                                                 feasible in dilute regimes.
+                                                                                    Sign  problem  in  the  dilute  limit—  The  fermion  sign
+                                                                                 problem is the primary obstacle in QMC. However, phys-
+                                                                                 ical intuition suggests that in the dilute limit (n→0),
+FIG. 1.     Benchmark of the computational scaling of LEC-                       fermions  are  spatially  separated,  suppressing  the  ex-
+QMC  for  the  two-dimensional  Hubbard  model  with  ∆τ =                       change processes responsible for negative signs. We verify
+0.1,U/t= 2.0,  andT/t= 1.0.  (a) Average CPU time per                            this using LEC-QMC. Again, we consider the 2D square
+full Monte Carlo sweep versus system sizeN=L              2  at fixed            lattice Hubbard model withU/t= 2.0.  Figure2shows
+particle  numberN    e  =N   ↑ +N   ↓  =  100.   The  dashed  lines              the  average  sign  as  a  function  of  linear  system  sizeL
+are  power-law  fits,  showing  the  expectedO(N                3)  scaling  for (whereN=L                         2)  for  a  fixed  particle  numberN    e  and
+standard DQMC and the linearO(N) scaling for LEC-QMC.
+(b)  Particle-number  scaling  at  fixed  system  sizeL=  100,                   fixed temperature.  As the system size increases (density
+withN        e = 2,4,8, . . . ,4096.  The time for a single Fock-state           decreases),  the  average  sign  recovers  from  near  zero  to
+update scales linearly withN        e, while both the full Fock-state            unity.  This confirms that the dilute electron gas behaves
+sweep and the full Monte Carlo sweep scale asN     2e , consistent               increasingly  like  a  Boltzmann  gas,  allowing  LEC-QMC
+with  the  theoretical  complexitiesO(βNN                            e)  andO(βNN             2e ),to simulate extremely large systems at low densities.
+respectively.                                                                       For   the   same   auxiliary-field   decomposition   and
+
+                                                                                 particle-number constraints, Fourier-projected canonical
+Fock-state  update  scales  linearly  withN        e.   Since  a  full           DQMC has an average sign no smaller than that of LEC-
+Fock-state sweep containsO(N         e) such updates, its cost                   QMC.  This  follows  from  the  triangle  inequality,  since
+scales  asN     2e .   The  full  Monte  Carlo  sweep,  including                Fourier projection sums over the Fock-state contributions
+both the Fock-state sweep and the auxiliary-field sweep,                         before taking the absolute value of the sampling weight.
+follows the sameN            2e  scaling.  These results confirm the             Nevertheless, both average signs approach unity in the di-
+complexity  hierarchy:  a  single  Fock-state  update  costs                     lute limit considered here.  The advantage of LEC-QMC
+O(βNN     e), while a full sweep costsO(βNN                  2e ).               in  this  regime  is  its  reduced  computational  cost  rather
+                                                                                 than an improvement in the average sign.
+   The  scaling  advantage  translates  into  a  substantial                        Flat-band ferromagnetism—  Flat-band systems repre-
+practical speedup.  For the largest dilute systems bench-                        sent a singular limit where kinetic energy quenching am-
+marked in Fig.1(a), a complete LEC-QMC sweep finishes                            plifies interaction effects.  To rigorously test our method,
+within seconds under the stated parameters, correspond-                          we construct a flat-band model using the bipartite crys-
+                                                                                                                                                             4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.   Illustration of the effective flat-band model. The on-
+site energy of the effective Hamiltonian (t  21 +t    22 for sublattice
+A1 andt       23 +t    24 for sublatticeA                   2) is omitted for clarity.  The
+gray shaded region indicates the spatial extent of a localized
+Wannier function, which overlaps with its neighboring Wan-
+nier function on two sites.
+
+
+talline  lattice  framework  in  the  chiral  limit  [43].   The
+original model has three sites in each unit cell, with two
+of them being theAsublattice, denotedA                              1 andA         2, and
+the  other  theBsublattice.   By  integrating  out  theB
+sublattice, we obtain an effective Hamiltonian featuring a
+perfectly flat lowest band and a gapped upper dispersive
+band.  The illustration of the model is shown in Fig.3.  In                       FIG. 4.    Temperature evolution of (a) in-plane and (b) out-
+our simulations, we choose the parameterst                          2 =t    3 = 1.0,of-plane spin structure factors.  The canonical ensemble con-
+t1  =t    4  =−0.2.  We consider an onsite Hubbard inter-                         straint (S  ztot = 0) confines the magnetic moment to theXY
+action.  Using the Mielke-Tasaki’s theorems on ferromag-                          plane,  enforcing  the  sum  rule⟨S         zz(q=  0)⟩        11  =⟨S     zz(q=
+                                                                                  0)⟩    22 =−⟨S        zz(q= 0)⟩        12 =−⟨S     zz(q= 0)⟩        21.  The calculation
+netism in the Hubbard model [44], we can prove that the                           is done witht         2 =t    3 = 1.0,t       1 =t    4 =−0.2 andU/t                  2 = 0.5.
+ground state of our 1D flat-band model at half-filling of
+the lowest flat band is ferromagnetic.  However, numer-
+ical verification of this phase is notoriously difficult for                      creases in the low-temperature limit.  We also calculate
+standard  grand-canonical  QMC.  The  infinite  compress-                         the out-of-plane spin structure factor of theA   1 sublattice,
+ibility  associated  with  the  singular  density  of  states  in                 and found that it approaches a constant value 1/16 in the
+a flat band makes the particle number extremely sensi-                            low temperature limit, consistent with the analytical re-
+tive to the chemical potential, rendering precise doping                          sult [45].  This provides unbiased numerical confirmation
+control virtually impossible.                                                     of  the  Mielke-Tasaki  mechanism  and  demonstrates  the
+   Our LEC-QMC method overcomes this filling-control                              capability of LEC-QMC to resolve ground-state proper-
+problem by enforcing the particle number constraint ex-                           ties in interacting systems with flat bands.
+plicitly.  We simulate the 1D flat-band model strictly at                            Conclusion—  We have developed LEC-QMC, an un-
+half-filling, in the sector with totalS         z  = 0 (N ↑  =N   ↓).             biased  quantum  Monte  Carlo  framework  that  enforces
+To diagnose the magnetic order, we compute the equal-                             exact particle number conservation while achieving lin-
+time  uniform  in-plane  spin  structure  factor,  defined  as∑                   ear computational scalingO(N) in the dilute limit.  By
+S∥(q= 0) =        1L    i,j⟨S  xi Sxj  +S    yi Syj ⟩.  While the Mermin-         combining a canonical-ensemble sampling strategy with
+Wagner theorem precludes breaking of continuous sym-                              a  numerically  stabilized  QR  update,  we  overcome  the
+metry at finite temperature in 1D, the ground state fer-                          cubic-scaling  bottleneck  of  conventional  determinantal
+romagnetism manifests as a divergence of the correlation                          algorithms.   We  have  demonstrated  the  power  of  this
+length asT→0.  Our results show thatS                ∥(q= 0) in-                  approach  by  explicitly  mapping  the  restoration  of  sign
+                                                                                                                                                         5
+
+coherence  in  the  dilute  electron  gas  and  by  confirming
+the ferromagnetic ground state of flat-band systems—a
+regime where standard grand-canonical methods fail due                             ∗  chenkun@itp.ac.cn
+to singular compressibility.                                                       †  xiaoyanxu@sjtu.edu.cn
+   We note that for moderately doped systems, similar to                         [1]E.  Wigner,  On  the  Interaction  of  Electrons  in  Metals,
+standard DQMC, LEC-QMC still has a severe sign prob-                                 Phys. Rev.46, 1002 (1934).
+lem in the low-temperature, large-size, and strongly cor-                        [2]D.  M.  Ceperley  and  B.  J.  Alder,  Ground  State  of  the
+related regime.  This is especially relevant for flat-band                           Electron Gas by a Stochastic Method,Phys. Rev. Lett.
+models in higher dimensions, where even a modest linear                              45, 566 (1980).
+size already produces a large number of lattice sites, so                        [3]B. Tanatar and D. M. Ceperley, Ground state of the two-
+that away from the dilute limit a severe sign problem per-                           dimensional electron gas,Phys. Rev. B39, 5005 (1989).
+sists as in standard DQMC; there, the numerical stability                        [4]N.  D.  Drummond  and  R.  J.  Needs,  Phase  Diagram  of
+                                                                                     the  Low-Density  Two-Dimensional  Homogeneous  Elec-
+and exact filling control of LEC-QMC remain its key ad-                              tron Gas,Phys. Rev. Lett.102, 126402 (2009).
+vantages. Whether the milder finite-size effects of higher-                      [5]C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,  and  G.  B.
+dimensional flat bands allow useful finite-temperature re-                           Bachelet,  Correlation  Energy  and  Spin  Polarization  in
+sults already at small linear sizes is an interesting direc-                         the 2D Electron Gas,Phys. Rev. Lett.88, 256601 (2002).
+tion for future work.  As a separate approximate exten-                          [6]J. F. Schooley, W. R. Hosler, and M. L. Cohen, Super-
+sion, LEC-QMC can be combined with constrained-path                                  conductivity in Semiconducting SrTiO3,Phys. Rev. Lett.
+auxiliary-field  methods  [46, 47]  for  dense,  strongly  cor-                      12, 474 (1964).
+                                                                                 [7]X.   Lin,    G.   Bridoux,    A.   Gourgout,    G.   Seyfarth,
+related regimes.  We outline the formalism for applying                              S. Kr¨amer, M. Nardone, B. Fauqu´e, and K. Behnia, Criti-
+the constrained path approach within LEC-QMC in the                                  cal Doping for the Onset of a Two-Band Superconducting
+SM [45].                                                                             Ground State in SrTiO3−δ    ,Phys. Rev. Lett.112, 207002
+   Acknowledgments—  We  thank  Zhida  Song  for  help-                              (2014).
+ful  discussions.    We  acknowledge  the  support  of  the                      [8]N.  Reyren,  S.  Thiel,  A.  Caviglia,  L.  F.  Kourkoutis,
+National  Natural  Science  Foundation  of  China  (Grants                           G. Hammerl, C. Richter, C. W. Schneider, T. Kopp, A.-S.
+No.      12447103,   No.      12274289,   No.      12474245),                        Ruetschi, D. Jaccard,et al., Superconducting interfaces
+                                                                                     between insulating oxides, Science317, 1196 (2007).
+the  National  Key  R&D  Program  of  China  (Grants                             [9]E. Tang, J.-W. Mei, and X.-G. Wen, High-Temperature
+No.     2022YFA1402702,   No.     2021YFA1401400,   and                              Fractional Quantum Hall States,Phys. Rev. Lett.106,
+No.      2024YFA1408604),   the   Quantum   Science   and                            236802 (2011).
+Technology-National   Science   and   Technology   Major                        [10]T. Neupert, L. Santos, C. Chamon, and C. Mudry, Frac-
+Project (Grant No.  2021ZD0301902),  Yangyang Devel-                                 tional  Quantum  Hall  States  at  Zero  Magnetic  Field,
+opment Fund, and Shanghai Jiao Tong University 2030                                  Phys. Rev. Lett.106, 236804 (2011).
+Initiative.  The computations in this Letter were run on                        [11]K. Sun,  Z. Gu,  H. Katsura, and S. Das Sarma, Nearly
+                                                                                     Flatbands  with  Nontrivial  Topology, Phys.  Rev.  Lett.
+the Siyuan-1 andπ2.0 clusters supported by the Center                                106, 236803 (2011).
+for High Performance Computing at Shanghai Jiao Tong                            [12]F. D. M. Haldane, Geometrical Description of the Frac-
+University.                                                                          tional Quantum Hall Effect,Phys. Rev. Lett.107, 116801
+   Data availability—  The data supporting the findings                              (2011).
+of this study are openly available in Ref. [48].                                [13]N. Regnault and B. A. Bernevig, Fractional Chern Insu-
+                                                                                     lator,Phys. Rev. X1, 021014 (2011).
+                                                                                [14]D.  Sheng,  Z.-C.  Gu,  K.  Sun,  and  L.  Sheng,  Fractional
+                                                                                     quantum Hall effect in the absence of Landau levels, Na-
+                                                                                     ture communications2, 389 (2011).
+                                                                                [15]J.  Dong,  T.  Wang,  T.  Wang,  T.  Soejima,  M.  P.  Za-
+                                                                                     letel,  A.  Vishwanath,  and  D.  E.  Parker,  Anomalous
+                                                                                     Hall Crystals in Rhombohedral Multilayer Graphene. I.
+                                                                                     Interaction-Driven  Chern  Bands  and  Fractional  Quan-
+                                                                                     tum Hall States at Zero Magnetic Field,Phys. Rev. Lett.
+                                                                                     133, 206503 (2024).
+                                                                                [16]T.  Soejima,  J.  Dong,  T.  Wang,  T.  Wang,  M.  P.  Zale-
+                                                                                     tel,  A. Vishwanath, and D. E. Parker, Anomalous Hall
+                                                                                     crystals  in  rhombohedral  multilayer  graphene.  II.  Gen-
+                                                                                     eral mechanism and a minimal model,Phys. Rev. B110,
+                                                                                     205124 (2024).
+                                                                                [17]Z.  Dong,  A.  S.  Patri,  and  T.  Senthil,  Theory  of  quan-
+                                                                                     tum anomalous Hall phases in pentalayer rhombohedral
+                                                                                     graphene moir´e structures, Physical Review Letters133,
+                                                                                     206502 (2024).
+                                                                                [18]Z.  Dong,  A.  Patri,  and  T.  Senthil,  Stability  of  anoma-
+                                                                                     lous Hall crystals in multilayer rhombohedral graphene
+                                                                                                                                                             6
+
+     (2024), arXiv preprint arXiv:2403.07873.                                     [34]W. E. Ormand, D. J. Dean, C. W. Johnson, G. H. Lang,
+[19]A. S. Patri, Z. Dong, and T. Senthil, Extended quantum                              and  S.  E.  Koonin,  Demonstration  of  the  auxiliary-field
+     anomalous  Hall  effect  in  moir´e  structures:  phase  tran-                     Monte Carlo approach for sd-shell nuclei,Phys. Rev. C
+     sitions  and  transport,  arXiv  preprint  arXiv:2408.11818                        49, 1422 (1994).
+     (2024).                                                                      [35]C. N. Gilbreth and Y. Alhassid, Pair condensation in a
+[20]R.  Blankenbecler,  D.  J.  Scalapino,  and  R.  L.  Sugar,                         finite trapped Fermi gas,Phys. Rev. A88, 063643 (2013).
+     Monte Carlo calculations of coupled boson-fermion sys-                       [36]Z. Wang, F. F. Assaad, and F. Parisen Toldin, Finite-size
+     tems. I,Phys. Rev. D24, 2278 (1981).                                               effects in canonical and grand-canonical quantum Monte
+[21]N. Prokof’ev and B. Svistunov, Fermi-polaron problem:                               Carlo simulations for fermions,Phys. Rev. E96, 042131
+     Diagrammatic  Monte  Carlo  method  for  divergent  sign-                          (2017).
+     alternating series,Phys. Rev. B77, 020408 (2008).                            [37]Y. Ouyang and X. Y. Xu, Projection of infinite-UHub-
+[22]K. Chen and K. Haule, A combined variational and dia-                               bard model and algebraic sign structure,Phys. Rev. B
+     grammatic quantum Monte Carlo approach to the many-                                104, L241104 (2021).
+     electron   problem,   Nature   communications10,   3725                      [38]T.  Shen,  H.  Barghathi,  J.  Yu,  A.  Del  Maestro,  and
+     (2019).                                                                            B. M. Rubenstein, Stable recursive auxiliary field quan-
+[23]F.  Assaad  and  H.  Evertz,  World-line  and  determinan-                          tum Monte Carlo algorithm in the canonical ensemble:
+     tal  quantum  Monte  Carlo  methods  for  spins,  phonons                          Applications  to  thermometry  and  the  Hubbard  model,
+     and electrons, inComputational  Many-Particle  Physics                             Phys. Rev. E107, 055302 (2023).
+     (Springer, 2008) pp. 277–356.                                                [39]S. Humeniuk and Y. Wan, Numerically Exact Mimick-
+[24]E. Y. Loh, J. E. Gubernatis, R. T. Scalettar, S. R. White,                          ing of Quantum Gas Microscopy for Interacting Lattice
+     D. J. Scalapino, and R. L. Sugar, Sign problem in the nu-                          Fermions,Physical Review B104, 075155 (2021).
+     merical simulation of many-electron systems,Phys. Rev.                       [40]S.  Ding,   S.  Li,  and  Y.  Wang,  Sampling  Electronic
+     B41, 9301 (1990).                                                                  Fock States Using Determinant Quantum Monte Carlo,
+[25]M.  Troyer  and  U.-J.  Wiese,  Computational  Complex-                             Communications Physics8,10.1038/s42005-025-01963-z
+     ity and Fundamental Limitations to Fermionic Quantum                               (2025).
+     Monte  Carlo  Simulations,Phys.  Rev.  Lett.94,  170201                      [41]G. H. Golub and C. F. Van Loan,Matrix Computations,
+     (2005).                                                                            fourth edition ed., Johns Hopkins Studies in the Math-
+[26]F.  Sun  and  X.  Y.  Xu,  Delay  Update  in  Determi-                              ematical Sciences (The Johns Hopkins University Press,
+     nant  Quantum  Monte  Carlo,  Physical  Review  B109,                              Baltimore, 2013).
+     10.1103/physrevb.109.235140(2024).                                           [42]H. Du and Y.-Y. He, Accelerating ground-state auxiliary-
+[27]F.  Sun  and  X.  Y.  Xu,  Boosting  Determinant  Quan-                             field  quantum  Monte  Carlo  simulations  by  delayed  up-
+     tum  Monte  Carlo  with  Submatrix  Updates:   Unveiling                           date  and  block  force-bias  update,Phys.  Rev.  B112,
+     the Phase Diagram of the 3D Hubbard Model, SciPost                                 235120 (2025).
+     Physics18,10.21468/scipostphys.18.2.055(2025).                               [43]D. C˘alug˘aru, A. Chew, L. Elcoro, Y. Xu, N. Regnault, Z.-
+[28]J. Liu, Y. Qi, Z. Y. Meng, and L. Fu, Self-Learning Monte                           D. Song, and B. A. Bernevig, General construction and
+     Carlo Method,Physical Review B95, 041101 (2017).                                   topological classification of crystalline flat bands, Nature
+[29]X. Y. Xu,  Y. Qi,  J. Liu,  L. Fu, and Z. Y. Meng, Self-                            Physics18, 185 (2022).
+     Learning Quantum Monte Carlo Method in Interacting                           [44]A. Mielke and H. Tasaki, Ferromagnetism in the Hubbard
+     Fermion Systems,Physical Review B96, 041119 (2017).                                model:  Examples  from  models  with  degenerate  single-
+[30]G. Pan, C. Chen, and Z. Y. Meng,Self-Learning Monte                                 electron ground states, Communications in mathematical
+     Carlo Method:  A Review(2025).                                                     physics158, 341 (1993).
+[31]Y.-Y.  He,  H.  Shi,  and  S.  Zhang,  Reaching  the  Contin-                 [45]See Supplemental Material(SM) for more details..
+     uum Limit in Finite-TemperatureAb InitioField-Theory                         [46]S.  Zhang,  J.  Carlson,  and  J.  E.  Gubernatis,  A  Con-
+     Computations  in  Many-Fermion  Systems,Physical  Re-                              strained Path Monte Carlo Method for Fermion Ground
+     view Letters123, 136402 (2019).                                                    States,Physical Review B55, 7464 (1997).
+[32]C.  Gilbreth,  S.  Jensen,  and  Y.  Alhassid,  Reducing  the                 [47]Y.-Y.  He,  M.  Qin,  H.  Shi,  Z.-Y.  Lu,  and  S.  Zhang,
+     complexity of finite-temperature auxiliary-field quantum                           Finite-temperature auxiliary-field quantum Monte Carlo:
+     Monte  Carlo,  Computer  Physics  Communications264,                               Self-consistent constraint and systematic approach to low
+     107952 (2021).                                                                     temperatures, Physical Review B99, 045108 (2019).
+[33]G.  H. Lang,  C.  W. Johnson,  S. E.  Koonin,  and W.  E.                     [48]T.  Hong,  K.  Chen,  and  X.  Y.  Xu,Data  for  “linear
+     Ormand,  Monte  Carlo  evaluation  of  path  integrals  for                        ensemble-constrained quantum monte carlo: From dilute
+     the nuclear shell model,Phys. Rev. C48, 1518 (1993).                               fermi gas to flat-band ferromagnetism”(2026).
+  Supplementary material for “Linear Ensemble-Constrained Quantum Monte Carlo:
+                            From Dilute Fermi Gas to Flat-Band Ferromagnetism”
+
+
+
+
+                                                         I.    DETAILS OF LEC-QMC
+
+   In  this  section,  we  detail  the  implementation  of  the  LEC-QMC  algorithm,  focusing  specifically  on  the  efficient
+update procedures for the Fock state.  The core problem we want to solve is obtaining the new QR decomposition
+Qη′Rη′  =B    sPη′  efficiently when a particle is added or removed.  The main algorithm is based on the QR update
+algorithm [S1].
+
+
+
+                                                              A.    Adding a particle
+
+   Consider the scenario where a new particle is added to the system.  This operation mathematically corresponds to
+appending a new column vectorpto the existing Fock state matrixP                        η:
+
+                                                                     Pη′ = [P η |p]                                                                         (S1)
+
+   A straightforward approach to update the decomposition is to propagate the new particle vectorw=B                  s(β,0)p
+and subsequently perform a modified Gram-Schmidt (MGS) orthogonalization against the existing basisQ   η.  This
+would yield the new basis vectorqand the updated components:
+
+                                                                        v=Q     †ηw                                                                         (S2)
+
+                                                                   q=    w−Q       ηv∥w−Q         ηv∥                                                                         (S3)
+
+                                                                rNe+1 =∥w−Q            ηv∥                                                                  (S4)
+
+The resulting QR decomposition for the updated stateP         η′  would be:
+
+                                                               Bs(β,0)P       η′ =Q   η′Rη′                                                                   (S5)[Rη     v]
+
+                                                     Qη′ = [Q η |q],    R     η′ =      0 r  Ne+1                                                     (S6)
+
+Based on this structure, the weight ratio for the particle addition can be derived as:
+
+                                                    r=   det[P      †η′Bs(β,0)P       η′]
+                                                           det[P      †ηBs(β,0)P       η]
+                                                       = det[P      †η′Qη′]det[R       η′]
+                                                           det[P      †ηQη]det[R       η]
+                                                       = [p†q−p     †Qη(P  †ηQη)−1  P†ηq] rNe+1
+                                                       =sr   Ne+1                                                                                               (S7)
+
+wheresdenotes the Schur complement in the brackets,  and the matrix (P             †ηQη)−1    is a standard byproduct of the
+Green’s function calculation in projection QMC (PQMC).
+   While the direct approach above is theoretically sound, the propagatorB                       s(β,0) becomes singular at low tempera-
+tures, rendering the direct MGS numerically unstable.  To overcome this, we perform a layer-by-layer QR update at
+each stabilization step (we perform numerical stabilization everyτ      w time slices, and in total we performn=L                  τ/τw
+stabilization steps), analogous to the standard PQMC sweep.  Typically we chooseτ      w  = 10.  The schematic of this
+process is illustrated in Fig.S1(a), and the detailed procedure is as follows:
+
+    1.First Stabilization Step (i= 1):
+                                                                                                                                                           2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S1.  The two fundamental update processes in the LEC-QMC method.  (a) Adding a new particle (the orange column)
+to the system.  We perform propagation on the new column.  At every numerical stabilization step, we perform the modified
+Gram-Schmidt orthogonalization to get the QR decomposition of the new Fock state. (b) Removing a particle (the red column)
+from the system.  We first apply a permutation to move the column to the last position, then apply Givens rotations at every
+numerical stabilization step to restore the triangular structure of the matrix.  The QR decomposition of the new Fock state is
+obtained by truncating the last column and row of the matrices.
+
+
+           •Propagate and Orthogonalize:Apply the propagatorB                                                        1 ≡B    s(τ  w,0) to the new particlepand orthog-
+              onalize the result against the basisQ         1:
+
+                                                                        w1 =B   1p
+                                                                         v1 =Q   †1w1
+
+                                                                         q1 =   w1 −Q   1v1∥w  1 −Q   1v1∥
+
+           •Update Matrices:Construct the augmented basisQ                          ′1  and the “transfer matrix”V             ′1.  Note thatR       ′1  is
+                                                                                                                                                              3
+
+              initialized simply asV    ′1:
+                                                              [    ⏐⏐⏐⏐q1]                    [V1         v1          ]
+                                                      Q′1 =    Q1         ,    R′1 =V    ′1 =   0 ∥w     1 −Q   1v1∥
+
+
+    2.Subsequent Stabilization Steps (i >1):
+       Recall that for the originalN              e particles, the QR propagationB                      iQi−1     =Q   iVi has already been computed and
+       stored.  Here,B          i ≡B    s(iτ  w,0) andV        i serves as the “transfer matrix” for the existing basis.  We leverage these
+       pre-computed matrices to perform an efficient update:
+
+           •Propagate and Orthogonalize:Propagate the new basis vectorq                                           i−1     from the previous step and or-
+              thogonalize it against the current basisQ         i:
+
+                                                      wi =B   iqi−1
+                                                       vi =Q   †iwi    (Projection onto existing basis)
+
+                                                       qi =   wi −Q   ivi∥w  i −Q   ivi∥    (Normalization of residual)
+
+
+           •Augment Basis and Transfer Matrix:Construct the updated basisQ                       ′i and the “transfer matrix”V             ′i
+              by appending the new components.  The block structure preserves the existing dynamics in the upper-left
+              block:
+                                                                                          [Vi         vi         ]
+                                                           Q′i = [Q i |q i],    V  ′i  =    0 ∥w     i −Q   ivi∥
+
+
+           •Update Accumulated R Matrix:Update the triangular matrix via the recurrence relationR                 ′i =V    ′i R′i−1   .
+              Crucially, since the firstN       e columns of bothV      ′i  andR      ′i−1    are identical to the pre-computed values, we only
+              need to compute the last column ofR   ′i:
+
+                                                                    [R ′i]:,N e+1 =V    ′i [R ′i−1   ]:,N e+1
+
+              This reduces the complexity of this step toO(NN         e).
+
+    3.Final Stabilization Step and Update:
+
+           •At the final stabilization step, we obtain the full QR decomposition of the updated Fock stateP           η′, with
+              Qη′ =Q   ′n andR       η′ =R   ′n.
+           •We calculate the weight ratio using Eq. (S7).
+           •If the update is accepted, we must update the inverse matrix (P                   †ηQη)−1    to accelerate the next sweep.
+              This is done efficiently using the blockwise inversion formula:
+
+
+                                                 [(P  †ηQη)−1   +  1                                                                   ]
+                              (P  †η′Qη′)−1   =                     − 1s(P  †ηQη)−1  P†ηqp†Qη(P  †ηQη)−1    − 1s(P  †ηQη)−1  P†ηq                         (S8)
+                                                                       sp†Qη(P  †ηQη)−1                                             1s
+
+Complexity  Analysis:The  computational  cost  of  a  single  QR  update  step  isO(NN                           e).   Since  the  number  of
+numerical stabilization steps (n) scales linearly with the inverse temperature,n∝β, the total complexity for adding
+a particle isO(βNN        e).
+
+
+                                                             B.    Removing a particle
+
+   Removing a particle from the system is structurally more complex than adding one because it disrupts the column
+ordering.  The simplest case is removing the last particle (the last column ofP    η), which merely requires deleting the
+last columns ofQandR.
+                                                                                                                                                            4
+
+   To remove thek-th particle, we employ a strategy of permutation followed by retriangulation.  We first apply a
+permutation matrixUto move thek-th column ofP                           η  to the last position.  Since the permutation does not change
+the weight of the Fock state:
+
+                                                 det[P†ηB(β,0)P          η] = det[U†P†ηB(β,0)P          ηU]                                                  (S9)
+
+we can proceed by updating the QR decomposition of the permuted system.  The process involves applying Givens
+rotations to restore the upper-triangular structure of theR(orV) matrices.  The schematic is shown in Fig.S1(b).
+
+    1.First Stabilization Step (i= 1):
+           •Permute and Retriangulate:Apply the permutationUtoV                                                       1 and then a Givens rotationG               1 to restore
+              the triangular structure.  The updated “transfer matrix”V             ′1  is:
+
+                                                                             V ′1 =G   1V1U
+
+           •Update Basis:The basis is updated to absorb the unitary transformation:
+
+                                                                              Q′1 =Q   1G†1
+
+           •Update R Matrix:For the first stabilization step, the totalRmatrix is simply:
+
+                                                                                R′1 =V    ′1
+
+       We can verify:B    1(P  ηU) =Q      1(G †1G1)V  1U=Q     ′1V ′1.
+
+    2.Subsequent Stabilization Steps (i >1):
+
+           •Propagate Permutation:The propagator relationship becomesB                                iQ′i−1    =Q   i(V  iG†i−1   ).  We need a new
+              Givens rotationG               i to make the term in parentheses upper-triangular.
+           •Retriangulate:
+
+                                                                          V ′i  =G   i(V  iG†i−1   )
+
+           •Update Basis and R Matrix:
+
+                                                                      Q′i =Q   iG†i
+                                                                      R′i =V    ′i R′i−1    =G   iRiU
+
+    3.Final Stabilization Step and Inverse Update:
+
+           •Truncation:After the final stabilization step, the particle to be removed is at the last position.  The new
+              QR factorsQ  η′  andR       η′  are obtained by simply removing the last column ofQ   ′n and the last row/column
+              ofR   ′n.
+           •Weight Ratio:The ratio is derived as:
+
+                                                                     r=   det[R       η′]det[P      †η′Qη′]
+                                                                            det[R       η]det[P      †ηQη]
+
+                                                                        =    1srNe                                                                              (S10)
+
+              wherer           Ne  is the last diagonal element of the permutedRmatrix.
+           •Updating the Inverse Matrix:If the update is accepted, we need to calculate the inverse matrix for
+              the new system (P  †η′Qη′)−1  .  First, we compute the inverse of the full permuted matrix, let us denote it as
+              M−1  :
+
+                                                           M−1   = [(P   ηU)  †Q′n]−1   =G   n(P  †ηQη)−1  U
+
+              Considering the block structure of this matrixM          −1  , we have the following identity relating it to the target
+              inverse (P  †η′Qη′)−1  :
+                                                                                                                                                         5
+
+
+                                                                    [(P  †                             ]
+                                                         M−1   =         η′Qη′)−1   +  1suv†  − 1su                                                 (S11)
+                                                                               − 1sv†                    1s
+
+       whereuandvare vectors derived from the column updates.  The scalar 1/sis simply the bottom-right element
+       ofM   −1  .  Therefore, the inverse matrix for the reduced system can be extracted directly from the sub-blocks of
+       M−1  :
+
+                                                                                  [M−1  ]
+                             (P  †                                                         1:(N    e−1),N      e × [M−1  ]Ne,1:(N      e−1)         (S12)
+                                η′Qη′)−1   = [M−1  ]1:(N    e−1),1:(N            e−1)   −          [M −1  ]Ne,Ne
+
+   The computational cost of a single QR update step for removing a particle is dominated by the Givens rotations
+with complexityO(NN       e). Again, since the number of numerical stabilization steps (n) scales linearly with the inverse
+temperature,n∝β, the total complexity for removing a particle is alsoO(βNN                                   e).
+
+
+                                                   II.    VALIDATION BENCHMARKS
+
+                                       A.    Benchmark against exact diagonalization method
+
+   To ensure the accuracy of LEC-QMC, we perform a benchmark for the 2D repulsive Hubbard model. We choose the
+system with sizeL= 4 and particle numberN             e =N   ↑+N   ↓ = 2, which can be benchmarked by the exact diagonalization
+(ED) method.  We calculated the spin correlation function⟨             ˆS(r     i) ˆS(r     j)⟩and the charge density correlation function
+⟨ˆn(r        i)ˆn(r      j)⟩.  The results are shown in Fig.S2, which agree well with ED.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S2.    Benchmark LEC-QMC results with ED. The parameters used in the simulations are ∆τ= 0.05,L= 4,N                    e = 2,
+T= 0.05 andU= 2.0.
+
+
+
+                                   B.    Benchmark against other canonical ensemble methods
+
+   We  further  benchmark  LEC-QMC  against  several  established  ways  of  imposing  or  approximating  the  canonical
+ensemble.  This comparison provides an independent check that the QR-stabilized LEC-QMC formulation samples
+the correct canonical distribution and does not introduce any systematic bias.
+   We  consider  the  repulsive  Hubbard  model  on  a  6×6  square  lattice  withU/t=  2  and  fixed  particle  numbers
+N↑ =N   ↓ = 18.  We compare four methods:  (i) Fourier projection, which evaluates the canonical trace by projecting
+from the grand-canonical ensemble [S2], it is unbiased with computational complexityO(βN              3); (ii) penalty projec-
+tion, where fluctuations ofN   ↑ andN      ↓ are separately suppressed by adding two corresponding penalty terms to the
+                                                                                                                                                  6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S3.   Benchmark of the double occupancy in the canonical ensemble for the 6×6 repulsive Hubbard model withU/t= 2
+andN     ↑  =N   ↓  = 18.  We compare Fourier projection, penalty projection, EC-QMC, and LEC-QMC. The LEC-QMC results
+agree with Fourier projection within statistical uncertainty. The lower panel compares deviations of the results from the Fourier
+projection results, showing that both LEC-QMC and penalty projection overlap with Fourier projection results, while EC-QMC
+has large errorbars in the low temperature region.
+
+
+
+
+
+Hamiltonian [S3], for which a large penalty is needed to approach the unbiased results, with computational complexity
+O(βN      3); (iii) the original Fock-state DQMC (EC-QMC) method [S4], which is numerically unstable in the low tem-
+perature region and with computational complexityO(βN        3); and (iv) the present unbiased LEC-QMC method with
+computational complexityO(βNN        2e ).  In this benchmark, the imaginary time Trotter decomposition step is chosen
+as ∆τ= 0.1, and the numerical stabilization interval is chosen asτ             w = 10.  We perform the same number of sweeps
+(32,000).
+
+  FigureS3shows  the  total  double  occupancyD=                       ∑i⟨n  i↑ ni↓ ⟩as  a  function  of  temperature.   All  four  methods
+agree with each other in the high temperature region.  In the low temperature region, both penalty projection and
+LEC-QMC agree with the Fourier projection results. However, the EC-QMC results show a small deviation with large
+error bars in the low temperature region.
+
+  We also compare the antiferromagnetic spin structure factorS           zz(π, π) in Fig.S4.  The LEC-QMC results remain
+consistent with the Fourier-projection data at all temperatures. In contrast, both the EC-QMC and penalty projection
+results show a more visible deviation in this benchmark in the lowest temperature region.  Since the original EC-QMC
+update  relies  on  manipulating  the  full  imaginary-time  evolution  matrix,  the  long  imaginary-time  propagation  can
+become ill-conditioned at low temperatures.  The QR-stabilized update in LEC-QMC avoids explicitly forming such
+an unstable full propagator and instead maintains well-conditioned decompositions throughout the imaginary-time
+evolution.
+
+  These comparisons confirm that LEC-QMC reproduces canonical-ensemble observables obtained from independent
+projection methods, while providing improved numerical stability over the original Fock-state formulation.  Together
+with the scaling benchmarks, this demonstrates that the present method is both computationally efficient and statis-
+tically reliable for fixed-particle-number simulations.
+                                                                                                                                                    7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S4.    Benchmark of the antiferromagnetic spin structure factorS           zz(π, π) for the same system as in Fig.S3.  The lower
+panel compares deviations of the results from the Fourier projection results, showing that only LEC-QMC overlaps with Fourier
+projection results at all temperatures, while penalty projection and EC-QMC deviate from the Fourier projection results in
+the  low  temperature  region.   This  comparison  highlights  the  improved  numerical  stability  of  the  QR-stabilized  LEC-QMC
+formulation for correlation functions.
+
+
+                                                III.    EFFICIENCY BENCHMARKS
+
+  In  this  section,  we  provide  a  set  of  efficiency  benchmarks  for  LEC-QMC.  We  first  compare  the  wall-clock  time
+per Monte Carlo sweep with standard DQMC across a broad filling range.  We then examine whether the per-sweep
+acceleration translates into improved statistical efficiency for physical observables by comparing error bars as functions
+of both the number of sweeps and the total wall-clock time.  Throughout this section, we use the two-dimensional
+repulsive Hubbard model as the benchmark system.
+
+
+                                        A.    Timing comparison with DQMC across filling
+
+  We compare the wall-clock time per Monte Carlo sweep between LEC-QMC and standard DQMC over a broad
+range of filling fractions.  This benchmark clarifies the practical regime in which LEC-QMC provides a computational
+advantage and also shows the crossover behavior in the dense regime.
+  We consider square lattices with linear sizesL= 10,20,30,50, interaction strengthU/t= 2, inverse temperature
+βt= 1, and Trotter step ∆τ= 0.1.  For each fixed system size, we vary the particle number and measure the average
+CPU time per sweep for both standard DQMC and LEC-QMC. The filling is defined asn=N          e/N, whereN=L                      2
+is the number of lattice sites andN       e =N   ↑ +N   ↓  is the total particle number.  We focus on the spin-balanced case,
+N↑ =N   ↓; with this convention, half filling corresponds ton= 1.
+  The results are shown in Fig.S5.  For standard DQMC, the sweep time depends only weakly on filling, as expected
+from its dominantO(βN       3) matrix operations. By contrast, the LEC-QMC sweep time increases with particle number,
+consistent  with  theO(βNN            2e )  full-sweep  scaling  discussed  in  the  main  text  and  Sec.  I.  In  the  dilute  regime  and
+throughout the range below half filling, LEC-QMC is faster than standard DQMC. The advantage is most pronounced
+at low density, where the active particle number is much smaller than the system size.
+  As the filling is increased toward and beyond half filling, the speedup gradually decreases and the two methods
+eventually cross in the present implementation.  This occurs because, in the electron representation used for Fig.S5,
+                                                                                                                                                     8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S5.   Timing comparison between LEC-QMC and standard DQMC across filling fractions for the two-dimensional Hubbard
+model.  The parameters areU/t= 2,βt= 1, and ∆τ= 0.1.  Panels correspond to different system sizesL= 10,20,30,50.
+Standard DQMC shows only weak filling dependence, while the LEC-QMC sweep time in the electron representation increases
+with particle number, consistent with the expectedO(βNN                2e ) scaling.  LEC-QMC is faster in the dilute and below-half-filled
+regimes. The crossover above half filling reflects the use of the electron representation in this benchmark; the high-filling regime
+can alternatively be formulated as a dilute-hole problem.
+
+
+
+
+
+the active matrix dimension grows with the electron number.  WhenN           e =O(N), the asymptotic scaling advantage of
+LEC-QMC is reduced and the cost becomes comparable toO(βN          3).  In addition, the auxiliary-field update in LEC-
+QMC follows a PQMC-like formulation and maintains several rectangular matrices associated with the Fock-state
+sector, which introduces a larger constant prefactor than standard DQMC.
+
+  The high-filling side of this benchmark can be treated more efficiently by switching from an electron representation
+to  a  hole  representation.   This  change  of  variables  does  not  require  particle-hole  symmetry:  for  a  general  lattice
+Hamiltonian, the particle-hole transformation maps the original electron problem above half filling to an equivalent
+hole problem below half filling, generally with transformed parameters and possible additional one-body or constant
+terms.  The important algorithmic point is that the number of active particles sampled by LEC-QMC is then the
+number of holes rather than the number of electrons.  Therefore, the crossover shown in Fig.S5is representation-
+dependent rather than a fundamental limitation of LEC-QMC. By using the electron representation below half filling
+and the hole representation above half filling, the relevant active particle number is reduced to min(N         e,2N−N          e),
+allowing LEC-QMC to retain its scaling advantage away from the immediate vicinity of half filling.
+                                                                                                                                                 9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S6.   Statistical error bar of the total energy as a function of wall-clock time for DQMC, EC-QMC, and LEC-QMC on a
+log-log scale.  The benchmark is performed for the two-dimensional repulsive Hubbard model on anL= 20 square lattice with
+U/t= 2 andβt= 1, for fillingsn= 0.1,0.2,· · ·,1.0.  LEC-QMC is more efficient than EC-QMC, or comparable to it at high
+filling, showing that the QR-stabilized formulation improves the original Fock-state update without increasing the statistical
+cost.
+
+
+                                 B.    Comparison among DQMC, EC-QMC, and LEC-QMC
+
+  We next compare three methods:  standard DQMC, the original Fock-state DQMC formulation, which we denote
+as EC-QMC here [S4],  and the present LEC-QMC method.  Both EC-QMC and LEC-QMC sample auxiliary-field
+configurations together with Fock-state configurations and therefore impose the particle-number constraint directly
+in the sampled ensemble.  The key difference is that EC-QMC relies on the full imaginary-time evolution matrix for
+Fock-state updates, while LEC-QMC replaces this step by the QR-stabilized update described in Sec. I.
+  FigureS6compares  the  statistical  error  bar  of  the  total  energy  as  a  function  of  wall-clock  time  for  the  two-
+dimensional repulsive Hubbard model on anL= 20 square lattice withU/t= 2 andβt= 1.  We vary the total filling
+fromn= 0.1 ton= 1.0.
+  Across the full filling range shown in Fig.S6, LEC-QMC is generally more efficient than EC-QMC. The improvement
+is most visible at low and intermediate fillings, where the QR-stabilized update reduces the cost of Fock-state sampling.
+At high filling, the performance of the two Fock-state methods becomes closer because the active particle number is
+no longer small.
+  This  comparison  allows  us  to  focus  below  on  the  more  stringent  benchmark  between  LEC-QMC  and  standard
+DQMC. Standard DQMC does not explicitly sample Fock-state configurations and is highly optimized for auxiliary-
+field sampling,  so it provides a natural reference for assessing the practical efficiency of LEC-QMC. We also note
+that standard DQMC works in the grand canonical ensemble, whereas LEC-QMC works in a constrained ensemble
+such as the canonical ensemble.  To simulate a fixed-particle system with standard DQMC, one must fine-tune the
+chemical potential, whereas LEC-QMC has no such requirement.  In this benchmark, we neglect this fine-tuning cost
+for standard DQMC.
+
+
+
+                                       C.    Energy error bars:  LEC-QMC versus DQMC
+
+  We now compare LEC-QMC directly with standard DQMC for the total energy.  The simulations are performed for
+the two-dimensional repulsive Hubbard model withU/t= 2 andβt= 1.  We consider system sizesL= 10,20,30,40
+and total fillingsn= 0.2,0.3,···,0.7.  All simulations are spin balanced,N                                       ↑ =N   ↓.
+                                                                                                                                                   10
+
+  Fig.S7shows  the  statistical  error  bar  of  the  total  energy  as  a  function  of  the  number  of  Monte  Carlo  sweeps.
+At fixed sweep number, standard DQMC often has smaller error bars, especially at larger filling.  This behavior is
+expected because LEC-QMC samples not only auxiliary-field configurations but also Fock-state configurations, and
+this additional sampling sector can increase the variance.
+  The practical comparison should also include the computational cost of each sweep.  Fig.S8shows the same energy
+error bars plotted against the total wall-clock time.  In this representation, the advantage of LEC-QMC becomes clear
+in the dilute and large-system regimes. Although DQMC may converge somewhat faster per sweep, each DQMC sweep
+is much more expensive for largeN.  As a result, LEC-QMC reaches the same statistical accuracy in significantly less
+wall-clock time at low density.
+  The density range where LEC-QMC is advantageous expands with system size.  From Fig.S8, the two methods
+become comparable aroundn≃0.4 forL= 10, aroundn≃0.5 forL= 20, aroundn≃0.6 forL= 30, and around
+n≃0.7 forL=  40.   This trend is consistent with the scaling advantage of LEC-QMC: as the lattice size grows,
+the reduction from cubic scaling in the full system size to particle-number-controlled scaling becomes increasingly
+important.
+  These results demonstrate that the per-sweep timing advantage of LEC-QMC is not offset by a loss of statistical
+efficiency. Instead, in the low-density and large-system regimes targeted by the present algorithm, LEC-QMC provides
+a genuine wall-clock speedup for obtaining statistically converged observables.
+
+
+
+                               D.    Spin-structure-factor error bars:  LEC-QMC versus DQMC
+
+  We also compare the statistical efficiency for the antiferromagnetic spin structure factorS    zz(π, π).  This observ-
+able  provides  a  complementary  benchmark  because  spin  correlations  are  generally  more  sensitive  to  long-distance
+fluctuations and sampling quality than the total energy.
+  Figs.S9andS10show the error bar ofS                          zz(π, π) as functions of the number of sweeps and wall-clock time, respec-
+tively.  The overall trend is similar to that observed for the energy.  At fixed sweep number, DQMC can have smaller
+error bars, particularly at higher filling.  When the comparison is made at fixed wall-clock time, however, LEC-QMC
+becomes more efficient in the dilute and large-system regimes because of its much lower sweep cost.
+  Together, the energy and spin-correlation benchmarks show that LEC-QMC does not merely gain speed at the level
+of individual updates; its scaling advantage also translates into practical statistical efficiency for physical observables,
+especially in the regimeN            e ≪Nwhere standard DQMC remains governed by the full system size.
+
+
+
+                                   IV.    CONSTRUCTION OF THE FLAT BAND MODEL
+
+  In this section, we detail the construction of the flat-band model via the bipartite crystalline lattice (BCL) formalism
+and its chiral limit reduction proposed in Ref. [S5].
+
+
+
+                                           A.    Analysis of the general BCL Hamiltonian
+
+  We consider a system with three bands, defined on a bipartite lattice structure.  The basis is chosen such that the
+first two components correspond to the majority sublattice (siteA        1 and siteA       2), and the third component corresponds
+to the minority sublattice (siteB).  The Hamiltonian in momentum space is given by:
+
+                                                                                            
+                                                                    a       0    S     1(⃗k)                                                        (S13)
+                                                     H(   ⃗k) =       0       a     S  2(⃗k)
+                                                                   S∗1(⃗k) S   ∗2(⃗k) B(      ⃗k)
+
+whereaandB(                   ⃗k)  represent  the  onsite  potentials  (or  intra-sublattice  terms)  for  the  two  sublattices,  andS          1,2  (⃗k)
+describe the hopping between the sublattices.
+  By solving the characteristic equation, we obtain the three eigenvalues:
+                                                                                                                                                                    11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S7.    Statistical error bar of the total energy as a function of the number of Monte Carlo sweeps for standard DQMC
+and LEC-QMC on a log-log scale.  The model is the two-dimensional repulsive Hubbard model withU/t= 2 andβt= 1.  We
+compare system sizesL= 10,20,30,40 and fillingsn= 0.2,0.3,· · ·,0.7.  The gray dashed line indicates the idealN                                                  −1/2sweep scaling
+expected  for  statistically  independent  samples.   The  error  bars  of  both  methods  decrease  approximately  with  this  scaling,
+indicating that the additional Fock-state sampling in LEC-QMC does not lead to an anomalously slow convergence with sweep
+number.  At fixed sweep number, DQMC often has smaller error bars, especially at larger filling.
+
+
+
+
+
+
+
+
+                                                    [                 √       λ1 =a,                                                                         (S14)]
+
+                                       λ2,3   = 12   a+B(       ⃗k)∓     (a−B(        ⃗k))  2 + 4(|S     1(⃗k)|    2 +|S     2(⃗k)|    2).                                 (S15)
+
+
+
+The bandλ          1 =ais perfectly flat.  For our purposes, we require this flat band to be the strictly lowest energy band.
+However, the general BCL construction described above cannot directly satisfy this condition with non-zero diagonal
+terms.   As  extensively  discussed  in  Ref.  [S5],  to  realize  the  flat  band  as  the  lowest  band,  one  needs  to  consider  a
+specific limit or “integrate out” certain degrees of freedom to obtain an effective low-energy model.
+                                                                                                                                                                12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S8.   Statistical error bar of the total energy as a function of wall-clock time for the same parameters as in Fig.S7, shown
+on a log-log scale.  The gray dashed line indicates the idealt       −1/2wall   scaling expected when the effective number of independent
+samples grows linearly with wall-clock time.  After accounting for the computational cost per sweep, LEC-QMC shows a clear
+advantage in the dilute and large-system regimes.  The filling at which the two methods become comparable shifts to higher
+density as the system size increases, reflecting the increasing importance of the system-size scaling advantage of LEC-QMC.
+
+
+                                              B.    The chiral limit and effective Hamiltonian
+
+   To realize the flat band as the ground state,  we consider the chiral limit by settinga= 0 andB(                    ⃗k) = 0.  The
+Hamiltonian simplifies to a purely off-diagonal block form:
+
+                                                                                                (                 )
+                                                                0         0    S  1(⃗k)  =       02×2      S(  ⃗k)
+                                           Hchiral(⃗k) =          0         0    S  2(⃗k)           S†(⃗k)     0       ,                                      (S16)
+                                                               S∗1(⃗k) S   ∗2(⃗k)     0
+
+whereS(           ⃗k) = [S    1(⃗k), S    2(⃗k)]  T  is a column vector.
+   To  obtain  the  low-energy  effective  physics,  we  “integrate  out”  the  minority  sublattice  (the  third  row/column).
+Mathematically,  this is equivalent to considering the squared HamiltonianH                        2  or the projection onto the majority
+sublattice.   The  effective  Hamiltonian  for  the  two  sites  in  the  majority  sublattice  corresponds  to  the  2×2  block
+S(  ⃗k)S   †(⃗k):
+                                                                                                                                                                            13
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S9.    Statistical error bar of the antiferromagnetic spin structure factorS           zz(π, π) as a function of the number of Monte
+Carlo sweeps, shown on a log-log scale.  The parameters are the same as in Fig.S7.  The gray dashed line indicates the ideal
+N−1/2sweep  scaling expected for statistically independent samples.  The per-sweep behavior is qualitatively similar to the energy
+benchmark.
+
+
+
+                                                                                    (                                     )
+                                                 Heff(⃗k) =S(       ⃗k)S   †(⃗k) =       |S 1(⃗k)|    2     S1(⃗k)S   ∗2(⃗k) .                                         (S17)
+                                                                                      S2(⃗k)S   ∗1(⃗k)   |S     2(⃗k)|    2
+
+The eigenvalues of this effective Hamiltonian are straightforwardly:
+
+                                                              λ1 = 0,    λ  2 =|S     1(⃗k)|    2 +|S     2(⃗k)|    2.                                                      (S18)
+
+Here,λ          1 = 0 corresponds to the perfectly flat ground state, andλ       2 forms the dispersive excited band.  This effective
+modelH      eff successfully isolates the flat band at zero energy.
+   We implement this scheme in a one-dimensional lattice model using the coupling functions:
+
+                                                       S1(k) =t       1 +t   2e−ik  ,    S2(k) =t       3 +t   4e−ik  ,                                                (S19)
+
+wheret           1,t 2,t 3 andt       4 are all taken to be real for simplicity. In our simulations, we sett      1 =t   4 =−0.2 andt                 2 =t   3 = 1.0,
+and a real-space sketch of the model is shown in Fig. 3 of the main text.
+                                                                                                                                                         14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S10.   Statistical error bar of the antiferromagnetic spin structure factorS    zz(π, π) as a function of wall-clock time, shown
+on a log-log scale.  The gray dashed line indicates the idealt       −1/2wall   scaling expected when the effective number of independent
+samples grows linearly with wall-clock time.  Once the sweep cost is included, LEC-QMC becomes more efficient in the dilute
+and  large-system  regimes.   The  largest-size  data  have  larger  uncertainty  because  obtaining  comparable  DQMC  statistics  is
+computationally expensive.
+
+
+                                     V.    PROOF OF FERROMAGNETIC GROUND STATE
+
+   In this section, we provide a rigorous proof that the ground state of the model illustrated in Fig. 3 of the main
+text is ferromagnetic.  Following the theoretical framework established in Ref. [S6,S7], our derivation proceeds in two
+steps: we first construct the localized Wannier functions, and then apply the completeness and connectivity conditions
+to demonstrate the uniqueness of the ferromagnetic ground state.
+
+
+
+                                         A.    Exact construction of compact localized states
+
+   To derive the explicit form of the Wannier functions in real space, we first solve for the zero-energy eigenstate in
+momentum space.  The condition for a zero mode,H      eff|ψ k⟩= 0, impliesS            †(⃗k)|ψ     k⟩= 0.  Therefore, the components of
+|ψ k⟩in plane wave basis (|A     1,k ⟩, |A    2,k ⟩) can have the following form up to a normalization factor,
+
+                                                      ψA1(k) =S      ∗2(k),    ψ      A2(k) =−S         ∗1(k)                                                     (S20)
+                                                                                                                                                           15
+
+To obtain the real-space Wannier function|W                 R⟩centered at unit cellR, we perform the inverse Fourier transform:
+                                                             |W R⟩=     1√     ∑    e−ikR  |ψ k⟩                                                            (S21)
+                                                                           N    k
+
+Substituting Eq. (S20) into Eq. (S21) and utilizing the relation between site basis and plane wave basis,
+                                                             1  ∑    e−ikR  |A 1,k ⟩=|A      1,R ⟩,                                                           (S22)
+                                                            N    k
+                                                             1  ∑    e−ikR  |A 2,k ⟩=|A      2,R ⟩,                                                           (S23)
+                                                            N    k
+
+we obtain the site-resolved amplitudes:
+
+                                          |W R⟩=t     3|A 1,R ⟩+t     4|A 1,R−1     ⟩ −t   1|A 2,R ⟩ −t   2|A 2,R−1     ⟩                                       (S24)
+
+Thus, the effective flat band Wannier function is a compact localized state confined strictly to two adjacent unit cells
+in the effective lattice, as depicted by the shaded region in Fig. 3.  It is straightforward to verify that for this localized
+state, the total hopping amplitude to any outside site vanishes.
+
+
+                                    B.    Proof of ferromagnetism via Mielke-Tasaki mechanism
+
+   We now address the magnetic ground state of the system when the flat band is half-filled (filling factorν= 1,
+corresponding toN    e  =Lelectrons in a system ofLunit cells) in the presence of a repulsive Hubbard interaction
+U >0.
+   The stability of ferromagnetism in flat-band systems is governed by the connectivity of the local basis states, as
+established by Mielke and Tasaki.  The proof relies on two conditions satisfied by our constructed basis{|W             R⟩}:
+
+    1.Completeness:The set of Wannier functions{|W                                                      R⟩}is linearly independent and spans the entire flat band
+       manifold.
+
+    2.Connectivity:A crucial requirement for ferromagnetism is that the Wannier functions must overlap in real
+       space to mediate exchange interactions.
+
+           •Consider the Wannier function|W               R⟩, which has support on cells{R, R−1}.
+           •The adjacent function|W                   R+1  ⟩has support on cells{R+ 1, R}.
+           •Since both functions share support on the sites of unit cellR(specifically sitesA                    1,R  andA       2,R  ), their overlap
+              integral is:
+
+                                                                     ⟨W  R|W R+1  ⟩=t     1t2 +t   3t4                                                      (S25)
+
+       As long as we choose parameterst                     1t2 +t   3t4 ̸= 0, their overlap is non-vanishing.
+
+   This non-vanishing overlap implies that the ground state manifold is connected.  According to Mielke and Tasaki’s
+theorems [S6] on positive semi-definite Hamiltonians, when the single-particle ground states are degenerate and satisfy
+this connectivity condition, the many-body ground state at half-filling is the unique ferromagnetic state with maximal
+total spinS        tot =N   e/2, apart from the trivial (2S      tot + 1)-fold spin rotation degeneracy.
+   Any state with lower total spin would require constructing spatial domain walls or occupying higher energy bands
+to satisfy the Pauli exclusion principle, thereby incurring an energy penalty.  Therefore, the system exhibits robust
+ferromagnetism driven by the geometric frustration and quantum interference inherent in the flat band.
+   Due to the SU(2) spin-rotation symmetry of the Hamiltonian, the ferromagnetic ground state possesses a (2S    tot+1)-
+fold degeneracy.  However, in our canonical ensemble simulations, we restrict the particle numbers such thatN       ↑ =
+N↓ =N   e/2. This constraint selects theS        ztot = 0 sector, effectively singling out a specific state within the ferromagnetic
+multiplet.  Consequently, the observed ferromagnetic order manifests within the XY-plane, as shown in the main text.
+                                                                                                                                                                        16
+
+                          VI.    EXACT CALCULATION OF SUBLATTICE SPIN FLUCTUATIONS
+
+   In this section, we provide a rigorous derivation of the squared sublattice magnetization⟨(S                              zA)2⟩for the ferromagnetic
+ground state in the spin sectorS           ztot = 0.  This analytic result rationalizes the convergence value observed in Fig. 4(b).
+
+
+                                                                          A.    Formalism
+
+   We consider a system ofN   e  electrons filling a completely flat band.  The many-body ground state|Ψ           0⟩exhibits
+perfect ferromagnetism.  In the sector with zero totalz-component spinS                   ztot = 0, the wavefunction factorizes into a
+spin part and a spatial part:  the spin component corresponds to the Dicke state|S=N                e/2, M= 0⟩, while the spatial
+component is a Slater determinant formed by occupying all Bloch states|ψ            k⟩in the flat band.
+   The total spin-zoperator on sublatticeA                              1 is defined as:
+
+                                                                                  Ne∑
+                                                                       SzA1 =         ˆs  zi ˆPA1(i),                                                                 (S26)
+                                                                                 i=1
+where ˆs  zi  is the spin operator for thei-th electron, and        ˆPA1(i) is the projection operator onto sublatticeA                      1 for the
+i-th electron.
+   We aim to calculate the fluctuation⟨(S                        zA1)2⟩=⟨Ψ       0|(S   zA1)2|Ψ 0⟩.  Expanding the square yields single-particle and
+two-particle terms:
+
+                                                 (S  zA1)2 = ∑       ˆs  zi ˆs  zj ˆPA1(i)   ˆPA1(j)
+                                                                i,j
+                                                            = ∑(ˆs  zi )2 ˆPA1(i) +  ∑         ˆs  zi ˆs  zj ˆPA1(i)   ˆPA1(j).                                           (S27)
+                                                                 i                        i̸=j
+Due to the decoupled nature of spin and spatial degrees of freedom in the flat band ferromagnet, we can evaluate the
+expectation values of the spin and orbital operators separately.
+
+
+                                                                     B.    Spin correlations
+
+   For  the  Dicke  state|S=N                e/2, M=  0⟩,  the  onsite  spin  fluctuation  is⟨(ˆs                   zi )2⟩=    14.   The  total  spin  fluctuation
+vanishes,⟨(              ˆSztot)2⟩=  ∑i,j⟨ˆs    zi ˆs  zj⟩= 0, which implies a sum rule for the pair correlations:
+                                                             ∑
+                                                                  ⟨ˆs    zi ˆs  zj⟩=−   ∑⟨(ˆs    zi )2⟩=−    Ne4  .                                                       (S28)
+                                                             i̸=j                   i
+By symmetry among identical fermions, the correlation between any distinct pairi̸=jis uniform:
+
+                                                                     ⟨ˆs    zi ˆs  zj⟩=−           14(N    e −1)   .                                                                (S29)
+
+
+
+                                                  C.    Spatial correlations in momentum space
+
+   The calculation of spatial projections is most conveniently performed in reciprocal space, where the Bloch basis is
+orthogonal.  Letp(k) denote the probability weight of the flat band eigenstate on sublatticeA                               1 at momentumk:
+
+                                                      p(k) =⟨ψ           k| ˆPA1|ψ k⟩=         |S 2(k)|      2|S 1(k)|      2 +|S     2(k)|      2 ,                                                (S30)
+
+whereS           1(k) andS           2(k) are the structure factors defined previously.
+   We define the moments of the sublattice weight asP    n = ∑k[p(k)]       n.  The expectation value of the single-particle
+projector is simply:
+                                                                ∑⟨ ˆPA1(i)⟩=     ∑         p(k) =P          1.                                                          (S31)
+
+
+                                                                  i                     k
+                                                                                                                                                            17
+
+For the two-particle term, since the spatial wavefunction is a single Slater determinant of orthogonal Bloch states,
+the joint probability factorizes for distinct momenta:
+                                               ∑
+                                                    ⟨ ˆPA1(i)   ˆPA1(j)⟩=     ∑   p(k)p(q)
+                                               i̸=j                          k̸=q
+                                                                             (∑           )2
+                                                                         =          p(k)      − ∑      [p(k)]       2
+                                                                                 k                 k
+                                                                         =P    21 −P   2.                                                                      (S32)
+
+The termP         2  captures the momentum-space texture of the wavefunction arising from the interference between the
+hopping amplitudes.
+
+
+                                                                       D.    Result
+
+   Substituting the spin and spatial components back into the expansion, we obtain the general formula:
+                                                                        (                  )
+                                               ⟨(S    zA1)2⟩=   14P1 +     −       14(N    e −1)(P  21 −P   2)
+                                                            =        1       [(N  e −1)P       1 −P    21 +P   2] .                                            (S33)
+                                                               4(N    e −1)
+   For the specific parameters used in our simulations (t  1  =t   4  =t   ′  andt       2  =t   3  =t), the Hamiltonian possesses a
+symmetry that enforces equal sublattice weights,p(k) = 1/2, independent ofk.  Consequently, the moments become
+P1 =N   e/2 andP         2 =N   e/4.  Substituting these into the general formula yields:
+
+                                                                     ⟨(S    zA1)2⟩=   Ne16 ,                                                                    (S34)
+
+                                                        ⟨S  zz(q= 0)⟩        11 ≡  1L⟨(S    zA1)2⟩=    116,                                                      (S35)
+
+where we have used the half-filling conditionN                 e =L.  This analytical value of 1/16 is in perfect agreement with the
+asymptotic behavior observed in Fig. 4(b).
+   We further validated Eq. (S33) using Exact Diagonalization (ED) for arbitrary sets of hopping parameterst                              1,2,3,4
+wherep(k) is not constant.  The numerical results show perfect agreement with our analytical derivation across all
+parameter regimes.
+
+
+                       VII.    A SIMPLE CONSTRAINED PATH FRAMEWORK FOR LEC-QMC
+
+   In this section, we provide a concise formulation of the constrained path (CP) realization within the LEC-QMC
+framework.   The  introduction  of  the  constrained  path  approximation  extends  the  applicability  of  LEC-QMC  to
+arbitrary parameter regimes by bypassing the sign problem, while fully preserving its linear scaling complexity.  The
+framework we propose combines the CP approximations in PQMC and finite-temperature DQMC (FT-DQMC) [S8,
+S9].
+
+
+                                                       A.    Two-Stage Sampling Scheme
+
+   We consider the Hubbard model as an example,
+                                                                    (                  )
+                                                 H=−t       ∑         c†iσcjσ + h.c.     +U   ∑ni↑ ni↓ .                                              (S36)
+                                                            ⟨i,j⟩,σ                              i
+The canonical partition function forN     e fermions is written as:
+                                                                   (
+                                                        Z= Tr        e−β    ˆH)= ∑⟨η|e    −β    ˆH|η⟩.                                                       (S37)
+                                                                                    η
+                                                                                                                                                                     18
+
+To circumvent the sign problem without performing an explicit summation over all Fock statesη,  we introduce a
+reweighting  procedure  based  on  the  trial  Hamiltonian   ˆH0.   Defining  the  trial  weight  asW    T (η)  =⟨η|e          −β    ˆH0|η⟩,  we
+rewrite the partition function as:
+                                                                                     [                   ]
+                                                            Z=  ∑       WT (η)×         ⟨η|e    −β    ˆH|η⟩ .                                                      (S38)
+
+                                                                    η                   ⟨η|e    −β    ˆH0|η⟩
+
+By applying the Hubbard-Stratonovich (HS) transformation to the interaction term, the quantity in the brackets can
+be expressed as a path integral over the auxiliary fieldss:
+                                                                          ∫ DsP(s)⟨η|               ˆU(s)|η⟩
+                                                              R(η) =             ⟨η|e    −β    ˆH0|η⟩          ,                                                         (S39)
+
+
+whereP(s)  is  a  scalar  factor  which  comes  from  HS  transformation  and  depends  on  auxiliary  fields,  and                 ˆU(s)  =
+∏Lτ
+   l=1  e−∆τ       ˆH0e−∆τ       ˆHI(s l) is the time-discretized propagator.
+   This decomposition justifies a two-level Markov Chain Monte Carlo approach:
+1.  Outer Loop (Fock State Sampling):Sample Fock statesηaccording to the trial distributionP(η)∝W                                                                      T (η) =
+⟨η|e    −β    ˆH0|η⟩.  This is efficiently performed using the standard LEC-QMC algorithm driven by the sign-problem-freeˆH0.
+
+2.  Inner Loop (Auxiliary Field Sampling):For a fixed Fock stateη, sample the auxiliary fieldssaccording to
+the weight
+
+                                                                        P(s)⟨η|           ˆU(s)|η⟩
+                                                                           ⟨η|e    −β    ˆH0|η⟩      .                                                                    (S40)
+
+The constrained path approximation is applied within this loop to control the phase of the walker weights.
+
+
+                                             B.    Random Walkers and Linear Scaling Updates
+
+   In the inner loop, we evaluate the integral forR(η) using a branching random walk.  The ratioR(η) is factorized
+into a product of time-step updates:
+
+                                                            PTl   =⟨η|e       −(β−τ         l) ˆH0 ˆU(s     τl...τ1)|η⟩,                                                       (S41)
+                                                               R(η)≈         PTLτ    PTLτ−1    ··· PT1
+                                                                           PTLτ−1    PTLτ−2        PT0  .                                                          (S42)
+
+We define a walker|ϕ     l⟩at time sliceτ          l  as the state evolved from the initial|η⟩under the interacting propagator.
+The  importance  sampling  is  guided  by  the  trial  overlapO         T (τ  l),  defined  as  the  projection  of  the  walker  onto  the
+backward-propagated trial state⟨ψ(τ               l)|=⟨η|e         −(β−τ         l) ˆH0:
+
+                                                          OT (τ  l) =⟨ψ(τ         l)|ϕ   l⟩= det[Ψ †(τ  l)Φl],                                                     (S43)
+
+where Φl is theN×N             e matrix representation of the walker, and Ψ†(τ  l) represents the backward trial state.
+   To mitigate the sign problem, we enforce the phaseless approximation, requiring the walker to maintain a positive
+overlap with the guiding trial wavefunction.  At each propagation stepl→l+ 1, the walker’s weight is updated by
+the real part of the overlap ratio:
+                                                                                 (         [OT (τ  l+1 )   ])
+                                                        wl+1  =w   l ×max          0,Re        OT (τ  l)       .                                                  (S44)
+
+Walkers with non-positive effective weights are discarded.  This constraint effectively truncates paths that cross the
+nodal surface defined by  ˆH0.
+   To preserve theO(N) linear scaling of LEC-QMC while minimizing variance, we perform auxiliary field updates
+site-by-site.  This sequential strategy is essential because the optimal sampling probability for sitei+ 1 depends on
+the walker’s configuration updated at sitei.
+                                                                                                                                                        19
+
+   The update of the auxiliary fields        i at siteiinvolves applying a local operatore                −∆τ       ˆHI(s i), which induces a rank-1
+update to the walker matrix Φ:
+
+                                                                   Φ′ = (1 + ∆i)Φ,                                                                    (S45)
+
+                                                              r=   det(Ψ†(1 + ∆i)Φ)det(Ψ†Φ)       .                                                               (S46)
+
+
+For numerical stability,  we perform QR decompositions on both the backward trial state matrix Ψ†  =D   LU†L  and
+the walker matrix Φ =U   RDR, whereU           L/R are unitary matrices andD       L/R are upper-triangular.  The large scales in
+DL/R cancel out in the ratio, leaving only the well-conditioned unitary components:
+
+                                         r=   det(D        LU†L(1 + ∆i)U  RDR)         U       †L(1 + ∆i)U  R)
+                                                     det(D        LU†LURDR)        = det(det(U       †LUR)       .                                       (S47)
+
+This formulation allows the ratiorand the matrix updates to be computed efficiently using the Sherman-Morrison
+formula. Consequently, the computational cost per sweep scales linearly with system size, consistent with the standard
+LEC-QMC.
+   We note that while advanced techniques such as force bias or heat-bath importance sampling are compatible with
+this framework, we present the simplest realization here to demonstrate the core methodology.
+                                                                                                                                                         20
+
+
+
+
+
+[S1]G. H. Golub and C. F. Van Loan,              Matrix Computations, fourth edition ed., Johns Hopkins Studies in the Mathematical
+     Sciences (The Johns Hopkins University Press, Baltimore, 2013).
+[S2]W. Ormand, D. Dean, C. Johnson, G. Lang, and S. Koonin, Demonstration of the auxiliary-field monte carlo approach
+     for sd-shell nuclei, Physical Review C49, 1422 (1994).
+[S3]Z. Wang, F. F. Assaad, and F. Parisen Toldin, Finite-size effects in canonical and grand-canonical quantum Monte Carlo
+     simulations for fermions,Phys. Rev. E96, 042131 (2017).
+[S4]S. Ding, S. Li, and Y. Wang, Sampling Electronic Fock States Using Determinant Quantum Monte Carlo, Communications
+     Physics8,10.1038/s42005-025-01963-z(2025).
+[S5]D. C˘alug˘aru, A. Chew, L. Elcoro, Y. Xu, N. Regnault, Z.-D. Song, and B. A. Bernevig, General construction and topological
+     classification of crystalline flat bands, Nature Physics18, 185 (2022).
+[S6]A. Mielke and H. Tasaki, Ferromagnetism in the Hubbard model:  Examples from models with degenerate single-electron
+     ground states, Communications in mathematical physics158, 341 (1993).
+[S7]H. Tasaki, From Nagaoka’s ferromagnetism to flat-band ferromagnetism and beyond:  An introduction to ferromagnetism
+     in the Hubbard model, Progress of theoretical physics99, 489 (1998).
+[S8]S. Zhang, J. Carlson, and J. E. Gubernatis, A Constrained Path Monte Carlo Method for Fermion Ground States,Physical
+     Review B55, 7464 (1997).
+[S9]Y.-Y. He, M. Qin, H. Shi, Z.-Y. Lu, and S. Zhang, Finite-temperature auxiliary-field quantum Monte Carlo: Self-consistent
+     constraint and systematic approach to low temperatures, Physical Review B99, 045108 (2019).

@@ -1,0 +1,693 @@
+EPJ manuscript No.
+(will be inserted by the editor)
+
+
+
+
+Constrained-Path Quantum Monte-Carlo Approach for Non-Yrast
+States Within the Shell Model
+
+J. Bonnard1,2 and O. Juillet2
+
+1  INFN, Sezione di Padova, I-35131 Padova, Italy
+2  LPC Caen, ENSICAEN, Université de Caen, CNRS/IN2P3, Caen, France
+
+
+            August 21, 2018
+
+            Abstract  The present paper intends to present an extension of the constrained-path quantum Monte-Carlo
+            approach allowing  to reconstruct non-yrast states in order to reach the complete spectroscopy of nuclei
+            within the interacting shell model. As in the yrast case studied in a previous work, the formalism involves
+            a variational symmetry-restored wave function assuming two central roles. First, it guides the underlying
+            Brownian  motion  to  improve  the  eﬃciency  of  the  sampling.  Second,  it  constrains  the  stochastic  paths
+            according to the phaseless approximation to control sign or phase problems that usually plague fermionic
+            QMC simulations. Proof-of-principle results in the sd valence space are reported. They prove the ability of
+            the scheme to oﬀer remarkably accurate binding energies for both even- and odd-mass nuclei irrespective
+            of the considered interaction.
+
+            PACS.  2  1.60.Cs, 02.70.Ss, 21.60.Ka, 21.10.-k
+
+1 Introduction                                                            body coordinate space under the eﬀect of the kinetic term
+                                                                          of the imaginary-time propagator that is reinterpreted as
+Quantum Monte-Carlo (QMC) methods represent appeal-                       random  translations.  Hence,  these  approaches  are  suit-
+ing techniques to overcome the exponential complexity of                  able for interactions being diagonal in this basis, such as
+many-body calculations by oﬀering a systematic alterna-                   the  Argonne  series  of  nucleon-nucleon  potentials  [8].  In
+tive  to  the  diagonalization  of  the  Hamiltonian.  In  zero-          presence of sign or phase problems, the ﬁxed-node [9–11]
+temperature QMC formalisms, the lowest eigenstate of the                  and ﬁxed-phase [12] approximations are respectively used,
+Hamiltonian is indeed reconstructed from a stochastic re-                 leading  thus  to  an  upper-bound  estimate  of  the  exact
+formulation  of  the  imaginary-time  Schrödinger  equation               ground-state  energy.  The  former  controls  the  stochastic
+that reduces the many-body problem to a set of numer-                     paths  by  preventing  the  random  walkers  from  crossing
+ically solvable ﬂuctuating  one-body problems. Neverthe-                  the nodal surface of a given trial wave function. The lat-
+less, except in very particular cases, fermionic QMC sam-                 ter holds the phase of the walkers equal to the phase of
+plings  generally  suﬀer  from  the  emergence  of  stochastic            a  complex  trial  state  to  ensure  positive  weights  during
+realizations with  negative or  complex  weights cancelling               the  Brownian motion.  It  reduces  to  the  ﬁxed-node  con-
+the contributions of other realizations. This pathology, the              straint when  real wave functions  are considered. GFMC
+so-called sign or phase problem, plagues the simulations                  and DMC methods nowadays provide powerful theoretical
+to the point of making them ineﬀective by causing an ex-                  frameworks for accurate microscopic calculations in vari-
+ponential collapse of the signal-to-noise ratio with imag-                ous areas of physics. For instance, they have allowed pio-
+inary  time  or  system  size.  QMC  calculations  with  neg-             neering ab initio studies of the low-lying structure of light
+ative  or  complex  weights  fall  within  the  broad  class  of          nuclei [13] and neutron matter [14] from two- and three-
+NP-hard problems, i.e. problems of exponential complex-                   body nuclear forces, including investigations of the Hoyle
+ity, which implies that there exists probably no algorithm                state in  12C that is of crucial importance for nucleosyn-
+with  polynomial-time  complexity  [1].  Consequently,  ap-               thesis of carbon in stars [15]. Furthermore, the auxiliary-
+proximations have generally to be applied to manage the                   ﬁeld diﬀusion Monte-Carlo method [16, 17], that general-
+sign/phase problems.                                                      izes DMC by incorporating a stochastic treatment of the
+    In contrast with conﬁguration-interaction techniques,                 spin-isospin degrees of freedom, has recently been used to
+QMC  approaches  rely  on  continuous  many-body  bases,                  carry out the ﬁrst QMC simulations with modern realistic
+against which the large variety of existing fermionic schemes             interactions derived from chiral eﬀective ﬁeld theory [18].
+may be classiﬁed in two main families. First, the Green’s-                     In this work, we mainly focus on the second family of
+function Monte-Carlo (GFMC) [2–4] and diﬀusion Monte-                     QMC approaches in which the  random walk takes place
+Carlo (DMC) [5–7] methods stochastically explore the many-in product-state spaces. These formalisms may be applied
+2                   J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach
+
+to many-body problems deﬁned from any ﬁnite and dis-                       projected onto the relevant quantum numbers. Therefore,
+crete single-particle basis. The underlying strategy is to re-             it is also plagued by phase problems and only schematic
+place the interacting part of the propagator by stochastic                 residual interactions have been considered. On the other
+one-body ﬁelds, commonly via the Hubbard-Stratonovich                      hand, low-lying states can be reconstructed by means of
+transformation [19,20], in such a way that the imaginary-                  the  so-called  Monte-Carlo  shell  model  technique  [45, 46]
+time dynamics is exactly reproduced in average. The auxiliary-that  does  not  utilize  the  AFQMC  stochastic  process  to
+ﬁeld quantum Monte-Carlo (AFQMC) approach [21,22] is                       sample eigenstates, but to generate a subspace into which
+the most known QMC method of this family and has also                      the Hamiltonian matrix is diagonalized. Given that such
+been  used  in  a  wide  range  of  applications.  An  eﬃcient             calculations are not subject to explicit manifestations of
+way for  addressing the  sign problem is furnished  by the                 sign or  phase  problems, they  may  be  performed  in  very
+constrained-path Monte-Carlo approach [23,24]. Indeed, it                  large conﬁguration spaces to obtain variational estimates
+incorporates in standard AFQMC samplings an approxi-                       of nuclear properties [47]. This method has been used to
+mation  whose  principle  is  similar  to  the  ﬁxed-node  one             study the shape coexistence in  56Ni [48], the structure of
+but operating within the Slater determinant manifold in-                   neutron-rich exotic nuclei [49], for example, and has been
+stead of the coordinate space. In addition, the phaseless                  recently applied within an ab initio context to no-core cal-
+QMC scheme — detailed in this paper — has been spe-                        culations for the beryllium isotopes [50].
+cially proposed in quantum chemistry to handle the phase                       In a previous work [51], we have reported a new QMC
+problem [25–27].                                                           scheme  for  the  shell  model  providing  nearly  exact  yrast
+    The interacting nuclear shell model [28] constitutes a                 spectroscopy with a well-controlled phase problem for both
+typical  example  of  calculations  whose  exponential  com-               even-  and  odd-mass  nuclei  and  for  any  interaction.  The
+plexity may be circumvented thanks to a stochastic refor-                  formalism, derived from the  phaseless QMC scheme,  re-
+mulation. In this picture, the valence protons and neutrons                lies on a symmetry-restored trial wave function to guide
+beyond an inert magic core are conﬁned in one or more                      as well as to constrain the Brownian motion of Slater de-
+active  shells  and  interact  through  an  eﬀective  two-body             terminants. The present paper pursues the following ob-
+residual potential. Traditionally, the Schrödinger equation                jective: To reach the full low-lying spectroscopy of nuclei
+is solved by diagonalization of the Hamiltonian matrix in                  through an extension of the approach to non-yrast states.
+the set of all the accessible conﬁgurations, which faces the               Sect. 2 reviews the phaseless QMC formalism discussing in
+prohibitive scaling of the many-body basis dimension with                  details the origin of the phase problem and the constraint
+the size of the single-particle space and nucleon number.                  to manage it. Sect. 3 displays the extension to the excited
+The shell model Monte-Carlo (SMMC) method [29] that                        states and proof-of-principle results for sd-shell nuclei are
+remains  to  date  the  principal  AFQMC  approach  of  the                reported  in  Sect.  4.  This  work  is  ﬁnally  summarized  in
+shell model, has thus enabled to investigate systems out of                Sect. 5.
+reach of conventional shell model calculations without se-
+vere truncations of the conﬁguration space. The studies of                 2 General features of the phaseless QMC
+pf-shell nuclei [30], rare-earth nuclei [31], heavy-deformed
+nuclei [32], Gamow-Teller distributions [30], temperature                  scheme
+dependence  of  pairing  correlations  [33],  double-β  decay
+[34], and microscopic computations of level densities [35–                 Implementing an AFQMC-like approach requires the two-
+38], are concrete applications of the SMMC method. With                    body  Hamiltonian   ˆH  to  be  cast  in  a  quadratic  form  of
+schematic eﬀective interactions, e.g. pairing-plus-quadrupole              one-body operators  ˆT  and { ˆOs}:
+potentials, this approach yields exactly the properties of
+even-even and N  = Z  odd-odd nuclei at zero and ﬁnite                                              ˆH =  ˆT − ∑    ωs ˆO2s,                        (1a)
+temperature  [39].  However,  since  it  is  based  on  a  stan-                                                 s
+dard  AFQMC  sampling,  the  SMMC  method  inevitably
+undergoes phase problems with realistic eﬀective interac-                              ˆT  = ∑    Tijˆc†                  (Os)ijˆc†
+tions or for other kind of nuclei. To avoid this pathology                                            i ˆcj,     ˆOs = ∑           i ˆcj,        (1b)
+and guarantee convergent simulations, a class of modiﬁed                                      i,j                     i,j
+Hamiltonians where the interactions causing the problem                    where ˆc†i  (ˆci) is the creation (annihilation) operator of a
+are artiﬁcially reduced is deﬁned. The physical observables                fermion in the single-particle state |i⟩ of a ﬁnite-size dis-
+are  then  extracted  by  extrapolating  these  non-physical               crete orthonormal basis. A possible general procedure to
+SMMC results to recover the original Hamiltonian [40].                     rewrite any Hamiltonian may be found in Ref. [24]. As dis-
+    Besides the phase problem, another limitation of the                   cussed in Ref. [39] in the case of the nuclear shell model,
+SMMC  approach  lies  in  its  incapacity  to  achieve  a  de-             there is substantial freedom in doing so. Here, we adopt
+tailed  spectroscopy  of  nuclei,  albeit  informations  on  ex-           the isospin density decomposition of  ˆH given by Ref. [52]
+cited  states  can  be  deduced  from  response  functions.  A             that exhibits a remarkable property: The  ˆT  and { ˆOs} op-
+ﬁrst attempt to describe the yrast spectroscopy in QMC                     erators do not mix neutrons and protons, which interest-
+treatments  of  the  shell  model  was  suggested  by  Puddu               ingly impacts the speed of QMC simulations.
+[41–44]. As the SMMC method, this approach corresponds                         Zero-temperature QMC methods rely on the imaginary-
+to the AFQMC scheme, but with walkers partially or fully                   time evolution to project an initial wave function |Φ0⟩ onto
+               J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach                   3
+
+the lowest-energy eigenstate |Ψex⟩ of the Hamiltonian such                   the  mean  error  and  the  quadratic  mean  error.  The  ex-
+as ⟨Φ0|Ψex⟩ ⁄= 0:                                                            ponential behaviour of the decrease of the signal-to-noise
+                                                                             ratio, as well as the fact that the number of walkers orig-
+                       lim                                                   inating  this  decrease  at  any  time  τ∗  can  be  very  small
+                     τ→+∞ e−τ ˆH|Φ0⟩ ∝ |Ψex⟩.                      (2)       (even  equal  to  one,  see  below),  clearly attest  to  the  ex-
+The second-order Trotter-Suzuki breakup [53,54] and the                      treme severity of the phase problem in QMC simulations.
+so-called Hubbard-Stratonovich transformation [19,20] then                       A pathological population at τ∗ causing the phase prob-
+allow  to  reformulate  stochastically  the  propagator  for  a              lem may, for example, result from the stochastic propaga-
+short imaginary-time step ∆τ                                                 tion of a walker that has previously crossed at a time τ′
+                                 ∫                                           the nodal surface of the exact state:
+
+                    e−∆τ ˆH =      dη p(η) ˆU(η),                     (3)       ⟨Ψex|e−(τ ∗−τ ′) ˆH|Φτ ′⟩ = e−(τ ∗−τ ′)Eex⟨Ψex|Φτ ′⟩ = 0
+                                                                                                           = ⟨Ψex|E[|Φτ ∗⟩] = ⟨Ψex|Ψ⊥⟩.     (7)
+where  η  is  a  vector  of  random  variables {ηs},  the  aux-              When a sampling with Slater determinants composed of
+iliary ﬁelds,  distributed  according to  a  normal Gaussian                 real orbitals is possible, this scenario represents the only
+distribution p. As exponential of one-body operators, the                    way for the phase of ⟨Ψex|Φτ⟩ to vary during the random
+stochastic propagator                                                        walk. This is the one traditionally invoked to explain the
+                                ∑
+             ˆU(η) = e− ∆τ2   ˆT e s ηs√2ωs∆τ ˆOse− ∆τ2   ˆT ,           (4) origin of sign problems in position-space-based QMC ap-
+                                                                             proaches [2] and AFQMC schemes [55]. On the other hand,
+transforms a Slater  determinant |Φτ⟩ at τ  to  a new  one                   with  complex  single-particle  wave  functions,  the  phase
+|Φτ+∆τ⟩  =  ˆU|Φτ⟩  involved in  the  sampling  of  the  exact               change  does  not  force  the  walkers  to  pass  through  the
+state at τ + ∆τ. Accordingly, the wave function resulting                    nodal surface.
+from the exact evolution during ∆τ of |Φτ⟩ is reinterpreted                      Generally,  managing  the  phase  problem  requires  to
+as  the  coherent  statistical  average E[·]  of  independent-               resort  to  approximations,  such  as  the  constrained-path
+fermion states |Φτ+∆τ⟩, i.e. exp(−∆τ ˆH)|Φτ⟩ = E[|Φτ+∆τ⟩],                   one [23,24], based on a trial wave function |ΨT⟩ not orthog-
+and ﬁnally the eigenstate of  ˆH  is recovered as                            onal to the exact state. In this case, |Ψex⟩ can be viewed as
+                                                                             stemming from the long-time stochastic evolution of |ΨT⟩,
+                        |Ψex⟩   ∝                                            and so
+                              τ→+∞E[|Φτ⟩] .                         (5)
+                                                                                       ⟨Ψex|Φ⟩   ∝τ→+∞⟨ΨT|e−τ ˆH|Φ⟩ = E[⟨ΨT|Φτ⟩] ,        (8)
+    As mentioned previously, the phase problem embodies
+the main diﬃculty of QMC samplings. Its origin lies in the                   with |Φ0⟩  =  |Φ⟩.  These  approximations  take  advantage
+possibility for the phase of the overlap ⟨Ψex|Φτ⟩ to change.                 of  the  link  (8)  between  the  overlap  of  the  walkers  with
+Indeed,  extracting |Ψex⟩  becomes  strongly  compromised                    the exact state and the one with the trial wave function
+as  soon  as  the  Brownian  motion  generates  a  large  pro-               in order to discard the pathological realizations from the
+portion of walkers corresponding to diﬀerent phases and                      sampling.
+inducing  a  mutual  cancellation  of  overlaps,  that  is  such                 The most intuitive approach to eliminate the problem-
+as E[⟨Ψex|Φτ⟩]  ≈  0.  To  understand  this,  let  us  suppose               atic realizations would be to retain only the walkers that
+that such a population is encountered at time τ∗. In the                     correspond to the same phase for their overlaps with |ΨT⟩.
+complex ⟨Ψex|Φτ⟩ plane, they form a set of points whose                      However,  if  the  random  walk  tends  to  cover  the  whole
+center of mass exactly merges with the origin. Obviously,                    complex ⟨ΨT|Φτ⟩ plane, nearly all the Slater determinants
+such  walkers  degrade  the  signal-to-noise  ratio:  They  do               would be rejected from the sampling, which would tremen-
+not contribute to the reconstruction of |Ψex⟩, but only to                   dously degrade the distribution of the overlaps compared
+the statistical errors. Their average |Ψ⊥⟩ is by deﬁnition                   to the original one arising from the dynamics. The prin-
+a state orthogonal to |Ψex⟩, and for any time interval ∆τ,                   cipal issue is, hence, to ﬁnd a good compromise between
+⟨Ψex|Ψ⊥⟩ = 0 implies                                                         the no-constrained form of the  distribution that  ensures
+           ⟨Ψex|e−∆τ ˆH|Ψ⊥⟩ = e−∆τEex⟨Ψex|Ψ⊥⟩ = 0                            an  exact  reconstitution  of  the  desired  stationary  state,
+                                                                             and  the  necessity  to  control  the  phase  problem.  Never-
+                                = E[⟨Ψex|Φτ ∗+∆τ⟩] ,               (6)       theless,  with  Slater  determinants  built  from  real  single-
+                                                                             particle states, the constraint ⟨ΨT|Φτ⟩ > 0 is acceptable.
+with Eex the exact energy. This means that the propaga-                      This  matches  the  so-called constrained-path approxima-
+tion during any time ∆τ  of the pathological realizations                    tion [23,24] that reveals very eﬃcient in investigating lat-
+at τ∗ yields walkers that also have collectively a zero mean                 tice  models  of  strongly-correlated electrons,  such  as  the
+overlap with |Ψex⟩. Consequently, the number of realiza-                     Hubbard model.  A natural extension of this approxima-
+tions that do not contribute to the sampling increases with                  tion for complex orbitals is to enable the phase of ⟨ΨT|Φτ⟩
+the imaginary time, whereas in parallel, the proportion of                   to vary while avoiding pathological realizations to occur
+those that eﬀectively participate exponentially decreases.                   by  maintaining  the  Brownian  motion  within  one  of  the
+This phenomenon is not incompatible with a ﬁrst moment                       half-planes, for instance, Re⟨ΨT|Φτ⟩ > 0, ∀τ. The center-
+equal to |Ψex⟩, but inexorably entails a divergence of both                  of-mass of any subset of points thus never coincides with
+4                   J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach
+
+                                                                             the dephasing ∆θτ being deﬁned from the ratio of overlaps
+                                                                             at τ  and τ + ∆τ
+
+                                                                                      ∆θτ = θτ+∆τ − θτ = arg⟨ΨT|Φτ+∆τ⟩⟨ΨT|Φτ⟩   .           (11b)
+
+                                                                             Thanks to the factor cos(∆θτ), the more the phase of the
+                                                                             overlap  with  the  trial  state  varies  during ∆τ,  the  more
+                                                                             the weight of the associated walker is reduced, up to be
+                                                                             put to zero when |∆θτ| becomes larger than π/2. Iterating
+Figure 1. (Color online) Schematic illustration of the prin-                 the process, some points reach the region Re⟨ΨT|Φτ⟩ < 0
+ciple of the phaseless approximation. At time ∆τ  (left panel),              — the probability distribution is therefore less degraded
+the random walk generates from the initial Slater determinant                than with the approximations described previously —, but
+|Φ0⟩  (blue  square)  a  collection  of  realizations  (black  bullets)      the centroid persists in the other half-plane because their
+whose  weights,  indicated  by  the  transparency  of  the  points,          weights  gradually  decrease  over  the  imaginary  time.  In
+depend on the dephasing ∆θ  of the their overlaps with  |ΨT ⟩.               this  respect,  the  constraint  (11)  oﬀers  a  good  compro-
+The  realizations  undergoing  a  phase  change  |∆θ|  >  π/2  are           mise between the need to control the phase problem and
+eliminated.  At  time  2∆τ  (right  panel),  every  previous  point          the  conservation of  the  initial  form  for  the  distribution.
+produces a new set of realizations (red bullets), as shown for               Schematically, in the many-body Hilbert space, a collec-
+one (black square). Applying the constraint iteratively, the cen-            tion of walkers is thus generated in the vicinity of the trial
+troid of the global collection obtained after a large imaginary              wave function and represents a free of phase problem sam-
+time, associated with the approximate ground state |~Ψex⟩, nec-              pling of an approximate eigenstate of the Hamiltonian.
+essarily belongs to the half-plane Re⟨ΨT |Φτ ⟩ > 0, even if some                 The so-called phaseless QMC scheme [25–27] suggested
+realizations populate the other half-plane.                                  by  Zhang  and  Krakauer  in  quantum  chemistry  is  based
+                                                                             on the approximation (11). Moreover, the eﬃciency of the
+                                                                             AFQMC method is improved by including directly within
+the origin. Concretely, this approximation is easily imple-                  the random walk an importance sampling with the overlap
+mented by following the  commonly used strategy of im-                       between  the  walkers  and  a  trial  wave  function |ΨT⟩  as
+portance sampling. The probability distribution according                    importance function. The exact state is ﬁrst reformulated
+to which are generated the realizations is then modiﬁed to                   as a weighted average of Slater determinants,
+include in the sampling the overlap of the walkers with the                                                      [               ]
+trial wave function:                                                                            |Ψex⟩   ∝         Πτ   |Φτ⟩        .                 (12)
+                                                                                                      τ→+∞E           ⟨ΨT|Φτ⟩
+                                   [                ]
+                  E[|Φτ⟩] = EΠ       eiθτ   |Φτ⟩⟨ΨT|Φτ⟩.                  (9)Here, the factor Π is introduced to ensure that the stochas-
+                                                                             tic scheme is equivalent to the exact imaginary-time prop-
+θτ  denotes the phase of ⟨ΨT|Φτ⟩ and EΠ  the average with                    agation. The equations of motion may be obtained through
+the  weight Π  = |⟨ΨT|Φτ⟩|.  In  the  constrained-path  ap-                  the  standard  Hubbard-Stratonovich  procedure  depicted
+proximations, all stochastic paths corresponding to |θτ| >                   above as long as the  ˆOs  operators in Eq. (1) are shifted
+π/2  are  discarded  and  the  reconstruction  scheme  (9)  is               by their local estimates ⟨ ˆOs⟩ΨT Φτ  = ⟨ΨT| ˆOs|Φτ⟩/⟨ΨT|Φτ⟩.
+replaced by                                                                  This  ﬁnally  leads  to  an  exponential  increment  for  the
+                                      [   |Φτ⟩     ]                         weight [25,56]
+                    E[|Φτ⟩] → E~Π                    ,                  (10)                                      (                   )
+                                        ⟨ΨT|Φτ⟩                                             Πτ+∆τ = Πτ exp         −∆τ⟨ ˆH⟩ΨT Φτ       ,            (13)
+
+where  ~Πτ  = max{0 ; Re⟨ΨT|Φτ⟩}. Within the framework                       and to the following stochastic propagator:
+of the standard AFQMC approach, the phaseless approx-                                       ˆUT (η) = e− ∆τ      ∑
+
+                                                                                                           2   ˆT e s ∆hT,s ˆOse− ∆τ2   ˆT ,         (14a)
+imation [25–27] relies on a similar underlying idea, but is
+far  less  restrictive.  As  illustrated  in  Fig.  1,  it  schemati-        with
+cally aims at producing a collection of points in the com-                                                                  √
+plex ⟨ΨT|Φτ⟩ plane around the initial phase by adequately                            ∆hT,s = 2∆τωs⟨ ˆOs⟩ΨT Φτ + ηs             2ωs∆τ.         (14b)
+modifying  their  weights  throughout  the  propagation  in
+accordance  with  the  phase  change  ∆θτ  between  τ  and                   Compared to the standard AFQMC scheme, see Eq. (4),
+τ + ∆τ. Such a constraint is also easily implemented by                      the trial state |ΨT⟩ now takes part in the dynamics via the
+means of an importance sampling with biased weights  ~Π                      local estimates of the  ˆOs, and thereby steers the random
+evolving as                                                                  walk  towards  a  region  of  the  Slater  determinant  mani-
+                     ⏐⏐⏐⏐             ⏐⏐⏐⏐ max{             }                fold  where  their  importance  in  the  sampling  of |Ψex⟩  is
+    ~Πτ+∆τ =  ~Πτ     ⟨ΨT|Φτ+∆τ⟩               0 ; cos∆θτ     ,     (11a)    expected to be large. Note that since when ∆τ → dτ  the
+                         ⟨ΨT|Φτ⟩                                             quantities ηs√∆τ become inﬁnitesimal increments dWs of
+               J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach                   5
+
+Wiener processes in the Ito formalism of stochastic calcu-                  be strictly orthogonal to all the eigenstates of lower ener-
+lus [57], one may check that the one-body representation of                 gies, that is ⟨ΨJMαex    |ΨJMνT    ⟩ = 0 for all α = 0 (yrast state)
+ˆUT  governing the Brownian dynamics of the occupied or-                    to ν − 1. It is possible to deﬁne such a wave function as
+bitals transforms into the stochastic diﬀerential equations                                   |ΨJMνT    ⟩ = (ˆ1 −  ˆPJMνex    )|ΨJMν0     ⟩,               (18)
+(3) of Ref. [51]. Finally, adapting the constraint (11), an
+approximate eigenstate |~Ψex⟩ of the Hamiltonian is recon-                  by introducing the projector  ˆPJMνex     = ∑ν−1α=0 |ΨJMαex    ⟩⟨ΨJMαex    |
+structed as                                                                 onto the subspace spanned by the eigenstates of lower en-
+                                   [               ]                        ergies.
+                  |~Ψex⟩   ∝         ~Πτ   |Φτ⟩      ,               (15a)       From the ansatz (16) and (18), the exact energy EJνex
+                         τ→+∞E           ⟨ΨT|Φτ⟩                            of the ν-th excited state |ΨJMνex   ⟩ of spin J may in principle
+                                                                            be obtained after a large enough imaginary time as
+where  the  biased  weights  vary  with  the  imaginary  time                               ⟨ΨJMν
+according to                                                                  EJνex     =      T    | ˆHe−τ ˆH|ΨJMν0     ⟩
+                       (                      )                                     τ→+∞     ⟨ΨJMνT    |e−τ ˆH|ΨJMν0     ⟩   = ⟨ΨJνT  | ˆHe−τ ˆH|Φν0⟩⟨ΨJνT  |e−τ ˆH|Φν0⟩  .
+  ~Πτ+∆τ  =  ~Πτ exp     −∆τRe⟨ ˆH⟩ΨT Φτ        max{0 ; cos∆θτ}.                                                                                (19)
+                                                                  (15b)     We have written
+In  conclusion,  let  us  emphasize  that  no  assumption  has                                   |ΨJνT  ⟩ = ∑    CJν∗K  |ΨJKνT    ⟩,                   (20)
+been  made in  what precedes regarding the  form of |ΨT⟩                                                     K
+— except ⟨ΨT|Ψex⟩ ⁄= 0 —, so that it can be a correlated                    the new state that emerges from rotational invariance and
+wave function.                                                              from the obvious relation
+
+                                                                                         (ˆ1 −  ˆPJMνex    ) ˆP JMK =  ˆP JMK(ˆ1 −  ˆPJKνex    ).          (21)
+3 Extension of the phaseless QMC approach                                   Note that |ΨJνT  ⟩ being a linear combination of vectors (18)
+for non-yrast states                                                        projected onto diﬀerent quantum numbers K, it remains
+                                                                            orthogonal  to  the  lower  eigenstates  of  the  Hamiltonian.
+In the present section, we consider the reconstruction of                   Numerically, computing Eq. (19)  via  an  exact  stochastic
+the ν-th excited state |ΨJMνex   ⟩ in the angular-momentum                  sampling  actually  risks  to  converge to  an  indeterminate
+channel J, M.                                                               form ‘0/0’. Indeed, in contrast to the trial wave function,
+                                                                            the  initial  Slater  determinant |Φν0⟩  possibly  has  a  non-
+                                                                            zero  overlap  with  lower  eigenstates.  In  such  a  case,  its
+3.1 Adaptation of the QMC scheme                                            propagation inescapably yields the lowest one that is per-
+                                                                            pendicular  to |ΨJMνex   ⟩. However, for realistic shell  model
+Adapting the phaseless QMC method to the sampling of                        eﬀective  interactions, an  exact  imaginary-time evolution
+non-yrast states requires the initial and trial wave func-                  is utopian. Within  the  phaseless QMC scheme, the con-
+tions to satisfy particular properties, besides the fact that               vergence is guaranteed by the control of the phase prob-
+both have to share the angular-momentum quantum num-                        lem forcing the population of walkers to have collectively
+bers of |ΨJMνex   ⟩. First, the imaginary-time propagation has              a real and positive overlap with |ΨJνT  ⟩. Nevertheless, the
+to be initialized by a state |ΨJMν0     ⟩ whose overlap with the            unreachable projector  ˆPJMνex     embedded in the wave func-
+desired eigenstate is not equal to zero, i.e. ⟨ΨJMνex    |ΨJMν0     ⟩       tion (18) has to be approximated to obtain an operational
+⁄= 0. This condition may be fulﬁlled by symmetry restora-                   approach. In  the  following, we impose the  orthogonality
+tion from a general Slater determinant |Φν0⟩:                               of |ΨJνT  ⟩  with  the  trial  states |ΨJMαT     ⟩  (α  =  0 → ν − 1)
+                                                                            adopted for the reconstruction of the lower-energy levels
+                                 J∑                                         in the J  sector:
+                |ΨJMν0     ⟩ =       CJνK   ˆP JMK|Φν0⟩.              (16)                    |ΨJMν
+                              K=−J                                                              T    ⟩ = (ˆ1 −  ˆPJMνT     )|ΨJMν0     ⟩.             (22a)
+The  projection operators  ˆP JMK  are weighted averages of                 Here,  ˆPJMνT      denotes the projector onto the subspace spanned
+                                                                            by the states |ΨJMαT     ⟩, or equivalently the non-orthonormalized
+the Euler’s angle Ω parametrization of rotations  ˆUΩ [58]:                 vectors {|ΨJMα0     ⟩}. Thus, the projector  ˆPJMνT      can be writ-
+                                  ∫                                         ten as
+               ˆP JMK = 2J + 1       dΩ DJ∗MK(Ω) ˆUΩ,            (17)                            ν−1∑
+                           8π2                                                       ˆPJMνT      =     |ΨJMα0     ⟩(F−1)αβ⟨ΨJMβ0     |,          (22b)
+DJMK denoting Wigner’s D-functions. The linear combina-                                         α,β=0
+tion mixing with amplitudes {CJK} all the possible values                   where F stands for the overlap matrix Fαβ = ⟨ΨJMα0     |ΨJMβ0     ⟩.
+of  the  spin  projection K  in  the  intrinsic  frame  is  intro-          The new trial state (22) can thus be expressed as a super-
+duced to guarantee vectors (16) to constitute a standard                    position of symmetry-projected Slater determinants:
+basis  for  the  total  angular  momentum.  Furthermore,  in                                                    ν∑
+order to ensure convergence to the wanted state, the trial                                       |ΨJMνT    ⟩ =     xνα|ΨJMα0     ⟩,                 (23a)
+state |ΨJMνT    ⟩ has to obey ⟨ΨJMνex    |ΨJMνT    ⟩ ⁄= 0, but also to                                        α=0
+6                   J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach
+
+with                                                                         of non-yrast states. Let us consider the  exact  normalized
+                               ν−1∑                                          matrix element from which the mixed estimator is derived
+                     xνα = −        (F−1)αβFβν,                  (23b)          ⟨ ˆAk0⟩
+                               β=0                                                                          T    | ˆAk0|ΨJMνex    ⟩
+                                                                                        ΨJMνT     ΨJMνex     = ⟨ΨJMν⟨ΨJMν
+for α = 0 → ν − 1, and xνν = 1.                                                                                T    |ΨJMνex   ⟩                   (28)
+    Finally, the phaseless QMC scheme oﬀers an approxi-                                    ∝     ⟨ΨJMνT    | ˆAk0(ˆ1 −  ˆPJMνex    )e−τ ˆH|ΨJMν0     ⟩
+mation |~ΨJMνex   ⟩ for the ν-th excited state of spin J  in the                        τ→+∞               ⟨ΨJMν
+vicinity of |ΨJνT  ⟩ with energy deduced from Eqs. (15) and                                                   T    |e−τ ˆH|ΨJMν0     ⟩            .
+(19):                            [ ~ΠτRe⟨ ˆH⟩         ]                      When ν > 0 and for the energy (or any scalar observable),
+                 ~EJνex     =  E               ΨJνT  Φντ                     the factor (ˆ1− ˆPJMνex    ) in the trial wave function (18) guar-
+                      τ→+∞               [ ~Πτ]          .              (24) antees that the imaginary-time propagation of the initial
+                                       E                                     state |ΨJMν0     ⟩ converges to |ΨJMνex    ⟩. Otherwise, it does not
+The biased weight ~Πτ of each realization evolves according                  commute with  ˆAk0 generally and therefore has to be rein-
+to Eq. (15b) with  ~Π0 = ⟨ΨJνT  |Φν0⟩, and the orbitals of the               troduced according to Eq. (28). As before, the rotational
+                                                                             invariance and the general form (16) of the projected de-
+walkers |Φντ⟩ undergo a Brownian motion governed by the                      terminants allows to cast Eq. (28) in the form
+one-body representation of the stochastic propagator (14)                       ⟨ ˆAk0⟩
+with                                                                                    ΨJMν
+                                                                                         T     ΨJMνex
+                       ν∑      ∑                                                        ∑
+           |ΨJνT  ⟩ =      xνα         K   CJαK′  ˆP JKK′|Φα0 ⟩,       (25)       ∝        K CJνK ⟨ΨJMνT    | ˆAk0 ˆP JMK(ˆ1 −  ˆPJKνex    )e−τ ˆH|Φν0⟩
+                      α=0      K,K′ CJν∗                                       τ→+∞                        ⟨ΨJMνT    |e−τ ˆH|Φν0⟩                     .
+the  wave  function  arising  from  Eq.  (23)  and  the  well-                                                                                    (29)
+known  properties  ( ˆP JMK)†  =   ˆP JKM  and   ˆP JMK ˆP J′K′M′  =         In the framework of the phaseless QMC scheme, the trial
+δJJ′δKK′ ˆP JMM′  of the projection operators.                               state  becomes  (22)  and  the  exact  projector  ˆPJKνex     is  re-
+                                                                             placed by  ˆPJKνT     . One can then immediately check that
+
+3.2 Physical observables                                                                          (ˆ1 −  ˆPJKνT     )|ΨJνT  ⟩ = |ΨJνT  ⟩.                  (30)
+The physical observables of interest in shell model stud-                    The walkers being constrained to remain in the vicinity of
+ies  are  irreducible  tensor  operators   ˆAkq  of  rank k.  In  a          |ΨJνT  ⟩, this implies that the action of (ˆ1 −  ˆPJKνT     ) approx-
+state characterized by angular momentum quantum num-                         imatively reduces to identity in the stochastic reformula-
+bers J, M, solely the q = 0 components have a non-zero                       tion of the imaginary-time propagation in Eq. (29), which
+expectation values. With our QMC approach, none is en-                       leads to
+sured to be exactly reproduced — except, obviously, the                         ⟨ ˆAk0⟩                  1      [ ~ΠτRe(∑
+squared spin and its third component — because of the                                   mix    =       [ ~Πτ]E                 (xνα)∗×
+bias introduced by the phaseless approximation. At best,                                    τ→+∞     E                      α
+one can achieve the expectation value ⟨ ˆAk0⟩~ΨJMν                             ∑                                                            )]
+
+                                                            ex     in the             K   CJνK′⟨Φα0 | ˆP JKM ˆAk0 ˆP JMK′|Φντ⟩/⟨ΨJνT  |Φντ⟩    ,    (31)
+state |~ΨJMνex   ⟩ by means of two independent populations of                 K,K′ CJα∗
+walkers to sample the ket and the bra, but such a strategy                   for the mixed estimate.
+entails large statistical ﬂuctuations. Hence, QMC calcula-                        This expression simpliﬁes to a form similar to Eq. (24)
+tions  usually  rely  on  the  well-known  mixed  estimate  [2]              for scalar observables. For the others, it is no longer possi-
+that provides an approximate expectation value,
+                                                                             ble to permute the operators  ˆAk0 and  ˆP JMK′, which means
+              ⟨ ˆAk0⟩                T    | ˆAk0|~ΨJMνex    ⟩                that a double integral over the Euler’s angles becomes  a
+                      mix = Re⟨ΨJMνRe⟨ΨJMν                                   priori  needed.  Still,  we  may reduce  the  calculation to  a
+                                        T    |~ΨJMνex   ⟩    .            (26)unique  integration,  tremendously  easier  to  compute.  In-
+For  operators  commuting  with   ˆH,  it  is  identical  to  the            deed, after some algebra involving the behaviour of tensor
+true  expectation.  For  other  observables,  it  may  be  cor-              observables under rotation and the reduction theorem of
+rected by the extrapolate estimate [2] (⟨ ˆA⟩                                Wigner’s D-matrices [59], the product of the three opera-
+                                                        T  denotes the       tors in Eq. (31) turns into
+expectation value of  ˆA in the trial state)
+                ⟨ ˆAk0⟩                                                                                           k∑
+                                                                                 ˆP JKM ˆAk0 ˆP JMK′ = CJMJMk0         CJK′+qJK′kq  ˆP JKK′+q ˆAkq,   (32)
+                       ext = 2⟨ ˆAk0⟩mix − ⟨ ˆAk0⟩T ,             (27)
+                                                                                                                q=−k
+that  is  one  order  of  magnitude  better  in  the  diﬀerence
+|~ΨJMνex   ⟩ − |ΨJMνT    ⟩ than Eq. (26).                                    where the symbols CJMjmj′m′ stands for the Clebsch-Gordan
+    Nonetheless, a particular attention has to be paid to                    coeﬃcients coupling (j, m) and (j′, m′) in the (J, M) chan-
+the QMC reconstruction of the mixed estimator in the case                    nel [59]. Inserting this result into Eq. (31) then provides
+               J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach                   7
+
+the mixed estimator of non-scalar observables                                     Variation of the energy
+                         [ ~ΠτRe(∑                         ⟩      )]                     ∑               ∑
+  ⟨ ˆAk0⟩              E               α ¯xνα(τ)⟨ ˆAJMανk                       EJνT    =    α,β xν∗α xνβ   K,K′ CJα∗K   CJβK′ ⟨Φα0 | ˆH ˆP JKK′|Φβ0⟩
+                                            [ ~Πτ]                     ,Φα0 Φντ            ∑              ∑
+          mix    =τ→+∞                                                                        α,β xν∗α xνβ    K,K′ CJα∗K   CJβK′ ⟨Φα0 | ˆP JKK′|Φβ0⟩  .
+                                          E                                                                                                       (34)
+                                                                   (33a)     with respect to CJν∗K    directly yields the following general-
+with the eﬀective operator                                                   ized eigenvalue problem
+                          ∑                                                      ∑
+    ˆAJMανk         = CJMJMk0   CJα∗K   CJνK′CJK′+qJK′kq  ˆP JK,K′+q ˆAkq,
+                        K,K′,q                                                   K′ CJνK′⟨Φν0| ˆP JKM  ˆQνT  ˆH ˆQνT ˆP JMK′|Φν0⟩ =∑
+                                                                   (33b)                          EJνT
+and  ¯xνα(τ) = (xνα)∗⟨Φα0 |Φντ⟩/⟨ΨJνT  |Φντ⟩.                                                           K′ CJνK′⟨Φν0| ˆP JKM  ˆQνT ˆP JMK′|Φν0⟩    (35)
+
+                                                                             in which  ˆQνT  = (ˆ1 −  ˆPJMνT      ) (for conciseness, we omit the
+3.3 Variational trial state                                                  angular-momentum  quantum  numbers  in  the  new  nota-
+                                                                             tions). Developing the matrix elements in both sides pro-
+                                                                             vides  a  form  of  this  equation  that  does  not  involve  the
+The  quality  of  the  trial  wave  function  obviously  aﬀects              quantum  number  M  and  that  is  suitable  for  numerical
+the eﬃciency of the phaseless QMC method: The better                         implementation.
+the trial state |ΨJMνT    ⟩, the more reduced the artiﬁcial bias                  On the other hand, energy minimisation with respect
+due to the constraint. This argument naturally favours the                   to |Φν0⟩ does no longer lead to a Hartree-Fock-like equa-
+choice for  the  initial  and  trial wave functions,  Eqs. (16)              tion,  unlike  the  case  of  yrast  states  [51].  Indeed,  as  the
+and (22) (or equivalently (23)) respectively, of variational                 ansatz (22) represents a superposition of independent Slater
+solutions obtained by energy minimization in the subspace                    determinants,  the  expectation  value  of  the  Hamiltonian
+of Slater determinants after quantum number projection,                      does  not  depend  any  more  solely  on  the  one-body  den-
+i.e.  by  a  variation-after-projection (VAP)  approach [51].                sity matrix associated with |Φν0⟩. This diﬃculty is avoided
+This  strategy  is  now  also  adopted  to  improve the  accu-               with the help of the Thouless parametrization [63]
+racy of constrained-path QMC simulations for the ground                                                        (∑               )
+state  of  the  Hubbard  model  [60],  for  which  it  has  been                             |Φν0⟩ = M exp           Z¯nnˆc†¯nˆcn |Φr⟩,             (36)
+observed that trial states preserving the intrinsic symme-                                                       ¯nn
+tries of  the  Hamiltonian accelerate convergence and sig-                   ˆc†¯n (ˆcn) being the creation (destruction) operator of an un-
+niﬁcantly reduce the systematic errors [61]. For the shell                   occupied (occupied) single-particle state |φr¯n⟩ (|φrn⟩) of a
+model, such a symmetry-restoration approach matches the                      ﬁxed Slater  determinant |Φr⟩ non-orthogonal to |Φν0⟩.  In
+so-called VAMPIR (variation after  mean-ﬁeld projection                      this  way,  the  projected  energy EJνT    becomes  a  complex
+in  realistic  model  spaces)  one  [62].  In  the  case  of  non-           function of the particle-hole amplitudes Z¯nn, and reaches
+yrast states, we rely on an extension of the VAP approach                    a  minimum  value  when  all  the  components ∂EJνT  /∂Z∗¯nn
+that  consists  in  sequentially  determining  variational  so-              of its gradient vanish identically. We now detail their cal-
+lutions  orthogonal to  those  previously computed  for  the                 culation through the introduction of the projected-energy
+lower-energy states, in the spirit of the Excited VAMPIR                     and -overlap matrices [64]
+method  [62].  However, we  resort  to  Slater  determinants                                                         ∫
+rather than quasi-particle vacua, and the energy optimi-                          Hαβ  = ⟨ΨJMα                          dΩ Xαβ
+sation is carried out diﬀerently.                                                             0     | ˆH|ΨJMβ0     ⟩ =         Ω  OαβΩ EαβΩ  ,     (37)
+    Let  us assume we already have VAP  approximations                                                                   ∫
+of  the  ground  state  and  the ν − 1  lowest  excited  states                          Nαβ = ⟨ΨJMα0     |ΨJMβ0     ⟩ =   dΩ XαβΩ  OαβΩ  .       (38)
+of  angular-momentum  J, M.  Then  seeking  the  ν-th  ex-                   They allow to cast the variational energy in the form
+cited state, we adopt the ansatz (22) with the 2J + 1 am-                                                   ∑
+plitudes {CJνK }  (−J ≤ K ≤ J)  and  the A  single-particle                                                    α,β xν∗α xνβHαβ
+states {|φν0,n⟩} (n = 0 → A) of |Φν0⟩ as variational param-                                       EJνT    = ∑
+eters. In addition, to take advantage of the particular de-                                                    α,β xν∗α xνβNαβ .                    (39)
+composition (1) used, we restrict |Φα0 ⟩, ∀α, to Slater deter-               The coeﬃcient
+minants factorized into products of general independent-
+neutron  and  -proton  wave  functions,  both  breaking  the                                  XαβΩ   =  ∑       K   CJβK′ DJ∗KK′(Ω),              (40)
+symmetries of the Hamiltonian. Moreover, as long as the                                                K,K′ CJα∗
+considered valence space contains a single major shell, the                  contains all the dependence on angular momentum. The
+parity does not require to be restored. |ΨJMνT    ⟩ ﬁnally has               energy kernel between the Slater  determinants |Φα0 ⟩ and
+a good angular momentum, isospin projection, and parity,                      ˆUΩ|Φβ
+so that no further restoration is necessary, except eventu-                         0⟩, i.e.
+ally for N  = Z nuclei. Note that Eq. (22) holds for ν ≥ 1                                          Eαβ                      0⟩
+and translates into Eq. (16) for yrast states.                                                        Ω   = ⟨Φα0 | ˆH ˆUΩ|Φβ⟨Φα0 | ˆUΩ|Φβ
+                                                                                                                           0⟩  ,                      (41)
+8                   J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach
+
+may be evaluated through the extended Wick’s theorem                            -115.5    28Mg, J = 0                              QMC
+[63]. It corresponds to the usual Hartree-Fock energy func-                                                                        exact
+tional but in terms of the transition one-body density ma-                      -116.0
+trix                                                                                      ν = 1
+             ραβΩ   = ∑   UΩ|φβ0,n⟩([fαβΩ  ]−1)np⟨φα0,p|.          (42)         -116.5
+                      n,p
+(fαβΩ  )np = ⟨φα0,n|UΩ|φβ0,p⟩ refers to the matrix of overlaps                  -117.0
+between the orbitals. Moreover,                                                 -119.5
+                        Oαβ                   0⟩,                       (43)    -120.0    ν = 0
+                          Ω   = ⟨Φα0 | ˆUΩ|Φβ
+is given by the determinant of this matrix [63]. The deriva-                    -120.5
+tive  of Hαβ  with  respect  to  the  Thouless  amplitudes  is                  -121.0
+greatly simpliﬁed by noting that the single-particle eﬀec-                             0.0       0.5       1.0       1.5       2.0       2.5       3.0
+tive  Hamiltonian h[ραβΩ  ]  is  recovered for  the  gradient  of                                                τ (MeV-1)
+the Hartree-Fock energy EαβΩ   according to the elements of                  Figure 2. (Color online) Imaginary-time evolution of phase-
+                                                                             less QMC energies (blue dots) of the two ﬁrst J = 0 states of
+ραβΩ  . Consequently, one is left with                                       28Mg. Exact values are also shown (black lines).
+   ∂Hαβ            ∫                      [
+   ∂Z∗¯nn  = δαν     dΩ XαβΩ  OαβΩ ⟨φr¯n|   EαβΩ  ραβΩ
+                                                          ]                  of error bars during the dynamics. Furthermore, the con-
+                              + (1 − ραβΩ  )h[ραβΩ  ]ραβΩ  |φrn⟩,    (44)    vergence is reached very quickly at τ ≈ 0.3 MeV−1, that
+and similarly                                                                is  with  only  30  steps  (details  about  the  simulations  are
+                                                                             given in appendix). But the most important observation
+           ∂Nαβ            ∫                                                 is that the signal remains stable a long time after, which
+            ∂Z∗¯nn  = δαν     dΩ XαβΩ  OαβΩ ⟨φr¯n|ραβΩ |φrn⟩.        (45)    shows that the excited state does not collapse to the yrast
+                                                                             state as one could expect through a suﬃciently long exact
+Then, deﬁning the ν-dimensional vector yν of components                      propagation. This key future of the method ensues from
+                                                                             the phaseless constraint (15b). Indeed, it forces the popu-
+                             ν−1∑                                            lations of walkers describing each state to have collectively
+                   yνα = −       (F−1)αβ(Hxν)β,                 (46)         a strictly positive overlap with their respective trial wave
+                            β=0                                              functions that are, in our implementation, orthogonal.
+                                                                                 Let  us  now  consider  the  same  three  sd-shell  nuclei
+(α = 0 → ν − 1), the gradient may ﬁnally be written as:                      than in Ref. [51]: the N  = Z  odd-odd nucleus  26Al, the
+                       ∫                                                     odd-mass nucleus  27Na, and the even-even nucleus  28Mg.
+   ∂EJνT        ν∑                                                           Figure 3 displays the binding energies of excited states of
+   ∂Z∗¯nn  =       xνα   dΩXναΩ OναΩ ⟨φr¯n|T ναΩ  |φrn⟩                      same  spins  than  the  two  lowest  yrast  states,  calculated
+              α=0                                                            via  the  extended VAP  method  and the  extended  phase-
+                     ν−1∑     ∫                                              less  QMC  scheme.  Also  shown  are  the  associated  yrast
+                  +       yνα   dΩXναΩ OναΩ ⟨φr¯n|ρναΩ |φrn⟩,    (47a)       energies. Note  that  the  isovector states in  26Al  (J  =  0)
+                     α=0                                                     have  been  recovered  by  way  of  calculations  for  the  iso-
+where we have employed the shorthand notation                                baric  analogue  nucleus  26Mg.  First,  we  remark  that  al-
+                                                                             though  the  variational  principle  does  not  apply  to  the
+   T αβ                                                                      non-yrast  cases,  we  have  always  obtained  VAP  energies
+     Ω    = (1 − ραβΩ  )h[ραβΩ  ]ραβΩ   + (EαβΩ  − EJνT  )ραβΩ .     (47b)   greater than the exact ones. We observe that the VAP re-
+                                                                             sults  for  the  non-yrast energies approximate rather  well
+                                                                             the exact values, but in some cases not as well as for the
+4 Proof-of-principle results                                                 yrast states  (see  for  example  the  second J  =  2  state  in
+                                                                             28Mg  whose  VAP  energy  diﬀers  from  the  exact  one  by
+This section reports the ﬁrst applications of the phaseless                  1.6  MeV  whereas  this  discrepancy  is  around  1  MeV  for
+QMC approach for the shell model extended to non-yrast                       the yrast levels), which reﬂects that the VAP wave func-
+states. We address here systems for which the exact diag-                    tion then contains more important components onto the
+onalization of the Hamiltonian is possible as benchmarks.                    higher  excited  states.  Nonetheless,  despite  this  possible
+As ﬁrst example, we focus on the two lowest J = 0 states                     loss of accuracy, the VAP approach still oﬀers a good trial
+of  28Mg whose energies as obtained in the sd space with                     state for guiding and constraining the stochastic paths in
+the  USD  eﬀective  interaction  [65]  are  plotted  in  Figure              the  phaseless  QMC  scheme  as  the  results  actually  turn
+2  in function  of the imaginary time.  We notice that  the                  out to be of the same quality than in the yrast case: The
+phase problem is well managed since there is no explosion                    phaseless binding energies agree remarkably well with the
+               J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach                   9
+
+                     -100            26Al                                   culated non-scalar observables that do not commute with
+
+                     -101                                                   the Hamiltonian for which extrapolate estimates (27) have
+                                                                            to be utilized. Particularly, we have evaluated the normal-
+                     -102                        0                          ized occupations
+                                                 5
+                                                                                                                     j∑  ⟨ˆc†          ⟩,        (48)
+                     -103                                                              Nn(p)(nlj) =      12j + 1           nljmˆcnljm
+                                                                                                                  m=−j
+                     -104
+                                                                            of  the  orbits nlj  =  0d5/2,  1s1/2,  0d3/2,  ˆc†nljm  and  ˆcnljm
+                     -105                                                   denoting the associated creation and annihilation opera-
+                                                 0                          tors for  the  neutrons (protons). The electric  quadrupole
+                     -106                        5                          Q2  and magnetic dipole µ1  moments are also addressed.
+
+                      -94            27Na                                   They are respectively deﬁned as the expectation values in
+                                                                            an M  = J  state of
+                      -95                                                                            √        ∑
+                                                                                              ˆQ2 =     16π        eeﬀi   ˆr2i Y20(ri),
+                      -96                       3/2                                                       4     i                               (49)
+
+                                                5/2                                           ˆµ1 = ∑(gliˆlz,i + gsi ˆsz,i)µN,
+                      -97                                                                              i
+
+                      -98                                                   where ri, ˆlz,i, and ˆsz,i stand for the position, momentum,
+                      -99                                                   and intrinsic spin of the valence nucleon i, and Y20  for a
+                                                3/2                         spherical harmonic.  The  eﬀective  charges eeﬀi  ,  orbital gli
+                                                5/2                         and  spin  gsi  factors  are  taken  from  [66].  The  results  of
+                     -100                                                   these observables as computed within the VAP and QMC
+                     -113           28Mg                                    methods are compiled in Fig. 4 for the two ﬁrst non-yrast
+                     -114                                                   states of Fig. 3. First, we observe that the VAP approach
+                                                 0                          provides a roughly correct agreement with the exact val-
+                     -115                                                   ues for any angular momentum. However, contrary to the
+                     -116                                                   binding energies, no signiﬁcant improvement is found at
+                                                 2                          the outcome of the imaginary-time propagation. These re-
+                     -117                        0                          sults probably point out the necessity to go further than
+                     -118                                                   extrapolate estimates to  evaluate the expectation values
+                                                                            of operators that do not commute with the Hamiltonian.
+                     -119                        2                              Finally,  let  us  emphasize  that  for  all  the  considered
+                                                                            states we have always recovered exact expectation values
+                     -120                                                   of the  squared isospin (up to  10−7), for  yrast as well as
+                                                 0                          non-yrast states. This represents a very useful feature of
+                     -121    VAP   QMC  Exact                               the  phaseless QMC  approach, especially for N  = Z  nu-
+Figure  3.  (Color  online) Binding energies of the two low-                clei, since the Wigner-Eckart theorem in isospin space thus
+est  yrast  states  and  of  the  associated  ﬁrst  excited  states  for    brings the possibility to extract the expectation values of
+the three considered sd-shell nuclei, as obtained with the (ex-             observables — not only the energy — for isovector states
+tended) VAP and phaseless QMC approaches and compared to                    from calculations for the isobaric analogue nucleus. Such
+exact values. The lighter areas around the QMC results repre-               a strategy also holds for the VAP method that produces
+sent the statistical errors.                                                wave functions  almost  pure  in  isospin  (relative  error  on
+                                                                            the squared isospin of around 10−4).
+
+values from exact diagonalization, the root mean square
+deviation do not exceed 280 keV with well controlled sta-                   5 Summary and conclusions
+tistical errors of about 50 keV. The results for 27Na consti-
+tutes a particularly good evidence of the eﬃciency of the                   In summary, the phaseless QMC method aims at providing
+method in controlling the phase problem. Indeed, it rep-                    a genuine alternative to the diagonalization of the Hamil-
+resents the  most pathological case for  QMC  simulations                   tonian matrix, with the purpose to extend the applicabil-
+because it combines two sources of phase problems that                      ity of the nuclear shell model. The formalism relies on a
+are an odd number of particles, and a ‘bad-sign’ interac-                   trial wave function whose roles are (i) to initiate and guide
+tion (see Ref. [39]).                                                       the underlying Brownian motion in order to improve the
+    To further test the ability of the phaseless QMC scheme                 eﬃciency of the sampling (ii) to constrain the stochastic
+in reproducing quantities other than energies, we have cal-                 paths  in  order  to  control  the  phase  problem  thanks  to
+10                 J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach
+
+
+   0.5Nn(0d3/2)                          0.4Np(0d3/2)
+   0.4                                   0.3                                                                     Nw = 100
+   0.3                                   0.2                                    ∆τ  (MeV−1)             0.01                  0.025                   0.1
+   0.2                                   0.1                                     ¯E (MeV)             -120.496(9)       -120.504(5)       -120.431(5)
+   0.1
+   0.8 0Nn(1s1/2)                         0Np(1s1/2)
+                                         0.5                                                               ∆τ = 0.025 MeV−1
+   0.6                                   0.4                                    Nw                                      100                                   200
+   0.4                                   0.3
+   0.2                                   0.2                                     ¯E (MeV)                       -120.504(5)                       -120.494(5)
+                                         0.1
+    0 Nn(0d5/2)                          0.8 0Np(0d5/2)
+   0.8                                                                          Table 1.  Average ground-state energies  ¯E  of  28Mg for diﬀer-
+   0.6                                   0.6                                    ent imaginary-time steps ∆τ  and numbers Nw  of walkers per
+   0.4                                   0.4
+   0.2                                   0.2                                    population. The exact energy is -120.532 MeV.
+    0                                     0
+    8Q2 (e.fm2)                          4 µ1 (µN)
+    4                                    3
+    0                                                                           ber Nw  of walkers. They are sampled according to their
+   -4                                    2                                      constrained weight  ~Π  (Eq. (15b)) via a stochastic recon-
+   -8 VAP                                1                                      ﬁguration algorithm [68]. In this way, the mixed estimate
+     QMC
+  -12Exact                               0                                      (24)  and  (33)  of  an  observable  is  deduced  by  averaging
+       5          0        5/2       3/2         0          25          0        5/2       3/2         0          2
+                     J                                    J                     the  mixed  estimates  reconstructed  for  each  population,
+Figure 4. (Color online) VAP, QMC (extrapolate estimate),                       and the associated error bars are trivially determined on
+and exact values of the considered observables for all the ﬁrst                 the basis of the central limit theorem.
+non-yrast  states  of  each  spin  of  the  three  sd-shell  nuclei  in              The implementation thus contains two tunable param-
+Fig. 3: Neutron (upper left) and proton (upper right) normal-                   eters that are the imaginary-time step ∆τ  (see Eq. (14))
+ized occupations, electric quadrupole moment (lower left), and                  and  the  number  Nw  of  walkers.  In  order  to  assess  the
+magnetic dipole moment.                                                         sensitivity of the results with respect to these quantities,
+                                                                                ground-state energies of 28Mg as obtained for diﬀerent ∆τ
+                                                                                and Nw are compared in Table 1. The reported values cor-
+the phaseless approximation. In our application of the ap-                      respond  to  averages   ¯E  of  the  energies  every  0.1  MeV−1
+proach to the shell model we consider a symmetry-restored                       within  the  plateau  of  convergence  in  Fig.  2.  The  upper
+trial wave function that absorbs correlations beyond the                        part shows that, while  for ∆τ  =  0.01 and  0.025 MeV−1
+mean-ﬁeld level via projection before variation.                                the results coincide well and diﬀer from exact diagonali-
+    In this work, we have introduced an extension of the                        sation by around 35 keV, a systematic deviation emerges
+phaseless QMC scheme to reach non-yrast states. The ob-                         for a time step ∆τ  =  0.1 MeV−1. It is explained by the
+tained  results show the  ability  of the  method  to  yield  a                 Trotter-Suzuki  breakup  involved  in  Eq.  (14)  and  whose
+nearly exact spectroscopy of nuclei, irrespective of the neu-                   validity  is  limited  to  second  order  in ∆τ.  On  the  lower
+tron and proton numbers or the interaction. Nevertheless,                       part, the  energies for Nw  =  100 and Nw  =  200  walkers
+further developments are needed to go beyond the stan-                          are in agreement up to  statistical errors. Finally, all the
+dard extrapolate estimate so as to improve the reproduc-                        calculations presented in this paper have been performed
+tion of observables that do not commute with the Hamil-                         with ∆τ  = 0.01 MeV−1  and 30 populations of Nw  = 100
+tonian.                                                                         walkers.
+
+    Future developments also includes the implementation
+of  electromagnetic  transitions  and  β-decay  probabilities                   References
+by means of a speciﬁc mixed estimator suggested in the
+context of GFMC techniques [67]. Looking further ahead,                           1.  M.  Troyer  and  U.  Wiese,  Phys.  Rev.  Lett.  64,  170210
+a  direct  consideration  of  the  pairing  correlations  within                      (2005).
+the  Brownian motion  through the  propagation of  quasi-                         2.  D. M. Ceperley and M. H. Kalos, in Monte  Carlo  Meth-
+particle  vacua  instead  of  Slater  determinants  as  walkers                       ods in Statistical Physics, 1st edition, edited by K. Binder
+could reduce the calculation time by increasing the speed                             (Springer-Verlag, New York, 1979).
+of convergence with the imaginary time as well as the num-                        3.  M. H. Kalos, D. Levesque, and L. Verlet, Phys. Rev. A 9,
+ber of stochastic realizations.                                                       2178 (1974).
+    We gratefully thank S. M. Lenzi for a careful reading                         4.  J.G. Zabolitsky and M. H. Kalos, Nucl. Phys. A 356, 114
+of the manuscript and useful comments.                                                (1981).
+                                                                                  5.  R. C. Grimm and R. G. Storer, J. Comput. Phys. 7, 134
+                                                                                      (1971).
+Appendix: Numerical issues                                                        6.  J. B. Anderson, J. Chem. Phys. 65, 4122 (1976).
+                                                                                  7.  W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal,
+This appendix provides some details about the numerical                               Rev. Mod. Phys. 73, 33 (2001).
+implementation of the phaseless QMC method for the shell                          8.  R.  B.  Wiringa,  V.  G.  J.  Stoks,  and  R.  Schiavilla,  Phys.
+model.                                                                                Rev. C 51, 38 (1995).
+    The  calculations  are  carried  out  by  considering  sev-                   9.  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566
+eral  independent  populations  composed  of  a  ﬁxed  num-                           (1980).
+                J. Bonnard and O. Juillet: Towards a Complete Spectroscopy of Nuclei with the CPQMC Approach                 11
+
+
+10.  P.J.  Reynolds,  D.  M.  Ceperley,  B.  J.  Alder,  and  W.A.              40.  Y. Alhassid, D. J. Dean, S. E. Koonin, G. Lang, and W.
+     Lester, J. Chem. Phys. 77, 5562 (1982).                                         E. Ormand, Phys. Rev. Lett. 72, 613 (1994).
+11.  B.  Tanatar  and  D.  M.  Ceperley,  Phys.  Rev.  B  39,  5005             41.  G. Puddu, Eur. Phys. J. A 9, 171 (2000).
+     (1989).                                                                    42.  G. Puddu, Phys. Rev. C 67, 051304 (2003).
+12.  G. Ortiz, D. M. Ceperley, and R. M. Martin, Phys. Rev.                     43.  G. Puddu, Eur. Phys. J. A 21, 227 (2004).
+     Lett. 71, 2777 (1993).                                                     44.  G. Puddu, Acta Phy. Pol. B 35, 2121 (2004).
+13.  S. C. Pieper and R. B. Wiringa, Ann. Rev. Nucl. Part. Sci.                 45.  M. Honma, T. Mizusaki, and T. Otsuka, Phys. Rev. Lett.
+     51, 53 (2001), and references therein.                                          77, 3315 (1996).
+14.  J. Carlson, J. Morales Jr, V. R. Pandharipande, and D. G.                  46.  N. Shimizu, T. Abe, Y. Tsunoda, Y. Utsuno, T. Yoshida,
+     Ravenhall, Phys. Rev. C 68, 025802 (2003).                                      T. Mizusaki, M. Honma, and T. Otsuka, Prog. Theor. Exp.
+15.  E.  Lusk,  S.  C.  Pieper,  R.  Butler,  SciDAC  Rev.  17,  30                  Phys. 2012, 01A20 (2012), and references therein.
+     (2010).                                                                    47.  T. Otsuka, M. Honma, T. Mizusaki, N. Shimizu, and Y.
+16.  K.  E.  Schmidt  and  S.  Fantoni,  Phys.  Lett.  B  446,  99                   Utsuno, Prog. Part. Nucl. Phys. 47, 319 (2001).
+     (1999).                                                                    48.  T.  Mizusaki,  T.  Otsuka,  Y.  Utsuno,  M.  Honma,  and  T.
+17.  S. Gandolﬁ,  F.  Pederiva,  S.  Fantoni,  and  K.  E.  Schmidt                  Sebe, Phys. Rev. C 59, R1846 (1999).
+     Phys. Rev. Lett. 99, 022507 (2007).                                        49.  T. Otsuka, Y. Utsuno, T. Mizusaki, and M. Honma, Nucl.
+18.  A. Gezerlis, I. Tews, E. Epelbaum, S. Gandolﬁ, K. Hebeler,                      Phys. A 682, 155 (2001).
+     A. Nogga, and A. Schwenk, Phys. Rev. Lett. 111, 032501                     50.  L. Liu, T. Otsuka, N. Shimizu, Y. Utsuno, and R. Roth,
+     (2013).                                                                         Phys. Rev C86, 014302 (2012)
+19.  R. D. Stratonovich, Sov. Phys. Dokl. 2, 416 (1958).                        51.  J. Bonnard and O. Juillet, Phys. Rev. Lett. 111, 012502
+20.  J. Hubbard, Phys. Rev. Lett. 3, 77 (1959).                                      (2013).
+21.  G. Sugiyama and S. E. Koonin, Ann. Phys. (N.Y.) 168, 1                     52.  Eqs. (3.34) of Ref. [39].
+     (1986).                                                                    53.  H. F. Trotter, Proc. Am. Math. Soc. 10, 545 (1959).
+22.  F.  F.  Assaad,  in  Lecture  notes  of  the  Winter  School  on           54.  M. Suzuki, Commun. Math. Phys. 51, 183 (1976).
+     Quantum  Simulations  of  Complex  Many-Body  Systems:                     55.  S.  Zhang,  in  the  OpenAccess  Book  Emergent  Phenom-
+     From Theory to Algorithms, edited by J. Grotendorst, D.                         ena  in  Correlated  Matter:  Modeling  and  Simulation, Vol.
+     Marx and A. Muramatsu (Publication Series of the John                           3,  Eds.  E.  Pavarini  and  E.  Koch  and  U.  Schollwöck,
+     von  Neumann  Institute  for  Computing  ,  2002),  Vol.  10,                   http://www.cond-mat.de/events/correll13 (2013).
+     p.99.                                                                      56.  J. Bonnard and O. Juillet, Journal of Physics: Conference
+23.  S. Zhang, J. Carlson, and J. E. Gubernatis, Phys. Rev. B                        Series, to be published.
+     55, 7464 (1997).                                                           57.  C.    W.    Gardiner,    Handbook    of    Stochastic    Methods
+24.  S. Zhang, in  Theoretical  Methods  for  Strongly  Correlated                   (Springer-Verlag, Berlin, 1983).
+     Electron Systems, Eds. D. Sénéchal, A.-M. Tremblay, and                    58.  F. Villars, Varenna Lectures, edited by C. Bloch (Academic
+     C. Bourbonnais (Springer, 2003), and references therein.                        Press, New York, 1966), Vol. 36.
+25.  S. Zhang and  H. Krakauer, Phys. Rev. Lett. 90,  136401                    59.  A.  Messiah,  Quantum  mechanics  Vol.  2  (Dunod,  Paris,
+     (2003).                                                                         2003).
+26.  W. A. Al-Saidi, S. Zhang, and H. Krakauer. J. Chem. Phys.                  60.  H. Shi, C. A. Jiménez-Hoyos, R. Rodríguez-Guzmán, G. E.
+     124, 224101 (2006).                                                             Scuseria, and S. Zhang, Phys. Rev. B 89, 125129 (2014).
+27.  W. Purwanto, H. Krakauer, and S. Zhang, Phys. Rev. B                       61.  H. Shi and S. Zhang, Phys. Rev. B 88, 125132 (2013).
+     80, 214116 (2009).                                                         62.  K. W. Schmid, Prog. Part. Nucl. Phys. 52, 565 (2013), and
+28.  E. Caurier, G. Martínez-Pinedo, F. Nowacki, A. Poves, and                       references therein.
+     A. P. Zuker, Rev. Mod. Phys. 77, 427 (2005).                               63.  J.  P.  Blaizot  and  G.  Ripka,  Quantum  Theory  of  Finite
+29.  S. E. Koonin, D. J. Dean, and K. Langanke, Phys. Rep.                           Systems (MIT Press, Cambridge, Massachusetts, 1986).
+     278, 1 (1997), and references therein.                                     64.  The matrices F  and  N  diﬀer by their dimensions, ν  and
+30.  K. Langanke, D. J. Dean, P. B. Radha, Y. Alhassid, and                          ν + 1 respectively.
+     S.E. Koonin, Phys. Rev. C 52, 718 (1995).                                  65.  B. H. Wildenthal, Prog. Part. Nucl. Phys. 11, 5 (1984).
+31.  J. A. White, S. E. Koonin, and D. J. Dean, Phys. Rev. C                    66.  B. A. Brown, Prog. Part. Nucl. Phys. 47, 517 (2001).
+     61, 034303 (2000).                                                         67.  M. Pervin, S. C. Pieper, and R. B. Wiringa, Phys. Rev. C
+32.  Y.  Alhassid,  L.  Fang,  and  H.  Nakada,  Phys.  Rev.  Lett.                  76, 064319 (2007).
+     101, 082501 (2008).                                                        68.  M. C. Buonaura and S. Sorella,  Phys. Rev. B 57, 11446
+33.  K. Langanke, D. J. Dean, S. E. Koonin, and P. B. Radha,                         (1998).
+     Nucl. Phys. A 613, 253 (1997).
+34.  P. B. Radha, D. J. Dean, S. E. Koonin, T. T. S. Kuo, J.
+     Retamosa, and P. Vogel, Phys. Rev. Lett. 76, 2642 (1996).
+35.  C.  Özen,  K.  Langanke,  G.  Martinez-Pinedo,  and  D.  J.
+     Dean, Phys. Rev. C 75, 064307 (2007).
+36.  K. Langanke, Nucl. Phys. A 778, 233 (2006).
+37.  C. Özen, Y. Alhassid, and H. Nakada, Phys. Rev. C 91,
+     034329 (2015).
+38.  Y.  Alhassid,  M.  Bonett-Matiz,  S.  Liu,  and  H.  Nakada,
+     Phys. Rev. C 92, 024307 (2015).
+39.  G.  H.  Lang,  C.  W.  Johnson,  S.  E.  Koonin,  and  W.  E.
+     Ormand, Phys. Rev. C 48, 1518 (1993).

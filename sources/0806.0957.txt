@@ -1,0 +1,1604 @@
+                 Finite-size errors in continuum quantum Monte Carlo calculations
+
+                                                  N.  D.  Drummond  and  R.  J.  Needs
+                                    TCM  Group,  Cavendish  Laboratory,  University  of  Cambridge,
+                                   J.  J.  Thomson  Avenue,  Cambridge  CB3  0HE,  United  Kingdom
+
+                                                  A.  Sorouri∗  and  W.  M.  C.  Foulkes
+                      Department  of  Physics,  Imperial  College  London,  London  SW7  2AZ,  United  Kingdom
+                                                          (Dated:  October 25, 2018)
+                  We analyze the problem of eliminating ﬁnite-size errors from quantum Monte Carlo (QMC) energy
+               data.  We demonstrate that both (i) adding a recently proposed1 ﬁnite-size correction to the Ewald
+               energy and (ii) using the model periodic Coulomb (MPC) interaction2–4  are good solutions to the
+               problem of removing ﬁnite-size eﬀects from the interaction energy in cubic systems, provided the
+               exchange-correlation (XC) hole has converged with respect to system size.  However, we ﬁnd that the
+               MPC interaction distorts the XC hole in ﬁnite systems, implying that the Ewald interaction should
+               be used to generate the conﬁguration distribution.  The ﬁnite-size correction of Ref. 1 is shown to
+               be incomplete in systems of low symmetry.  Beyond-leading-order corrections to the kinetic energy
+               are found to be necessary at intermediate and high densities, and we investigate the eﬀect of adding
+               such  corrections  to  QMC  data  for  the  homogeneous  electron  gas.   We  analyze  ﬁnite-size  errors
+               in two-dimensional systems and show that the leading-order behavior diﬀers from that which has
+               hitherto been supposed. We compare the eﬃciency of diﬀerent twist-averaging methods for reducing
+               single-particle ﬁnite-size errors and we examine the performance of various ﬁnite-size extrapolation
+               formulas.  Finally, we investigate the system-size scaling of biases in diﬀusion QMC.
+
+               PACS numbers:  02.70.Ss, 71.15.Nc, 71.10.Ca
+
+
+                                                          I.   INTRODUCTION
+
+  Continuum quantum Monte Carlo (QMC) techniques5  enable  the  total energies of many-electron systems to  be
+calculated to very high accuracy. QMC simulations of condensed matter are usually performed using ﬁnite simulation
+cells subject to periodic boundary conditions.  The energy per particle is calculated at several diﬀerent system sizes
+and the results are extrapolated to inﬁnite system size.  Unfortunately, this process introduces errors into the QMC
+results.  Indeed, for simple systems such as the homogeneous electron gas (HEG), ﬁnite-size extrapolation is believed
+to be the largest single source of error in QMC data.
+  In this paper we address a number of outstanding problems associated with ﬁnite-size extrapolation.  We discuss
+the physics of ﬁnite-size eﬀects in Sec. II. In Sec. III we discuss the use of twist-averaged boundary conditions6  to
+reduce  errors caused  by  momentum  quantization in  ﬁnite  simulation  cells.   In  Sec.  IV  we  give  results  illustrating
+that recently proposed methods for correcting the Ewald energy1,7 are essentially equivalent to the use of the model
+periodic Coulomb (MPC) interaction2–4  in QMC simulations.  In Sec. V we discuss various complications posed by
+low-symmetry systems. In Sec. VI we demonstrate that the ﬁnite-size correction to the kinetic energy (KE) proposed
+in Ref. 1 is incomplete  and that higher-order terms cannot be  neglected at typical metallic  densities.  We analyze
+ﬁnite-size errors in 2D-periodic systems in Sec. VII. In Sec. VIII we investigate the performance of diﬀerent ﬁnite-size
+extrapolation formulas.  In Sec. IX we examine the size-dependence of biases in QMC energies.  Finally we draw our
+conclusions in Sec. X.
+  Hartree  atomic  units  (a.u.)  are  used  throughout,  in  which  the  Dirac  constant,  the  magnitude  of  the  electronic
+charge, the electronic mass, and 4π  times the permittivity of free space are unity:  ℏ = |e| = me  = 4πǫ0  = 1.  All
+our QMC calculations were carried out using the casino code.8 We have made use of the variational and diﬀusion
+quantum Monte Carlo (VMC and DMC) methods.5  Throughout, we specify the density of a HEG by quoting the
+radius rs of the sphere (circle in 2D) that contains one electron on average.
+
+
+                                           II.    PHYSICS OF FINITE-SIZE EFFECTS
+
+                                                 A.   Components of the total energy
+
+  The  total  energy  of  a  periodic  many-electron  system  can  be  divided  into  (i)  the  KE,  (ii)  the  electron-electron
+interaction energy, and (iii) the electron-ion interaction energy (we include the interaction of the electrons with any
+other external ﬁelds in this term).  The electron-electron interaction energy may be subdivided into the Hartree and
+                                                                                                                                                   2
+
+exchange-correlation (XC) energies.  Assuming the electrostatic potential to be periodic, the former is the Coulomb
+energy due to the periodic charge density, and the latter is the remainder of the electron-electron interaction energy,
+which arises from the correlation of electron motions and the antisymmetry of the many-electron wave function.  The
+electron-ion interaction energy and the Hartree energy depend only on the electronic charge density, which has the
+periodicity of the primitive cell and is rapidly convergent with respect to system size; hence the ﬁnite-size errors in
+these energy components are generally negligible. By contrast, the ﬁnite-size errors in the XC energy and the KE can
+be very substantial.  We analyze the physics underlying these errors in the rest of this section.
+
+
+                                 B.   Simulation and primitive unit cells for crystalline solids
+
+  Suppose we wish to calculate the energy per particle of a periodic solid. In one-electron theories we can often reduce
+the problem to the primitive unit cell and integrate over the ﬁrst Brillouin zone.  Reduction to the primitive cell is
+not possible in many-body calculations because correlation eﬀects may be long-ranged, and hence such calculations
+must be performed in simulation cells consisting of several primitive cells.  Periodic boundary conditions are imposed
+across the simulation cell.
+  Suppose the simulation cell containsN  electrons and let {r1,...,rN} be the electron coordinates. The simulation-
+cell Hamiltonian  ˆH satisﬁes
+                                     ˆH(r1,...,ri + Rs,...,rN)  =   ˆH(r1,...,ri,...,rN)     ∀i ∈ {1,...,N}                      (1)
+                      ˆH(r1 + Rp,...,ri + Rp,...,rN + Rp)  =   ˆH(r1,...,ri,...,rN),                                                   (2)
+
+where Rs  and Rp  are simulation-cell and primitive-cell lattice vectors.  The ﬁrst of these symmetries is an artifact
+of  the  periodicity  imposed  on  the  simulation  cell.   These  translational  symmetries  lead  to  the  many-body  Bloch
+conditions
+                                                                                       (               )
+                                     Ψks(r1,...,rN)  = Uks(r1,...,rN) exp                 iks ·∑    ri                                          (3)
+                                                                                        (        i          )
+                                                                                                    ∑
+                                    Ψkp(r1,...,rN)  = Wkp(r1,...,rN) exp                  ikp ·  1N      ri   ,                                        (4)
+                                                                                                      i
+where U  has  the  periodicity  of  the  simulation  cell  for  every  electron  and W  is  invariant  under  the  simultaneous
+translation of all electrons through Rp.9,10 The use of a nonzero simulation-cell Bloch vector ks is sometimes described
+as the application of twisted boundary conditions.6 The center-of-mass Bloch momentum kp may be restricted to the
+Brillouin  zone  corresponding  to  the  primitive  lattice,  while  the  twist  vector ks  may  be  restricted  to  the  smaller
+Brillouin zone corresponding to the simulation-cell lattice.  From now on, we use Gs and Gp to denote vectors in the
+simulation-cell and primitive-cell reciprocal lattices, respectively.
+
+
+                                                 C.   Single-particle ﬁnite-size errors
+
+  In a ﬁnite simulation cell subject to periodic boundary conditions, each single-particle orbital can be taken to be
+of Bloch form ψk(r) = exp[ik · r]uk(r), where uk  has the periodicity of the primitive cell and k lies on the grid of
+integer multiples of the simulation-cell reciprocal-lattice vectors within the ﬁrst Brillouin zone of the primitive cell,
+the grid being oﬀset from the origin by ks, so that k = ks +Gs for some Gs.  Instead of integrating over single-particle
+orbitals inside the Fermi surface to calculate the Hartree–Fock (HF) KE and exchange energy, one therefore sums over
+a discrete set of k vectors when a ﬁnite cell is used.  For metallic systems, the set of occupied ground-state orbitals
+depends on ks and hence calculated properties are nonanalytic functions of ks.  As the system size is increased, the
+ﬁneness of the grid of single-particle Bloch k vectors increases and the HF energy changes abruptly as shells of orbitals
+pass through the Fermi surface.
+  Fluctuations  in  the  QMC  KE  contain large  “single-particle” contributions  that  are  roughly proportional to  the
+corresponding ﬂuctuations in the HF KE. Hence HF energy data can be used to extrapolate QMC energies to inﬁnite
+system size, as discussed in Sec. VIII. Note that a judicious choice of ks (e.g., the Baldereschi point11 for insulators)
+can greatly reduce single-particle ﬁnite-size errors.9,10 The common choice of ks = 0 generally maximizes shell-ﬁlling
+eﬀects and is usually the worst possible value for estimating the total energy, although it does ensure that the wave
+function of the ﬁnite simulation cell can be chosen to have the full symmetry of the Hamiltonian.
+                                                                                                                                                3
+
+                                                          D.   Twist averaging
+
+  Twist  averaging  within  the  canonical  ensemble  (CE)  means  taking  the  average  of  expectation  values  over  all
+simulation-cell  Bloch  vectors ks  in  the  ﬁrst  Brillouin  zone  of  the  simulation  cell,  i.e.,  over  all  oﬀsets  to  the  grid
+of k vectors, keeping the number of electrons ﬁxed.6
+  At the HF level, the eﬀect of twist averaging within the CE is to replace sums over the discrete set of single-particle
+orbitals by integrals over a volume of k-space.  Consider, for example, a simulation cell of HEG containing an even
+number of electrons N.  For each twist ks, the N/2 shortest Bloch vectors of the form ks + Gs are doubly occupied.
+Integrating over twists therefore averages over the volume of k-space occupied by the ﬁrstN/2 Brillouin zones of the
+simulation cell.  The occupied region is a convex polyhedron that tends to the Fermi surface in the limit of inﬁnite
+system size and has the correct volume at all system sizes. Since the single-particle KEk2/2 is a convex function of k,
+the small diﬀerences between the occupied region of k-space and the Fermi volume cause the CE twist-averaged HF
+KE to be slightly too large for ﬁnite systems.  This systematic error, which exhibits visible shell-ﬁlling eﬀects, decays
+with system size.
+  Twist averaging within the grand canonical ensemble (GCE) also means taking the average of expectation values
+with respect to ks, but this time allowing the number of electrons to vary with ks. For any given ks, only those states
+that lie within the Fermi surface are occupied.  This allows one to integrate over the Fermi volume in simulations
+with a ﬁnite number of particles, so that the HF KE of a HEG is exact at all system sizes.  The KE at a given ks is
+obtained by summing the one-electron KE’s of the occupied states.  Values of ks with fewer occupied states therefore
+contribute less to the GCE average.
+  We compare the eﬃciency of grid-based and Monte Carlo methods for integrating over the simulation-cell Bloch
+vector ks in Sec. III, where we also discuss the use of the CE and GCE in HF calculations.
+
+
+                                                          E.   Ewald interaction
+
+  When  simulating  inﬁnite  periodic  systems  or  ﬁnite  systems  subject  to  periodic  boundary  conditions,  it  is  not
+possible to use the familiar 1/r form of the Coulomb interaction because the sums over images of the simulation cell
+do not converge absolutely. The standard solution to this problem is to replace the Coulomb interaction by the Ewald
+interaction.12  The 3D Ewald interaction is the periodic solution of Poisson’s equation for a periodic array of point
+charges embedded in a uniform neutralizing background and is therefore appropriate for an electrically unpolarized,
+neutral system.  Using the 3D Ewald interaction corresponds to adding a neutralizing background if necessary and
+calculating the Coulomb energy per simulation cell of a macroscopic array of identical copies of the simulation cell
+embedded in a perfect metal so that surface polarization charges are always screened.2  The Ewald energy for any
+particular electron conﬁguration in a 3D system is
+                                                   ˆVEw = 1   ∑    vE(ri − rj) + 1
+                                                            2  i⁄=j                  2NvM,                                                           (5)
+
+where vE(r) is the Ewald interaction andvM ≡ limr→0 [vE(r) − 1/r] is the Madelung constant, which represents the
+interaction between a point charge and its own images and canceling background. These quantities may be evaluated
+eﬃciently using the Ewald formulas:
+                    vE(r)  =   1     ∑     4π exp(−κ2G2s/2 +iGs · r)                            erfc[|r − Rs|/(√2κ)]
+                                 Ω  Gs⁄=0                 G2s                  − 2πκ2Ω    +∑Rs           |r − Rs|     ,                      (6)
+                       vM   =   1    ∑     4π exp[−G2s/(4κ2)]                         erfc(κRs)       √
+                                 Ω  Gs⁄=0            G2s            − πκ2Ω + ∑Rs⁄=0        Rs      −  2κπ,                                          (7)
+
+where Ω is the volume of the simulation cell.  The value of the constant κ does not aﬀect vE(r) or vM  and may be
+chosen to maximize computational eﬃciency.  The zero of potential has been chosen such that vE(r) averages to zero
+over the simulation cell.  The periodic function vE(r) has Fourier components2,13 vE(Gs) = 4π/G2s  for Gs ⁄= 0 and
+vE(Gs) = 0 for Gs = 0.  Setting κ = 1/(2√ǫ), where ǫ is very small, Eq. (7) gives
+                          ∑     4π exp(−ǫG2s)                      ∑     4π exp(−ǫG2s)                ∫       4π exp(−ǫk2)
+              vM ≈  1Ω                 G2s         −    1√πǫ =  1Ω              G2s         −    1(2π)3              k2    dk,             (8)
+                         Gs⁄=0                                    Gs⁄=0                                k<∞
+
+which will prove useful later on.
+                                                                                                                                                    4
+
+  The analogous expression for the quasi-2D Ewald interaction is obtained by solving the 3D Poisson’s equation for
+a 2D-periodic lattice of point charges subject to periodic boundary conditions in the plane and symmetric boundary
+conditions perpendicular to the plane, and is thus appropriate for planar and slab systems.14 When evaluated in the
+plane of the charges, r⊥ = 0, the 2D Fourier components vE(Gs‖,r⊥) of the quasi-2D Ewald interaction vE(r‖,r⊥)
+are equal to 2π/Gs‖ for Gs‖ ⁄= 0 and to 0 for Gs‖ = 0.
+
+
+                                                   F.   Structure factor and XC hole
+
+  The analysis of the Coulomb and KE ﬁnite-size eﬀects is most easily expressed in terms of the static structure factor
+(SF), the pair density, and the XC hole.  The deﬁnitions of these quantities and relations between them are reviewed
+in this section.
+  The SF is
+
+                             S(r,r′) =  ΩN ⟨[ˆρ(r) −ρ(r)][ˆρ(r′) −ρ(r′)]⟩ =  ΩN [⟨ˆρ(r)ˆρ(r′)⟩ −ρ(r)ρ(r′)],                               (9)
+
+where  ˆρ(r)  = ∑iδ(r − ri)  is  the  operator for  the  electron number  density  at  position r,  and ρ(r)  = ⟨ˆρ(r)⟩  is  its
+expectation value.  In periodic systems, the Dirac delta functions are to be interpreted periodically: δ[r− (ri +Rs)] =
+δ(r − ri).  The SF is closely related to the pair density deﬁned by
+                                       ⟨∑                            ⟩
+                         ρ2(r,r′) =           δ(r − ri)δ(r′ − rj)       = NΩS(r,r′) +ρ(r)ρ(r′) −δ(r − r′)ρ(r′).                        (10)
+                                         i⁄=j
+
+Another related quantity is the XC hole,ρxc(r,r′), deﬁned by
+
+                                 ρxc(r,r′)ρ(r′) =ρ2(r,r′) −ρ(r)ρ(r′) = NΩS(r,r′) −δ(r − r′)ρ(r′).                                  (11)
+
+Integrating Eq. (10) with respect to r yields ∫Ωρ2(r,r′)dr = (N − 1)⟨∑jδ(r′ − rj)⟩ = (N − 1)ρ(r′) and hence we
+obtain the sum rule∫Ωρxc(r,r′)dr = −1.  The XC hole describes the suppression of the electron density at r caused
+by the presence of an electron at r′.
+  It is often more convenient to work with the translationally averaged SF
+                                                                     ∫
+                                                        S(r) =  1Ω
+                                                                      ΩS(r′ + r,r′)dr′,                                                              (12)
+and the analogous translationally averaged pair densityρ2(r).  These quantities have the periodicity of the simulation
+cell and may be expanded as Fourier series, the components of which are
+
+                              S(Gs)  =   1N [⟨ˆρ(Gs)ˆρ∗(Gs)⟩ −ρ(Gs)ρ∗(Gs)],                                                                 (13)
+
+                             ρ2(Gs)  =   1Ω ⟨ˆρ(Gs)ˆρ∗(Gs)⟩ − NΩ  = NΩ [S(Gs) − 1] +  1Ωρ(Gs)ρ∗(Gs),                             (14)
+
+where ˆρ(Gs) =∑i exp(−iGs · ri) is a Fourier component of the density operator.13 Finally, the system-averaged XC
+hole is deﬁned as
+                                                         ∫
+                                          ρxc(r) =  1N
+                                                           Ωρxc(r′ + r,r′)ρ(r′)dr′ =S(r) −δ(r).                                             (15)
+                                                                                                                                                5
+
+                                                     G.    Hartree and XC energies
+
+  The Ewald interaction energy is the expectation value of the operator in Eq. (5):
+               ⟨ ˆVEw⟩                    ∫   ∫   ⟨∑                           ⟩
+                         = NvM2    + 12                  δ(r − ri)δ(r′ − rj)      vE(r − r′)drdr′
+                                            Ω   Ω    i⁄=j
+                                          ∫   ∫
+                         = NvM2    + 12
+                                ∫  ∫        Ω   Ωρ2(r,r′)vE(r − r′)drdr′                                                                           (16)∫∫
+                         =   12                                                           2
+                                 Ω  Ωρxc(r,r′)ρ(r′) [vE(r − r′) −vM]drdr′ + 1               Ω  Ωρ(r)ρ(r′)vE(r − r′)drdr′            (17)
+                         = N     vM +  1      ∑     vE(Gs) [S(Gs) − 1] +  1           ∑     vE(Gp)ρ(Gp)ρ∗(Gp),                         (18)
+                              2            Ω  Gs⁄=0                                2Ω  Gp⁄=0
+
+where use has been made of the sum rules∫Ωρxc(r,r′)dr = −1 and∫Ωρ(r′)dr′ =N.  The ﬁrst term in Eqs. (17) and
+(18) is the XC energy (the interaction of the electrons with their XC holes).15 The second term is the Hartree energy
+(the interaction of the charge densities).  The Hartree term in Eq. (18) has been simpliﬁed by noting that ρ(r) has
+the periodicity of the primitive lattice and hence that ρ(Gs) vanishes unless Gs ∈ {Gp}.
+  In practice the charge density and pair density converge rapidly with system size for interacting systems,4 due to
+the fact that the XC hole falls oﬀ very quickly with r.  For example, the nonoscillatory part of the XC hole falls oﬀ
+as r−8  for a 3D HEG.16  If the charge density is correct then the Hartree energy in a ﬁnite cell is exact, as can be
+seen from Eq. (18):  the Fourier components vE(Gp) are equal to 4π/G2p  and ρ(Gp) is proportional to the number
+of primitive  cells  in Ω,  so the  Hartree energy  per  electron is  independent  of system size.   The  ﬁnite-size  errors in
+the interaction energy given by Eq. (17) must therefore be caused by the slow convergence of the Ewald interaction
+vE(r) −vM  in the XC energy.
+  A power expansion of the Ewald interaction about r = 0 gives2
+                                                                                       ( r4     )
+                                              vE(r) −vM = 1r + 2π3ΩrTWr +O                Ω5/3     ,                                                   (19)
+
+where the tensorW  depends on the symmetry of the lattice. W  is the identity matrix for a lattice of cubic symmetry.
+For large simulation cells the ﬁrst term in the expansion dominates in the region where the XC hole is large, but for
+typical cell sizes the second term can be signiﬁcant.  Unlike the Hartree energy, we do not want the eﬀect of periodic
+images in the XC energy:  the interaction between each electron and its XC hole should just be 1/r.  This is enforced
+in the MPC interaction.2–4
+  In HF theory, unlike QMC and reality, the exchange hole is long-ranged (the nonoscillatory tail falls oﬀ as r−4)
+and the pair density is slowly convergent with system size.17 This gives an additional source of ﬁnite-size error, even
+when the MPC interaction is used, as discussed in Appendix A.
+
+
+                                                          H.   MPC interaction
+
+  The MPC interaction operator2–4 is
+                                               ∑                        ∫
+                                ˆVMPC  =   12      f(ri − rj) +∑
+                                               i⁄=j                  i   Ωρ(r) [vE(ri − r) −f(ri − r)] dr
+                                                 ∫
+                                            −12
+                                                  Ωρ(r)ρ(r′) [vE(r − r′) −f(r − r′)] drdr′,                                                (20)
+where f(r) is 1/r treated within the minimum-image convention in the simulation cell.18 Assuming the pair density
+and the charge density have converged to their inﬁnite-system forms, the MPC electron-electron interaction energy is
+                    ⟨ ˆVMPC⟩         ∫   ∫                                            ∫   ∫
+                               = 12                                                 2
+                                       Ω  Ωρxc(r,r′)ρ(r′)f(r − r′)drdr′ + 1             Ω  Ωρ(r)ρ(r′)vE(r − r′)drdr′.                   (21)
+Hence  the  Hartree  energy  is  calculated  using  the  Ewald  interaction  while  the  XC  energy  is  calculated  using  1/r
+(within the minimum-image convention), as desired.  The MPC interaction energy per electron therefore converges
+                                                                                                                                              6
+
+more  rapidly  with  system  size  than  the  Ewald interaction energy.   One  can  avoid the  need  to  know ρ  exactly  by
+replacing it with the approximate (but usually highly accurate) charge density ρA  from a density-functional-theory
+(DFT) or HF calculation in  ˆVMPC.  The error due to this approximation is O(ρ −ρA)2.  Comparing Eqs. (21) and
+(17), we see that the diﬀerence between the Ewald and MPC XC energies involves the operator (vE −vM −f), which
+vanishes as the size of the simulation cell goes to inﬁnity.  So the Ewald and MPC XC energies per particle are the
+same in the limit of large system size, even if an approximate charge density is used.  In practice the ﬁrst term of the
+MPC interaction is evaluated in real space, the second term is evaluated in k-space, and the third term is a constant:19
+                ˆVMPC  =   1   ∑                      ∑     ∑
+                            2      f(ri − rj) +  1Ω              [vE(Gp) −f(Gp)]ρA(Gp) exp(iGp · ri)
+                               i⁄=j                     i Gp⁄=0
+                                                                                                                           
+                             + − 1                       ∑     [vE(Gp) −f(Gp)]ρ∗A(Gp)ρA(Gp) +  1                           ,              (22)
+                                    ΩNf0ρA0 −  12Ω       Gp⁄=0                                              2Ωf0ρ∗A0ρA0
+
+where f0 andρA0 are the Gs = 0 components of f  andρA.  Although f(r) has the periodicity of the simulation cell,
+its Fourier components are only required on primitive lattice vectors Gp.  These Fourier components are evaluated
+numerically in advance, a procedure that requires some care because f(r) diverges at r = 0 and is nondiﬀerentiable
+at the boundary of the Wigner-Seitz cell of the simulation cell.  Once the Fourier components have been obtained,
+the MPC interaction is much quicker to evaluate than the Ewald interaction because (i) there is no real-space sum
+over lattice vectors and (ii) the k-space sum runs over primitive-cell Gp vectors only, so the number of Gp vectors to
+include in the sum does not grow with system size.
+
+
+                                     I.   Finite-size correction to the Ewald energy in 3D
+
+  Assuming that the charge density (and hence Hartree energy) and the Fourier components of the SF converge rapidly
+with system size, it follows by comparing Eq. (18) with its inﬁnite system-size limit that the ﬁnite-size correction to
+the 3D Ewald interaction energy is
+                                           ∫                                                                           
+                                      1                                           ∑                                    ,                   (23)
+                   ∆VEw = N2         (2π)3                                      Ω        vE(Gs) [S(Gs) − 1] −vM
+                                              k<∞vE(k) [S(k) − 1]dk −  1          Gs⁄=0
+
+where we have noted that vM → 0 as the system size tends to inﬁnity.  Since S(k) → 1 as k → ∞, the sum and the
+integral converge, allowing us to include factors of exp(−ǫk2) in the summand and integrand without aﬀecting ∆VEw
+if ǫ is small enough.  Substituting for vM  using Eq. (8) then gives
+                                        ∫                                                                                  
+                ∆VEw ≈ N          1                                                   ∑    vE(Gs)S(Gs) exp(−ǫG2s).              (24)
+                            2    (2π)3    k<∞vE(k)S(k) exp(−ǫk2) dk −  1Ω             Gs⁄=0
+
+The  convergence factors are now required to  keep the  summation and integration ﬁnite,  even though they  do not
+aﬀect the value of the expression as a whole.
+  An obvious contribution to the ﬁnite-size correction is apparent from the form of Eq. (24).  In interacting electron
+systems with cubic (or higher) symmetry, S(k) = ηk2 +O(k4) for small k,  where η  is a constant.20  The  function
+vE(k)S(k)  =  4πS(k)/k2  therefore  tends  to  a  well-deﬁned  limit  as k →  0,  suggesting  that  much  of  the  diﬀerence
+between the sum and the integral in Eq. (24) is caused by the omission of the Gs  = 0 term from the summation.
+This argument leads to a ﬁnite-size correction of the form derived by Chiesa et  al.:1
+
+                                                  ∆VEw ≈ N             4πS(k)
+                                                              2Ω limk→0   k2     = 2πNηΩ  .                                                         (25)
+
+Since ⟨ ˆVEw⟩ is proportional to system size, the relative error in the Ewald energy falls oﬀ as O(N−1).  In a 3D HEG,
+the random phase approximation (RPA) implies that η  = 1/(2ωp),  where ωp  = √4πN/Ω = √3/r3s  is the plasma
+frequency,20,21 giving1
+
+                                                                ∆VEw = ωp4 .                                                                          (26)
+                                                                                                                                                  7
+
+  These approximate arguments may be made more precise and given an appealing physical interpretation as follows.
+According  to  Eq.  (15), S(r)  = ρxc(r) +δ(r)  can  be  viewed  as  the  localized  charge  distribution  of  an  electron  at
+the origin and the system-averaged XC hole surrounding it.  More precisely, because the simulation cell is repeated
+periodically, S(r) is a superposition of many such localized charge distributions, one centered in every copy of the
+simulation cell, i.e., S(r) =∑RsSloc(r − Rs).  If we assume that the XC hole is well localized within the simulation
+cell, which must be the case if S(k) has converged with respect to system size, this decomposition is unambiguous.
+It is then easy to show that
+                                                             ∫
+                                                 S(Gs) =
+                                                              r<∞Sloc(r) exp(−iGs · r)dr.                                                      (27)
+The discrete Fourier components of the periodic functionS(r) are therefore equal to the corresponding components of
+the continuous Fourier transform of the localized functionSloc(r). IfSloc(r) is convolved with a very narrow normalized
+Gaussian (4πǫ)−3/2 exp(−r2/4ǫ) before the Fourier transform is taken, S(k) is multiplied by the convergence factor
+exp(−ǫk2) appearing in Eq. (24).  The convolution smears out the delta function slightly, but has no other discernible
+eﬀect on the form ofSloc(r).
+  We can now interpret the two terms between the large parentheses in Eq. (24).  The integral is the value at the
+origin of the potential
+                                                                     ∫       Sloc,ǫ(r′)
+                                                       φloc,ǫ(r) =            |r − r′| dr′                                                             (28)
+                                                                      r′<∞
+corresponding to the aperiodic charge densitySloc,ǫ(r) obtained by convolvingSloc(r) with the very narrow Gaussian.
+The summation [including the missing Gs = 0 term, which is well-deﬁned for systems of cubic symmetry or ifS(Gs)
+is replaced by its spherical average22] is the value at the origin of the potential
+
+                                                         φǫ(r) =∑       φloc,ǫ(r − Rs)                                                                (29)
+                                                                    Rs
+
+of  an  inﬁnite  periodic  lattice  of  copies  of Sloc,ǫ(r).   The  sum  rule ∫r<∞Sloc,ǫ(r)dr  =  0  ensures  that Sloc,ǫ(r)  has
+no  monopole  and the  system averaging of  the  symmetric  function S(r,r′)  = S(r′,r)  ensures  that Sloc,ǫ(r)  has no
+dipole.23 If the system has cubic symmetry or we approximateSloc,ǫ(r) by its spherical average as proposed in Ref. 7,
+the quadrupole vanishes too andφloc,ǫ(r) decays rapidly enough to ensure that the summation in Eq. (29) converges.
+Equation (24) can then be rewritten as
+                                                   (              [∑                                         ])
+                                  ∆VEw  ≈ N2          φloc(0) −         φloc(Rs) −  1Ω  limk→0vE(k)S(k)
+                                                                   Rs                     
+                                           = N     4π          S(k)             φloc(Rs),                                                          (30)
+                                                2      Ω  limk→0  k2   − ∑Rs⁄=0
+
+a result that can also be obtained using the Poisson summation formula24 (which we have, in eﬀect, derived).  The
+ﬁrst term is the ﬁnite-size correction from Eq. (25) and the second term is small, as explained below.
+  The  nonoscillatory  tail  of  the  spherical  XC  hole  of  a  3D  HEG  is  of  the  form ρxc(r)  =  −Λr−8,  where  Λ  is  a
+constant.16  It  arises  from  the O(k5)  term  in S(k).25  The  total  XC  charge lying  further  than r  from  the  origin is
+therefore −4πΛ/(5r5), so φloc(r) = 4πΛ/(5r6) for larger.  Hence
+                                              ∑                          ∫  ∞   4πΛ
+                                      − N2          φloc(Rs) ≈ −N2Ω             5r6 4πr2dr =O(N−1),                                        (31)
+                                             Rs⁄=0                         RΩ
+
+whereRΩ is the radius of a sphere of volume Ω. Thus, the remaining error in the XC energy per particle not accounted
+for by Eq. (25) is O(N−2).
+  In inhomogeneous systems,ρxc(r) may not be spherical, causingφloc(r) to decay more slowly at larger. In particular,
+if Sloc(r) has a nonzero quadrupole moment, φloc(r) ∝ r−3  and the sum over Rs  fails to converge absolutely.  The
+error not accounted for by the XC correction proposed by Chiesa  et  al.1 is then of the same order as the correction
+itself.  These additional errors are related to the behavior of S(k)/k2 near k = 0 and are analyzed in Sec. V D.
+  The MPC and XC correction methods are compared in Sec. IV. The near equivalence of the MPC and the ∆VEw
+correction in cubic systems is proved very directly in Appendix B.
+                                                                                                                                                8
+
+                                            J.   Finite-size correction to the KE in 3D
+
+  According  to  the  inhomogeneous generalization26–28  of the  Bohm-Pines RPA,29  which  is  believed  to  provide an
+accurate description of long-ranged correlations of electrons in solids, the wave function of a many-electron system
+may be approximated as
+                                                          (      ∑                                )
+                                           Ψ = Ψs exp         1      u(Gs)∆ˆρ∗(Gs)∆ˆρ(Gs)            ,                                                (32)
+                                                             2Ω  Gs
+
+where ∆ˆρ =  ˆρ −ρ and Ψs  has short-ranged correlations only.  Expressed in terms of the coordinate operators, the
+RPA wave function takes the familiar5 form
+                                                                                               
+                                             Ψ = Ψs exp     1   ∑u(ri − rj) +∑           χ(ri),                                                  (33)
+                                                               2  i,j                  i
+
+where χ(r) = −∫Ωu(r − r′)ρ(r′)dr′.
+  The long-ranged correlations are described by the function u(r), which has the periodicity of the simulation cell
+and inversion symmetry.  At larger, u(r) is spin-independent and, in a 3D system, usually decays like 1/r.  However,
+u(r) is necessarily restricted in a ﬁnite simulation cell, thereby biasing the KE.
+  In a VMC simulation, the KE is evaluated as the average of the sampled values of5
+                                 ˆT = −1                               ∑     u(Gs)∇2 [∆ˆρ∗(Gs)∆ˆρ(Gs)],                                   (34)
+                                         4∇2 log(Ψ) =  ˆTs −  18Ω     Gs⁄=0
+
+where  ˆTs = −∇2 log(Ψs)/4 and ∇ = (∇1,..., ∇N) is the 3N-dimensional gradient operator.  It can easily be shown
+that ∇2 [∆ˆρ∗(Gs)∆ˆρ(Gs)]  =  −G2s ˆρ∗(Gs)∆ˆρ(Gs) −G2s ˆρ(Gs)∆ˆρ∗(Gs) + 2G2sN.   Since ⟨∆ˆρ(Gs)⟩  =  0,  and  hence
+⟨ˆρ(Gs)∆ˆρ(Gs)⟩ = ⟨∆ˆρ∗(Gs)∆ˆρ(Gs)⟩, it follows that
+                               ⟨ ˆT⟩      ⟨ ˆTs⟩          ∑
+                                      =          +  14Ω        G2s [u(Gs) ⟨∆ˆρ∗(Gs)∆ˆρ(Gs)⟩ −Nu(Gs)]                                 (35)
+                                                         Gs⁄=0
+                                          ⟨ ˆTs⟩          ∑                                  ∑
+                                      =          + N4Ω         G2su(Gs)S∗(Gs) − N4Ω                G2su(Gs).                                     (36)
+                                                         Gs⁄=0                              Gs⁄=0
+
+We assume that ⟨ ˆTs⟩ is exactly proportional to the system size (i.e., any ﬁnite-size error in ⟨ ˆTs⟩ has been eliminated
+by twist averaging or the use of HF corrections) and concentrate here on the long-ranged ﬁnite-size errors arising from
+the Jastrow factor.  Although the sum over Gs in Eq. (35) converges, the two contributing terms in Eq. (36) diverge.
+As in the analysis of the Coulomb errors in Sec. II I, this diﬃculty can be overcome by the inclusion of convergence
+factors, which are to be understood in the rest of this work.
+  In practiceu(k) has roughly the same form at diﬀerent system sizes, since its small-k behavior is determined by the
+RPA.1 Hence, in the inﬁnite-system limit, the sum over Gs in Eq. (36) can be replaced by an integral without changing
+the function u(k).  For a symmetric system, u(r) = −A/r for large r, where A is a constant,29 so u(k) = −4πA/k2
+at small k.  Therefore limk→0k2u(k) is ﬁnite, and the leading contribution to the ﬁnite-size error is the omission of
+the Gs = 0 term in the second summation in Eq. (36).  The Gs = 0 term in the ﬁrst summation is less important
+because S(k) =O(k2).  This argument leads to the ﬁnite-size correction proposed by Chiesa et  al.:1
+
+                                                                ∆T  = NπAΩ .                                                                          (37)
+
+In the HEG, where the RPA implies that A = 1/ωp,21,29 this correction becomes ∆T =ωp/4.
+
+
+                                     K.    Finite-size corrections within a DFT framework
+
+  Kwee  et  al. have recently proposed an approach for removing ﬁnite-size errors from QMC data by computing a
+correction within DFT.30 The correction is given by the diﬀerence between the DFT energy evaluated using the local-
+density-approximation (LDA) functional which is appropriate for an inﬁnite system and the DFT energy evaluated
+                                                                                                                                              9
+
+with an LDA functional modiﬁed to be appropriate for anN-electron system.  The parameters for the modiﬁed LDA
+are obtained from DMC calculations for N-electron HEGs.  The approach is successful in the examples studied by
+Kwee et  al.,30 but does not shed any light on how to correct ﬁnite-size errors in the HEG itself.  This approach relies
+on the LDA (or another density functional) being a reasonable description of the system under study, whereas the
+approaches discussed in this article are not restricted in this manner.
+
+
+                              III.    COMPARISON OF TWIST-AVERAGING METHODS
+
+  HF theory is the simplest framework in which twist-averaging methods can be compared.  Very large simulation
+cells and twist samplings can be used, allowing the convergence with cell size and number of twists to be assessed
+reliably. Some of the ﬁnite-size errors that aﬀect real interacting systems are not present in HF calculations, but twist
+averaging is only intended to remove single-particle errors and the HF framework provides a valid test of how well it
+achieves this aim.
+  The ﬁrst issue is the choice of quadrature. The integrations over the simulation-cell Brillouin zone that yield twist-
+averaged energies cannot be carried out exactly and must be approximated by sums over ﬁnite sets of ks-points.  We
+have considered three choices for the set of points: (i) a uniform Monkhorst-Pack grid31 centered on the Γ-point of the
+simulation-cell Brillouin zone, (ii) a uniform grid centered on the Baldereschi-point11 of the simulation-cell Brillouin
+zone, and (iii) a random sampling within the simulation-cell Brillouin zone. All three choices yield identical results as
+the number of electronsN or the number of twistsM tends to inﬁnity, but the two limits are not equivalent: the fully
+twist-averaged (M → ∞) exchange energy depends strongly on N  in both ensembles, while the fully twist-averaged
+KE depends weakly on N  in the CE and has no systematic error in the GCE.  Since practical QMC simulations are
+unlikely to use very large simulation cells or numbers of twists (large numbers of twists are diﬃcult because the full
+many-electron trial wave function must be constructed and stored for each twist), the rates of convergence with N
+andM  are important.
+  If the system is an insulator, the same bands are occupied at every ks  and the integrand (e.g., the total KE as
+a function of ks) is very smooth.  The sampling theorem then ensures that estimates of the integral obtained using
+uniform twist grids converge very rapidly as the number of twistsM is increased. If the twists are distributed randomly,
+the statistical error in the estimate of the integral decays more slowly, likeM−1/2.  The most rapid convergence with
+number of twists and system size is obtained using a uniform grid of twists oﬀset to the Baldereschi point11  of the
+simulation-cell Brillouin zone.
+  In metals, the integrand is discontinuous because of the sharp Fermi surface and the convergence with system size
+and number of twists is much slower.  Figure 1 shows the HF kinetic and exchange energies of a face-centered cubic
+(FCC) simulation cell of HEG containing 338 electrons at rs = 1 a.u., calculated using sets of twists of various sizes
+generated in all three ways. As for insulators, energies calculated using random twist sampling converge slowly as the
+number of twists increases.  The most rapid convergence is again obtained with a uniform Monkhorst-Pack grid of
+twists centered on the Baldereschi point of the simulation-cell Brillouin zone. The twists on a Γ-point Monkhorst-Pack
+belong to stars of symmetry-equivalent twists yielding identical energies.  The symmetry can be used to reduce the
+number of trial wave functions that have to be constructed, optimized and stored per twist, but does not decrease the
+total number of Monte Carlo samples required to obtain a given statistical error and does not aﬀect the conclusion
+that the Baldereschi-point grid is the most eﬃcient.  Because the simulation cell only contains 338 electrons, the KE
+and exchange energy do  not converge to  their  inﬁnite-system limits  as the  number  of twists  increases.  The  small
+positive error in the calculated KE is an artifact of the CE twist-averaging algorithm, as discussed in Sec. II D, and
+disappears when GCE twist averaging is used.  KE’s in QMC simulations suﬀer from much larger ﬁnite-size errors
+due to long-ranged correlations (see Sec. II J), but these are absent in HF theory.  The large negative ﬁnite-size error
+in the exchange energy is not caused by the CE twist-averaging algorithm and is not removed by GCE averaging, but
+arises from the compression of the exchange hole into the simulation cell.
+  Figure 2 shows the convergence with system size of the CE twist-averaged HF KE and exchange energies of a HEG
+at rs  = 1 a.u. in an FCC simulation cell, calculated using sets of twists generated in all three ways.  To highlight
+the diﬀerences between the three methods, we have used only eight twists in each case.  Energies calculated using
+the  uniform grid of twists  centered on Γ converge the  most slowly because  of the  large ﬂuctuations  that occur as
+the size of the simulation cell increases and shells of symmetry-equivalent ks + Gs  vectors cross the Fermi surface.
+Energies calculated using a random sampling of twists converge more rapidly with system size (although less rapidly
+with number of twists).  Yet again, the best approach uses a uniform grid of twists centered on the Baldereschi point
+of the simulation-cell Brillouin zone.
+  Figure 3 shows the error in the twist-averaged HF KE calculated with a very large set of random twists, using both
+the CE and GCE.  The systematic bias in the CE average disappears when GCE averaging is used, but the  large
+ﬂuctuations in the GCE results outweigh the bias for all but the smallest simulation cells.  These ﬂuctuations arise
+                                                                                                                                               10
+
+                                           1.1056
+
+                                           1.1054                  Γ-point grid
+                                                                   Baldereschi-point grid
+                                                                   Random
+                                           1.1052
+
+
+                                           1.1050
+
+                                                                  (Exact = 1.104951 a.u. / elec.)
+                                           1.1048
+                                                  0             2000          4000          6000          8000Number of twists
+
+
+
+                                          -0.4669                  Γ-point grid
+                                                                   Baldereschi-point grid
+                                                                   Random
+
+                                          -0.4670
+
+
+
+                                           -0.4671            (Exact = -0.458165 a.u. / elec.)
+
+
+                                                   0             2000          4000          6000          8000Number of twists
+
+
+FIG. 1:  (Color online) Convergence of the calculated KE per electron (top panel) and exchange energy per electron (bottom
+panel) of a 338-electron simulation cell of HEG at rs = 1 a.u. as a function of the number of twists for the three diﬀerent CE
+twist-averaging methods described in the text.  Because of the ﬁnite size of the simulation cell, the calculated KE and exchange
+energy do not converge to their exact inﬁnite-system limits as the number of twists increases:  the KE shows a small positive
+bias and the exchange energy a large negative bias.
+
+
+
+from the variations in electron number inherent in the GCE method.  Most QMC simulations are likely to use many
+fewer twists, rendering the GCE ﬂuctuations even worse, so CE averaging is the more promising method despite the
+bias.  Figure 4 shows the bias in the CE-twist-averaged KE as a function ofN.  The power-law ﬁt shows that the bias
+per electron decreases relatively slowly with system size, scaling roughly as N−4/3, as noted by Lin et  al.6
+
+
+IV.   COMPARISON OF THE MPC INTERACTION WITH THE FINITE-SIZE CORRECTION TO THE
+                                                           EWALD ENERGY
+
+  If the XC hole can be assumed to have converged to its inﬁnite-system form then both the MPC interaction and
+the  ﬁnite-size  correction of Eq. (25)  are good solutions to  the  problem of  ﬁnite-size  eﬀects  in  the  XC energy of  a
+cubic system.  For low-symmetry systems the MPC interaction should continue to be a good solution, whereas the
+correction to the Ewald energy cannot be applied straightforwardly.  On the other hand, if the simulation cell is too
+small to contain the inﬁnite-system XC hole, but the SF is known analytically at small k, then this information can
+be included in the XC correction but not the MPC interaction, so the XC correction may work better.  In practice the
+diﬀerence between the MPC energy and the corrected Ewald energy for cubic interacting systems is very small when
+the Ewald interaction is used to generate the conﬁguration distribution, as demonstrated by the data shown for 3D
+HEGs at three diﬀerent densities in Table I. In each case the diﬀerence of MPC and Ewald energies is approximately
+equal to (but slightly greater than) ∆VEw.
+  It is shown in Appendix A that the long range of the exchange hole causes the MPC energy to be slowly convergent
+when  the  interactions  are  treated  within  the  HF  approximation.   The  ﬁnite-size  correction  constructed  using  the
+known small-k behavior of the HF SF therefore performs better than the MPC interaction in HF calculations.
+                                                                                                                                                     11
+
+
+                                            1.125                 8 twists (Γ-point grid)
+                                                                  8 twists (Baldereschi-point grid)
+                                            1.120                 8 twists (random)
+
+                                            1.115
+
+                                            1.110
+
+                                            1.105
+
+                                            1.1000               500            1000           1500           2000
+                                                                              N
+                                            -0.450
+
+                                            -0.455
+
+                                            -0.460
+
+                                            -0.465
+
+                                            -0.470
+                                                                 8 twists (Γ-point grid)
+                                            -0.475               8 twists (Baldereschi-point grid)
+                                                                 8 twists (random)
+                                            -0.4800               500            1000           1500           2000
+                                                                               N
+
+FIG. 2:  (Color online) Convergence of the calculated KE per electron (top panel) and exchange energy per electron (bottom
+panel) of a HEG at rs = 1 a.u. as a function of N  for the three diﬀerent CE twist-averaging methods described in the text,
+each with eight twists.  The Γ-point and Baldereschi-point results have been oﬀset for clarity.
+
+
+
+                                             0.0010                             Grand canonical
+                                                                                Canonical
+                                             0.0005
+
+
+                                                   0
+
+
+                                            -0.0005
+
+                                                     0         2000      4000      6000      8000     10000N
+
+
+FIG. 3:  (Color online) System-size dependence of the twist-averaged KE per electron of a HEG at rs = 1 a.u. in the CE and
+GCE.  All calculations used a random sampling of 5120 twists.
+
+
+
+  By the variational principle, the expectation value of the MPC Hamiltonian with respect to the Ewald ground-state
+wave function is greater than the expectation value of the MPC Hamiltonian with respect to the MPC ground-state
+wave function.  The MPC energy obtained using DMC with the Ewald energy in the branching factor is therefore
+likely to be overestimated, and vice versa.  An example of this eﬀect is shown in Table II. When the Ewald interaction
+is used in the branching factor, the diﬀerence between the MPC and Ewald energies is given by ∆VEw. However, when
+the MPC interaction is used, the diﬀerence is less than ∆VEw. These results suggest that the MPC interaction distorts
+                                                                                                                                                              12
+
+
+                                              0.00100
+
+
+
+                                              0.00010
+
+
+
+                                              0.00001
+
+
+                                                       100                             1000                           10000N
+
+
+FIG. 4:  Bias in the KE per electron of a HEG at rs = 1 a.u. as a function of N, calculated using 5120 randomly chosen twists
+in the CE.  The power-law ﬁt yields a bias proportional to N−1.32.
+
+
+                            rs   N   (EMPC − EEwald)/N (a.u. / elec.)  ∆VEw/N  (a.u. / elec.)  %age diﬀerence
+                             1   54          0.007 81(1)                                   0.008 02                         2.6(1)%
+                             1  102         0.004 137(9)                                 0.004 245                       2.5(2)%
+                             1  226         0.001 89(1)                                   0.001 92                         1.6(5)%
+                             3   54          0.001 551(4)                                 0.001 543                       0.5(3)%
+                             3  102         0.000 802(2)                                 0.000 817                       1.8(2)%
+                             3  226         0.000 365(1)                                 0.000 369                       1.1(3)%
+                            10  54          0.000 242(1)                                 0.000 254                       4.7(4)%
+                            10  102         0.000 131 9(4)                               0.000 134 2                     1.7(3)%
+                            10  226         0.000 060 5(7)                               0.000 060 6                      0(1)%
+
+TABLE I: Diﬀerence between total energies per electron evaluated using the MPC and Ewald interactions in twist-averaged
+DMC calculations for 3D paramagnetic HEGs at three diﬀerent densities.  The Ewald energy is used in the branching factor
+in the DMC simulation, so that the conﬁguration distribution appropriate for the Ewald interaction is used in all cases.  The
+DMC time steps were 0.003, 0.03, and 0.3 a.u. at rs = 1, 3, and 10 a.u., respectively, and the target population was more than
+400 conﬁgurations in each case.  Twist angles were sampled randomly.  At each density it was veriﬁed that the DMC energy
+did not change when the time step was halved, the conﬁguration population was doubled, and the number of post-twist-change
+equilibration steps was quadrupled.  The ﬁnite-size correction to the Ewald energy [Eq. (26)] is shown for comparison.
+
+
+
+the XC hole in a ﬁnite system, while the Ewald interaction gives a better shaped hole, although the interaction with
+the hole is not quite right.  We have directly veriﬁed that this is the case for a HEG at rs = 3 a.u., as can be seen in
+Fig. 5.  The Ewald XC hole converges to its inﬁnite-system form much more rapidly than the MPC hole.  The likely
+reason for this behavior is that the MPC Hamiltonian does not include corrections for ﬁnite-size errors in the KE.
+
+
+                                              V.   NONANALYTIC BEHAVIOR AT k = 0
+
+                                             A.   Examples of nonanalytic behavior at k = 0
+
+   The  XC  correction discussed  in  Sec.  II I  works  well  for  interacting  systems  of  cubic  symmetry.   In  other  cases,
+however, the theory cannot be applied straightforwardly. We give two examples.
+   For a general interacting system, the SF at small k can be written as S(k) = (1/2)kTW ′k for some tensor W ′.  If
+the system has cubic symmetry then W ′  is proportional to the identity matrix and limk→0S(k)/k2 is well-deﬁned.
+Otherwise, this limit is undeﬁned and it is not possible to add the Gs = 0 term to the sum in Eq. (24).
+   Within  HF  theory, S(k)  = λk +O(k3)  at small k,  where λ  is  a  constant.17  The  limit  of S(k)/k2  as k → 0  is
+therefore undeﬁned.  Again the approach discussed in Sec. II I cannot be applied.
+                                                                                                                                                     13
+
+
+                                        Ewald propagation                                          MPC propagation
+                    N   EEw /N (a.u. / elec.)  EMPC/N  (a.u. / elec.)  EEw/N (a.u. / elec.)  EMPC/N  (a.u. / elec.)
+                   54        −0.068 69(6)              −0.067 15(6)               −0.068 18(6)             −0.067 36(6)
+                   102       −0.067 62(3)              −0.066 82(3)               −0.067 68(6)             −0.067 15(6)
+                   226       −0.067 06(4)              −0.066 61(4)               −0.066 85(5)             −0.066 77(5)
+
+TABLE II: Total energies evaluated using Ewald and MPC interactions for 3D paramagnetic HEGs at rs = 3 a.u.  The results
+were obtained in twist-averaged DMC calculations, as described in the caption to Table I. The Ewald energy was used in the
+branching factor  in  the results labeled  “Ewald  propagation,”  while  the MPC  energy  was  used  in  the results  labeled  “MPC
+propagation” (i.e., the XC hole was appropriate for the Ewald and MPC interactions, respectively).  EEw  and EMPC  refer to
+the interaction (Ewald and MPC, respectively) used in the local energies that were averaged to obtain the DMC energy.
+
+
+
+
+                                              0.005
+
+
+                                              0.000
+
+
+                                             -0.005                                           N = 18, Ew.
+                                                                                              N = 18, MPC
+                                                                                              N = 54, Ew.
+                                                                                              N = 54, MPC
+                                             -0.010                                           N = 118, Ew.
+                                                                                              N = 118, MPC
+                                                    0          2          4          6          8        10        12Electron-electron distance (a.u.)
+
+
+FIG.  5:  (Color  online)  System-averaged  XC hole  in  a  3D  paramagnetic  HEG of  density  parameter  rs  =  3  a.u.  at  diﬀerent
+system sizes  relative  to the XC hole  in  a 118-electron  HEG with  the Ewald  interaction.   The  Ewald  and  MPC  interactions
+were used to generate the conﬁguration distributions.  Twist-averaged VMC and DMC XC holes ρVMCxc    (r) and ρDMCxc    (r) were
+calculated, and the ﬁnal XC hole was obtained using the extrapolated estimate ρxc(r) ≈ 2ρDMCxc    (r) − ρVMCxc    (r).  The error in
+the extrapolated estimate is second order in the error in the trial wave function.5
+
+
+
+                                           B.   Removing the problematic part of the SF
+
+  Suppose that S(k)/k2 is singular or otherwise ill-deﬁned at k = 0, but that its small-k behavior is known and is
+roughly independent ofN.  We can then introduce a model “structure factor”Sb(k) that incorporates the nonanalytic
+behavior  and  deﬁne Sa(k)  = S(k) −Sb(k),  so  that  limk→0Sa(k)/k2  is  well  deﬁned.   Starting  from  Eq.  (24)  and
+applying the Poisson summation formula24 to terms involvingSa only yields
+                                                ∫                                                                          ∫
+                4π          Sa(k)                                                 ∑                         − N      ∑               Sa(r′)
+ ∆VEw = N2          Ω  limk→0  k2    +    1(2π)3                               Ω         vE(Gs)Sb(Gs)              2                  |Rs − r′|dr′,
+                                                  k<∞vE(k)Sb(k)dk −  1            Gs⁄=0                               Rs⁄=0   r′<∞
+                                                                                                                                                  (38)
+where Sa(r)  is a  localized charge distribution analogous to Sloc(r) and all convergence factors have been omitted.
+Since the k → 0 behavior of Sa(k)/k2 is known, and provided that Sb(k) has a simple enough form, all three terms
+within the large parentheses in Eq. (38) can be evaluated straightforwardly. Moreover, sinceSa(k) is well-behaved as
+k → 0, Sa(r) lacks the long-ranged tail present in Sloc(r); the summation in the ﬁnal term on the right-hand side of
+Eq. (38) therefore converges rapidly and should be small.  This term is omitted from the approximate expressions for
+the ﬁnite-size correction obtained below, and therefore represents the error in these approximations.
+  The  ﬁnite-size  correction obtained  by  evaluating  all except  the  ﬁnal  term  on  the  right-hand side  of  Eq. (38)  is
+accurate when Sa(k)  = S(k) −Sb(k)  is smooth, implying  that Sa(r)  is short ranged.  The model structure factor
+Sb(k) should therefore match the nonanalytic behavior of S(k) as closely as possible.  It is also sensible, although
+less important, to ensure that S(k) −Sb(k) is small.  In practice, although S(k) → 1 as k → ∞, the correction is
+most easily evaluated if Sb(k) → 0 as k → ∞.  A natural way of accomplishing this is to include a Gaussian function
+exp(−αk2) as a factor.  The parameter α should be small enough that the Gaussian changes little  on the scale of
+                                                                                                                                             14
+
+the Fermi wave vector.  In fact, although the reciprocal space summation and integration diverge in the α → 0 limit,
+their diﬀerence converges rapidly.  One can therefore maximize the  smoothness of Sa(k) by decreasing α until the
+calculated value of the correction has converged.
+  A plausible alternative method1 for dealing with leading-order nonanalyticities inS(k)/k2 at k = 0 is to replace the
+missing Gs = 0 term in the sum over Gs in Eq. (18) with an integral ofvE(k)S(k) over a sphere of volume (2π)3/Ω.
+This approach may be cast into the framework discussed above by choosing Sb(k) = S(k)Θ(Q −k), where Q is the
+radius of the sphere of volume (2π)3/Ω and Θ(Q−k) is a Heaviside step function.  The functionSa(k) =S(k)−Sb(k)
+is  then zero at the  origin,  so the  ﬁrst term inside  the  parentheses in Eq. (38)  vanishes.  Unless  the  lattice  is very
+asymmetric, Sb(Gs) is zero for all nonzero Gs, and the third term inside the parentheses in Eq. (38) also vanishes.
+Hence                                     (    1    ∫                       )              ∫
+                           ∆VEw = N                                           − N     ∑              Sa(r′)
+                                       2     (2π)3    k<QvE(k)S(k)dk              2  Rs⁄=0   r′<∞   |Rs − r′|dr′.                             (39)
+
+In this  case,  however, the  sharp cutoﬀ in Sb(k)  leads to  slowly decaying oscillations in Sb(r)  and therefore Sa(r).
+These oscillations fall oﬀ as r−2  and can never be regarded as negligible.  Unless S(k)/k2  is constant for k < Q, in
+which case this correction is accurate by construction, the neglected real-space term in Eq. (39) is of the same order
+as the correction itself.
+
+
+                                            C.   Finite-size corrections in HF theory
+
+  SupposeS(k) =λk +O(k3), as is the case for systems of cubic symmetry in HF theory.  The divergence ofS(k)/k2
+as k → 0 prevents Eqs. (25) and (30) from being used to obtain ﬁnite-size corrections.  Let Sb(k) = λk exp(−αk2).
+Working in the α → 0 limit, Eq. (38) becomes
+                                                                          )
+                  ∆VEw =  lim      N   λ              ∑     exp(−αG2s       +O(N−1/3) = CHFλN
+
+                             α→0   2     πα − 4πλΩ    Gs⁄=0        Gs                                Ω2/3    +O(N−1/3),                 (40)
+
+whereCHF = 2.8884, 2.8372, and 2.8882 for FCC, simple cubic (SC), and body-centered cubic (BCC) simulation cells,
+respectively,32 and we have noted that the O(k3) term inSa(k) =S(k) −Sb(k) causesSa(r) to fall oﬀ asr−6, giving
+the O(N−1/3) correction. For a 3D paramagnetic HEG,17 λ = (3/4)[Ω/(3Nπ2)]1/3, so
+                                                                   (N    )1/3
+                                                ∆VHF = 3CHF4πrs       4        +O(N−1/3).                                                       (41)
+
+  An  alternative  real-space  treatment  of  HF  ﬁnite-size  errors  can  be  found  in  Appendix  A.  As  shown  in  Fig.  6,
+both the real- and reciprocal-space approaches account for most of the HF Coulomb ﬁnite-size error, although the
+reciprocal-space approach performs better because it completely removes the O(N 1/3) error.
+
+
+                            D.   Finite-size errors in the XC energy of low-symmetry systems
+
+  For a general interacting system the SF can be written as
+
+                                                                   l∑
+                                               S(k) = ∑                Slm(k)klYlm(θk,φk),                                                     (42)
+                                                         even l m=−l
+where θk  and φk  are the  polar and azimuthal angles of k and Ylm  is the  (l,m)-th spherical harmonic.  The odd-l
+components are zero by inversion symmetry.  Guided by the  RPA, we assume that S(k) is quadratic near k = 0,
+and hence that S00(k) ∝ k2.  If the quadratic form is nonspherical, however, l = 2 components are also present and
+limk→0S(k)/k2  depends on the direction in which the limit is taken; there is then a point discontinuity at k = 0.
+Equivalently, thel = 2 component gives rise to the quadrupole moment inSloc(r), which leads to the additional errors
+discussed in Sec. II I.
+  Let
+
+                                                       2∑
+                                          Sb(k) =           S2m(0)k2Y2m(θk,φk) exp(−αk2),                                               (43)
+                                                    m=−2
+                                                                                                                                                 15
+
+                                           -0.44
+
+                                           -0.46                                         PBC
+                                                                                         TABC
+                                           -0.48                                         TABC (corr. A)
+                                                                                         TABC (corr. B)
+                                                                                         Inf. sys.
+                                           -0.50
+
+                                           -0.52
+
+                                           -0.54
+                                                 0           50-1                20-1                               10-1
+                                                                           N -1
+
+FIG. 6:  (Color online) HF Ewald exchange energy per electron of a 3D paramagnetic HEG of density parameter rs = 1 a.u.
+against  particle  number  N  with ks  = 0  (“PBC”)  and  twist-averaged  boundary  conditions  within  the  CE  (“TABC”).   The
+corrections of Eqs. (A5) and (41) have been applied to the data labeled “TABC (corr. A)” and “TABC (corr. B),” respectively.
+An FCC simulation cell is used.  The uncertainty in the twist-averaged data due to the use of a ﬁnite number of twist angles is
+small compared with the diﬀerence between the twist-averaged data and the inﬁnite-system result.
+
+
+
+andSa(k) =S(k)−Sb(k), whereα is such thatSb(k) is long-ranged in k-space compared with the Fermi wave vector.
+Applying Eq. (38) and taking the limit α → 0, we ﬁnd that
+                                                                                                            
+                                                   S00(k)             2∑
+                   ∆VEw = N2      4πY00Ω     limk→0 k2    − 4πΩ          S2m(0) ∑        Y2m(θGs,φGs) +O(N−1/3).                 (44)
+
+                                                                   m=−2             Gs⁄=0
+
+In  particular,  it  can  be  seen  that  the O(N 0)  ﬁnite-size  correction  obtained  using  the  spherically  averaged  SF  is
+incomplete,  and  that  there  is  in  general another  correction of O(N 0)  due  to  the  low  symmetry  of  the  simulation
+cell and the existence of the l = 2 component.  If the XC hole has spherical symmetry, the extra correction is zero
+regardless of the shape of the simulation cell; if the XC hole does not have spherical symmetry, but the simulation
+cell does have cubic symmetry, the extra correction is again zero.  Hence, if one is simulating a low-symmetry system,
+it is advisable to choose a simulation cell that is as close to cubic as possible.  If this is not possible then one could
+evaluate thel = 0 andl = 2 components ofS(k) at k = 0, and use Eq. (44) to compute the correction. TheO(N−1/3)
+error in Eq. (44) arises from an assumed nonanalyticO(k3) term in Sa(r).
+
+
+                                   VI.   HIGHER-ORDER CORRECTIONS TO THE KE
+
+                                          A.   Need to include higher-order corrections
+
+  The need to include higher-order ﬁnite-size corrections to the KE is demonstrated in Fig. 7, which shows the size
+dependence of the DMC energy of the 3D HEG.  The XC- and KE-corrected Ewald data and the KE-corrected MPC
+data  are  in  good  agreement  with  each  other,  as  expected.   At  low  density  (rs  =  10  a.u.)  the  corrected  data  are
+almost independent of system size, indicating that the ﬁnite-size correction formulas are working well.  However, at
+intermediate (rs = 3 a.u.) and high density (rs = 1 a.u.) it is clear that the QMC data are overcorrected when only the
+leading-order KE correction is applied. Since the ﬁnite-size correction ∆VEw to the interaction energy has been shown
+to be accurate, the problem must lie in the KE.  It is clearly necessary to go beyond leading order when correcting
+the KE at intermediate and high densities.
+  The Poisson summation formula can be used to demonstrate that higher-order terms are more important in the
+KE  than  the  Ewald  energy.   If  we  assume  that  the  XC  hole  is  well  localized  within  the  simulation  cell  and  that
+                                                                                                                                                                  16
+
+                                                           rs = 1 a.u.
+                                                  0.590
+
+
+                                                  0.585
+
+
+                                                                Ewald
+                                                                MPC
+                                                  0.580         Ewald (corr.)
+                                                                MPC (corr.)
+                                                                Ewald (new corr.)
+                                                                MPC (new corr.)
+                                                  0.5750            226-1            102-1                         54-1
+
+                                                                                      N -1
+
+                                                 -0.066     rs = 3 a.u.
+
+
+
+                                                 -0.067
+
+
+                                                                Ewald
+                                                 -0.068         MPC
+                                                                Ewald (corr.)
+                                                                MPC (corr.)
+                                                                Ewald (new corr.)
+                                                                MPC (new corr.)
+                                                 -0.0690           226-1            102-1                         54-1
+
+                                                                                       N -1
+                                                -0.0531     rs = 10 a.u.
+
+                                                -0.0532
+
+                                                -0.0533
+
+                                                -0.0534
+
+                                                                  Ewald
+                                                -0.0535           MPC
+                                                                  Ewald (corr.)
+                                                -0.0536           MPC (corr.)
+                                                                  Ewald (new corr.)
+                                                                  MPC (new corr.)
+                                                          0            226-1             102-1                           54-1
+                                                                                       N -1
+
+FIG. 7:  (Color online) DMC total energy per electron against the reciprocal of the number of electrons in 3D paramagnetic
+HEGs  of  density  parameter  rs  =  1  a.u.  (top  panel),  rs  =  3  a.u.  (middle  panel),  and  rs  =  10  a.u.  (bottom  panel).   The
+simulation parameters were as described in the caption of Table I. The Ewald energy per electron is corrected by the addition
+of (∆VEw + ∆TA)/N = ωp/(2N) [“Ewald (corr.)”], while the MPC energy is corrected by the addition of ∆TA/N = ωp/(4N)
+[“MPC (corr.)”].  The corrected Ewald and MPC energies are hard to distinguish because they lie almost on top of each other.
+The higher-order KE corrections described in Sec. VI B (∆TB/N  plus the single-particle correction) are included in the data
+sets labeled “(new corr.)”.
+                                                                                                                                                17
+
+limk→0k2u(k) exists, the ﬁnite-size correction to the KE may be obtained from Eq. (36) as
+                                               ∫                                                                       
+                                          1                                             ∑                                                      (45)
+                        ∆T   = N4        (2π)3                                       Ω        G2su(Gs)[S(Gs) − 1]
+                                                  k<∞k2u(k)[S(k) − 1]dk −  1            Gs⁄=0
+                                                                             
+                              = N     − 1                            L(Rs),                                                                          (46)
+                                   4       Ω  limk→0k2u(k) − ∑Rs⁄=0
+
+where we have used the Poisson summation formula24 and
+
+                                                  L(r) = −∇2∫
+                                                                   r′<∞u(r − r′)ρxc(r′)dr′                                                       (47)
+is the inverse Fourier transform ofk2u(k)[S(k) − 1].
+  The leading-order behavior of the two-body Jastrow factor of a HEG at small k  is33 u(k) = −4π(A/k2 +B/k)
+within the RPA.  Hence, at large r, u(r) = −A/r − 2B/(πr2) and so ∇2u(r) = −4B/(πr4) for r ⁄= 0.  The ﬁnite-size
+correction to the KE is therefore                                              ∫
+                                               ∆T  = NπA                  ∑            ρxc(r)dr
+                                                          Ω   − NBπ      Rs⁄=0   r<∞   |Rs − r|4.                                                    (48)
+
+The ﬁrst term is the correction of Eq. (37), while the second term gives an additional correction that falls oﬀ slowly
+as N−1/3.  So, even in the case of the HEG, where the next-to-leading-order correction to the Ewald energy falls oﬀ
+as N−1, higher-order corrections to the KE may be important.
+  The additional KE correction is due to the discontinuous gradient of k2u(k) at k = 0.  A similar approach to that
+developed in Sec. V B can be used to eliminate the leading-order nonanalytic contributions to the long-ranged part of
+∇2u(r).  DeﬁneF(k) =k2u(k)[S(k)−1] and writeF(k) =Fa(k)+Fb(k), whereFb(k) contains theO(k) contribution
+to −k2u(k) [as well as any anisotropicO(k0) terms], and is smooth and long-ranged in k-space.  Then
+                                                            ∫                                        
+                                1                                                     ∑               + N      ∑
+                  ∆T = N4         Ω  limk→0Fa(k) +    1(2π)3                       Ω         Fb(Gs)          4        Fa(Rs).                 (49)
+                                                              k<∞Fb(k)dk −  1         Gs⁄=0                     Rs⁄=0
+
+  Note that, as shown in Sec. III, the bias due to residual CE twist-averaged single-particle KE errors also falls oﬀ as
+N−1/3.  If we include higher-order corrections for the neglect of long-ranged correlations, we should also correct for
+the residual error in the twist-averaged energy.
+
+
+                                                  B.   Higher-order KE corrections
+
+  Gaskell33 has derived the following expression for the small-k limit ofu(k) for the 3D HEG within the RPA:
+                                                                     [              (vE(k)N      )2]1/2
+                                     u(k)  =  − Ω                            1
+                                                  N   −     12S0(k) +   4S20(k) +         Ωωp                                                     (50)
+                                                      [A         ]
+                                            ≡  −4π      k2 + Bk     +O(k0),                                                                              (51)
+
+where                                                                    [  3k               ]
+                                                    S0(k) =∑        Nσ                                                                        (52)
+
+                                                                 σ   N     4kFσ −  k316k3Fσ
+
+is the HF SF, kFσ =(6π2Nσ/Ω)1/3 is the Fermi wave vector for particles of spin σ, Nσ is the number of particles of
+spin σ, and
+                                                          √r3s
+                                          A  =    1ωp  =     3                                                                                                 (53)
+                                                         (2π)1/3[
+                                          B  =  −2r2s3       3         (1 +ζ)2/3 + (1 −ζ)2/3]−1,                                             (54)
+                                                                                                                                               18
+
+
+                                                                 KE correction (a.u. / elec.)
+                                             rs (a.u.)   N     SP corr.     ∆TA/N      ∆TB/N
+                                                 1         54  −0.002 8      0.008 0     −0.001 6
+                                                 1       130 −0.000 65     0.003 33   −0.000 48
+                                                 3         54  −0.000 31     0.001 54   −0.000 17
+                                                 3       130 −0.000 072   0.000 641 −0.000 054
+                                                 10        54  −0.000 027   0.000 254 −0.000 015
+                                                 10      130 −0.000 006   0.000 105 −0.000 005
+
+TABLE III: Magnitude of diﬀerent components of the ﬁnite-size correction to the KE per electron of a 3D paramagnetic HEG
+at diﬀerent density parameters rs  and system sizes N  in an FCC cell.  The correction for residual single-particle errors after
+twist averaging in the CE (“SP corr.”) is estimated as the diﬀerence between the inﬁnite-system HF KE and the twist-averaged
+HF KE for the ﬁnite system.
+
+
+where ζ = (N↑ −N↓)/N  is the spin polarization.
+  LetFb(k) = 4πBk exp(−αk2).  This satisﬁes the requirements forFb given in Sec. VI A, providedα is small.  Then,
+by Eq. (49) in the limit α → 0,
+                                                                               
+            ∆T   = N      4πA                         ∑     Gs exp(−αG2s) +O(N−2/3)
+                        4      Ω   + Bπα2 − 4πBΩ      Gs⁄=0
+
+                   = NπAΩ    + C3DNBΩ4/3    +O(N−2/3)                                                                                                    (55)
+                                               [
+                   = ωp4  −   C3D2πr2s(2N)1/3   (1 +ζ)2/3 + (1 −ζ)2/3]−1 +O(N−2/3) ≡ ∆TA + ∆TB +O(N−2/3),          (56)
+
+whereC3D = 5.083, 5.264, and 5.086 for FCC, SC, and BCC simulation cells, respectively.  TheO(N−2/3) error arises
+from the O(r−3) term inu(r) at large r.
+  The relative importance of the corrections for typical system sizes at three diﬀerent densities is shown in Table III.
+The residual CE twist-averaged single-particle KE error is generally greater than ∆TB.  This error can be estimated
+within HF theory.34 For real systems, the “inﬁnite-system” HF energy would have to be evaluated in a large, ﬁnite
+calculation.   The  eﬀect  of  adding  higher-order corrections (including  the  correction for  the  residual  single-particle
+error) to the energy of a 3D HEG is  demonstrated in Fig. 7.  The ﬁnite-size behavior of the  QMC data is clearly
+greatly improved atrs = 1 and 3 a.u.
+  For real systems we do not usually have an analytic result for the  small-k  behavior of u(k).   However, we have
+ﬂexible forms ofu(r) that can be optimized within QMC. By ﬁtting a suitable functional form to the QMC-optimized
+u, we can extrapolate to the k = 0 limit.  We suggest that Eq. (51) be ﬁtted to the QMCu(Gs) at the ﬁrst two stars
+of nonzero Gs vectors, and that Eq. (55) should then be used to evaluate the KE correction.
+
+
+                        C.   Low-k behavior of the Fourier-transformed two-body Jastrow factor
+
+  The Fourier transform of the two-body Jastrow factor of a 3D paramagnetic HEG at rs = 3 a.u. is shown in Fig.
+8.  The Jastrow factor consisted of polynomial and plane-wave expansions in electron-electron separation,35  which
+were optimized by variance minimization36,37  followed by energy minimization.38  As expected, the form of u(k) is
+largely independent of the number of electrons, and the small-k behavior is well-described both by the RPA of Eq.
+(50) and by the ﬁrst two terms of the power-series expansion, Eq. (51).  The RPA expression for the two-body Jastrow
+factor does not satisfy the Kato cusp conditions39 and hence becomes unreliable at largek.  The small-k behavior of
+u(k) for 54- and 226-electron HEGs is shown in Fig. 9.  It can be seen that the ﬁt of the two-term RPA expansion
+to the QMC-optimized Jastrow factor is a fairly good approximation to the analytic RPA form within a sphere of
+volume (2π)3/Ω, but that the ﬁtted three-term RPA expansion is badly behaved, because one is simply ﬁtting to the
+noise in the u(Gs) data.  This is reﬂected in the corresponding results for the KE correction shown in Table IV. The
+corrections obtained with the ﬁtted two-term expansion are close to the analytic KE correction (leading-order and
+next-to-leading order terms).  The leading-order correction can be thought of as being calculated on the assumption
+that k2u(k) is constant over the integration regions shown in Fig. 9, which is clearly inappropriate, and leads to the
+                                                                                                                                                          19
+
+
+                                               -10
+
+
+                                               -20                                              54 electrons
+                                                                                                102 electrons
+                                                                                                118 electrons
+                                                                                                130 electrons
+                                               -30                                              178 electrons
+                                                                                                226 electrons
+                                                                                                614 electrons
+                                                                                                RPA
+                                                                                                2-term RPA exp.
+                                               -400            0.2           0.4           0.6           0.8            1
+                                                                              k (a.u.)
+
+FIG. 8:  (Color online) Fourier transform of the fully optimized two-body Jastrow factor for a paramagnetic 3D HEG at rs = 3
+a.u. and diﬀerent system sizes.  For comparison, the RPA expression of Eq. (50) and the two-term RPA expansion [Eq. (51)]
+are shown.
+
+
+                                                  Method                        N    A (a.u.)  ∆T  (a.u.)
+                                                  Analytic RPA              54     3            0.073 9
+                                                  Analytic 1-term exp. Any    3            0.083 2
+                                                  Fitted 2-term exp.       54     3.22        0.079 1
+                                                  Fitted 3-term exp.       54     4.41        0.097 6
+                                                  Analytic RPA             226     3            0.077 5
+                                                  Fitted 2-term exp.      226     3.15        0.081 0
+                                                  Fitted 3-term exp.      226     3.53        0.086 9
+
+TABLE IV: Finite-size correction to the KE of a paramagnetic HEG of density parameter rs = 3 a.u., calculated using diﬀerent
+two-body Jastrow  factors.   The value of  A = 3 corresponds  to 1/ωp;  see Eq. (54).  We compare analytic results  with  those
+obtained by ﬁtting to the QMC-optimized two-body Jastrow factors shown in Fig. 9.  The “Analytic RPA” form is that of Eq.
+(50), the “3-term exp.” is that of Eq. (51) with an extra term −4πC, the “2-term exp.” is Eq. (51), and the “1-term exp.” is
+Eq. (51) with B = 0.
+
+
+
+overcorrection for N  = 54 electrons.  The ﬁtted three-term RPA expansion also gives an overcorrection.  For HEGs,
+the analytic results given in Sec. VI B should of course be used.
+
+
+                                     VII.   FINITE-SIZE CORRECTIONS IN 2D SYSTEMS
+
+                                                              A.   XC energy in 2D
+
+   Consider a 2D-periodic system with simulation-cell area P.  For a suﬃciently symmetric system, S(k) = γk3/2 +
+O(k2).21 Hence limk→0vE(k)S(k) = 2π limk→0S(k)/k = 0.  So the 2D analog of Eq. (30) is
+                                                           ∆VEw = −N           ∑     φloc(Rs).                                                              (57)
+                                                                           2  Rs⁄=0
+
+In a 2D HEG the nonoscillatory XC hole is relatively long-ranged due to the reduced screening, decaying asρxc(r) =
+−˜Λr−7/2, where ˜Λ is a constant.40 Hence the XC charge outside radiusr is −4π˜Λ/(3r3/2) and the leading (monopolar)
+contribution toφloc(r) is proportional tor−5/2 at larger.  [The dipole moment of the electron and its XC hole is zero,
+while the quadrupole41 contribution to φloc(r) is proportional to r−3.]  Hence
+                                                    ∆VEw ∝ −N           ∑     R−5/2
+                                                                    2           s      =O(N−1/4),                                                      (58)
+                                                                       Rs⁄=0
+                                                                                                                                                      20
+
+
+                                              -10
+
+                                              -20
+
+                                              -30
+
+                                              -40                              CASINO Jastrow
+                                                                               Fitted 2-term RPA exp.
+                                              -50                              Fitted 3-term RPA exp.
+                                                                               RPA
+
+                                              -600            0.2           0.4           0.6           0.8            1
+                                                                            k (a.u.)
+
+                                              -10
+
+
+                                              -20
+
+
+                                              -30                              CASINO Jastrow
+                                                                               Fitted 2-term RPA exp.
+                                                                               Fitted 3-term RPA exp.
+                                              -40                              RPA
+
+                                                  0            0.2           0.4           0.6           0.8            1k (a.u.)
+
+
+FIG.  9:  (Color  online)  Two-body  Jastrow  factor  for  a  paramagnetic  3D  HEG  at  rs  =  3  a.u.  with  54  electrons  (top  panel)
+and 226 electrons (bottom panel).  The Jastrow  factors are as in Fig.  8.  The RPA expression  of Eq. (50) is plotted,  as are
+ﬁts of the two- and three-term RPA expansions [Eq. (51) and Eq. (51) with an extra term −4πC].  The ﬁts were made to the
+QMC-optimized u at the ﬁrst two and ﬁrst three stars of Gs vectors, respectively.  The dotted line indicates the radius of the
+sphere whose volume is (2π)3/Ω.
+
+
+
+since the length of every simulation-cell lattice vector Rs appearing in the summation is proportional to √N.  Unlike
+the 3D case, therefore, ∆VEw → 0 asN → ∞.  This conclusion was also reached, using a diﬀerent approach, by Wood
+et  al.14
+   To  obtain  the  leading-order  correction  to  the  XC  energy,  we  use  the  method  of  Sec.  V B.  Let Sb(k)   =
+γk3/2 exp(−αk2).  Then, by the 2D analog of Eq. (38),
+                                                 ∫  ∞                                                              
+                                  0 +    1                                                 ∑                        +O(N−1/2)
+                 ∆VEw  = N2                (2π)2                                       P         vE(Gs)Sb(Gs)
+                                                    0  vE(k)Sb(k) × 2πkdk −  1             Gs⁄=0
+                                                                                       
+                                  Γ(5/4)γ                 ∑     √                     ) +O(N−1/2)
+                          = N2         2α5/4   − 2πγP               Gs exp(−αG2s
+                                                          Gs⁄=0
+
+                          = C2DNγP 5/4    +O(N−1/2),                                                                                                         (59)
+
+whereC2D = 3.9852 and 3.9590 for square and hexagonal cells, respectively, and theα → 0 limit was taken in the ﬁnal
+step. TheO(N−1/2) error is due to the quadrupole moment ofSa(r) =S(r)−Sb(r). For a 2D HEG,40γ = 2−3/4r−1/2s     .
+Hence
+                                                                      (  2    )1/4
+                                                   ∆VEw = C2D2πr3s       πN         +O(N−1/2).                                                       (60)
+
+This correction falls oﬀ very rapidly with rs.
+                                                                                                                                          21
+
+                                                             B.   KE in 2D
+
+  For a symmetric 2D-periodic system,42 u(k) = −ak−3/2 +O(k−1) and S(k) = γk3/2 +O(k2).  Hence, proceeding
+as in Sec. VI A, we have F(k) = k2u(k)[S(k) − 1] = ak1/2 +O(k).  Let Fb(k) = ak1/2 exp(−αk2).  Then, by the 2D
+analog of Eq. (49),
+                                                                             
+                           0 + Γ(5/4)a             ∑    √                   ) +O(N−1/2) = C2DNa
+               ∆T = N4             4πα5/4  − aP             Gs exp(−αG2s                            4πP 5/4 +O(N−1/2),             (61)
+                                                   Gs⁄=0
+where the α → 0 limit was taken in the ﬁnal step.
+  For a 2D HEG the HF SF is17                          
+                                                                        )           √       ( k     )2
+                                  S0(k) =∑       2Nσ   sin−1( k           +  k        1 −             ,                                      (62)
+
+                                              σ   πN              2kFσ        2kFσ            2kFσ
+
+where the Fermi wave vector for electrons of spin σ is kFσ =√4πNσ/P.  The small-k limit of the two-body Jastrow
+factor within the RPA is42              {
+                                             −1       [      1                   ]1/2}        √2πrs
+                         u(k) = −PN        2S0(k) +     [2S0(k)]2 + NvE(k)Pk2            = −    k3/2   +O(k−1).                           (63)
+
+Hence
+
+                                               ∆T  =     C2Dπ(πN)1/4(2rs)3/2 +O(N−1/2).                                                       (64)
+
+  For real systems, we suggest that the Fourier transform of the two-body Jastrow factor be ﬁtted tou(k) = −a/k3/2−
+b/k using the ﬁrst two nonzero stars of simulation-cell Gs  vectors.  Equation (61) should then be used to calculate
+the KE correction.
+
+
+                                             C.   Eﬀectiveness of 2D KE correction
+
+  We illustrate the eﬀectiveness of the KE corrections in a 2D HEG at low density in Fig. 10.  The XC correction
+[Eq. (60)] is negligibly small at this density.  However it is clear that applying ﬁnite-size corrections to the KE alone
+is not suﬃcient to obtain accurate results.  The MPC interaction gives signiﬁcantly smaller ﬁnite-size errors than the
+Ewald interaction; nevertheless it is clear that extrapolation is necessary.
+
+
+                              VIII.    FORMULAS FOR FINITE-SIZE EXTRAPOLATION
+
+                                                   A.   Finite-size extrapolation
+
+  In nearly all QMC studies of condensed matter to date it has been necessary to extrapolate energy data to inﬁnite
+system size by means of an assumed relationship between energy and particle number.  These formulas contain free
+parameters, including the inﬁnite-system energy, which are determined by a ﬁt to the QMC data. Despite the existence
+of sophisticated methods for treating ﬁnite-size errors, it is likely that some form of extrapolation will continue to be
+necessary for accurate work.  In this section we analyze the performance of ﬁtting formulas that have been proposed
+in the literature and consider how best to extrapolate QMC energies to inﬁnite system size.
+  Throughout this section we denote the QMC energy per electron of an N-electron system by e(N) and we denote
+the HF energy, KE, and interaction energy per electron by eHF(N), tHF(N), and vHF(N), respectively.  We assume
+that the same ks is used in both the QMC and HF calculations (or that twist averaging is applied in both cases).
+
+
+                                     B.   Finite-size extrapolation formulas for the HEG
+
+  The exact size-dependence of the HF energy of the ﬂuid phase of the HEG is
+                                            eHF(∞) =eHF(N) + ∆tHF(N) + ∆vHF(N),                                                   (65)
+                                                                                                                                                  22
+
+
+                                            -0.04626
+
+                                            -0.04628
+
+                                            -0.04630         Ewald; no corr.
+                                                             Ewald; ∆T
+                                            -0.04632         Ewald; ∆T + SPC
+                                                             MPC; no corr.
+                                                             MPC; ∆T
+                                                             MPC; ∆T + SPC
+                                            -0.04634
+                                                      0      162-5/4    90-5/4                                42-5/4
+                                                                              N -5/4
+
+FIG. 10:  (Color online) Twist-averaged DMC energy per electron against system size for a 2D paramagnetic HEG of density
+parameter  rs  =  20  a.u.   The  trial  wave  function  was  of  Slater-Jastrow-backﬂow  form,43  the  target  population  was  1536
+conﬁgurations, and the DMC energies have been extrapolated to zero time step.  In each case the Ewald interaction was used
+in the DMC branching factor.  “Ewald” and “MPC” indicate the interaction used to calculate the local energies.  ∆T  is given
+in Eq. (64), respectively, and “SPC” denotes the single-particle correction to the KE (the diﬀerence of the inﬁnite-system and
+CE twist-averaged ﬁnite-system HF KE’s).
+
+
+
+where ∆tHF(N) =tHF(∞) −tHF(N) and ∆vHF(N) = vHF(∞) −vHF(N).  The forms of ∆tHF(N) and ∆vHF(N) for
+a 3D paramagnetic HEG can be seen in Fig. 1.  Both are oscillatory functions of N  due to single-particle ﬁnite-size
+errors.  The ﬂuctuations in the exchange energy and the KE are strongly correlated, although those in the KE are
+larger.  For further discussion of the single-particle ﬁnite-size errors in HF theory, see Sec. II D and Ref. 6.  There is
+also a systematic error in the HF exchange energy, caused by the compression of the exchange hole, as discussed in
+Appendix A. For a Wigner crystal, Ceperley44 suggested the ﬁtting form
+
+                                                         e(∞) =e(N) +   cr3/2
+                                                                               s N 3/d,                                                                (66)
+where d is the  dimensionality and c is roughly independent  of rs.  This  is consistent with the  form of the  3D XC
+correction [Eq. (25)] and the leading-order correction to the KE [Eq. (37)].  For an interacting Fermi ﬂuid, Ceperley44
+suggested  that  the  HF  extrapolation  is  appropriate  at  small rs,  while  the  Wigner-crystal  extrapolation  is  more
+reasonable at largers.  He therefore proposed using an interpolation of Eqs. (65) and (66),
+                                                                         (                              )−1
+                                     e(∞) =e(N) + ∆tHF(N) +                      1                  s         .                                        (67)
+                                                                            ∆vHF(N) + N 3/dr3/2c
+
+  For their study of the 3D HEG, Ceperley and Alder45 used the two-parameter form
+
+                                                   e(∞) =e(N) +a∆tHF(N) +  cN 3/d,                                                         (68)
+
+where a and c are ﬁtting parameters that vary with density.  The parameter a may be thought of as the ratio of the
+actual electron mass to the eﬀective mass within Fermi liquid theory. One therefore expectsa ≈ 1 in weakly correlated
+systems.  Alternatively one can estimate a = ∆t(N)/∆tHF(N).  The parameterc accounts for the Coulomb ﬁnite-size
+eﬀects in the XC energy and the neglect of long-ranged correlations in the KE.  This form has also been used for the
+2D HEG,42 although our analysis (see Sec. VII) suggests that a term of the formcN−5/4 would be more appropriate
+thancN−3/2.  In their studies of the 3D HEG, Ortiz et  al.46 tested both Eqs. (68) and (67).  They found that the two
+formulas give very similar results, but thatc in Eq. (67) was a strong function ofrs.
+  Unlike the HF energy, the DFT energy does not suﬀer from long-ranged ﬁnite-size eﬀects.  Finite-size errors in DFT
+are entirely due to k-point sampling errors, i.e., single-particle ﬁnite-size eﬀects.  QMC energy data for real systems
+can therefore be extrapolated to inﬁnite system size as
+
+                                                    e(∞) =e(N) +a∆eDFT(N) + cNγ,                                                         (69)
+
+where γ = 1 in 3D and γ = 5/4 in 2D, and ∆eDFT(N) is the diﬀerence of the DFT energy per electron in the limit
+of ﬁne k-point sampling and the DFT energy per electron for the set of k vectors used in the QMC calculation.
+                                                                                                                                                               23
+
+
+                           rs (a.u.)         Constr.            a         b           c           γ      e(∞) (a.u. / elec.)      χ2
+                               1                None          1.062    0.132    0.329    0.892      0.589 73                     8.8
+                               1                b = 0          1.087    0           0.355    0.833      0.589 57                   23.1
+                               1           b = 0, γ = 1     1.084    0           0.532    1             0.587 38               3 290
+                               1                a = b          0.924    0.924 −0.050    0.194      0.578 39                 676
+                               1       a = γ = 1, b = 0  1           0           1       −0.388      0.584 96             30 300
+                               1             Eq. (67)         · · ·      · · ·        1.060    · · ·          0.587 86             18 900
+                               3                None          1.107    0.067    0.147    1.040   −0.066 10                     2.5
+                               3                b = 0          1.145    0           0.144    0.981   −0.066 16                     5.4
+                               3           b = 0, γ = 1     1.140    0           0.150    1         −0.066 24                   44.7
+                               3                a = b          0.774    0.774 −0.466    0.002   −0.523 64               2 840
+                               3       a = γ = 1, b = 0  1           0           1       −0.125   −0.066 57             26 300
+                               3             Eq. (67)         · · ·      · · ·        0.331    · · ·       −0.065 55             40 800
+                               8                None          1.218 −0.010    0.056    1.062   −0.061 21                   21.7
+                               8                b = 0          1.204    0           0.056    1.073   −0.061 21                   21.8
+                               8           b = 0, γ = 1     1.246    0           0.048    1         −0.061 12                 377
+                               8       a = γ = 1, b = 0  1           0           1       −0.004   −0.061 19             10 600
+                               8             Eq. (67)         · · ·      · · ·        0.092    · · ·       −0.060 92             22 600
+
+TABLE V: Results of ﬁtting Eqs. (70) and (67) to non-twist-averaged DMC energy data for a paramagnetic Fermi ﬂuid.  Seven
+diﬀerent system sizes (N  = 18, 54, 118, 226, 338, 458,  and 566) were used for each density, and the statistical error bars in
+the total energy  were around 0.00001–0.00005  a.u. per electron.  Time steps of 0.0015,  0.033,  and 0.1  a.u. were used in the
+simulations at rs = 1, 3, and 8 a.u., respectively. The target population was 3200 conﬁgurations in each case.  The wave-function
+was of Slater-Jastrow form, i.e., backﬂow was not used.  The constraint a = b leads to an enormous χ2 value at rs = 8 a.u.  The
+inﬁnite-system DMC energies from the twist-averaged DMC calculations at rs = 1 and 3 a.u. are 0.5880(6) and −0.06623(3)
+a.u. per electron, respectively.  Twist-averaged calculations have not been performed at rs = 8 a.u.
+
+
+
+                                                 C.   Comparison of extrapolation formulas
+
+   Consider the extrapolation formula
+
+                                                 e(∞) =e(N) +a∆tHF(N) +b∆vHF(N) + cNγ                                                 (70)
+
+for a 3D system, where a, b, c, and γ  are parameters to be determined by ﬁtting, which are allowed to vary with
+density.  Imposing the constraint b = 0 and γ = 1 gives Eq. (68).  The results of ﬁtting Eqs. (70) and (67) to DMC
+data for paramagnetic Fermi ﬂuids at rs = 1, 3, and 8 a.u. are shown in Table V.
+   The  extrapolated  energies  can  be  compared  with  the  inﬁnite-system  limit  of  the  Slater-Jastrow  DMC  energies
+obtained using twist averaging atrs = 1 and 3 a.u., as shown in Fig. 7 and quoted in the caption to Table V. In each
+case the optimal value of b is approximately 0, and the χ2  value does not increase greatly when b = 0 is imposed.
+Settinga =b (i.e., using the HF total energy to extrapolate away single-particle ﬁnite-size errors) gives a very poor ﬁt
+to the data and introduces signiﬁcant bias into the extrapolated energy. Both of these eﬀects are caused by the slowly
+decaying systematic error invHF(N) due to the long-ranged exchange hole; this error does not have a counterpart in
+the QMC data to which the formula is ﬁtted.  At high densities the ﬁt can be improved considerably by allowingγ to
+vary; however the extrapolated energies are then biased. It is preferable to impose the known behaviorγ = 1.  Setting
+the eﬀective mass a equal to 1, which is also implicit in Eq. (67), greatly increases the χ2 value of the ﬁt, but does
+not signiﬁcantly bias the extrapolated energy, because it simply reduces the amplitude of the oscillations in the ﬁtted
+energy. Using Eq. (67) or Eq. (70) witha = 1 is unreliable with small numbers of data points, however. Furthermore,
+Eq. (67) is likely to be poor at low density because of the inclusion of ∆vHF(N).  Note that where the ﬁts are good
+the eﬀective mass ratios a are in good agreement with one another, and they increase with rs.
+   In summary, if single-particle ﬁnite-size errors are to be removed by extrapolation using Eq. (70) then only the HF
+KE should be used in the extrapolation formula (i.e., b should be 0), and some attempt should be made to compute
+the eﬀective massa.  In 3D the exponentγ should be 1, while in 2D it should be 5/4. However, it is clearly preferable
+to remove single-particle ﬁnite-size eﬀects by twist averaging, if possible.
+                                                                                                                                              24
+
+                                          -0.075
+                                                                                             N=18
+                                                                                             N=18; Jas.
+                                          -0.076                                             N=54
+                                                                                             N=118
+                                                                                             N=226
+                                          -0.077
+
+                                          -0.078
+
+                                          -0.079
+
+                                          -0.0800            0.1          0.2          0.3          0.4          0.5
+                                                                 DMC time step (a.u.)
+
+
+FIG. 11: (Color online) DMC energy per electron against time step for a paramagnetic 3D HEG of density parameter rs = 4 a.u.
+at various system sizes N.  A Slater wave function was used, except for the one curve labeled “Jas,” in which a Slater-Jastrow
+wave function was used.  Twist averaging was not applied.
+
+
+                              IX.   SIZE-DEPENDENCE OF BIASES IN DMC ENERGIES
+
+  Figure 11 shows that the time-step bias in the DMC energy per particle has nearly the same form over the range of
+system sizes typically encountered in DMC simulations.  A time step judged to be accurate in a small system should
+therefore continue to be accurate in a larger system.  To exaggerate the bias, most of the results shown in Fig. 11 were
+obtained using a simple Slater trial function with no Jastrow factor; the bias is greatly reduced if a more accurate
+trial wave function is used, as can also be seen in Fig. 11.
+  For any given system, the DMC population-control bias should fall oﬀ roughly as N−1C  ,  where NC  is the target
+population,47 so we have plotted the DMC energy againstN−1C   in Fig. 12.  Unlike time-step bias, population-control
+bias grows with system size.  However, the increase in the bias with system size is slow.  Population-control bias is
+caused by the correlation of ﬂuctuations in the local energy and the DMC branching factor.47 Fluctuations in the local
+energy increase asN 1/2. If the exponential branching factors can be approximated by the ﬁrst two terms in the Taylor
+expansion of the exponential then ﬂuctuations in the branching factor increase as N 1/2.  So the population-control
+bias in the energy per particle is roughly independent of system size.  However, the ﬂuctuations in the exponential
+branching factor grow more rapidly thanN 1/2 in large systems, causing the bias to increase. Improving the accuracy
+of the trial wave function reduces population-control bias, as can be seen in the upper panel of Fig. 12.
+
+
+                                                         X.   CONCLUSIONS
+
+  We  have carried out a detailed study  of ﬁnite-size  eﬀects  in QMC calculations and have described a  number of
+approaches for reducing or correcting them.  Twist averaging greatly reduces the magnitude of single-particle ﬁnite-
+size errors, although residual single-particle errors due to the wrong shape of the CE twist-averaged Fermi surface are
+still signiﬁcant in studies of the HEG.  One can calculate these errors within HF theory, and hence correct for them.
+  Finite-size eﬀects in the XC energy should be eliminated, either by adding a correction to the Ewald energy or by
+using the MPC interaction to calculate the ﬁnal energies (although the Ewald interaction should be used to generate
+the conﬁguration distribution, since the MPC interaction distorts the XC hole in ﬁnite systems). Finite-size corrections
+must also be applied to the KE. For HEGs, where analytic expressions for the low-k behavior of the two-body Jastrow
+factor are available, we have found that it is important to include both the leading- and next-to-leading-order KE
+corrections at intermediate and high densities.  The resulting QMC energy data are almost independent of particle
+number at typical system sizes.  For real systems we recommend ﬁtting the QMC-optimized Jastrow factor to Eq.
+(51) at smallk, then using Eq. (55) to compute the correction to the KE.
+  Within HF theory the long-ranged nature of the exchange hole leads to additional errors in the exchange energy.
+These errors are absent in QMC calculations.  They can also be viewed as arising from the nonanalytic behavior of
+the HF structure factor at k = 0.  We have constructed an accurate correction for these errors in HF theory.
+  For 2D systems the leading-order ﬁnite-size errors (using both the Ewald and MPC interactions) are caused by the
+slow convergence of the XC hole and the neglect of long-ranged correlations in the KE.  The errors in the energy per
+                                                                                                                                                   25
+
+                                             -0.072                    N=18
+                                                                       N=54
+                                                                       N=54; Jas.
+                                                                       N=118
+                                             -0.074                    N=226
+
+
+                                             -0.076
+
+
+                                             -0.078
+
+                                                    0        40-1      20-1                   10-1
+                                                                Reciprocal of target weight
+                                             0.14
+                                             0.12
+                                             0.10
+                                             0.08
+
+                                             0.06
+                                             0.04
+                                             0.02
+                                             0.000            50          100         150         200         250
+                                                                             N
+
+
+FIG. 12:  (Color  online)  Upper panel:  DMC energy  per electron  against  reciprocal  of target  population  for a  paramagnetic
+3D HEG of density parameter  rs  = 4 a.u. at  various system sizes  N.  Lower panel:  gradient  of the population-control bias
+(derivative of the DMC energy per electron with respect to the reciprocal of the target population) against system size.  The
+DMC time step was 0.03 a.u., and a Slater wave function was used, except for the one curve in the top panel labeled “Jas,” in
+which a Slater-Jastrow wave function was used.  Twist averaging was not applied.
+
+
+particle scale as O(N−5/4), suggesting that this form should be assumed in the extrapolation to inﬁnite system size.
+  If the single-particle ﬁnite-size error is to be removed by extrapolation rather than twist averaging then the HF
+exchange energy should not be included in the extrapolation; just the KE.  Furthermore, an estimate of the eﬀective
+mass should be included in the extrapolation.
+  Tests at realistic system sizes show that time-step bias in DMC results does not get signiﬁcantly worse as the system
+size is increased.  Population control bias does get worse, but only slowly.
+
+
+                                                     XI.   ACKNOWLEDGMENTS
+
+  Financial  support  has  been  provided  by  Jesus  College,  Cambridge,  and  the  Engineering  and  Physical  Sciences
+Research  Council  (EPSRC),  UK.   Computing  resources  have  been  provided  by  the  Cambridge  High  Performance
+Computing Service, the Imperial College High Performance Computing Service, and the UK National HPCx service.
+We thank D. M. Ceperley and M. Holzmann for helpful conversations.
+                                                                                                                                                26
+
+                                           Appendix A: Finite-size errors in HF theory
+
+  For the 3D HEG, the HF exchange hole is17
+                                                           ∑        ⏐⏐⏐⏐3sin(kFσr) −kFσr cos(kFσr)⏐⏐⏐⏐2
+                                       ρx(r)  =  −  1NΩ        N 2σ                (kFσr)3
+                                                            σ
+                                                               (  Ω   )4/3∑
+                                               ≃  −     92NΩr4   6π2             N 2/3σ ,                                                                 (A1)
+                                                                              σ
+
+where in the last line we have retained only the dominant nonoscillatory term at large separation,kFσ =(6π2Nσ/Ω)1/3
+is the Fermi wave vector for particles of spin σ, and Nσ  is the number of particles of spin σ.  The hole has a slowly
+decaying tail that falls oﬀ as 1/r4, so there is a missing contribution to the exchange energy in a ﬁnite simulation cell.
+The interaction of each electron with its exchange hole should be 1/r (as enforced inside the simulation cell when the
+MPC interaction is used).  So the missing contribution to the HF interaction energy is approximately
+                                                                  ∫  ∞  4πr2ρx(r)
+                                                ∆V (1)HF   = N2              r   dr
+                                                                   RΩ
+                                                                       (   3    )1/3∑
+                                                          =  −   12πrs   4πN              N 2/3σ ,                                                     (A2)
+                                                                                       σ
+where RΩ is the radius of a sphere of volume Ω.  This gives a ﬁnite-size error in the HF energy per particle that falls
+oﬀ slowly as N−2/3.  This error will also be present in the Ewald energy.  In addition to this missing contribution,
+there are errors arising from the fact that the part of the exchange hole that would lie outside the simulation cell if
+the system were inﬁnite is distorted by being compressed back into the simulation cell to satisfy the sum rule.  The
+charge of the missing tail is approximately
+                             ∫  ∞                           (  Ω    )1/3∑                          ( 2   )1/3∑
+                       Q =         4πr2ρx(r)dr =  −3Nπ         6π2            N 2/3σ     1RΩ  =  −3Nπ9π             N 2/3σ .                      (A3)
+                               RΩ                                          σ                                    σ
+
+If we  assume that this  missing charge is  uniformly  distributed inside  a sphere of radius RΩ,  we  must subtract its
+unwanted contribution to the exchange energy, giving another correction
+                                                                            (   3   )1/3∑
+                                            ∆V (2)HF  = −3NQ4RΩ  =    32πrs   4πN              N 2/3σ .                                               (A4)
+                                                                                            σ
+(Other approximations, such as assumingQ to increase linearly withinRΩ may be more accurate.) The total correction
+to the exchange energy (either Ewald or MPC) obtained within this real-space procedure is
+                                                                                (   3   )1/3∑
+                                        ∆VHF = ∆V (1)HF  + ∆V (2)HF  =   1πrs     4πN              N 2/3σ .                                           (A5)
+                                                                                                σ
+The result of applying this correction to the HF Ewald exchange energy is shown in Fig. 6, along with the result of
+applying the correction of Eq. (41).  Both work well, although the correction of Eq. (41) is better.
+
+
+                                  Appendix B: Equivalence of the MPC and XC correction
+
+  Consider a system of cubic symmetry.  The diﬀerence between the MPC and Ewald XC energies is:
+                                                                   ∫           (1                      )
+                                     ⟨ ˆVMPC⟩ − ⟨ ˆVEw⟩  = N2                    r − [vE(r) −vM]          dr
+                                                                   ∫Ωρxc(r)    ( 2π            )
+                                                           = N2                  3Ωr2 +...        dr,                                                (B1)
+                                                                     Ωρxc(r)
+                                                                                                                                                      27
+
+were we have used the expansion of the Ewald interaction from Eq. (19).  Assuming thatρxc(r) is well localized within
+the simulation cell, we can replace ρxc(r) by Sloc(r) −δ(r) and extend the range of integration to inﬁnity to obtain
+                                                                                 ∫
+                                                ⟨ ˆVMPC⟩ − ⟨ ˆVEw⟩  = Nπ3Ω
+                                                                                   r<∞r2Sloc(r)dr
+                                                                       =  −Nπ3Ω  ∇2kSloc(k)⏐⏐k=0.                                                  (B2)
+
+Since S(k) =ηk2 +O(k4) in a cubic system, this reproduces Eq. (25):
+
+                                                       ⟨ ˆVMPC⟩ − ⟨ ˆVEw⟩ = 2πNηΩ    +....                                                           (B3)
+
+The use of the ﬁrst-order ∆VEw correction may therefore be regarded as a ﬁrst-order approximation to the MPC, in
+which the leading term in the small-r expansion of the diﬀerence between 1/r and vE(r) −vM  is taken into account
+but higher order terms are neglected.
+
+
+
+
+
+
+
+ ∗  Current address:  Department of Physics, University of Kurdistan, P.O. Box 416, Pasdaran Blvd., Sanandaj 66135, Iran.
+ 1  S. Chiesa, D. M. Ceperley, R. M. Martin, and M. Holzmann, Phys. Rev. Lett. 97, 076404 (2006).
+ 2  L. M. Fraser,  W. M. C. Foulkes, G. Rajagopal,  R. J. Needs, S. D. Kenny, and A. J. Williamson,  Phys. Rev. B 53,  1814
+   (1996).
+ 3  P. R. C. Kent, R. Q. Hood, A. J. Williamson, R. J. Needs, W. M. C. Foulkes, and G. Rajagopal,  Phys. Rev. B 59, 1917
+   (1999).
+ 4  A. J. Williamson, G. Rajagopal, R. J. Needs, L. M. Fraser, W. M. C. Foulkes, Y. Wang, and M.-Y. Chou, Phys. Rev. B 55,
+   R4851 (1997).
+ 5  W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal, Rev. Mod. Phys. 73, 33 (2001).
+ 6  C. Lin, F. H. Zong, and D. M. Ceperley, Phys. Rev. E 64, 016702 (2001).
+ 7  R. Gaudoin and J. M. Pitarke, Phys. Rev. B 75, 155105 (2007).
+ 8  R. J. Needs, M. D. Towler, N. D. Drummond, and P. L´opez R´ıos, casino version 2.1 User Manual, University of Cambridge,
+   Cambridge (2007).
+ 9  G. Rajagopal, R. J. Needs, S. Kenny, W. M. C. Foulkes, and A. James, Phys. Rev. Lett. 73, 1959 (1994).
+10  G. Rajagopal, R. J. Needs, A. James, S. D. Kenny, and W. M. C. Foulkes, Phys. Rev. B 51, 10591 (1995).
+11  A. Baldereschi, Phys. Rev. B 7, 5212 (1973).
+12  P. P. Ewald, Ann. Phys. 64, 253 (1921).
+13  The following Fourier series and transform conventions are used throughout this work:  f(Gs) = ∫
+                                                                                                                             Ω f(r) exp(−iGs · r) dr,
+   f(r) = (1/Ω)∑Gs f(Gs) exp(iGs · r); f(k) = ∫r<∞ f(r) exp(−ik · r) dr, and f(r) = [1/(2π)3]∫k<∞ f(k) exp(ik · r) dk.
+14  B. Wood, W. M. C. Foulkes, M. D. Towler, and N. D. Drummond, J. Phys.: Condens. Matter 16, 891 (2004).
+15  Note that the deﬁnition of the XC energy given here (the interaction  of each electron  with its XC hole) diﬀers from the
+   deﬁnition  of  the  XC  energy  given  in  some  other  contexts  (the  diﬀerence  of  the  energy  within  Hartree  theory  and  the
+   ground-state energy).
+16  P. Gori-Giorgi and J. P. Perdew, Phys. Rev. B 66, 165118 (2002).
+17  G. F. Giuliani and G. Vignale, Quantum theory of the electron liquid, Cambridge University Press (2005).
+18  M. Allen and D. Tildesley, Computer simulation of liquids, Oxford Science (1990).
+19  R. Maezono, M. D. Towler, Y. Lee, and R. J. Needs, Phys. Rev. B 68, 165103 (2003).
+20  Y. Wang and J. P. Perdew, Phys. Rev. B 44, 13298 (1991).
+21  D. Pines and P. Nozi`eres, Theory of Quantum Liquids (Benjamin, New York, 1966).
+22  Note that, in general, the average of the SF over a shell of symmetry-equivalent Gs vectors is not the same as the spherical
+   average of the SF evaluated at radius |Gs|.∫                                  ∫
+23  S(r) = (1/Ω)∫
+                      Ω S(r′ + r, r′) dr′  =   1Ω  Ω S(r′′, r′′ − r) dr′′  =   1Ω Ω S(r′′ − r, r′′) dr′′  = S(−r). Note that the periodicity  of
+   S(r′ + r, r′) as a function of r′ allows the volume of integration to be translated arbitrarily.
+24  The Poisson summation formula (in 3D) states that [1/(2π)3]∫
+                                                                               k<∞ f(k) dk = (1/Ω)∑G f(G)−∑R⁄=0 f(R) for any smooth
+   and rapidly decaying function f(r).
+25  If S(k) includes an O(k3) term then the error in the XC-corrected Ewald energy falls oﬀ as N−1/3.
+26  A. Malatesta, S. Fahy, and G. B. Bachelet, Phys. Rev. B 56, 12201 (1997).
+27  R. Gaudoin, M. Nekovee, W. M. C. Foulkes, R. J. Needs, and G. Rajagopal, Phys. Rev. B 63, 115115 (2001).
+28  B. Wood and W. M. C. Foulkes, J. Phys.: Condens. Matter 18, 2305 (2006).
+29  D. Bohm and D. Pines, Phys. Rev. 92, 609 (1953).
+30  H. Kwee, S. Zhang, and H. Krakauer, Phys. Rev. Lett. 100, 126404 2008.
+31  H. J. Monkhorst and J. D. Pack, Phys. Rev. B 13, 5188 (1976).
+                                                                                                                                                        28
+
+
+32  To evaluate the diﬀerence between the integral and sum of vE(k)Sb(k), we performed the integral analytically and computed
+   the sum numerically. We reduced the parameter α in Sb until the diﬀerence converged to the reported precision.
+33  T. Gaskell, Proc. Phys. Soc. 77, 1182 (1961).
+34  The correction  for the residual single-particle  ﬁnite-size error from HF theory should be divided by the eﬀective electron
+   mass. This can be estimated as the ratio of the HF KE to the QMC KE. However, since the residual single-particle error is
+   already a small correction, it makes little diﬀerence to the ﬁnal results if one assumes an eﬀective mass of 1 a.u.
+35  N. D. Drummond, M. D. Towler, and R. J. Needs, Phys. Rev. B 70, 235119 (2004).
+36  C. J. Umrigar, K. G. Wilson, and J. W. Wilkins, Phys. Rev. Lett. 60, 1719 (1988).
+37  N. D. Drummond and R. J. Needs, Phys. Rev. B 72, 085124 (2005).
+38  C. J. Umrigar, J. Toulouse, C. Filippi, S. Sorella, and R. G. Hennig, Phys. Rev. Lett. 98, 110201 (2007).
+39  T. Kato, Commun. Pure Appl. Math. 10, 151 (1957); R. T. Pack and W. B. Brown, J. Chem. Phys. 45, 556 (1966).
+40  P. Gori-Giorgi, S. Moroni, and G. B. Bachelet, Phys. Rev. B 70, 115102 (2004).
+41  Note that in a 2D system S(r) corresponds to a point charge at the origin surrounded by a disk of negative charge. This
+   has a signiﬁcant quadrupole moment, irrespective of the symmetry of the system.
+42  B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+43  P. L´opez R´ıos, A. Ma, N. D. Drummond, M. D. Towler, and R. J. Needs, Phys. Rev. E 74, 066701 (2006).
+44  D. M. Ceperley, Phys. Rev. B 18, 3126 (1978).
+45  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566 (1980).
+46  G. Ortiz and P. Ballone,  Phys. Rev. B 50,  1391  (1994);  G. Ortiz,  M. Harris,  and P. Ballone,  Phys. Rev. Lett. 82,  5317
+   (1999).
+47  C. J. Umrigar, M. P. Nightingale, and K. J. Runge, J. Chem. Phys. 99, 2865 (1993).
