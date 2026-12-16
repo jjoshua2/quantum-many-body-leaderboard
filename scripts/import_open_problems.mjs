@@ -31,7 +31,9 @@ const sig = (x, s) => s == null ? `${x}` : `${x} +/- ${s}`;
 // The measurement with the verifier's second sampler and local-energy code (maintainer/add_second.mjs).
 const second = m => !m ? "" : ` Second measurement (${m.verifier}, second sampler, ${m.measured}): ${sig(m.energy_per_site, m.sigma_per_site)} ` +
   `(seed ${m.seed}, ${m.n_samples} samples) per site, ${m.agreement_sigmas} combined error bars from the measurement with seed ${m.paired_with_seed}; ` +
-  (m.claim_ready ? "ready for a public claim." : `not ready for a public claim: ${m.problems.join("; ")}.`);
+  (m.claim_ready ? "ready for a public claim." : `not ready for a public claim: ${m.problems.join("; ")}.`) +
+  (m.earlier ?? []).map(x => ` It replaces ${sig(x.energy_per_site, x.sigma_per_site)} (seed ${x.seed}, ${x.n_samples} samples, ${x.measured}), ` +
+    `${x.agreement_sigmas} combined error bars from the measurement with seed ${x.paired_with_seed}.`).join("");
 
 for (const file of files) {
   const e = JSON.parse(fs.readFileSync(file, "utf8"));
