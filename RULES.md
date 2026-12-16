@@ -586,7 +586,9 @@ to QMBL: Open Problems (https://github.com/quantum-many-body-leaderboard/open-pr
 (2026-12-16). The entry gives:
 
 - the code, at a fixed commit of a public repository, with a function that returns log psi in
-  the form QMBL's verifier calls (https://github.com/quantum-many-body-leaderboard/verifier);
+  the form QMBL's verifier calls (https://github.com/quantum-many-body-leaderboard/verifier), or
+  a matrix product state as an HDF5 file in the verifier's format (MPS_FORMAT.md), which the
+  verifier contracts exactly;
 - the trained state or checkpoint, as a GitHub release asset or another public download at a
   fixed version, with its SHA-256;
 - the entrant's own measurement of the energy and its log;
@@ -598,7 +600,8 @@ After the review of §8.4, QMBL measures the state twice with the verifier, with
 measurement within four GPU-hours on its own hardware. The submission is accepted when both
 measurements qualify and agree within 2.5 combined error bars, the submitted energy lies no
 more than 2.5 combined error bars below their combined value, and the row passes every check of
-§9 (2026-12-10). The row then carries the submitted energy and error bar, and its verification
+§9 (2026-12-10). A matrix product state has no error bar: its two exact contractions must agree
+up to the rounding of the contraction order (2026-12-16). The row then carries the submitted energy and error bar, and its verification
 carries QMBL's combined value (2026-12-11). Otherwise the entry is listed on Open Problems with
 the reasons as flags, and no row is added.
 
