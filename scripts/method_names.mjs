@@ -63,6 +63,8 @@ export function detailIssue(detail) {
 }
 
 export const NAMES = {
+  // qmbl-watch, refresh-2026-12-16: published strings of the rows of passes/rows/sweep-rows-2026-12-15-watch.json
+  "complex RBM, alpha=8, 512 parameters, Marshall sign (translation-symmetric)": ["RBM", "complex, α = 8, Marshall sign rule; symmetric: translations", { parameters: 512 }], // arXiv:2612.17286 p. 28 (App. E 2 a: translation-symmetric complex RBM without point-group projection, α = 8, 512 independent parameters, Marshall sign; weight sharing per App. A 1 b, p. 15-16). The row's quoted αx = 1 is the auxiliary TDVP RBM, not this ground state.
   // qmbl-watch new instances (2026-12-11 rulings): published strings of four rows added to PR 6
   "exact ground-state energy Eg": ["ED", "the source calls it the exact ground-state energy and does not name the method", { family: "other" }],
   "Lieb–Wu equations, finite ring (numerical root search)": ["Exact solution", "Bethe ansatz (Lieb–Wu equations), numerical root search", { family: "other" }],
