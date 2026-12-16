@@ -122,26 +122,28 @@ A row admitted under [RULES.md §8.3](RULES.md#83-unpublished-results) has
 `provenance: "unpublished"` and `peer_reviewed: false`. The site marks it "unpublished".
 
 ```json
-"reference": "https://github.com/<owner>/<repo> @ 3f2c9e1, checkpoint release v1.0",
+"reference": "<account>, https://github.com/<owner>/<repo> @ 3f2c9e1, QMBL: Open Problems entry <entry> (unpublished, <pull request URL>)",
 "artifacts": {
   "code": "https://github.com/<owner>/<repo>", "commit": "3f2c9e1",
   "checkpoint": "https://github.com/<owner>/<repo>/releases/download/v1.0/state.msgpack",
+  "checkpoint_copy": "<QMBL's copy of the checkpoint>",
   "checkpoint_sha256": "<64 hex digits>",
-  "evaluation": "python evaluate.py --state state.msgpack --samples 1048576",
-  "log": "https://github.com/<owner>/<repo>/releases/download/v1.0/sampling.log"
+  "evaluation": "python op_verify.py score --instance-file <instance>.json --state flax:model.py:build_model --seed <seed> (open-problems maintainer/remeasure.sh, twice)",
+  "log": "<the entry's log in QMBL: Open Problems>",
+  "licence": "Apache-2.0"
 },
 "verified": {
-  "checked_on": "2026-11-02", "method": "re-evaluation (RULES §8.3)",
+  "checked_on": "2026-12-11", "method": "re-measured twice by QMBL with new seeds (RULES §8.3)",
   "reported_as": "the energy and error bar as submitted",
-  "reevaluated": { "energy": -199.0771, "sigma": 0.0002, "seed": 20261102,
-                   "command": "the evaluation command as run", "gpu_hours": 0.4, "device": "NVIDIA H100" }
+  "reevaluated": { "energy": -199.0771, "sigma": 0.0002, "seed": [2180907459, 4106521223],
+                   "command": "the verifier command as run", "verifier": "op-verify 1 (qrec_verify v1.12)", "gpu_hours": 0.4 }
 }
 ```
 
 - `reference` names the repository and the commit.
 - `artifacts` holds what §8.3 asks for. `checkpoint_sha256` is the hash of the file QMBL
   downloaded and keeps.
-- `verified.reevaluated` is QMBL's run, in the instance's convention like `energy`. Where
+- `verified.reevaluated` is the combined value of QMBL's two measurements, in the instance's convention like `energy`. Where
   either error bar is missing, `reevaluated.agreement` says how the two values were compared.
 - The `compute` block states hours and device.
 
