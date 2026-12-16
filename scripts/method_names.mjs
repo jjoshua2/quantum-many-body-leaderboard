@@ -1615,6 +1615,15 @@ export const PATTERNS = [
 // whose state is its trial state, and emit.mjs keeps that order.
 export const FIXED_NODE_ABOVE = "FN on the state above";
 
+// New instances of the qmbl-watch review of 2026-12-15 (passes/rows/sweep-rows-2026-12-15-watchinstances.json).
+Object.assign(NAMES, {
+  "SSE QMC, βJ = 2L², preliminary run (32 bins of 500 sweeps)": ["SSE QMC", "βJ = 2L², preliminary run (32 bins of 500 sweeps)"], // arXiv:2610.21580 Table I
+  "Gutzwiller-projected Z000000(1) parton state (π flux), exact enumeration": ["VMC", "Z000000(1) parton state (π flux), amplitudes and parton boundary conditions optimized; evaluated by exact enumeration"], // arXiv:2610.29278 Sec. X C
+  "Gutzwiller-projected Z100001(1) parton state (zero flux), exact enumeration": ["VMC", "Z100001(1) parton state (zero flux; optimum at its U(1) limit SL[0, 0, π]), amplitudes and parton boundary conditions optimized; evaluated by exact enumeration"], // arXiv:2610.29278 Sec. X C
+  "DMRG, D = 3072, checkpointed environments, single H200": ["DMRG", "two-site, checkpointed environments, Davidson-4 solver", { bond_dimension: 3072, family: "tensor network" }], // arXiv:2611.19801 Sec. V
+  "DMRG, extrapolation in the summed truncation error (linear fit, four largest D up to 3072)": ["DMRG", "checkpointed environments; extrapolated: truncation error → 0 (linear, four largest D up to 3072)", { family: "tensor network" }], // arXiv:2611.19801 Sec. V, Fig. 5
+});
+
 export function lookup(published) {
   if (Object.hasOwn(NAMES, published)) return NAMES[published];
   const t3 = track3Lookup(published);
@@ -1696,6 +1705,8 @@ const TRACK3 = {
     .replace(/^fixed-node DMC (from )?/, "trial state: "), { family: "DMC" }],
   ...Object.fromEntries(["CCSD", "CCSD(T)", "CCSDT", "CCSDTQ", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MP2",
     "MRCI", "MRCI+Q", "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2"].map(m => [m, d => [m, d, CC]])),
+  // qmbl-watch new instances of the 2026-12-15 review: the James-Coolidge energies of H2 and HeH+ (arXiv:2612.17078 App. A).
+  "James–Coolidge": d => ["James–Coolidge", d, { family: "other" }],
 };
 function track3Lookup(published) {
   const m = published.match(/^(.+?) \[(.*)\]$/s);
@@ -1743,7 +1754,10 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   // Naming pass 2026-12-09: MERA optimised by energy minimisation (arXiv:1109.5424), cluster mean field and cluster
   // CCSD (arXiv:2102.10043), block-product DMET (arXiv:1702.04285), the rounded SOCP product state (arXiv:2411.04120)
   // and a series expansion (arXiv:0801.2735): none is sampled from a variational ansatz.
-  "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion", "PT2"]);
+  "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion", "PT2",
+  // qmbl-watch new instances of the 2026-12-15 review: an explicitly correlated (James-Coolidge) wave function
+  // integrated in closed form (arXiv:2612.17078), not sampled and not VMC.
+  "James–Coolidge"]);
 // Projector algorithms by their short names.
 const PROJECTOR = { "Fixed-node DMC": "FN-DMC", "Fixed-node GFMC": "FN-GFMC", "Fixed-phase DMC": "FP-DMC", "LR-DMC": "LR-DMC" };
 // Short ansatz names; a name not listed is its own short name.
