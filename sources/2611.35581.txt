@@ -1,0 +1,2226 @@
+=== PAGE 1 ===
+                                                   Time-dependent resonating Hartree–Fock theory for correlated
+                                                   electron–lattice dynamics: a nonorthogonal multiconfiguration
+                                                                            variational approach
+
+                                                                                Norikazu Tomita∗
+                                                                    Department of Physics, Faculty of Science,
+arXiv:2611.35581v1 [cond-mat.str-el] 26 Nov 2026
+
+
+
+
+                                                                  Yamagata University, 1-4-12 Kojirakawa-machi,
+                                                                      Yamagata, Yamagata 990-8560, Japan
+
+                                                                                 Akira Takahashi
+                                                          Graduate School of Engineering, Nagoya Institute of Technology,
+                                                              Showa-ku, Gokiso-cho, Nagoya, Aichi 466-8555, Japan
+                                                                            (Dated: November 30, 2026)
+
+
+
+
+                                                                                       1
+
+=== PAGE 2 ===
+                                             Abstract
+    We develop a tractable time-dependent theory, time-dependent resonating Hartree–Fock (TD-
+ResHF), in which both the electrons and the lattice are treated quantum mechanically. The wave
+function is a superposition of a small number of nonorthogonal configurations, each the product
+of a Slater determinant and a lattice coherent state, and all its parameters evolve according to
+the McLachlan variational principle. We apply the method to the extended Hubbard model with
+Su–Schrieffer–Heeger-type electron–lattice coupling, in which the nearest-neighbor interaction is
+raised linearly in time. With five configurations, it reproduces the exact solutions for chains of 6
+and 10 sites, including the correlation functions, the lattice distortion, and the energy, to within
+1–2%. The calculations show that the nonadiabatic and adiabatic regimes of the electrons are
+distinguished by the excess energy and by the oscillation of the correlation functions after the
+ramp, whereas the lattice stays close to its initial distortion even for the slowest ramp and leaves
+the correlation functions displaced from their static values at the final interaction. For 14 sites, a
+size too large for exact diagonalization, the post-ramp oscillation, which is caused by nonadiabatic
+excitation of the electrons, is visualized in the wave function itself as a transfer of weight between
+configurations whose shapes hardly change. To keep the time evolution stable, the configuration
+set is reconstructed when the configurations become nearly linearly dependent.
+
+
+
+
+∗
+    tomita@sci.kj.yamagata-u.ac.jp
+
+
+                                                 2
+
+=== PAGE 3 ===
+I.    INTRODUCTION
+
+
+     Nonequilibrium dynamics of quantum many-body systems is a research theme across
+many areas of physics, including nuclear dynamics [1], molecular processes [2], and photoin-
+duced phenomena in solids [3, 4]. What makes the problem attractive is that a driven system
+does not simply move from one equilibrium state to another: it is left in a superposition
+of many excited states, and its subsequent motion contains coherent oscillations and states
+that are not found in equilibrium. What makes it difficult is that the degrees of freedom
+involved evolve on different time scales, so that which of them follow the drive and which
+lag behind cannot be read off from equilibrium properties, while the dimension of the wave
+function grows exponentially with the system size. Understanding such dynamics is also the
+basis for controlling material properties, as in ultrafast switching.
+
+     In condensed-matter physics, the coupled dynamics of correlated electrons and the lat-
+tice gives rise to rich nonequilibrium phenomena, of which photoinduced phase transitions
+in organic charge-transfer solids are prominent examples [3, 5]. Experiments have found
+hidden states that are unique to the photoexcited state, and have shown that in materials
+with strong electron–lattice coupling, such a state is formed within tens of femtoseconds,
+accompanied by coherent lattice vibrations [6]. A theoretical description of such a process
+requires a time evolution of the coupled system in which electronic many-body correlations
+and the quantum nature of the lattice motion, including zero-point fluctuations and quan-
+tum coherence between different lattice distortions, are both taken into account. What is
+needed is a method that does so at a tractable computational cost.
+
+     Some methods follow the electronic correlations without a lattice. The time-dependent
+variational Monte Carlo method uses the McLachlan variational principle with many-variable
+correlated wave functions, but it has been benchmarked only on Hubbard models, which have
+no lattice degrees of freedom, for continuous times of the order of 10ℏ/t0 , where t0 is the hop-
+ping amplitude [7]. When the lattice is included, it has mostly been treated classically. In
+first-principles real-time time-dependent density functional theory [8, 9] the ions are treated
+classically, and the lattice has also been treated classically in model calculations, in which
+the electrons are described by the time-dependent Schrödinger equation of small clusters or
+by mean-field theory [5, 10, 11]. A classical lattice, however, cannot describe the quantum
+nature of the lattice motion. The lattice can be treated quantum mechanically in several
+
+                                              3
+
+=== PAGE 4 ===
+ways, but each has its limitations. Time-dependent density-matrix renormalization group
+(DMRG) and matrix-product-state variants of the time-dependent variational principle are
+powerful in one dimension [12–14], but for lattice vibrations they require a truncated local
+phonon basis, which limits the number of phonons that can be kept; a dynamical optimiza-
+tion of the local basis can reduce this cost in some cases [15]. Infinite-system variants such as
+the infinite time-evolving block decimation (iTEBD) [16] have also been applied to electron–
+phonon systems, again with the local phonon space truncated to a finite number of states
+per site (up to 12 in Ref. [17]). For the extended Hubbard–Holstein chain, the relaxation
+of photocarriers has been followed up to a time of about 100ℏ/t0 for weak electron–lattice
+coupling and chains of up to 12 sites [18]. Variational treatments of non-Gaussian phonon
+states have been applied to the Holstein and Hubbard–Holstein models [19, 20]. Nonequilib-
+rium dynamical mean-field theory (DMFT) has been extended to electron–phonon systems
+such as the Holstein–Hubbard model [4, 21], but it captures only local correlations in infinite
+dimensions. Superpositions of coherent states describe quantum vibrations well [22, 23], but
+have mostly been applied to a single electron. Each of these methods is thus restricted in the
+dimensionality, the strength of the electron–lattice coupling, the range of the correlations,
+or the number of electrons, and a complementary approach is desirable.
+
+   One approach that can combine correlated electronic states with quantum lattice motion
+is the expansion in nonorthogonal basis functions whose parameters evolve in time. It
+has been developed extensively for molecular dynamics, in the form of multiple spawning,
+variational multiconfigurational Gaussians, and multiconfigurational Ehrenfest methods [2].
+Time-dependent multiconfiguration methods have also been applied to the coupled electron–
+nuclear dynamics of laser-driven molecules [24]. In nuclear physics, a superposition of time-
+dependent mean-field trajectories has been proposed for collisions and tested on a model
+of pair transfer between two superfluids [25], where the mean-field states follow their own
+equations of motion and the weights are determined variationally. These expansions share
+a numerical difficulty: when the basis functions approach each other, the overlap matrix
+becomes nearly singular, and the equations of motion become unstable. Proposed remedies
+include discarding or regularizing the singular directions [26], reducing the number or the
+freedom of the basis functions [27], modifying the equations of motion to restore energy
+conservation [28] or to stabilize the evolution [29], and reoptimizing the basis at every
+time step [30]. In these studies, however, the nonorthogonal functions are Gaussians or
+
+                                              4
+
+=== PAGE 5 ===
+determinants with fixed orbitals, applied to molecules or few-level models. To our knowledge,
+a time evolution in which the Slater determinants, the lattice coherent states, and the
+coefficients all evolve variationally has not been formulated for strongly correlated electron–
+lattice systems.
+   In this paper we develop a time-dependent extension of the resonating Hartree–Fock
+(ResHF) theory [31], which we call TD-ResHF. The ResHF wave function is a superposi-
+tion of nonorthogonal Slater determinants, and we extend it to electron–lattice systems by
+attaching a coherent state of the lattice to each determinant [32, 33]. Each configuration
+is thus the product of a Slater determinant and a coherent state, and the lattice is treated
+in the full Fock space without a cutoff of the phonon number; the accuracy is controlled by
+the number of configurations, and each configuration can be inspected explicitly. The wave
+function is projected onto the symmetries of the Hamiltonian (translation, reflection, and
+spin flip), and the determinants, the coherent states, and the superposition coefficients all
+evolve according to the McLachlan variational principle. When the configurations become
+nearly linearly dependent and the overlap matrix becomes ill-conditioned, we restart the
+time evolution from a new set of configurations that represents the same state. This restart
+serves only to stabilize the calculation and does not modify the equations of motion; the
+details are given in Sec. II and Appendix A.
+   We apply the method to the extended Hubbard model coupled to Su–Schrieffer–Heeger
+(SSH)-type phonons, in which the nearest-neighbor interaction V is increased linearly in time
+over a ramp time τ (in units of ℏ/t0 ), as in the studies of linear ramps of the interaction
+in the Hubbard model without a lattice [34]. We first test TD-ResHF against exact time
+evolution in three cases: the electrons alone (N = 10, τ = 5, 13, and 30), the coupled
+electron–lattice system with N = 6 (τ = 5 and 13), where all phonon modes are included in
+the exact calculation, and the coupled system with N = 10 (τ = 5, 13, and 100), where the
+exact calculation is restricted to the π phonon mode. In all these cases, five configurations
+reproduce the exact results to within 1–2%, including the oscillation after the ramp. We
+then apply the method to the coupled system with N = 14 (τ = 5), a size beyond exact
+diagonalization.
+   The calculations lead to two main results. First, the difference between the electronic and
+the lattice time scales is made visible in a single time evolution. That the lattice is slower
+than the electrons is expected, but here its consequences can be followed quantitatively: the
+
+                                             5
+
+=== PAGE 6 ===
+lattice distortion remains at its initial value for τ = 5 and 13 and decreases only partly for
+τ = 100, where the ramp time is comparable to the phonon period, so that the correlation
+functions stay away from their static values at the instantaneous V (t). For the electrons
+alone, in contrast, the correlation functions approach the static values as τ increases, and
+the difference between the two cases is the effect of the lattice. Second, the configurations
+and their weights give a picture of the oscillation after the ramp. At N = 14, the oscillation
+is described by a transfer of weight between two groups of configurations, while the configu-
+rations themselves change little: one group has a strong charge-density wave, and the other
+has a weak charge-density wave with a local spin density.
+      TD-ResHF thus treats correlated electrons and quantum lattice motion together with
+a small number of configurations, and the configurations provide a physical picture of the
+dynamics. The paper is organized as follows. Section II describes the model and the method.
+Section III presents the comparison with the exact solutions, the dependence on the ramp
+time and on the number of configurations, and the results for N = 14. Section IV summarizes
+the results, discusses the physical picture that emerges, and comments on the method and
+on open questions. The reconstruction of the configuration set and the exact-diagonalization
+calculations are described in the appendices.
+
+
+
+II.      METHOD AND MODEL
+
+
+      A.   Model
+
+
+      We consider the extended Hubbard model coupled to SSH-type phonons on a ring of N
+sites,
+
+                     X                                             X             X
+                            1 + α(qℓ − qℓ+1 ) a†ℓσ aℓ+1σ + h.c. + U
+                                                              
+           H = −t0                                                    nℓ↑ nℓ↓ + V   nℓ nℓ+1
+                       ℓσ                                          ℓ              ℓ
+                  Xh p2              K              i
+                             ℓ
+              +                  +     (qℓ+1 − qℓ )2 ,                                        (1)
+                   ℓ
+                            2M       2
+
+where t0 is the hopping amplitude, nℓ = nℓ↑ +nℓ↓ , and qℓ and pℓ are the displacement and the
+momentum of the lattice at site ℓ. Throughout this paper the system is at half filling, with
+N/2 electrons of each spin (N↑ = N↓ = N/2, N even) and periodic boundary conditions.
+
+                                                         6
+
+=== PAGE 7 ===
+The lattice is expanded in normal modes,
+                    s
+                 X         ℏ
+                                  bk + b†−k eikℓ ,
+                                                                   p
+            qℓ =                                            ω(k) = 2 K/M sin(k/2) ,             (2)
+                  k
+                      2M N ω(k)
+
+and we write ω ≡ ω(π) for the frequency of the zone-boundary (π) mode. The uniform mode
+k = 0 is a rigid translation of the lattice, which changes neither the bond lengths qℓ − qℓ+1
+nor the lattice energy; it is decoupled from the electrons and is dropped. We use units in
+which ℏ = t0 = 1, so that energies are measured in units of t0 and time in units of ℏ/t0 .
+The parameters are U = 4, K = 0.25, α = 0.29, and ω = 0.066, and the interaction V is a
+function of time, V = V (t), which is specified in Sec. III.
+   The observables are the charge, spin, and bond structure factors at wave number π,
+                       1 DX            2 E               1 DX           2 E
+             N (π) =           (−1)ℓ nℓ      ,     S(π) =        (−1)ℓ Sℓz      ,     (3)
+                      N      ℓ
+                                                          N    ℓ
+                       1 DX            † X            E
+             B(π) =            (−1)ℓ Bℓ          (−1)ℓ Bℓ ,                           (4)
+                      N      ℓ                 ℓ
+                                             †
+with Sℓz = 21 (nℓ↑ − nℓ↓ ) and Bℓ =
+                                      P
+                                         σ (cℓσ cℓ+1σ + h.c.), and the dimerization amplitude of the
+
+lattice,
+                          h             1 i1/2                    1 X
+                     D = 2 ⟨Q2π ⟩ −            ,           Qπ =       (−1)ℓ qℓ .                (5)
+                                      2M N ω                      N ℓ
+Here Qπ is the staggered component of the lattice displacement and the second term in the
+bracket is the zero-point contribution, so that D is the amplitude of the alternation of the
+bond lengths qℓ − qℓ+1 .
+
+
+   B.      Wave function
+
+
+   The wave function is a superposition of nonorthogonal configurations, each of which is
+the product of a Slater determinant and a coherent state of the lattice, projected onto the
+symmetries of the Hamiltonian,
+                                   Mc
+                                   X                ↑        ↓
+                                                                            
+                        |Φ(t)⟩ =          Cm (t) P̂ |Um (t)⟩|Um (t)⟩|zm (t)⟩ .                  (6)
+                                   m=1
+      σ
+Here Um is an N × Nσ matrix of occupied orbitals (the orbitals of up and down spins are
+different), Nσ = N/2, and
+                                    1X              X         
+                        |zm ⟩ = exp −     |zm,k |2 exp   zm,k b†k |0⟩                           (7)
+                                      2 k              k
+
+
+                                                   7
+
+=== PAGE 8 ===
+is the coherent state with the complex amplitudes zm,k . Mc is the number of configurations
+(NBM in the figures), and P̂ projects onto translation, reflection, and spin flip (so-called
+half-projection). Under a translation by n sites the coherent-state amplitudes transform as
+zk → e−ikn zk , and under a reflection as zk → −z−k , while the rows (site indices) of the orbital
+          σ
+matrices Um are shifted cyclically by n or reversed, respectively. The projection makes the
+sum over the elements of the symmetry group in all matrix elements, but it does not change
+the structure of the equations, and we write them below without it.
+   The matrix elements between two configurations are given by closed expressions. For the
+                                       σ                                             σ
+                              Q
+Slater determinants, ⟨m|n⟩ = σ det Omn     with the overlap matrix of the orbitals Omn   =
+  σ† σ                                        σ
+                                                             −1
+Um  Un , and the interstate density matrix Wmn   = Unσ Omnσ       σ†
+                                                                 Um  gives the expectation
+values of any electron operator by Wick’s theorem. Its elements are
+
+                                      σ
+                                              ⟨m|a†ℓ′ σ aℓσ |n⟩
+                                     Wmn ℓℓ′ =                   ,                                           (8)
+                                                  ⟨m|n⟩
+
+where ℓ and ℓ′ are site indices; the first index refers to the annihilation operator acting on
+|n⟩ and the second to the creation operator, so that the order of the indices is opposite to
+that of the operators. In Eq. (9) below, Wℓℓσ ′ stands for (Wmn    σ
+                                                                      )ℓℓ′ . For the coherent states,
+                                                 ∗
+⟨zm |zn ⟩ = exp k − 21 |zm,k |2 − 12 |zn,k |2 + zm,k
+               P                                         
+                                                     zn,k . The Hamiltonian matrix element is
+
+    ⟨m, zm |H|n, zn ⟩               X              σ        σ
+                                                                        X ↑ ↓
+                      ≡ H(Wmn ) = −    1 + αXmn (ℓ) Wℓ+1,ℓ + Wℓ,ℓ+1   +U   Wℓℓ Wℓℓ
+     ⟨m|n⟩⟨zm |zn ⟩                 ℓσ                                   ℓ
+                                      X    ↑     ↓
+                                                    ↑           ↓
+                                                                       
+                                  +V     Wℓℓ + Wℓℓ Wℓ+1,ℓ+1 + Wℓ+1,ℓ+1
+                                             ℓ
+                                           X
+                                                  σ      σ
+                                                                   X            
+                                                                                     ∗          1   
+                                     −V          Wℓ+1,ℓ Wℓ,ℓ+1 +         ω(k)       zm,k zn,k +         ,    (9)
+                                            ℓσ                       k
+                                                                                               2
+
+where                                s
+                                X            1             ∗
+                                                                 ikℓ
+                                                                 e 1 − eik
+                                                                           
+                    Xmn (ℓ) =                      zn,k + zm,−k                                             (10)
+                                 k
+                                         2M N ω(k)
+
+is the matrix element of qℓ − qℓ+1 . Thus the electron and lattice degrees of freedom are
+coupled in each configuration through the hopping term, and all expectation values on
+a finite cluster, including those of the energy, the correlation functions, and the lattice
+distortion, are evaluated from the wave function.
+   The initial state is the static solution at the initial value of V . It is obtained by minimizing
+                                                                    σ
+the energy ⟨Φ|H|Φ⟩/⟨Φ|Φ⟩ with respect to the same parameters, Cm , Um , and zm,k .
+
+                                                  8
+
+=== PAGE 9 ===
+   C.   Variational principle and equations of motion
+
+
+   The time-dependent Schrödinger equation, (iℏ ∂t −H)|Φ⟩ = 0, is solved approximately by
+the McLachlan variational principle [35, 36]. Let {xi } denote all the variational parameters.
+                                                      P
+The time derivative of the wave function is |Φ̇⟩ = i (∂|Φ⟩/∂xi ) ẋi , and the error of the
+equation of motion is |ϵ⟩ = iℏ|Φ̇⟩ − H|Φ⟩. At time t the parameters xi , and hence |Φ⟩, are
+known; the unknowns are their rates of change ẋi , which are determined so that the norm
+⟨ϵ|ϵ⟩ is minimal. Varying ⟨ϵ|ϵ⟩ with respect to ẋi gives the McLachlan variational principle
+in the form
+                                                                      X ∂|Φ⟩
+                        Im ⟨δ Φ̇| iℏΦ̇ − HΦ⟩ = 0,          |δ Φ̇⟩ =                    δ ẋi .     (11)
+                                                                           i
+                                                                                 ∂xi
+For the coefficients Cm and for the orbitals, the variation δ ẋi can be multiplied by the
+imaginary unit i, that is, |δ Φ̇⟩ → i|δ Φ̇⟩ is allowed. Then both the real and the imaginary
+parts of ⟨δ Φ̇|ϵ⟩ vanish, and Eq. (11) reduces to
+
+                                        ⟨δ Φ̇| iℏΦ̇ − HΦ⟩ = 0.                                     (12)
+
+Since |δ Φ̇⟩ is spanned by ∂|Φ⟩/∂xi , this states that |ϵ⟩ = iℏ|Φ̇⟩ − H|Φ⟩ is orthogonal to the
+                                                              P
+tangent space spanned by ∂|Φ⟩/∂xi . The variation |δΦ⟩ = i (∂|Φ⟩/∂xi ) δxi also lies in this
+space, so that
+                                        ⟨δΦ| iℏΦ̇ − HΦ⟩ = 0,                                       (13)
+
+which is the Dirac–Frenkel condition [37].
+   The coherent state, however, depends on z ∗ as well as on z, through the normalization
+factor. Its derivatives are
+                         ∂            1                       ∂          1
+                            |z⟩ = b†k − zk∗ |z⟩,                  ∗
+                                                                    |z⟩ = − zk |z⟩.                (14)
+                        ∂zk            2                       ∂zk         2
+The variation δ żk → i δ żk is accompanied by δ żk∗ → −i δ żk∗ , and |δ Φ̇⟩ → i|δ Φ̇⟩ does not hold.
+We therefore cannot use Eq. (13) for the coherent-state amplitudes zm,k and have to start
+from Eq. (11) itself. The procedure is as follows.
+                                                   ∗
+   (i) The wave function depends on both zm,k and zm,k . Let c denote the parameters on
+which |Φ⟩ depends only through c and not through c∗ , namely the coefficients Cm and the
+orbital parameters Λm
+                    µα (introduced below), and let |Φm ⟩ = Cm |m, zm ⟩ be the m-th term of
+
+|Φ⟩. The variation is
+                               X ∂|Φ⟩            X ∂|Φm ⟩                     ∂|Φm ⟩ ∗ 
+                    |δ Φ̇⟩ =            δ ċ +                 δ żm,k +          ∗
+                                                                                     δ żm,k ,     (15)
+                               c
+                                   ∂c            m,k
+                                                       ∂zm,k                   ∂zm,k
+
+                                                       9
+
+=== PAGE 10 ===
+where, from the derivatives of the coherent state given above,
+             ∂|Φm ⟩          1 ∗                              ∂|Φm ⟩    1
+                    = Cm b†k − zm,k |m, zm ⟩,                      ∗
+                                                                       = − Cm zm,k |m, zm ⟩.      (16)
+             ∂zm,k            2                                 ∂zm,k     2
+
+   (ii) We define
+                     D ∂Φ    E                    D ∂Φ          E                D ∂Φ        E
+                                                           m                            m
+              ac =          ϵ ,        Am,k =                  ϵ ,      Bm,k =       ∗
+                                                                                            ϵ ,   (17)
+                      ∂c                             ∂zm,k                         ∂zm,k
+
+where ⟨∂Φ/∂x| is the bra of the ket ∂|Φ⟩/∂x and |ϵ⟩ is the error of the whole wave function,
+so that the matrix elements are summed over the configurations n of the ket. Then
+                                   X                 X
+                                       ac δ ċ ∗ +                  ∗
+                                                                                      
+                      ⟨δ Φ̇|ϵ⟩ =                           Am,k δ żm,k + Bm,k δ żm,k .          (18)
+                                   c                 m,k
+
+
+   (iii) The imaginary part is 2i Im X = X −X ∗ with X = ⟨δ Φ̇|ϵ⟩. With Dm,k ≡ Am,k −Bm,k
+                                                                                      ∗
+
+
+we obtain
+                                       X                  X
+                                             Im ac δ ċ ∗ +              ∗
+                                                                             
+                       Im ⟨δ Φ̇|ϵ⟩ =                         Im Dm,k δ żm,k  .                   (19)
+                                         c                      m,k
+
+This must vanish for arbitrary complex δ ċ and δ żm,k . A term Im(ac δ ċ∗ ) vanishes for every
+complex δ ċ only if ac = 0, as seen by considering δ ċ and i δ ċ, which give Im (ac δ ċ∗ ) = 0
+and Re (ac δ ċ∗ ) = 0, respectively. This is the Dirac–Frenkel condition. For the lattice, the
+                                     ∗                                        ∗
+same argument applied to Im(Dm,k δ żm,k ) gives Dm,k = 0, but Dm,k = Am,k − Bm,k contains
+                                                     ∗
+Bm,k , which does not vanish because |Φ⟩ depends on zm,k . The condition is therefore not of
+the Dirac–Frenkel form Am,k = 0. Omitting the index m below because the equations for
+different m have the same form, it reads
+
+                                              Ak − Bk∗ = 0.                                       (20)
+
+   (iv) Both Ak and Bk contain |ϵ⟩, that is, the time derivatives of all the parameters. Ak
+contains Ċn , Λ̇, ż, and ż ∗ , whereas Bk∗ contains their complex conjugates (see below). As a
+result, the Dirac–Frenkel equations for the coefficients and the orbitals and Eq. (20) for the
+lattice coherent states, together with their complex conjugates, form a closed set of linear
+equations for Ċ, Ċ ∗ , Λ̇, Λ̇∗ , ż, and ż ∗ , which are treated as independent unknowns.
+   We parametrize the time dependence of the orbitals by the Thouless transformation.
+Around the orbitals |m⟩ at time t, the orbitals at the later time t + ∆t are
+                                     hX                        i
+                                              †           †
+                    |m(t + ∆t)⟩ = exp   Λm
+                                         µα m̃  m
+                                              µ α − Λ m∗
+                                                      µα mα µ |m(t)⟩,
+                                                            m̃                                    (21)
+                                             µα
+
+
+                                                      10
+
+=== PAGE 11 ===
+where mα (α = 1, . . . , Nσ ) and m̃µ (µ = 1, . . . , N − Nσ ) are the occupied and the unoccupied
+orbitals of |m(t)⟩, and Λm        m                   m
+                           µα = Λµα (t + ∆t). Since Λµα (t) = 0, the time derivative at t is
+                    †
+∂t |m⟩ = µα Λ̇m                                                           m
+         P
+               µα m̃µ mα |m⟩, and the unknowns for the orbitals are the Λ̇µα , Nσ (N − Nσ ) per
+
+spin and configuration. After each time step the orbitals are replaced by those of Eq. (21),
+which become the new expansion point.
+                                   ∗
+   The variation with respect to Cm   gives
+              X       n          h X          ⟨m|nµα ⟩                 io
+                  Smn iĊn + Cn i       Λ̇nµα          + iZmn − H(Wmn ) = 0,                 (22)
+               n                     µα
+                                               ⟨m|n⟩
+
+where Smn = ⟨zm |zn ⟩⟨m|n⟩, |nµα ⟩ = ñ†µ nα |n⟩ (for simplicity of notation the spin index of the
+determinants is omitted), and
+                                            X 1            1                        
+                                                 ∗                  ∗      ∗
+                                   Zmn =      − zn,k żn,k − zn,k żn,k + zm,k żn,k         (23)
+                                            k
+                                               2            2
+                                          ∗
+contains the time derivatives żn,k and żn,k of the coherent state.
+   For the orbitals, the variation of the bra orbitals at the later time gives the occupied–
+unoccupied components ũ†m (· · · )um , where um and ũm are the matrices of the occupied and
+the unoccupied orbitals of ⟨m| (N × Nσ and N × (N − Nσ )), so that the number of equations
+equals the number of the unknowns Λ̇m µα (the spin index is omitted):
+       nX          h
+  ũ†m    ⟨zm |zn ⟩ (1 − Wmn )F (Wmn ) + H(Wmn ) − iZmn Wmn ⟨m|n⟩Cn − iWmn ⟨m|n⟩Ċn
+        n
+                      X                              ′
+                                                             io
+                 −i            Λ̇nµ′ α′ Wm,nµ′ ⟨m|nµα′ ⟩Cn        um = 0.                    (24)
+                                           α ′
+                      µ ′ α′
+                                                                                ′
+Here Wm,nµ′ is the interstate density matrix between ⟨m| and |nµα′ ⟩, H(W ) is given by Eq. (9),
+            α′
+
+and F (W ) is the interstate Fock matrix, Fℓ′ ℓ = ∂H(W )/∂Wℓℓ′ .
+   For the coherent-state amplitudes, Am,k and Bm,k of Eq. (20) are
+
+             ∗
+               X       n      1     h         X          ⟨m|nµα ⟩                  i
+   Am,k = Cm      Smn zn,k − zm,k iĊn + Cn i         Λ̇nµα          + iZmn − H(Wmn )
+               n
+                               2                  µα
+                                                             ⟨m|n⟩
+                              ∂H(Wmn ) o
+                 + Cn iżn,k −     ∗
+                                            ,
+                                 ∂zm,k
+             1 ∗     ∗
+   Bm,k = − zm,k   Cm  Rm ,                                                            (25)
+             2
+where Rm is the left-hand side of Eq. (22) and
+                               s
+     ∂H(Wmn )                          1                 X
+                                             (1 − e−ik )    e−ikℓ Wℓ+1,ℓ
+                                                                   σ        σ
+                                                                                  
+         ∗
+               = ω(k) zn,k − α                                           + Wℓ,ℓ+1  .         (26)
+       ∂zm,k                      2M N ω(k)              ℓσ
+
+
+                                                              11
+
+=== PAGE 12 ===
+                      ∗
+Equation (20), Am,k −Bm,k = 0, is the equation for the coherent-state amplitudes. Collecting
+the equations for the coefficients, the orbitals, and the coherent-state amplitudes, together
+with their complex conjugates required by Eq. (20), we obtain a linear system for the time
+derivatives,
+                                                                   
+                                                Ċ              G1
+                                             
+                                          Ċ ∗  G∗ 
+                                             1
+                                             
+                                           Λ̇  G 
+                                             2
+                                         A  =  .                                                  (27)
+                                           Λ̇∗  G∗ 
+                                             2
+                                             
+                                           ż  G3 
+                                             
+                                                ż ∗            G∗3
+
+Equation (27) consists of six block equations. The first, third, and fifth blocks are the
+equations for the coefficients, Eq. (22), for the orbitals, Eq. (24), and for the coherent-state
+amplitudes, Eq. (20); the second, fourth, and sixth blocks are their complex conjugates. The
+unknowns appear in the same pairs, (Ċ, Ċ ∗ ), (Λ̇, Λ̇∗ ), and (ż, ż ∗ ). The two members of a
+pair are thus not independent. However, Eq. (20) for the coherent-state amplitudes contains
+all of Ċ, Ċ ∗ , Λ̇, Λ̇∗ , ż, and ż ∗ , so that ż and ż ∗ cannot be obtained separately from the other
+unknowns, and the correct solution is obtained only if the whole system is solved at once.
+Solving Eq. (27) at a given time gives the time derivatives of C, Λ, and z; the derivatives of
+the complex conjugates are not integrated, since they are the complex conjugates of those
+of (C, Λ, z).
+
+
+
+   D.    Time integration
+
+
+   Equation (27) is solved at each stage of the standard fourth-order Runge–Kutta method.
+At the beginning of each step, y = (C, Λ, z) is given by Cm and zm,k at the time tn and
+Λ = 0; at t = 0 the configurations are those of the initial state, the static solution at the
+initial value of V . The kets in the matrix elements are always the configurations at the
+beginning of the step, that is, the coefficients, the orbitals, and the coherent states at tn .
+The bras are the configurations at the stage: in the first stage they coincide with the kets,
+and in the second, third, and fourth stages they are constructed from the intermediate values
+yn + 12 ∆t k1 , yn + 12 ∆t k2 , and yn + ∆t k3 , where ki is the time derivative of y obtained
+by solving Eq. (27) in the i-th stage and ∆t is the time step. At the end of the step,
+
+                                                       12
+
+=== PAGE 13 ===
+yn+1 = yn + ∆t
+            6
+               (k1 + 2k2 + 2k3 + k4 ). The time dependence of V (t) is evaluated at the time
+of each stage. The time step is chosen so small that the results do not depend on it (see, for
+example, Sec. III for N = 6).
+
+
+
+
+   E.   Reconstruction of the configuration set
+
+
+
+   Because the configurations are nonorthogonal, the matrix A of Eq. (27) contains the
+overlaps between them. When two configurations become close to each other, the overlap
+matrix becomes nearly singular, and Eq. (27) becomes ill-conditioned: a small error in
+the right-hand side of Eq. (27) produces a large change of the time derivatives, and the
+integration becomes unstable. This is the well-known difficulty of expansions in moving,
+nonorthogonal basis functions mentioned in Sec. I, for which several remedies have been
+proposed [26–30].
+
+   We stabilize the calculation by a procedure that differs from these remedies and is used
+only when it is needed. At a time tr at which the overlap matrix becomes ill-conditioned,
+we replace the configuration set by a new one, whose configurations are kept apart from
+each other: the largest normalized overlap between the configurations is limited by a cap,
+and the smallest eigenvalue of the normalized overlap matrix is kept above a threshold. The
+coefficients of the new configurations are then chosen so that the new state is as close as
+possible to the old state: the old state is projected onto the space spanned by the new
+configurations, under the constraint that the energy is unchanged. The new state is thus
+almost identical to the old state: in all cases used in this work, the fidelity between the
+two states exceeds 0.998, the energy is unchanged, and the correlation functions change by
+at most 4 × 10−4 (Appendix A). The equations of motion, Eq. (27), are not modified, and
+the time evolution is restarted from the new set; only the representation of the state at the
+time tr is changed. In contrast to the reoptimization at every time step, the reconstruction
+is performed only once or twice in a run (Appendix A lists all the reconstructions used in
+this work). The cost function, the optimization procedure, and the accuracy are described
+in Appendix A, and the effect on the results is examined for N = 14 in Sec. III.
+
+                                            13
+
+=== PAGE 14 ===
+III.    RESULTS
+
+
+   A.    Setup and validation
+
+
+   In this section, we test TD-ResHF against exact time evolution and then apply it to
+N = 14, a size beyond exact diagonalization. The interaction V is raised linearly from an
+initial value Vi to Vf = 2.5 during a ramp of duration τ and is kept at Vf afterwards,
+                                  
+                                  Vi + (Vf − Vi ) t/τ (0 ≤ t ≤ τ ),
+                                  
+                          V (t) =                                                      (28)
+                                  V f
+                                  
+                                                       (t > τ ).
+
+We use τ = 5, 13, and 30 with Vi = 1.5, and τ = 100 with Vi = 2.0, so that the ramp rate
+(Vf − Vi )/τ is 0.2, 0.077, and 0.033 for τ = 5, 13, and 30, and 0.005 for τ = 100; the ramp
+with τ = 100 is the slowest in rate as well as in duration. The initial state is the static
+solution at Vi . We use five configurations (NBM= 5) unless stated otherwise; a comparison
+with seven configurations is given in Sec. III D. The observables N (π), S(π), B(π), and D
+are defined in Sec. II A.
+   In what follows the deviation of TD-ResHF from the exact solution is given as the rms
+of the difference over the whole time range, divided by the time average of the exact value.
+For the electrons alone (N = 10), TD-ResHF follows the exact time evolution for τ = 5, 13,
+and 30 (Fig. 1), including the oscillation after the ramp, with deviations within 1%.
+   Table I lists the excess energy ∆E = E − Egs (V = 2.5) after the ramp, the amplitude AN
+of the oscillation of N (π), and the averages of the correlation functions over the oscillation,
+for TD-ResHF and the exact solution. The adiabaticity of the electrons, that is, whether
+they remain in the ground state for the instantaneous V during the ramp, can be judged from
+these quantities. For the electrons alone, ∆E of TD-ResHF decreases from 0.114 at τ = 5 to
+0.016 at τ = 13 and 0.011 at τ = 30 (exact: 0.107, 0.0061, and 0.0010), and the amplitude of
+the oscillation of N (π), relative to the static value, from 28% to 7% and 3%. For τ ≥ 13 the
+excess energy of TD-ResHF is larger than the exact one by about 0.01, which is 0.1–0.2%
+of the energy supplied by the ramp (about 7.2), and it does not affect the oscillation of the
+correlation functions, whose amplitude and period agree with the exact ones. The averages
+over the oscillation approach the static values: they differ from them by up to 5% for τ = 5
+and by 1% or less for τ ≥ 13. The electrons are therefore clearly nonadiabatic at τ = 5,
+nearly adiabatic at τ = 13, and adiabatic at τ = 30, where the correlation functions follow
+
+                                             14
+
+=== PAGE 15 ===
+the static values for the instantaneous V . The origin of the oscillation is the following. After
+the ramp the electrons are mainly in the ground state at V = 2.5 with a small admixture
+of the lowest excited state that couples to N (π). The oscillation is the interference between
+the two states, and its frequency is the excitation energy. Because the interference term
+is proportional to the probability amplitude of the excited state rather than to its weight,
+a weight of a few tenths of a percent already gives a visible oscillation. The quantitative
+analysis is given in Appendix B 3.
+
+   We now compare with exact solutions of the electron–lattice system. For N = 6 the exact
+solution is obtained by exact diagonalization of the full Hamiltonian, including all lattice
+modes (Appendix B). The TD-ResHF results agree with it for τ = 5 and 13 (Fig. 2), with
+deviations below 1%. B(π) appears to deviate more in the figure, but the rms deviation is
+
+
+
+                                             (a
+                                              )τ=
+                                                5                                            6
+                                                                                                                     (b
+                                                                                                                      )τ=
+                                                                                                                        13                                                              (c
+                                                                                                                                                                                         )τ=
+                                                                                                                                                                                           30
+                          6
+                                   (a
+                                    1)                                                                (b
+                                                                                                       1)
+                                                                                                                                                                    6
+                                                                                                                                                                             (c
+                                                                                                                                                                              1)
+                          4                                                                  4                                                                      4
+               N ( π)
+
+
+
+
+                                                                                  N ( π)
+
+
+
+
+                                                                                                                                                         N ( π)
+                          2                                                                  2                                                                      2
+
+
+                          0                                                                  0                                                                      0
+                              0     2    4      6               8   1 0   1 2                    0          5        1 0                   1 5   2 0                    0    5    1 0   1 5   2 0                   2 5   3 0   3 5   4 0
+                                                        t                                                                      t                                                                                t
+                      0 .5                                                               0 .5                                                                   0 .5
+
+                      0 .4
+                                  (a
+                                   2)                                                    0 .4        (b
+                                                                                                      2)                                                        0 .4        (c
+                                                                                                                                                                             2)
+             S ( π)
+
+
+
+
+                                                                                S ( π)
+
+
+
+
+                                                                                                                                                       S ( π)
+
+
+
+
+                      0 .3                                                               0 .3                                                                   0 .3
+
+                      0 .2                                                               0 .2                                                                   0 .2
+
+                      0 .1                                                               0 .1                                                                   0 .1
+                              0     2    4      6               8   1 0   1 2                    0          5        1 0                   1 5   2 0                    0    5    1 0   1 5   2 0                   2 5   3 0   3 5   4 0
+                                                            t                                                                          t                                                                    t
+
+                                                                                                                                                                            (c
+                                                                                                                                                                             3)
+                      3 .4                                                               3 .4
+                      3 .2        (a
+                                   3)                                                    3 .2        (b
+                                                                                                      3)                                                        3 .2
+                                                                                                                                                                3 .0
+                      3 .0                                                               3 .0
+             B ( π)
+
+
+
+
+                                                                                B ( π)
+
+
+
+
+                                                                                                                                                       B ( π)
+
+
+
+
+                      2 .8                                                               2 .8                                                                   2 .8
+
+                      2 .6                                                               2 .6                                                                   2 .6
+                      2 .4                                                               2 .4                                                                   2 .4
+
+                              0     2    4      6               8   1 0   1 2                    0          5        1 0                   1 5   2 0                    0    5    1 0   1 5   2 0                   2 5   3 0   3 5   4 0
+                                                    t                                                                      t                                                                            t
+                       1 4
+                                  (a
+                                   4)
+                                                                                          1 4
+                                                                                                      (b
+                                                                                                       4)                                                        1 4
+                                                                                                                                                                            (c
+                                                                                                                                                                             4)
+                       1 2                                                                1 2                                                                    1 2
+               E
+
+
+
+
+                                                                                                                                                         E
+                                                                                     E
+
+
+
+
+                       1 0                                                                1 0                                                                    1 0
+
+                          8                                                                  8                                                                      8
+                              0     2    4      6               8   1 0   1 2                    0          5        1 0                   1 5   2 0                    0    5    1 0   1 5   2 0                   2 5   3 0   3 5   4 0
+                                                            t                                                                      t                                                                t
+
+
+
+
+FIG. 1. (Color online) Electrons only, N = 10: N (π), S(π), B(π), and the energy E for the ramps
+τ = 5 (a), 13 (b), and 30 (c). Red: TD-ResHF (NBM= 5); green: exact dynamics; blue dashed:
+exact static values for the instantaneous V (t); the dashed vertical line marks the end of the ramp.
+The circles mark the values at the end of the ramp: open, static; green, exact; red, TD-ResHF.
+
+
+                                                                                                                15
+
+=== PAGE 16 ===
+TABLE I. Excess energy ∆E = E − Egs (V = 2.5) after the ramp, amplitude AN (half of the
+peak-to-peak value) of N (π), and averages of N (π), S(π), and B(π) over τ ≤ t ≤ τ + 7.5 for
+N = 10: TD-ResHF, with the exact values in parentheses. AN and the averages are in units of the
+static values at V = 2.5, which are N (π) = 4.647, S(π) = 0.1698, B(π) = 2.722 (electrons only)
+and 4.569, 0.1729, 2.849 (with the lattice, π-mode model). ∆E is measured from the static energy
+at V = 2.5 of the respective method (TD-ResHF: 14.5882 for the electrons only and 14.5578 with
+the lattice).
+
+                 τ         ∆E            AN /Nst         ⟨N ⟩/Nst        ⟨S⟩/Sst         ⟨B⟩/Bst
+
+Electrons only   5    0.114 (0.107)    0.275 (0.283)   0.984 (0.981)   1.046 (1.057)   0.973 (0.974)
+                 13   0.016 (0.0061)   0.066 (0.067)   1.002 (0.999)   0.995 (1.003)   0.996 (0.998)
+                 30   0.011 (0.0010)   0.026 (0.028)   1.002 (1.000)   0.992 (1.000)   0.998 (1.000)
+With lattice     5    0.189 (0.162)    0.195 (0.201)   0.831 (0.830)   1.161 (1.175)   1.462 (1.448)
+                 13   0.135 (0.115)    0.067 (0.073)   0.831 (0.834)   1.160 (1.168)   1.467 (1.450)
+
+
+0.7–0.8%, and it is mostly a constant offset already present in the initial state, which comes
+from the static ResHF solution. For N = 10 the exact diagonalization with all lattice modes
+is not feasible. As the reference we therefore use the exact time evolution of the model in
+which the lattice is restricted to the π mode. For N = 6 this restricted solution differs from
+the all-mode solution by 2–7% at most (black dashed lines in Fig. 2), so that it is a good
+reference. The TD-ResHF results follow it for τ = 5, 13, and 100 (Fig. 3). The deviation
+is within 1–2%, so that TD-ResHF gives reliable results also for N = 10. The agreement
+includes the lattice degrees of freedom: the dimerization amplitude D(t) also follows the
+exact solution (Fig. 4). With this agreement established, we analyze the dynamics after the
+ramp for N = 6 and 10 (Sec. III B) and for the slowest ramp (Sec. III C), and then treat
+N = 14, which is beyond the reach of exact diagonalization, with TD-ResHF (Sec. III E).
+
+
+
+
+                                               16
+
+=== PAGE 17 ===
+                                                   (a
+                                                    )τ=
+                                                      5                                                          (b
+                                                                                                                  )τ=
+                                                                                                                    13
+                             3       (a
+                                      1)                                                      3       (b
+                                                                                                       1)
+
+
+                  N ( π)
+
+
+
+
+                                                                                     N ( π)
+                             2                                                                2
+
+
+                             1                                                                1
+
+                                 0         2   4    6               8   1 0    1 2                0          5     1 0               1 5   2 0
+                                                        t                                                                t
+                         0 .4
+                                      (a
+                                       2)                                                 0 .4
+                                                                                                       (b
+                                                                                                        2)
+                S ( π)
+
+
+
+
+                                                                                 S ( π)
+                         0 .3                                                             0 .3
+
+
+                         0 .2                                                             0 .2
+
+                                 0         2   4    6               8   1 0    1 2                0          5     1 0               1 5   2 0
+                                                            t                                                                t
+                         3 .0        (a
+                                      3)                                                  3 .0        (b
+                                                                                                       3)
+                B ( π)
+
+
+
+
+                                                                                 B ( π)
+                         2 .9                                                             2 .9
+
+
+                         2 .8                                                             2 .8
+
+                                 0         2   4    6               8   1 0    1 2                0          5     1 0               1 5   2 0
+                                                                t                                                                t
+
+
+
+
+FIG. 2. (Color online) Electron–lattice system, N = 6: N (π), S(π), and B(π) for τ = 5 (a) and 13
+(b). Green: exact diagonalization with all lattice modes; black dashed: exact solution restricted
+to the π mode; red: TD-ResHF (NBM= 5); blue dashed: exact static value for the instantaneous
+V (t). The circles mark the values at the end of the ramp (dashed vertical line): open, static; green,
+exact diagonalization with all modes; red, TD-ResHF.
+
+
+
+
+                                                                              17
+
+=== PAGE 18 ===
+                                                                     (a
+                                                                      )τ=
+                                                                        5                                                                                                    (b
+                                                                                                                                                                              )τ=
+                                                                                                                                                                                13                                                                                                    (c
+                                                                                                                                                                                                                                                                                       )τ=
+                                                                                                                                                                                                                                                                                         10
+                                                                                                                                                                                                                                                                                          0
+                                                (a
+                                                 1)                                                                                         (b
+                                                                                                                                             1)                                                                                                               (c
+                                                                                                                                                                                                                                                               1)
+                                        4                                                                                           4                                                                                                                 4
+
+
+                            N ( π)
+
+
+
+
+                                                                                                                         N ( π)
+
+
+
+
+                                                                                                                                                                                                                                             N ( π)
+                                        2                                                                                           2
+                                                                                                                                                                                                                                                      2
+
+                                        0                                                                                           0
+                                            0          5   1 0       1 5                 2 0         2 5         3 0                    0    5             1 0         1 5     2 0               2 5         3 0           3 5   4 0                      0         2 0         4 0          t     6 0             8 0   1 0 0
+                                                                                 t                                                                                                           t
+                                   0 .4
+                                                (a
+                                                 2)                                                                             0 .4
+                                                                                                                                            (b
+                                                                                                                                             2)                                                                                                                   (c
+                                                                                                                                                                                                                                                                   2)
+                                                                                                                                                                                                                                                0 .3
+                          S ( π)
+
+
+
+
+                                                                                                                       S ( π)
+
+
+
+
+                                                                                                                                                                                                                                       S ( π)
+                                                                                                                                0 .3
+
+                                                                                                                                                                                                                                                0 .2
+                                   0 .2                                                                                         0 .2
+
+                                            0          5   1 0       1 5                 2 0         2 5         3 0                    0    5             1 0         1 5     2 0               2 5         3 0           3 5   4 0                      0         2 0         4 0
+                                                                                     t                                                                                                                                                                                                           t 60              8 0   1 0 0
+                                                                                                                                                                                         t
+                                                (a
+                                                 3)                                                                                         (b
+                                                                                                                                             3)
+                                        5                                                                                           5                                                                                                                 5
+                                                                                                                                                                                                                                                              (c
+                                                                                                                                                                                                                                                               3)
+                            B ( π)
+
+
+
+
+                                                                                                                         B ( π)
+
+
+
+
+                                                                                                                                                                                                                                             B ( π)
+                                        4                                                                                           4                                                                                                                 4
+
+
+                                        3                                                                                           3                                                                                                                 3
+
+                                            0          5   1 0       1 5                 2 0         2 5         3 0                    0        5               1 0           1 5                     2 0           2 5         3 0                      0         2 0         4 0      t         6 0             8 0   1 0 0
+                                                                             t                                                                                                           t
+
+
+
+
+FIG. 3. (Color online) Electron–lattice system, N = 10: N (π), S(π), and B(π) for τ = 5 (a), 13
+(b), and 100 (c). Green: exact solution restricted to the π phonon mode; red: TD-ResHF; blue
+dashed: exact static value for the instantaneous V (t). The ramp for τ = 100 is from V = 2.0 to
+2.5. The circles mark the values at the end of the ramp (dashed vertical line): open, static; green,
+exact; red, TD-ResHF.
+
+
+
+                                                       (a
+                                                        )τ=
+                                                          5                                                                                                      (b
+                                                                                                                                                                  )τ=
+                                                                                                                                                                    13                                                                                                                (c
+                                                                                                                                                                                                                                                                                       )τ=
+                                                                                                                                                                                                                                                                                         10
+                                                                                                                                                                                                                                                                                          0
+           0 .2 0 0
+
+           0 .1 7 5
+
+           0 .1 5 0
+
+           0 .1 2 5
+       D
+
+
+
+
+           0 .1 0 0
+
+           0 .0 7 5
+
+           0 .0 5 0
+
+           0 .0 2 5
+                      0             5            1 0       1 5         2 0                     2 5         3 0             0                         1 0                     2 0                               3 0                     4 0                    0           2 0          4 0                   6 0         8 0     1 0 0
+                                                                 t                                                                                                                   t                                                                                                                   t
+
+
+
+
+FIG. 4. (Color online) Dimerization amplitude D for N = 10 and τ = 5 (a), 13 (b), and 100
+(c). Green: exact dynamics restricted to the π mode; red squares: TD-ResHF; blue dashed: exact
+static value D(V (t)) for the instantaneous V . The dashed vertical line marks the end of the ramp.
+
+
+
+                                                                                                                                                                 18
+
+=== PAGE 19 ===
+   B.   Approach to the static state and the frozen lattice
+
+
+   We analyze here the TD-ResHF results for N = 6 and 10, which agree with the exact
+solution (Sec. III A), to establish the picture of the dynamics. This picture is then extended
+to N = 14, a size beyond exact diagonalization, where the configurations of the wave function
+are also examined (Sec. III E). In the static state, N (π) increases and S(π) decreases as V
+is raised, reflecting the change from spin-density-wave to charge-density-wave correlations,
+while B(π) first increases and then decreases (the static curves are the dashed lines in Figs. 1,
+2, and 3). In the dynamics, the growth of N (π) and the decrease of S(π) lag behind the static
+ones when the lattice does not follow the ramp. After the ramp the correlation functions
+oscillate. The question is how far the system is from the static state at the instantaneous
+V (t) (dashed lines in Figs. 1, 2, and 3). The circles mark the values at the end of the ramp,
+and Table II lists their deviations from the static values.
+   Electrons only. The state at the end of the ramp is close to the static one already for
+τ = 5, and the oscillation after the ramp is centered on the static value (Table I). The
+electrons alone therefore follow the ramp; the size of the oscillation decreases as τ increases.
+   Electron–lattice system, N = 6. The effect of the lattice is small, because the static
+dimerization D is small even at V = 1.5: it is 0.05 in the static ResHF solution and 0.06
+in the exact solution. The Peierls-type transition is hardly visible at N = 6 owing to the
+finite-size effect, and the static values of the correlation functions (dashed lines in Fig. 2)
+change only smoothly as V is raised from 1.5 to 2.5. After the ramp, N (π) and S(π) oscillate
+around the static values at V = 2.5, as for the electrons alone (Fig. 2), and at the end of
+the ramp the correlation functions deviate from the static values by only a few percent
+(Table II). The oscillation of B(π) is also centered close to the static value, but slightly
+above it, by about 1%. The reason is the lattice. It keeps a small distortion from the initial
+state, larger than that of the static solution at V = 2.5, and in a more dimerized lattice
+the bond order is larger, so that the electrons settle at a B(π) above the static value. The
+distortion is small at N = 6, so that the effect on N (π) and S(π) is hardly visible.
+   Electron–lattice system, N = 10. Here the behavior is different. The Peierls-type tran-
+sition of the static state is clear: between V = 2.25 and 2.5 the dimerization of the static
+solution drops and the static values of N (π) and B(π) change abruptly. The correlation
+functions of the dynamics do not follow this change (Fig. 3). At the end of the ramp the
+
+                                              19
+
+=== PAGE 20 ===
+TABLE II. Deviation of N (π), S(π), and B(π) at the end of the ramp from the static values at
+V = 2.5, in percent: TD-ResHF (left) and exact solution (right) in each column. The ramp for
+τ = 100 is from V = 2.0 to 2.5.
+
+                                  τ               N (π)               S(π)                B(π)
+                                           TD / exact           TD / exact          TD / exact
+
+Electrons only, N = 10            5       −1.7 / − 2.1         +3.1 / + 4.2        −2.6 / − 2.7
+                                  13      +1.8 / + 1.8         −3.0 / − 2.4        −1.5 / − 0.9
+                                  30      +0.2 / + 0.3         −0.2 / − 0.4        −0.2 / − 0.6
+With lattice, N = 6               5       −2.1 / − 2.3         +2.0 / + 2.1        +0.1 / + 0.5
+                                  13      −0.9 / − 0.5         +0.5 / + 0.4        +0.2 / + 1.1
+With lattice, N = 10              5         −22 / − 21          +22 / + 21          +50 / + 48
+                                  13        −17 / − 17          +17 / + 17          +48 / + 46
+                                  100         −5 / − 5            +4 / + 6          +15 / + 14
+
+
+
+correlation functions deviate from the static values by 17–48% for τ = 5 and 13 (Table II),
+and the oscillation after the ramp is not centered on the static value: it is centered below it
+for N (π) and above it for S(π) and B(π). The deviation is smaller for τ = 100 (Fig. 3(c)),
+because the ramp is much slower. In contrast, the deviations are only a few percent for the
+electrons alone and for N = 6 (Table II), so that the large deviations at N = 10 are caused
+by the lattice. The excess energy of the electrons points in the same direction: for τ = 13 it
+is much larger with the lattice than for the electrons alone (Table I).
+   For τ = 5 and 13 the lattice does not follow the ramp, as seen in the dimerization
+amplitude D(t) (Fig. 4(a),(b)). If the lattice followed the ramp, that is, relaxed to the static
+state at each V , D would drop to the small value of the static solution at the end of the
+ramp (dashed lines). In the dynamics, D stays at about 0.19 until the end of the ramp,
+against the static value 0.040 at V = 2.5, and decreases only slowly afterwards. The ramp
+time is much shorter than the phonon period 2π/ω ≈ 95, so the lattice remains frozen near
+its initial distortion while the electrons move, and the charge and spin structure develops
+under this distortion.
+   The results for N = 10 can be summarized as follows. For the electrons alone, the
+correlation functions approach the static values as τ increases: the electrons are clearly
+
+                                             20
+
+=== PAGE 21 ===
+nonadiabatic for τ = 5 and nearly adiabatic for τ = 13 and longer (Table I). With the
+lattice, both subsystems matter. For τ = 5 neither the electrons nor the lattice follow
+the ramp, and the deviation from the static values is expected. For τ = 13 the electrons
+are nearly adiabatic, but the ramp is much shorter than the phonon period, the lattice
+stays frozen at its initial distortion, and the correlation functions stay away from the static
+values (Table II). The difference between τ = 5 and 13 is therefore the size of the oscillation
+after the ramp, which is determined by the electrons (the oscillation has the frequency of the
+electronic excitation, much higher than the phonon frequency). The centers of the oscillation
+are nearly the same for τ = 5 and 13 and are determined by the frozen lattice. For τ = 100,
+comparable to the phonon period, the freezing is largely released and D decreases during
+the ramp (Fig. 4(c)), but it does not reach the static value; the correlation functions are
+much closer to the static ones than for the other ramp times (Fig. 3(c)), but not equal to
+them. In all three cases the lattice has not relaxed to the static state, and the electrons
+therefore do not reach the static state of the coupled system. The deviation from the static
+state thus has two parts: the oscillation after the ramp, which decreases as the electrons
+become adiabatic, and the offset of the center of the oscillation from the static value, which
+is caused by the lattice distortion that remains from the initial state and decreases only
+as the lattice relaxes. The latter is still present for the slowest ramp, τ = 100, which is
+described in Sec. III C.
+
+
+
+
+                                             21
+
+=== PAGE 22 ===
+   C.   The slowest ramp: the lattice stays behind
+
+
+   For τ = 100, comparable to the phonon period, one might expect the lattice to follow
+the ramp. The electrons follow such a slow ramp adiabatically: without the lattice they
+already do so for τ ≤ 30 (Table I), and in the coupled system the oscillation of N (π) with
+the electronic period (≈ 3.7) is below 1% of its value in the short time after the ramp
+(Fig. 3(c)). D remains well above its static value (Fig. 4(c)). The lattice stays dimerized
+for most of the ramp, and D decreases appreciably only near its end. In N (π) this appears
+as a delay with respect to the static value: the charge correlation lags behind the static
+value, and the delay grows to about 11% at V = 2.4 and shrinks to 5% at the end of the
+ramp, V = 2.5. The delay is not due to excitations of the electrons themselves, since the
+electrons follow this ramp adiabatically. It is a consequence of the lattice distortion that
+does not follow the ramp. The electrons move under a distortion that competes with the
+charge-density wave: the charge correlation still grows, but less than in the static state,
+while the bond-order correlation B(π) is enhanced.
+
+
+
+
+   D.   Dependence on the number of configurations
+
+
+   All results above use five configurations (NBM= 5). To see whether more configurations
+change the results, we repeated the calculation for N = 10 and τ = 5 with seven configu-
+rations (NBM= 7), starting from the static solution with seven configurations at V = 1.5
+and following the evolution to t = 12. Since the seven configurations are already close to
+each other in the initial state, the set was reconstructed (Appendix A) at the start of the
+evolution (t = 0.25) and again at t = 5.5.
+
+   Figure 5 compares NBM= 7 and NBM= 5 with the exact solution restricted to the π
+mode. The two TD-ResHF results are close to each other for all three quantities, with an
+rms difference of about 1% of the mean value of the exact solution, and the energies differ
+by 0.1–0.2%. The results with NBM= 7 are slightly closer to the exact solution: the rms
+deviation is 0.7–1.3% against 1.4–2.0% with NBM= 5. The five configurations used here are
+therefore sufficient for the quantities discussed.
+
+                                              22
+
+=== PAGE 23 ===
+                                     4
+
+
+
+
+                       (π)
+                       N
+                                     2
+
+
+
+                                     0
+
+
+                              0 .4
+                     (π)
+                     S
+
+                              0 .3
+
+                              0 .2
+
+                              0 .1
+
+                              0 .0
+                       (π)
+                       B
+
+
+
+
+                                     4
+
+
+
+
+                                         0   2   4        6       8   1 0   1 2
+                                                              t
+
+
+
+
+FIG. 5. (Color online) N (π), S(π), and B(π) for N = 10 and τ = 5 with five (red) and seven
+(black) configurations, compared with the exact solution restricted to the π mode (green). The
+dashed vertical line marks the end of the ramp.
+
+
+   E.   N = 14: a size beyond exact diagonalization
+
+
+   The calculation for N = 14 was carried out for τ = 5 up to t = 12, that is, seven time
+units after the end of the ramp. Exact diagonalization is not available for this size. First,
+we examine the effect of the reconstruction (Sec. II E and Appendix A) by comparing with
+
+                                                     23
+
+=== PAGE 24 ===
+                                                  (a
+                                                   )
+                                   2 2
+                                   2 0
+                                   1 8
+                                   1 6
+
+
+
+
+                           E
+                                   1 4
+                                   1 2
+                                   1 0
+
+
+
+
+                                      6           (b
+                                                   )
+                           N ( π)
+
+
+
+
+                                      4
+
+
+                                      2
+
+
+                                              0            2       4            6               8   1 0   1 2
+                                                                                        t
+                                  0 .4
+                                                  (c
+                                                   )
+                                  0 .3
+                         S ( π)
+
+
+
+
+                                  0 .2
+
+
+                                  0 .1
+
+
+                                      8
+                                      7
+                                                  (d
+                                                   )
+                                      6
+                           B ( π)
+
+
+
+
+                                      5
+                                      4
+                                      3
+                                      2
+                                          0            2       4            6               8       1 0   1 2
+                                                                                    t
+
+
+
+
+FIG. 6. (Color online) N = 14, τ = 5: (a) energy E, (b) N (π), (c) S(π), and (d) B(π). Red solid:
+TD-ResHF (restart after t = 5); black dotted: without reconstruction; blue dashed: static ResHF
+solution at the instantaneous V (t). The dashed vertical line marks the end of the ramp.
+
+
+the original run continued without reconstruction (dotted lines in Fig. 6). The energies
+(Fig. 6(a)) differ by 1.4 × 10−4 per site at t = 12, and the correlation functions agree within
+about 1% (rms) for 5 ≤ t ≤ 12, so that the reconstruction does not change the state.
+
+                                                                       24
+
+=== PAGE 25 ===
+                              0 .2 5
+
+
+                              0 .2 0
+
+
+                              0 .1 5
+
+
+
+
+                          D
+                              0 .1 0
+
+
+                              0 .0 5
+
+
+                              0 .0 0
+                                       0   2   4        6       8   1 0   1 2
+                                                            t
+
+
+FIG. 7. (Color online) Dimerization amplitude D for N = 14, τ = 5. Red solid: TD-ResHF
+dynamics; blue dashed: static ResHF solution at the instantaneous V (t).
+
+
+   Next, we discuss the dynamics. The correlation functions (Fig. 6) show the same picture
+as for N = 10. The blue dashed lines in Fig. 6 are the static ResHF solutions at the
+instantaneous value V (t) (V = 2.5 after the ramp). During the first part of the ramp
+(V ≲ 2.3) the correlation functions follow the static values closely, but in the second half
+of the ramp they lag behind: at the end of the ramp, N (π) = 4.0 against the static value
+6.8, and S(π) = 0.22 against 0.14. After the ramp, N (π) oscillates between 3.2 and 6.6 and
+S(π) between 0.15 and 0.24, so that the static values lie on the outer side of the oscillation;
+B(π) oscillates between 3.9 and 6.8, well above the static value 2.6. The energy after the
+ramp, 20.86, exceeds the static energy at V = 2.5, 20.52, by 0.34 (1.7%). The dimerization
+amplitude (Fig. 7) is D = 0.207 at t = 0 and 0.202 at t = 12, close to the initial value,
+whereas the static value at V = 2.5 is 0.017, about twelve times smaller than the dynamic
+D at t = 12. The lattice therefore stays almost frozen while the electrons respond, as for
+N = 10.
+   After the ramp, N (π) oscillates with maxima at t ≈ 6.3 and 10.9 and a minimum at
+t ≈ 8.6, S(π) oscillates in antiphase, and B(π) follows. What changes during this oscillation
+can be seen in the configurations and their weights. Figure 8 shows the charge n↑ + n↓
+and the spin n↑ − n↓ at each site, for each of the five configurations, at the maximum
+(t = 6.30, a), at the minimum (t = 8.62, b), and at the next maximum (t = 10.88, c) of
+N (π). Configurations 1, 2, and 5 have a strong charge-density wave, configuration 3 has a
+weak charge modulation and a spin density localized on a few sites, and configuration 4 lies
+
+                                                   25
+
+=== PAGE 26 ===
+       1 .0
+                                                                                           (a
+                                                                                            )t=
+                                                                                              6.3
+                                                                                                0                                                                                                                                                                      1 .0
+                                                                                                                                                                                                                                                                                                                                                                                             (b
+                                                                                                                                                                                                                                                                                                                                                                                              )t=
+                                                                                                                                                                                                                                                                                                                                                                                                8.6
+                                                                                                                                                                                                                                                                                                                                                                                                  2
+       0 .5                                                                                                                                                                                                                                                            0 .5
+
+
+
+
+       0 .0                                                                                                                                                                                                                                                            0 .0
+C D
+
+
+
+
+                                                                                                                                                                                                                                                               C D
+      - 0 .5                                                                                                                                                                                                                                                          - 0 .5
+
+
+
+
+      - 1 .0                                                                                                                                                                                                                                                          - 1 .0
+
+       0 .6                                                                                                                                                                                                                                                            0 .6
+
+
+
+
+       0 .3                                                                                                                                                                                                                                                            0 .3
+
+
+
+
+       0 .0                                                                                                                                                                                                                                                            0 .0
+S D
+
+
+
+
+                                                                                                                                                                                                                                                               S D
+      - 0 .3                                                                                                                                                                                                                                                          - 0 .3
+
+
+
+
+      - 0 .6                                                                                                                                                                                                                                                          - 0 .6
+               2   4   6       8   1 0 1 2 1 4   2   4   6       8   1 0 1 2 1 4   2   4   6       8   1 0 1 2 1 4                    2        4       6       8   1 0 1 2 1 4           2        4       6       8   1 0 1 2 1 4                                              2   4       6        8        1 0 1 2 1 4          2   4       6        8        1 0 1 2 1 4          2   4   6       8   1 0 1 2 1 4   2   4   6       8   1 0 1 2 1 4   2   4   6       8   1 0 1 2 1 4
+                           S ite                             S ite                             S ite                                                       S ite                                              S ite                                                                            S ite                                              S ite                                          S ite                             S ite                             S ite
+
+
+                                                                                                                      1 .0
+                                                                                                                                                                                                                                            (c
+                                                                                                                                                                                                                                             )t=
+                                                                                                                                                                                                                                               10
+                                                                                                                                                                                                                                                .8
+                                                                                                                                                                                                                                                 8
+                                                                                                                      0 .5
+
+
+
+
+                                                                                                                      0 .0
+                                                                                                              C D
+
+
+
+
+                                                                                                                     - 0 .5
+
+
+
+
+                                                                                                                     - 1 .0
+
+                                                                                                                      0 .6
+
+
+
+
+                                                                                                                      0 .3
+
+
+
+
+                                                                                                                      0 .0
+                                                                                                              S D
+
+
+
+
+                                                                                                                     - 0 .3
+
+
+
+
+                                                                                                                     - 0 .6
+                                                                                                                              2   4       6        8        1 0 1 2 1 4          2   4       6        8        1 0 1 2 1 4          2   4   6       8   1 0 1 2 1 4                    2        4       6       8   1 0 1 2 1 4           2        4       6       8   1 0 1 2 1 4
+                                                                                                                                              S ite                                              S ite                                          S ite                                                       S ite                                              S ite
+
+
+
+
+FIG. 8. (Color online) Configurations of the N = 14 wave function at the maximum (t = 6.30, a),
+at the minimum (t = 8.62, b), and at the next maximum (t = 10.88, c) of N (π). For each of the
+five configurations, the charge n↑ + n↓ (CD, shown relative to 1) and the spin n↑ − n↓ (SD, relative
+to 0) at each site. The shapes of the configurations are almost the same at the maxima and at the
+minimum.
+
+in between. The shapes of the configurations are almost the same at the maxima and at
+the minimum. The oscillation of N (π) and S(π) is therefore not caused by a change of the
+configurations, and has to be found in their weights.
+                   Because the configurations are not orthogonal, their weights have to be defined with care.
+We use the weights on the eigenmodes of the overlap matrix S, wk = λk |(V † C)k |2 /⟨Ψ|Ψ⟩,
+where C is the coefficient vector and λk and the columns of V are the eigenvalues and
+eigenvectors of S for normalized configurations (Löwdin-type weights [38]). These weights
+are non-negative and sum to one.
+                   Two modes carry almost all of the weight (Fig. 9). Mode 1 is essentially the combination
+of configurations 1, 2, and 5, and mode 2 is made of configurations 3 and 4. During the ramp
+the weight of mode 1 is 0.93–0.99. After the ramp the weight of mode 2 grows from 0.04 at
+
+                                                                                                                                                                                                                                        26
+
+=== PAGE 27 ===
+                                                                                      (a
+                                                                                       )
+                                     1 .0 0
+
+
+
+
+                        w e ig h t
+                                      0 .7 5
+                                       0 .5 0
+                                        0 .2 5
+                                         0 .0 0
+                                               6
+                                               4                                      (b
+                                                                                       )
+                           N ( π)
+                                               2
+                                               0
+                                              -2
+
+                        S ( π)
+                                        0 .4
+                                         0 .3
+                                          0 .2
+                                                                                      (c
+                                                                                       )
+                                           0 .1
+                                            0 .0
+                                                   0   2   4        6       8   1 0    1 2
+                                                                        t
+
+FIG. 9. (Color online) N = 14, τ = 5: weights of the two main eigenmodes of the overlap matrix
+(a), and their contributions to N (π) (b) and S(π) (c). The red line is the total, blue and green are
+the diagonal contributions of modes 1 and 2, and the gray line is their interference.
+
+
+the first maximum of N (π) to 0.34 at the minimum, and the weight of mode 1 decreases from
+0.92 to 0.64. The decrease of N (π) at the minimum comes from the reduction of mode 1 and
+from the interference between the two modes (the contribution of mode 2 itself is positive,
++0.57), whereas the increase of S(π) comes almost entirely from mode 2 (+0.088 of the total
++0.093; mode 1 gives −0.035 and the interference +0.036). The oscillation of the charge and
+spin correlations after the ramp can thus be described as the oscillating transfer of weight
+between the group of configurations with a strong charge-density wave and the group with a
+weak charge-density wave and localized spin density, while each configuration, including its
+lattice distortion, changes little in time. The two groups also differ in the bond order and
+in the lattice (Table III): at any given time, in configurations 3 and 4 the alternation of the
+bond order is larger than in configurations 1, 2, and 5 (about twice as large in configuration
+3), and the lattice dimerization D is also larger, by 10–15%. The increase of B(π) together
+with S(π) at the minimum of N (π) is therefore consistent with the gain of weight of mode 2.
+The second maximum (t = 10.88) can be analyzed in the same way. That the oscillation can
+be read from the configurations and the coefficients in this way is a strength of the method
+(see Appendix A for the non-uniqueness of the expansion).
+
+
+
+
+                                                               27
+
+=== PAGE 28 ===
+TABLE III. N = 14, τ = 5: lattice dimerization D of each configuration and alternation of its
+bond order, |N −1 ℓ (−1)ℓ Bℓ |, at the maximum (t = 6.30), the minimum (t = 8.62), and the next
+                 P
+
+maximum (t = 10.88) of N (π). D = 2|Qπ | is evaluated from the coherent state of the configuration,
+and Bℓ from its Slater determinant.
+
+                                      D                              Bond-order alternation
+Configuration         6.30         8.62         10.88        6.30          8.62           10.88
+
+1                     0.198        0.189        0.195        0.270        0.324           0.245
+2                     0.200        0.187        0.192        0.238        0.307           0.216
+3                     0.228        0.216        0.221        0.537        0.560           0.467
+4                     0.217        0.210        0.220        0.316        0.363           0.387
+5                     0.200        0.192        0.193        0.267        0.343           0.217
+
+
+
+
+                                               28
+
+=== PAGE 29 ===
+IV.   DISCUSSION AND SUMMARY
+
+
+   We have developed a time-dependent resonating Hartree–Fock (TD-ResHF) method, in
+which the wave function is a superposition of a small number of nonorthogonal configurations
+(five in this work), each the product of a Slater determinant and a coherent state of the
+lattice. The coefficients, the orbitals, and the coherent-state amplitudes are all determined
+by the McLachlan variational principle. The evolution is stable with a reconstruction of the
+configuration set, which is applied once or twice in a run.
+   We applied the method to the extended Hubbard model coupled to SSH-type phonons, in
+which the nearest-neighbor interaction V is raised linearly in time. The method reproduces
+the exact time evolution for all ramp times: for N = 6 the deviation of the correlation
+functions is below 1% (all lattice modes), and for N = 10 it is 1–2% (reference with the π
+phonon mode), including the oscillation after the ramp and the lattice distortion and energy.
+With the same number of configurations the method also treats N = 14, a size too large for
+exact diagonalization, with stable evolution and a consistent physical picture.
+   The electrons and the lattice have different time scales. The correlation functions oscillate
+after the ramp with a period of about 4, which gives the time scale of the electrons, whereas
+the period of the π phonon mode is 2π/ω ≈ 95. The ramps with τ = 5 and 13 are much
+shorter than the phonon period. The lattice stays almost frozen during the ramp while
+the electrons change, and the correlation functions at the end of the ramp are those of the
+electrons moving in an almost frozen lattice, not those of the static state at the final V .
+The charge-density wave is still the dominant correlation, but it has grown less than in the
+static state, the spin correlation has decreased less, and the bond-order correlation, which
+is favored by the dimerized lattice, is enhanced. The electrons are excited by the ramp
+(strongly for τ = 5 and weakly for τ = 13), but not by the motion of the lattice.
+   For τ = 100, comparable to the phonon period, the lattice moves during the ramp, and
+the electrons follow both the ramp and the motion of the lattice adiabatically, whereas the
+lattice does not reach the static state: D remains well above its static value (Fig. 4(c)).
+The electrons alone already follow the ramp adiabatically for τ = 30 (Table I), so that the
+deviation from the static state is due to the lattice. The deviation consists of two parts.
+The oscillation after the ramp reflects the nonadiabaticity of the electrons and decreases
+with τ , whereas the offset of the center of the oscillation from the static value is set by the
+
+                                             29
+
+=== PAGE 30 ===
+difference between the remaining and the relaxed lattice distortion, and remains until the
+lattice follows the ramp, which has happened only partly for τ = 100. The deviation is
+small for N = 6, where the Peierls-type transition is hardly visible, and larger for N = 10
+and 14. These regimes are the familiar picture of fast electrons and a slow lattice (Born–
+Oppenheimer picture). TD-ResHF does not assume this separation, and finds it in the
+results.
+   The wave function itself can be examined: for N = 14 the oscillation after the ramp is
+a transfer of weight between two groups of configurations, one with a strong charge-density
+wave and one with localized spin density, whereas the configurations hardly change. This
+kind of information is not available from the correlation functions alone, and is a strength
+of the method. The expansion of a state in nonorthogonal configurations is not unique, but
+the same wave function leads to the same physics for any such expansion (Appendix A).
+   The static results also suggest a bond-order-wave ground state. For N = 10, B(π)
+increases with V , has a maximum at V ≈ 2, and then decreases, while N (π) increases and
+S(π) decreases monotonically. In the half-filled one-dimensional extended Hubbard model
+without phonons, a bond-order-wave (BOW) phase is found between the spin-density-wave
+and the charge-density-wave phases, near V ≈ U/2, for intermediate values of U [39–42].
+Since we use finite clusters, we cannot discuss the phase transitions. The rise and fall of
+B(π) with V suggests, however, that a BOW ground state exists in this range of V .
+   In the model without a heat bath, the excess energy cannot leave the system, and the
+lattice does not relax to the static state even after the ramp: for N = 14 the dimerization
+amplitude is still about twelve times larger than the static value seven time units after the
+end of the ramp. This is a property of the coupled equations of motion. What our results
+show is that a ramp that is fast compared with the lattice period leads to a state that
+differs strongly from the static state of the final Hamiltonian, and that this state persists
+over the times studied here. We have not studied the dependence on the model parameters,
+the lattice frequency ω in particular. Whether the long-range order of the infinite system
+behaves in the same way is a subject of future work.
+   The configurations become nearly linearly dependent after the ramp, and in many cases
+the evolution is stable only with the reconstruction of Sec. II E and Appendix A. The recon-
+struction does not change the physical quantities (the energy with and without reconstruc-
+tion differs by 1.4 × 10−4 per site for N = 14 at t = 12), but it is an additional numerical
+
+                                            30
+
+=== PAGE 31 ===
+step. The number of configurations, NBM = 5, was chosen by comparison with calculations
+with other numbers (Sec. III D). The method is not restricted to the present model: other
+electron–lattice couplings, more phonon modes, and larger systems can be treated in the
+same way. In this work we have presented the method and checked it.
+
+
+
+
+   ACKNOWLEDGMENTS
+
+
+   The authors used the AI assistant Claude (Claude Sonnet 5.5, Anthropic) during this
+work. It wrote the exact-diagonalization code used for the comparisons and the figure data,
+and helped to draft and edit the manuscript text and its LATEX source. The time-evolution
+calculations were performed with the authors’ own program. The authors verified the AI-
+assisted code and text and take full responsibility for the content of this paper.
+
+
+
+
+   Appendix A: Reconstruction of the configuration set
+
+
+   The reconstruction is used only to keep the time evolution stable when the configurations
+become nearly linearly dependent. At a time tr it replaces the set of configurations and
+coefficients by another set that represents the same state and is better conditioned, and the
+time evolution is restarted with the same equations of motion. This differs from approaches
+that discard the linearly dependent directions and evolve in a working space of varying
+dimension [26], or that modify the equations of motion to restore the energy conservation
+[28] or to stabilize the evolution [29]. This appendix describes the procedure.
+
+   The reconstruction is formulated as an optimization with four requirements. The new
+state agrees with the old state (the term res), and the expectation values of the observables
+agree as well (oerr). The energy is kept (the constraint on the coefficients). And the new
+configurations are kept apart from each other, so that the overlap matrix is well condi-
+tioned (pen and sep). The configurations and the coefficients are determined so that these
+requirements are satisfied together; the following subsections give the details.
+
+                                            31
+
+=== PAGE 32 ===
+   1.   Setting
+
+
+   At a time tr the state is
+                                  Mc
+                                  X
+                                         old
+                                                                      ↑     ↓
+                                             |Φold
+                                                                                     
+                     |Ψold ⟩ =          Cm     m ⟩,        |Φm ⟩ = P̂ |Um ⟩|Um ⟩|zm ⟩ ,               (A1)
+                                  m=1
+        σ
+where Um  is an N ×N/2 orbital matrix (Slater determinant), |zm ⟩ is the lattice coherent state
+with the coordinates and momenta (qm , pm ), and P̂ = NG−1 g ĝ projects onto the symme-
+                                                            P
+
+tries of the Hamiltonian (translation, reflection, and spin flip). We define Sij = ⟨Φi |Φj ⟩,
+                            (k)
+Hij = ⟨Φi |Ĥ|Φj ⟩, and Oij = ⟨Φi |Ôk |Φj ⟩ for the observables Ôk ∈ {QQd , SSd , n↑↓ }, with
+QQd = N −1 i ni ni+d , SSd = N −1 i Siz Si+d z
+                                                , and n↑↓ = N −1 i ni↑ ni↓ (double occupancy).
+            P                      P                            P
+
+Expectation values are ⟨O⟩ = C † OC/C † SC, and Eold = C old† H old C old /C old† S old C old .
+
+
+   2.   New configurations
+
+
+   Only the configurations in a free set F are replaced, and the others are kept. For j ∈ F
+we start from the old configuration j, (Ujσ,0 , qj0 , p0j ) = (Ujσ,old , qjold , pold
+                                                                                  j ), and define the new
+
+configuration with variables xj = (Xj↑ , Xj↓ , δqj , δpj ) by
+
+                   Ujσ = orth Ujσ,0 + Xjσ ,           qj = qj0 + δqj ,   pj = p0j + δpj ,
+                                         
+                                                                                                      (A2)
+
+where orth denotes the orthonormalization by QR decomposition.
+
+
+   3.   Coefficients for given configurations
+
+                              new
+                   P
+   Let |Ψnew ⟩ =       i Ci |Φi   ⟩ be the new state, with the coefficients C             to be determined,
+and let S and H be the matrices of the new configurations. With Bim = ⟨Φnew
+                                                                        i   |Φold
+                                                                              m ⟩ and
+
+b = BC old , the normalized squared distance between the new and old states is
+                       ∥Ψnew − Ψold ∥2       C † SC − 2 Re C † b
+            res(C) =                   = 1 +                     ,             S1old = ∥Ψold ∥2 .     (A3)
+                          ∥Ψold ∥2                  S1old
+The energy is kept by the constraint
+
+                                    g(C) ≡ C † H − Eold S C = 0.
+                                                         
+                                                                                                      (A4)
+
+Minimizing res under this constraint with a Lagrange multiplier λ gives
+                                                          −1
+                                   C(λ) = S + λ(H − Eold S) b,                                        (A5)
+
+                                                      32
+
+=== PAGE 33 ===
+where λ is determined by the condition g(C(λ)) = 0, so that the energy of the new state
+is Eold (λ = 0 is the unconstrained projection C = S −1 b). The solution of g(C(λ)) = 0 is
+found by a scan in |λ| followed by Brent’s method.
+
+
+   4.     Cost function
+
+
+   The configurations are optimized by minimizing
+
+                            J(x) = res + 10−2 pen + Wobs oerr + Wsep sep,                     (A6)
+
+               h                    i2         λmin (S)
+        pen = max 0, log10 (τ0 /µ0 ) , µ0 =              ,                                    (A7)
+                                               maxi Sii
+               X                 X
+        oerr =   (∆QQd )2 + 25       (∆SSd )2 + 25(∆n↑↓ )2 ,    ∆O = ⟨O⟩new − ⟨O⟩old ,        (A8)
+                 d                  d
+                X                      2          |Sij |
+        sep =         max 0, Gij − Gcap ,   Gij = p         .                                 (A9)
+                i<j
+                                                    Sii Sjj
+
+The term pen keeps the smallest eigenvalue λmin (S) of the overlap matrix, normalized by the
+largest diagonal element, above τ0 (the penalty is proportional to the square of the number
+of orders of magnitude by which the eigenvalue falls below τ0 ), and sep keeps the normalized
+overlaps below Gcap , that is, it keeps the configurations apart. We used τ0 = 0.1, Gcap = 0.5,
+and Wsep = 1 (in some cases a larger cap, see Table IV). These values and the weights
+in J were chosen empirically; changing the cap, the weights, and the set of configurations
+that are replaced gave the same time evolution as long as the residual res was small. J is
+minimized by the L-BFGS-B method with finite-difference gradients (step 10−7 ).
+
+
+   5.     Final coefficients
+
+
+   With the optimized configurations fixed, the coefficients are recomputed from
+
+                      min C † SC − 2 Re C † b subject to C † (H − Eold S)C = 0
+                                            
+                                                                                             (A10)
+                       C
+                                                                            √
+(sequential least-squares programming), followed by the normalization C → C/ C † SC.
+The set {C, Ujσ , qj , pj } is the initial condition of the time evolution that is restarted at tr .
+No term of the equations of motion is modified; only the representation of the same state
+changes.
+
+                                                33
+
+=== PAGE 34 ===
+TABLE IV. Reconstructions performed. tr is the time of the reconstruction, res, Gmax (largest
+normalized overlap), and µ0 (smallest eigenvalue of the normalized overlap matrix) are the final
+values of the optimization, and max |∆QQ| is the largest change of QQd .
+
+System                    tr                         res     1−res     max |∆QQ|    Gmax      µ0
+
+N =10, τ =5, NBM=5        5.0 (end of ramp)     3.3 × 10−4   0.9997     2 × 10−4    0.5003   0.099
+N =10, τ =5, NBM=5        14.0                  1.3 × 10−3   0.9987     2 × 10−4    0.7325   0.091
+N =10, τ =13, NBM=5       28                    3.2 × 10−4   0.9997     1 × 10−4    0.5004   0.099
+N =10, τ =100, NBM=5      2.5                   1.2 × 10−3   0.9988     2 × 10−4    0.5002   0.095
+N =10, τ =100, NBM=5      66.5                  3.9 × 10−4   0.9996     1 × 10−4    0.5006   0.098
+N =10, τ =5, NBM=7        0.25                  7.3 × 10−5   0.99993   < 5 × 10−5   0.5001   0.100
+N =10, τ =5, NBM=7        5.5                   5.1 × 10−4   0.9995     4 × 10−4    0.5001   0.098
+N =14, τ =5, NBM=5        5.0 (end of ramp)     3.5 × 10−4   0.9997     1 × 10−4    0.5008   0.180
+
+
+   6.    Accuracy
+
+
+   Because the coefficients are obtained by the projection above, the fidelity between the
+old and new states is, to first order in res,
+                                        |⟨Ψold |Ψnew ⟩|2
+                                 F =                     ≃ 1 − res.                          (A11)
+                                       ∥Ψold ∥2 ∥Ψnew ∥2
+Table IV lists the reconstructions used in this work. In all cases the energy is reproduced
+by the constraint (to ∼ 10−10 where checked), |∆QQd | ≤ 4 × 10−4 , |∆SSd | ≤ 2 × 10−4 , and
+F ≥ 0.998. The largest normalized overlap among the configurations is reduced to about 0.5
+(0.73 in the case with a relaxed cap), and the smallest eigenvalue of the normalized overlap
+matrix is raised to about 0.1 for N = 10 (0.18 for N = 14). No reconstruction was used for
+N = 6.
+
+
+   7.    Configurations before and after the reconstruction
+
+
+   The reconstruction changes the configurations, whereas the wave function is the same.
+Figure 10 shows the configurations of the N = 14 wave function at the second maximum of
+N (π) (t = 10.88) in the run without reconstruction, and Fig. 8(c) shows those of the run
+with the reconstruction at t = 5 at the same time. The two sets are classified in the same
+
+                                                34
+
+=== PAGE 35 ===
+                1 .0
+
+
+
+
+                0 .5
+
+
+
+
+                0 .0
+         C D
+
+
+
+
+               - 0 .5
+
+
+
+
+               - 1 .0
+
+
+
+                0 .5
+
+
+
+
+                0 .0
+         S D
+
+
+
+
+               - 0 .5
+
+                        0   2   4   6    8   1 0 1 2 1 4   0   2   4   6       8   1 0 1 2 1 4   0   2   4    6    8   1 0 1 2 1 4   0   2   4   6       8   1 0 1 2 1 4   0   2   4   6    8   1 0 1 2 1 4
+                                    S ite                              S ite                                  S ite                              S ite                                 S ite
+
+
+
+FIG. 10. (Color online) Configurations of the N = 14 wave function at the second maximum of
+N (π) (t = 10.88) in the run without reconstruction. For each of the five configurations, the charge
+n↑ + n↓ (CD, shown relative to 1) and the spin n↑ − n↓ (SD, relative to 0) at each site. To be
+compared with Fig. 8(c) (with the reconstruction at t = 5).
+
+
+way: configurations 1, 2, and 5 have a strong charge-density wave, configuration 3 has a
+weak charge modulation and a spin density localized on a few sites, and configuration 4 lies
+in between. The sites at which the spin is localized differ between the two sets, but the wave
+function is symmetrized with respect to the translations, so that the position of the localized
+spin has no physical meaning. The physical content that is read from the configurations is
+therefore the same with and without the reconstruction, as is the time evolution of the
+correlation functions and the energy (Fig. 6).
+
+
+   8.    Procedure
+
+
+   The reconstruction at a time tr proceeds as follows.
+
+   1. Compute S old , H old , and O(k),old from the state at tr , and the quantities S1old , Eold , and
+        ⟨Ok ⟩old .
+
+                                                                                                         35
+
+=== PAGE 36 ===
+  2. Set the optimization variables x = 0. The variables x are the displacements xj of the
+       configurations j ∈ F from the old configurations, defined in Sec. A 2, so that x = 0 is
+       the old configuration itself.
+
+  3. Optimize the configurations by the L-BFGS-B method. One iteration, for given x,
+       consists of: (a) build the configurations Φj (x) for j ∈ F; (b) compute S, H, O(k) , and
+       B (only the matrix elements that contain a changed configuration); (c) find λ with
+       g(C(λ)) = 0 and evaluate the coefficients C(λ), which are used only to evaluate the
+       cost function; (d) evaluate res, pen, oerr, sep, and J; (e) compute the gradient of J by
+       finite differences (parallel over the variables) and update x. The iteration is repeated
+       until L-BFGS-B converges or the iteration limit is reached, and the result is the set of
+       optimized configurations.
+
+  4. With the optimized configurations fixed, determine the final coefficients C by the
+       constrained minimization of Sec. A 5 and normalize them.
+
+  5. Restart the time evolution at tr from {C, Φj }.
+
+
+  Appendix B: Exact diagonalization and its tests
+
+
+  1.    Method
+
+
+  The reference solution used in Sec. III is obtained by exact diagonalization (ED) of the
+same extended Hubbard–SSH model as in the main text, on a ring of N sites with N/2
+electrons of each spin. The lattice is expanded in the normal modes of the ring with nonzero
+frequency, ωk = ω | sin(k/2)|; the uniform translation does not couple to the electrons. For
+N = 6 all five modes are kept. For N = 10 the solution with all modes is not feasible, and
+only the zone-boundary (π) mode is kept. The error of this approximation is estimated for
+N = 6 by comparison with the solution with all modes (Sec. III A). The phonon space is
+truncated at Mcut phonons in total, and the lattice energy is measured without the zero-
+point energy. The ground state at V = 1.5 is obtained by the Lanczos method, and the time
+evolution is calculated by the Chebyshev expansion of e−iH∆t with ∆t = 0.05, where V is
+taken at the midpoint of each step. The ramp is V (t) = Vi + (Vf − Vi ) t/τ with Vi = 1.5 and
+Vf = 2.5 (or Vi = 2.0 for τ = 100).
+
+                                             36
+
+=== PAGE 37 ===
+   The phonon cutoff Mcut was chosen as follows. For N = 6 with all modes, Mcut = 10 gives
+1.2 × 106 states; at V = 1.5, B(π) is 2.86634 for Mcut = 9 and 2.86671 for Mcut = 10, and
+the remaining error is estimated to be about 3 × 10−4 (0.01%) from the geometric decrease
+of the successive differences, while N (π) and S(π) change by less than 5 × 10−6 and 4 × 10−5 .
+For N = 6 with the π mode only, the same Mcut = 10 is used. For N = 10 (the π mode
+only), we checked the convergence for τ = 5: at t = 12 the correlation functions N (π), S(π),
+and B(π) change by less than 10−3 between Mcut = 24 and 32, and when ∆t is halved. The
+calculations for N = 10 use Mcut = 32.
+
+
+
+   2.   Tests
+
+
+   The ED code was written with the help of an AI assistant. Because the reference solution
+relies on it, it was checked against independent calculations. Table V summarizes the tests.
+   Tests 1 and 2 use the Bethe-ansatz (Lieb–Wu) solution of the one-dimensional Hubbard
+model, which is independent of any matrix construction. The Lieb–Wu equations [43] for
+the finite ring were solved numerically with a program originating from Ref. [44]; only
+energies are obtained from this solution, so the double occupancy was checked through the
+                                          P
+Hellmann–Feynman relation ∂E/∂U = l ⟨nl↑ nl↓ ⟩. The small constant energy difference
+in test 1 (relative 1.5 × 10−7 ) does not depend on U and is attributed to the tolerance of
+the root search. Tests 3–5 use a separately written Fortran program (full diagonalization
+with LAPACK) that was run by one of the authors. The coefficient of the electron–phonon
+coupling was checked through the static ResHF solution, whose dimerization amplitude
+agrees with the ED value (Sec. III B). Test 6 does not verify the code but gives the size
+of the π-mode approximation: the exact solution with all modes at N = 6 differs from the
+π-only one by at most 2–7% in the correlation functions (Sec. III).
+
+
+
+   3.   Post-ramp oscillation due to electronic excitation
+
+
+   The oscillation after the ramp is a standard consequence of quantum mechanics: a state
+prepared by a ramp of finite duration contains a small admixture of excited states, and
+the interference between the ground state and the excited states oscillates at the excitation
+energy (see, e.g., Ref. [45]). We show this for the electrons alone (N = 10) in order to
+
+                                             37
+
+=== PAGE 38 ===
+TABLE V. Tests of the exact-diagonalization code. N is the number of sites, Mcut the phonon
+cutoff.
+
+Test                 System                     Compared with                   Result
+
+1.        Ground-    N = 10, U = 4,             Lieb–Wu equations, fi-          −5.8343218 vs −5.8343226
+state energy         V =0                       nite ring                       (difference 8.5 × 10−7 , con-
+                                                                                stant in U )
+2.    Double oc-     N = 10, U = 4,             Hellmann–Feynman,               1.0408490      vs   1.0408491
+cupancy              V =0                       ∂E/∂U          from       the   (sum over sites)
+                                                Lieb–Wu        energy      at
+                                                U = 4 ± 0.001
+3. Lowest four       N = 6, U = 4,              Independent           Fortran   agree to 10 digits
+levels               V =2                       code (full Fock space)
+4. Lowest lev-       N = 4, U = 4,              Independent           Fortran   agree to 10 digits (two dou-
+els                  V =2                       code                            bly degenerate levels)
+5. Electron + π      N         =        4       Independent           Fortran   lowest four levels agree to
+phonon               (Mcut       =     6),      code, with phonons              10 digits
+                     N         =        6
+                     (Mcut       =     4),
+                     U = 4, V = 2
+6.    π mode vs      N = 6, U = 4,              ED      with   all    phonon    E differs by 4.6 × 10−3 , in-
+all modes            V =2                       modes                           dependent of Mcut = 2–6
+
+
+confirm it quantitatively in the present model. After the ramp, V = Vf = 2.5 is constant,
+and the state is expanded in the eigenstates |n⟩ of the final Hamiltonian Hf with energies
+En , |ψ(t)⟩ = n cn e−iEn t |n⟩, where the cn are fixed by the ramp. For an operator Ô with
+             P
+
+the matrix elements Onm ,
+                           X                    X
+                               |cn |2 Onn + 2
+                                                                                          
+               ⟨Ô⟩(t) =                              |cn cm | |Onm | cos (Em − En )t + φnm .            (B1)
+                           n                    n<m
+
+The first term is the mean value, and the second term, the interference between different
+eigenstates, is the oscillation. Its amplitude is proportional to the product of the probability
+amplitudes cn and cm , and not to the product of the weights |cn |2 and |cm |2 .
+
+                                                       38
+
+=== PAGE 39 ===
+TABLE VI. Weights of the ground state, |c0 |2 , and of the lowest excited state coupled to N (π),
+p = |c1 |2 , in the exact state at the end of the ramp, and the excess energy ∆E = E − E0 divided
+by Ω.
+
+                                     τ    |c0 |2        p       ∆E/Ω
+
+                                     5 0.9373 0.0623 0.0634
+                                     13 0.9965 0.00335 0.00360
+                                     30 0.9994 0.00057 0.00061
+
+
+
+    We expanded the exact state at the end of the ramp, t = τ , in the 40 lowest eigenstates
+of Hf (Lanczos method). Only the lowest excited state that couples to N (π) has a sizable
+weight; it lies Ω = E1 − E0 = 1.6938 above the ground state, and |N01 | = 2.661 for the
+operator N̂ (π). The weights of all other excited states are below 10−4 . The weight p = |c1 |2
+of this state is given in Table VI. Here ∆E = E − E0 is the excess energy. Eq. (B1) with
+the two states gives, for Ô = N̂ (π),
+
+                                                            p
+               ⟨N̂ (π)⟩(t) = (1 − p)N00 + pN11 + 2              p(1 − p) |N01 | cos(Ωt + φ),   (B2)
+
+
+so that the oscillation amplitude AN (half of the peak-to-peak value) is
+
+                                   p                   √
+                             AN = 2 p(1 − p) |N01 | ≃ 2 p |N01 |.                              (B3)
+
+                                     √
+The oscillation is proportional to       p, whereas the shift of the mean value is proportional to
+p; for p ≪ 1 a weight of a few tenths of a percent therefore already gives a visible oscillation.
+
+    The weight is related to the excess energy, which is conserved after the ramp: ∆E =
+         2
+P
+  n |cn | (En − E0 )
+                 ≃ p Ω, that is, p ≃ ∆E/Ω (last column of Table VI). Using p of
+                √
+Table VI, AN ≃ 2 p |N01 | = 1.33, 0.31, and 0.13 for τ = 5, 13, and 30, which agree with
+the amplitudes of the exact dynamics, 1.31, 0.31, and 0.13 (AN in Table I), to within 2%.
+The angular frequency of the oscillation in the exact dynamics, 1.70–1.73 (period 3.6–3.7),
+is close to Ω. Since the amplitude is determined by the weight p of the excited state, which
+is related to the excess energy, the amplitude of the oscillation can serve as a measure of
+whether the electrons follow the ramp adiabatically.
+
+                                                   39
+
+=== PAGE 40 ===
+TABLE VII. Fidelity of the TD-ResHF state with the exact state at the end of the ramp (N = 10,
+electrons only) and weights in the eigenstates of Hf (of H at V = 1.5 for the initial state). F is the
+fidelity, |c0 |2 the weight of the ground state, p the weight of the lowest excited state that couples
+to N (π), and w> the total weight of the states above E − E0 = 4.8; ex and TD denote the exact
+and the TD-ResHF states.
+               state         F         |c0 |2              p                   w>
+                                    (ex / TD)          (ex / TD)           (ex / TD)
+
+         initial (V = 1.5) 0.998    1 / 0.998              —             0 / 1.4 × 10−3
+               τ =5        0.999 0.937 / 0.938       0.0624 / 0.0603 1 × 10−4 / 1.1 × 10−3
+              τ = 13       0.999 0.9965 / 0.9955 0.00335 / 0.00328 1 × 10−5 / 1.1 × 10−3
+              τ = 30       0.999 0.9994 / 0.9983 0.00057 / 0.00049 3 × 10−6 / 1.1 × 10−3
+
+
+
+   4.   Fidelity of the TD-ResHF state with the exact solution
+
+
+   For N = 10 electrons the TD-ResHF state can be written in the same Fock space as the
+exact state and compared with it. Each configuration is a pair of Slater determinants (up
+and down spins). The amplitude of a basis state of the Fock space, specified by the occupied
+sites of each spin, is the product of the two 5 × 5 determinants of the corresponding rows
+of the orbital matrices. The amplitudes of the five configurations, with the translations,
+the reflection, and the spin flip applied (40 group elements in total), are summed with the
+coefficients Ck . The vector obtained in this way reproduces the energy and the correlation
+functions calculated from the TD-ResHF configurations and coefficients (the energy to within
+10−6 ). The vectors of the TD-ResHF states at the end of the ramp, t = τ , were compared
+with the exact state at the same time and expanded in the eigenstates of Hf (the 72 lowest
+levels, with excitation energies up to about 4.8, which contain 99.99% of the exact state).
+The vector of the initial state, the static solution at V = 1.5, was expanded in the same way
+in the eigenstates of the Hamiltonian at V = 1.5.
+
+   In Table VII, F = |⟨Ψex |ΨTD ⟩|2 , p is the weight of the lowest excited state that couples
+to N (π) (Sec. B 3), and w> is the total weight of the states above E − E0 = 4.8. The fidelity
+with the exact solution is 0.998 or higher in all cases, which is consistent with the accuracy
+of the correlation functions. The TD-ResHF state contains the excited state responsible for
+
+                                                40
+
+=== PAGE 41 ===
+the oscillation with nearly the same weight as the exact state (within 3% for τ = 5 and 13;
+for τ = 30 both weights are small, 5.7 × 10−4 and 4.9 × 10−4 ), so that the amplitude of
+the oscillation after the ramp is reproduced. The deviation of the fidelity F from unity is
+mainly due to a weight of about 10−3 at energies above 4.8, which is already present in the
+initial state (1.4 × 10−3 ) and is therefore not generated in the time evolution.
+
+
+
+
+ [1] C. Simenel, Eur. Phys. J. A 48, 152 (2012).
+ [2] B. F. E. Curchod and T. J. Martı́nez, Chem. Rev. 118, 3305 (2018).
+ [3] K. Yonemitsu and K. Nasu, J. Phys. Soc. Jpn. 75, 011008 (2006).
+ [4] H. Aoki et al., Rev. Mod. Phys. 86, 779 (2014).
+ [5] K. Yonemitsu, Crystals 2, 56 (2012).
+ [6] S. Koshihara, Proc. Jpn. Acad., Ser. B 102, 257 (2026).
+ [7] K. Ido, T. Ohgoe, and M. Imada, Phys. Rev. B 92, 245106 (2015).
+ [8] S. Rajpurohit, J. Simoni, and L. Z. Tan, Nanoscale Adv. 4, 4997 (2022).
+ [9] Y. Lu, Y. Li, and B. Huang, Comput. Mater. Today 2–3, 100012 (2024).
+[10] N. Miyashita, Y. Kuwabara, and K. Yonemitsu, J. Phys. Soc. Jpn. 72, 2282 (2003).
+[11] J. Okamoto and F. Mirmohammadi, Phys. Rev. B 105, 094302 (2022).
+[12] S. R. White and A. E. Feiguin, Phys. Rev. Lett. 93, 076401 (2004).
+[13] A. J. Daley et al., J. Stat. Mech.: Theory Exp. 2004, P04005 (2004).
+[14] J. Haegeman et al., Phys. Rev. Lett. 107, 070601 (2011).
+[15] C. Brockt, F. Dorfner, L. Vidmar, F. Heidrich-Meisner, and E. Jeckelmann, Phys. Rev. B 92,
+    241106(R) (2015).
+[16] G. Vidal, Phys. Rev. Lett. 98, 070201 (2007).
+[17] J. Sous, B. Kloss, D. M. Kennes, D. R. Reichman, and A. J. Millis, Nat. Commun. 12, 5803
+    (2021).
+[18] H. Matsueda, N. Sota, T. Tohyama, and S. Maekawa, J. Phys. Soc. Jpn. 81, 013701 (2012).
+[19] T. Shi, E. Demler, and J. I. Cirac, Ann. Phys. 390, 245 (2018).
+[20] Y. Wang, T. Shi, and C.-C. Chen, Phys. Rev. X 11, 041028 (2021).
+[21] P. Werner and M. Eckstein, Phys. Rev. B 88, 165108 (2013).
+[22] N. Zhou, Z. Huang, J. Zhu, V. Chernyak, and Y. Zhao, J. Chem. Phys. 143, 014113 (2015).
+
+                                              41
+
+=== PAGE 42 ===
+[23] R. Borrelli and M. F. Gelin, Chem. Phys. 481, 91 (2016).
+[24] E. Lötstedt, T. Kato, and K. Yamanouchi, Phys. Rev. A 99, 013404 (2019).
+[25] M. Verrière and D. Regnier, Front. Phys. 8, 233 (2020).
+[26] L. Joubert-Doriol, J. Chem. Theory Comput. 18, 5799 (2022).
+[27] M. Werther and F. Großmann, Phys. Rev. B 101, 174315 (2020).
+[28] M. Asaad, L. Joubert-Doriol, and A. F. Izmaylov, J. Chem. Phys. 156, 204121 (2022).
+[29] M. G. Højlund et al., J. Chem. Phys. 157, 234104 (2022).
+[30] S. E. Schrader, H. E. Kristiansen, T. B. Pedersen, and S. Kvaal, J. Chem. Phys. 161, 044105
+    (2024).
+[31] H. Fukutome, Prog. Theor. Phys. 80, 417 (1988).
+[32] K. Shida et al., J. Phys. Soc. Jpn. 84, 124803 (2015).
+[33] Y. Watanabe, H. Ando, A. Takahashi, and N. Tomita, Phys. Rev. B 100, 205205 (2019).
+[34] M. Sandri, M. Schiró, and M. Fabrizio, Phys. Rev. B 86, 075122 (2012).
+[35] A. D. McLachlan, Mol. Phys. 8, 39 (1964).
+[36] R. Martinazzo and I. Burghardt, Phys. Rev. Lett. 124, 150601 (2020).
+[37] P. A. M. Dirac, Proc. Cambridge Philos. Soc. 26, 376 (1930).
+[38] P.-O. Löwdin, J. Chem. Phys. 18, 365 (1950).
+[39] M. Nakamura, J. Phys. Soc. Jpn. 68, 3123 (1999).
+[40] P. Sengupta, A. W. Sandvik, and D. K. Campbell, Phys. Rev. B 65, 155113 (2002).
+[41] E. Jeckelmann, Phys. Rev. Lett. 89, 236401 (2002).
+[42] A. W. Sandvik, L. Balents, and D. K. Campbell, Phys. Rev. Lett. 92, 236401 (2004).
+[43] E. H. Lieb and F. Y. Wu, Phys. Rev. Lett. 20, 1445 (1968).
+[44] K. Hashimoto, Int. J. Quantum Chem. 30, 633 (1986).
+[45] A. Polkovnikov, K. Sengupta, A. Silva, and M. Vengalattore, Rev. Mod. Phys. 83, 863 (2011).
+
+
+
+
+                                              42
+
+=== PAGE 43 ===

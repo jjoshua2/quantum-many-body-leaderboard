@@ -1,0 +1,1995 @@
+=== PAGE 1 ===
+                                                   The PQG replication limit from a single-fragment SDP
+
+                                                   The replication-energy limit of PQG reduced-density-matrix theory from a
+                                                   single-fragment semidefinite program
+                                                            Maho Nakataa)
+                                                            RIKEN Cluster for Pioneering Research, Wako, Saitama 351-0198, Japan
+                                                            (Dated: 24 November 2026)
+                                                            Variational two-electron reduced-density-matrix calculations are not size extensive: the energy per fragment
+                                                            can decrease when identical, strictly noninteracting fragments are replicated [M. Nakata and K. Yasuda, Phys.
+                                                            Rev. A 80, 042109 (2009)]. For the P , Q, and G conditions (PQG) we prove the following. (i) The energy per
+                                                            fragment converges to the minimum of a semidefinite program (SDP) on one fragment. The limit is reached
+arXiv:2611.29835v1 [physics.chem-ph] 22 Nov 2026
+
+
+
+
+                                                            through negative interfragment covariances of order 1/(k − 1) for k replicas, which cancel the local electron
+                                                            number and spin fluctuations consistently with a global singlet. (ii) The energy per fragment is nonincreasing
+                                                            in the replica count. (iii) It reaches the limit exactly at a finite replica count. (iv) The defect is tied to the
+                                                            local electron-number variance: a sharp local electron number restores additivity without a spin constraint.
+                                                            (v) In chains of identical units the energy per unit has a limit that tends to the same minimum as the coupling
+                                                            vanishes. The key tool is that the G condition [C. Garrod and J. K. Percus, J. Math. Phys. 5, 1756 (1964)]
+                                                            keeps the variances and covariances of one-body operators positive semidefinite without a representing state,
+                                                            so that the Cauchy–Schwarz inequality applies. PQG therefore admits explicitly constructed replicated points
+                                                            whose compensated local fluctuations lower the energy per fragment below the isolated value. Be, CH4 , N2 ,
+                                                            and H2 O (STO-6G) and a four-site Hubbard fragment illustrate the results; in these examples the gap to the
+                                                            isolated value persists with three-index conditions T1 and T2 .
+
+
+                                                   I.   INTRODUCTION                                              fragment energies.20,21
+                                                                                                                     For size consistency, Nakata and Anderson22 gave a
+                                                      The variational two-electron reduced-density-matrix         sufficient condition that uses subsystem RDMs of sharp
+                                                   (v2RDM) method minimizes the energy over reduced               electron number, an integer number with zero variance.
+                                                   density matrices that satisfy selected necessary N -           Integer electron-count constraints on regions, used in
+                                                   representability conditions.1 Necessary conditions such        Parts I and II of a companion study23,24 and in Ref. 25,
+                                                   as the P , Q, and G conditions (the PQG approxima-             largely remove spurious fractional charges in molecules
+                                                   tion) were formulated in the 1960s and used in early cal-      and clusters.
+                                                   culations in the 1970s.2–6 The method was later formu-            The PQG approximation also fails to be additive un-
+                                                   lated as a semidefinite program (SDP),7 extended by the        der replication. Nakata and Yasuda26 computed discon-
+                                                   three-index T1 and T2 conditions,8–11 and developed with       nected replicas of atoms and molecules, with the replica
+                                                   efficient algorithms for strongly correlated and larger        count entering only as a parameter, and observed energies
+                                                   molecules.12,13 Reviews are given in Refs. 14 and 15.          per fragment that decreased and appeared to approach
+                                                      Size consistency of PQG was examined in early work.         finite limits.
+                                                   Nakata et al.16 showed that the G condition implies a             These replica results raise a specific question: which
+                                                   necessary condition for size consistency and found the         single-fragment optimization problem determines the
+                                                   energy at dissociation equal, within numerical accuracy,       limit of repeated disconnected replication, and which lo-
+                                                   to the sum of the atomic energies for some molecules           cal constraints decide whether the defect is present?
+                                                   but not for others (deviations of up to 0.033 Eh , for C2 ),      We answer this question for PQG. The limit is the
+                                                   and Gidofalvi and Mazziotti17 found correlation energies       minimum E1c of a single-fragment SDP with the same
+                                                   of hydrocarbon chains that grow linearly in magnitude          variables as the isolated fixed-number calculation but dif-
+                                                   with the number of electrons, a property of connected          ferent constraints: it fixes only the mean electron num-
+                                                   chains that does not imply additivity for disconnected         ber, omits the fixed-number contraction and pair trace,
+                                                   fragments.                                                     and keeps the P and Q conditions and the particle–hole
+                                                      Van Aggelen, Bultinck, Ayers, Verstichel, and cowork-       covariance condition of Garrod and Percus2 in an aug-
+                                                   ers then identified a central failure of the method at         mented semidefinite form. This single-fragment problem
+                                                   dissociation: with PQG, diatomic molecules dissociate          is close to the Fock-space relaxation of Part II,24 which
+                                                   into fractionally charged atoms with too low an energy         in addition fixes the mean numbers of the two spins sepa-
+                                                   (Refs. 18 and 19; see also Ref. 15). They traced it to the     rately; here it arises as the replication limit. Restricting a
+                                                   description of fractionally charged atoms and cured it for     replicated solution to one fragment shows that these con-
+                                                   diatomic molecules by subsystem constraints built from         straints are necessary. Conversely, an explicit construc-
+                                                                                                                  tion lifts any local point with interior occupations to the
+                                                                                                                  replicated problem, for all sufficiently large k, with neg-
+                                                                                                                  ative interfragment covariances of order 1/(k − 1), which
+                                                   a) Electronic mail: maho@riken.jp
+                                                                                                                  cancel the local number and spin fluctuations while leav-
+
+=== PAGE 2 ===
+The PQG replication limit from a single-fragment SDP                                                                              2
+
+ing every local energy unchanged. Natural orbitals with            Section II defines the replicated problems and the
+occupation exactly 0 or 1 do not fluctuate and can be split     single-fragment SDP. Section III proves the limit the-
+off, so every minimizer is lifted at a finite replica count;    orem through a restriction bound and an explicit lift.
+for the global singlet the local point must be invariant        Section IV proves monotonicity and the finite-saturation
+under spin rotations, and averaging any minimizer over          criteria and relates the results to de Finetti theorems,
+spin rotations gives such a point with the same energy.         Sec. V gives the symmetry reduction, and Sec. VI dis-
+The same limit holds with and without a global singlet          cusses integer electron-count cuts, and Sec. VII discusses
+constraint. The G condition of Garrod and Percus, in its        what carries over to the three-index conditions and to full
+original covariance form, plays a double role: restriction      p-positivity, and Sec. VIII extends the limit to weakly
+produces it, and the Cauchy–Schwarz inequality for the          coupled chains. Section IX illustrates the results for Be,
+covariance form it defines, valid without a representing        CH4 , N2 , and H2 O and for a four-site Hubbard fragment,
+state, is what keeps the lift positive.                         and Sec. X concludes. Statements are proved in the main
+   The finite limit itself is not new: subadditivity and a      text at the level of sketches that identify which quanti-
+lower bound give its existence by Fekete’s lemma, and           ties cancel and which constraints matter; complete proofs
+its numerical approach was observed in Ref. 26. We              are in the supplementary material, whose Sec. S1 sum-
+use replication additivity for Ek = kE1 at every k,             marizes the conventions and the logical dependencies of
+the disconnected-replica test of size extensivity used in       the proofs.
+Ref. 26. All results concern a fixed finite fragment ba-
+sis and exactly zero interfragment integrals; they do not
+establish size consistency or N -representability.              II. REPLICATED AND SINGLE-FRAGMENT
+   Our contributions are the following:                         PROBLEMS
+   1. The limit theorem: limk→∞ Ekx /k = E1c for unre-
+                                                                A.   Disconnected replicas
+      stricted spin and for the global singlet, where E1c is
+      the minimum of the single-fragment SDP.
+                                                                  For a set of spin orbitals, one fragment or the whole
+   2. Monotonicity: the energy per fragment is nonin-           system of fragments introduced below, we use the re-
+      creasing in the replica count, because interfragment      duced density matrices
+      covariances can be diluted.
+   3. Finite saturation: in a fixed finite basis there is al-            γij = ⟨a†j ai ⟩,        Γij;lm = 12 ⟨a†l a†m aj ai ⟩.   (1)
+      ways a finite replica count beyond which Ek = kE1c
+      holds exactly, without assumptions on the local           A monomial is a product of creation and annihilation op-
+      minimizer; moreover, equality at one count persists       erators, and its degree deg x̂ is the number of factors; an
+      at all larger counts.                                     operator has degree at most q if it is a linear combina-
+                                                                tion of monomials of degree at most q. For an ensem-
+   4. A proof that the block structure used by Nakata           ble of states the brackets are expectation values. For a
+      and Yasuda,26 which makes every finite replica            trial pair R = (γ, Γ) they denote the linear functional
+      problem an SDP whose size does not depend on              obtained by reducing a number-conserving operator of
+      the replica count, loses no generality.                   degree at most four with the canonical anticommutation
+                                                                relations (CAR); no representing many-electron state is
+   5. The relation of the defect to the local number vari-
+                                                                assumed. With N̂ = i a†i ai , CAR gives
+                                                                                      P
+      ance: integer cuts that use only the mean of a frag-
+      ment’s electron count do not remove it, whereas
+      the equality that makes the count sharp restores                              Tr γ = ⟨N̂ ⟩,
+                                                                             X
+      additivity in the unrestricted setting.                            2         Γij;ij = ⟨N̂ (N̂ − 1)⟩,
+   6. For full p-positivity, a proof that products of fea-                   i,j                                                 (2)
+                                                                                   Γip;jp = ⟨a†j N̂ ai ⟩ = ⟨a†j ai (N̂ − 1)⟩,
+                                                                             X
+      sible points remain feasible, so that the replication              2
+      limit exists, and the conjecture that it is again the                  p
+      single-fragment relaxation; for T1 and T2 , a list of
+      what carries over, and numerical evidence that the        which hold for ensembles and, by definition of the brack-
+      gap between the single-fragment SDP and the iso-          ets, for trial pairs. If the electron number is sharp, that
+      lated fragment persists with three-index conditions:      is, equal to N without fluctuation, the right-hand sides
+      the T2′ form removes most of the spin part of the         are N , N (N − 1), and (N − 1)γij . If only the mean
+      gap but in general not the part due to the local          ⟨N̂ ⟩ = N is fixed, the second right-hand side is N (N − 1)
+      electron number.                                          plus the number variance ⟨(N̂ − N )2 ⟩, and the third is
+   7. For chains of identical units with a weak coupling        (N − 1)γij plus the covariance ⟨a†j ai (N̂ − N )⟩.
+      λ, the existence of the energy per unit and its dis-         The N -representability conditions used in this work are
+      tance at most of order λ from E1c , so that the defect    of positive semidefinite (PSD) type: a matrix of moments
+      persists in weakly coupled polymers.                      ⟨ÔI† ÔJ ⟩ over a fixed set of operators ÔJ (for T1 and T2 ,
+
+=== PAGE 3 ===
+The PQG replication limit from a single-fragment SDP                                                                                                   3
+
+of anticommutators) must be PSD. With pairs i < j in                                  fragment a. Spin orbitals of the whole system are labeled
+P and Q (all ordered pairs (i, j), including i = j, in G),                            by capital letters I, J, P, . . . , or by ia for spin orbital i of
+triples i < j < k for T1 , and triples with j < k for T2 ,                            fragment a when the fragment matters; lower-case indices
+                                                                                      without a fragment label, and quantities without “tot”,
+         Pij,i′ j ′ = ⟨a†i a†j aj ′ ai′ ⟩,      Qij,i′ j ′ = ⟨aj ai a†i′ a†j ′ ⟩,     refer to one fragment.
+                                                                                         The global set Fku consists of pairs Rtot on the kr spin
+        Gij,i′ j ′ = ⟨a†j ai a†i′ aj ′ ⟩,
+                                                                                      orbitals that satisfy the P , Q, and G conditions, Tr γtot =
+ (T1 )ijk,i′ j ′ k′ = ⟨a†i a†j a†k ak′ aj ′ ai′ + ak′ aj ′ ai′ a†i a†j a†k ⟩,         kNF , and the fixed-number contraction
+ (T2 )ijk,i′ j ′ k′ = ⟨a†j a†k ai a†i′ ak′ aj ′ + a†i′ ak′ aj ′ a†j a†k ai ⟩,
+                                                                                                  X
+                                                                                              2    (Γtot )IP ;JP = (kNF − 1)(γtot )IJ .            (6)
+                        T2 X                                                                         P
+               T2′ =                   ,        Xijk,p = ⟨a†j a†k ai ap ⟩.
+                        X † γT
+                                                                                      By the last identity of Eq. (2), this is the form that a
+                                                                                (3)   sharp electron number kNF gives; its trace makes the
+                                                                                      pair trace kNF (kNF − 1)/2, so that the total number has
+The operators are Ôi′ j ′ = aj ′ ai′ (P ), a†i′ a†j ′ (Q), and
+                                                                                      no fluctuation, ⟨(N̂tot − kNF )2 ⟩ = 0. The label u refers
+a†i′ aj ′ (G); Ôi′ j ′ k′ = ak′ aj ′ ai′ (T1 ) and a†i′ ak′ aj ′ (T2 );              to unrestricted total spin. When ĤF is invariant under
+and for T2′ the T2 operators together with the annihi-                                spin rotations, with d spatial orbitals (r = 2d) and even
+lators ap , whose block is ⟨a†p aq ⟩ = γqp . The operators                            NF , the set Fks is obtained by adding the global singlet
+of P , Q, and G are the monomials of degree two that                                  condition (every statement about x = s below assumes
+change the electron number by −2, +2, and 0, and those                                this setting)
+of T1 and T2 have degree three; the PQG conditions are
+thus the moment matrices indexed by monomials of de-                                                                    2
+                                                                                                                     ⟨Ŝtot ⟩ = 0.                   (7)
+gree two, with entries of degree four. In terms of an
+arbitrary combination B̂ of the operators, the conditions                             We write Ekx = minRtot ∈Fkx ⟨Ĥtot ⟩Rtot for x ∈ {u, s}. Here
+read ⟨B̂ † B̂⟩ ≥ 0 (P , Q, G), ⟨B̂ † B̂ + B̂ B̂ † ⟩ ≥ 0 (T1 , T2 ),                   x labels the spin setting, unrestricted (u) or global singlet
+and ⟨B̂ † B̂ + B̂3 B̂3† ⟩ ≥ 0 with B̂ = B̂3 + B̂1 split into its T2                   (s); it is not a spin index. For k = 1, E1u and E1s are the
+and one-particle parts (T2′ ). For a state each is a sum of                           energies of the isolated fixed-number PQG calculation
+expectation values ⟨Ĉ † Ĉ⟩ and is nonnegative. For a trial                          on one fragment, without and with the singlet condition.
+pair the brackets are reduced by CAR; in T1 , T2 , and T2′                            Both sets are nonempty (a Slater determinant is feasible,
+the three-body terms cancel, so all six are linear matrix                             and a closed-shell determinant for x = s) and compact
+inequalities in (γ, Γ); in particular Pij,i′ j ′ = 2Γi′ j ′ ;ij . The                 (Sec. S2 of the supplementary material), so the minima
+conditions P and Q are due to Coleman,1 G to Garrod                                   exist.
+and Percus,2 T1 and T2 to Erdahl9 (see also Ref. 8), and                                 We say that the PQG energy is replication additive
+T2′ to Braams, Percus, and Zhao27 (see also Ref. 28). The                             when Ekx = kE1x for every k. This is the disconnected-
+bordered matrix G        e of Sec. II B adds the identity operator                    replica test of size extensivity used by Nakata and
+to the operators of G.                                                                Yasuda.26 All statements concern a fixed finite fragment
+    Let a fragment F have r orthonormal spin orbitals and                             basis, and no basis-set limit is taken. Sections II–VII
+an integer reference electron number 0 < NF < r, with                                 concern exactly zero interfragment integrals; Sec. VIII
+Hamiltonian                                                                           treats chains with a weak coupling between neighboring
+                                                                                      units.
+            X                  1 X
+    ĤF =       hpq a†p aq +             vpq,rs a†p a†q as ar + cF , (4)
+            p,q
+                               2 p,q,r,s
+                                                                                      B.     The single-fragment problem
+with hpq = hqp , vpq,rs = vrs,pq , and a real constant
+cF ; the indices run over the spin orbitals of F , and v                               For one-body operators on F define the particle–hole
+may be taken antisymmetric in p, q and in r, s. The en-                               matrix and its centered form,
+ergy
+P is linearP    in the reduced density matrices, ⟨ĤF ⟩ =
+                                                                                        Gij;kl = ⟨a†j ai a†k al ⟩,
+   pq hpq γqp +   pqrs vpq,rs Γrs;pq +cF . On k disjoint copies
+of F we put                                                                                Cij;kl = Gij;kl − γij γlk = δik γlj − 2Γli;jk − γij γlk . (8)
+                                        k
+                                        X       (a)
+                                                                                      The matrix C is the covariance table of the local one-
+                             Ĥtot =          ĤF ,                             (5)   body operators. Each index pair is a single label: the
+                                        a=1
+                                                                                      row (ij) belongs to the operator a†j ai , the column (kl)
+so that the fragments are identical and strictly noninter-                            to a†k al (the adjoint of the row operator with the same
+acting. The subscript “tot” marks quantities of the whole                             pair), and the entry Cij;kl = ⟨a†j ai a†k al ⟩ − ⟨a†j ai ⟩⟨a†k al ⟩
+k-fragment system, for example Rtot = (γtot , Γtot ) and                              is their covariance; the diagonal entries are variances.
+N̂tot = I a†I aI , and a superscript (a) marks the copy on
+        P
+                                                                                      Positivity of this table is the particle–hole condition of
+
+=== PAGE 4 ===
+The PQG replication limit from a single-fragment SDP                                                                          4
+
+Garrod and Percus.2 (Their matrix called G is our C, and            isolated problem; it is the border of G,
+                                                                                                           e and it is tied to
+their two-particle normalization accounts for the factor            Γ only through Q ⪰ 0 and G     e ⪰ 0, the latter equiva-
+2 multiplying our Γ.) We impose it in the augmented                 lent to C ⪰ 0 (Table I). It is a moment relaxation at
+form G e ⪰ 0 below and use C only where covariances are             fixed mean electron number, not an optimization over
+computed explicitly.                                                physical grand-canonical states. The same augmented
+   For operators Â and B̂ we write cov(Â, B̂) = ⟨ÂB̂⟩ −          particle–hole condition defines the Fock-space relaxation
+⟨Â⟩⟨B̂⟩ and var(Â) = cov(Â† , Â) = ⟨Â† Â⟩ − |⟨Â⟩|2 , eval-   used in Part II of a companion study for atoms at frac-
+uated from (γ, Γ) when the operators are one-body. For              tional electron number, there with the traces of the two
+       P         †                           †                      spin blocks of γ fixed separately;24 here it arises as the
+Ẑ =     pq zpq ap aq one has var(Ẑ) = z Cz, so G ⪰ 0
+                                                        e
+makes these variances nonnegative and gives the Cauchy–             replication limit. Mazziotti formulated a hierarchy of
+Schwarz inequality |cov(Â† , B̂)|2 ≤ var(Â) var(B̂), al-          representability conditions for Fock-space states with-
+though (γ, Γ) need not come from a state. By linearity              out particle-number conservation, and uses the condi-
+                                                                    tion of zero number variance to recover the fixed-number
+of the brackets, for a number β and a Hermitian B̂,
+                                                                    sector.30 In that language, Mc is a Fock-space relaxation
+       var(Â − β B̂) = var(Â) − β cov(Â† , B̂)                   at the level of PQG for number-conserving moments,
+                                                              (9)   with the mean electron number fixed and the variance
+                         − β̄ cov(B̂, Â) + |β|2 var(B̂),           condition dropped; Theorem 5 identifies its minimum as
+                                                                    the replication limit.
+and since cov(Â† , B̂) is the complex conjugate of                    Let N̂F = i a†i ai . Its mean is ⟨N̂F ⟩ = Tr γ = NF by
+                                                                                  P
+cov(B̂, Â), the choice β = cov(B̂, Â)/var(B̂) gives               Eq. (2), and we define the local number variance by
+                                  |cov(B̂, Â)|2                                v = ⟨N̂F2 ⟩ − ⟨N̂F ⟩2 = ⟨N̂F2 ⟩ − NF2 .    (13)
+     var(Â − β B̂) = var(Â) −                    ≥ 0.     (10)
+                                     var(B̂)
+                                                                    By the linearity of the brackets this equals ⟨(N̂F −NF )2 ⟩.
+This is linear regression of Â on B̂: β B̂ is the part of Â       With u the coefficient vector of N̂F , one has v = u† Cu.
+that follows B̂, and the explained variance cannot exceed           Thus v is the quadratic form of G     e on N̂F − NF , the
+the total variance.                                                 deviation of N̂F from a multiple of the identity; for NF >
+  Let Mc be the set of local pairs on the r spin orbitals           0,
+of F satisfying (the definition applies to any mean 0 ≤                               D N̂            2 E
+NF ≤ r; the end points occur after frozen orbitals are                                        F                    v
+                                                                                                  −1          =       .    (14)
+removed in Sec. IV)                                                                       NF                      NF2
+
+   0 ⪯ γ ⪯ I,    Tr γ = NF ,            P ⪰ 0,       Q ⪰ 0,         In the isolated problem v vanishes, so in the entries of
+                                                                    Ge the identity may be replaced by N̂F /NF , and the bor-
+            1 (vec γ)†
+                      
+   G
+   e=                    ⪰ 0.                               (11)    der of G,
+                                                                            e that is, γ, carries no information beyond Γ: γ
+          vec γ  G
+                                                                    follows from Γ by the contraction. In Mc , v is not fixed
+                                                                    and γ is an independent variable; in the replicated system
+The augmented (bordered) matrix G        e collects the mo-
+                                                                    the local contributions kv to the total number variance
+ments ⟨x† y⟩ of the identity and all one-body opera-
+                                                                    are cancelled by negative covariances between fragments
+tors a†i aj . Its quadratic form on c + ij zij a†i aj equals
+                                          P
+                                                                    (Sec. III B).
+|c + (vec γ)† z|2 + z † Cz; that is, C is the Schur comple-
+                                      e ⪰ 0 is equivalent to        Lemma 1 (Local compactness and fixed-number reduc-
+ment of the corner entry 1, and G
+                                                                    tion). The set Mc is nonempty and compact. Within
+C ⪰ 0. Every entry of G      e is affine in (γ, Γ); the aug-
+                                                                    Mc the following conditions are equivalent: (i) v = 0;
+mented form is thus a semidefinite expression of the clas-
+sical covariance condition and not a new representability             P Cu = 0; (iii) the local fixed-number contraction
+                                                                    (ii)
+                                                                    2 p Γip;jp = (NF −1)γij holds for all i, j. Adding any of
+condition. Erdahl and Garrod wrote the nonlinear G
+                                                                    them to Eq. (11) recovers the isolated unrestricted fixed-
+condition in exactly this form, as positivity of ⟨g0† g0 ⟩ for
+                                                                    NF PQG problem F1u .
+g0 = c + ij zij a†i aj , and showed that at fixed electron
+             P
+
+number it is equivalent to the linear G condition.29 The            Proof sketch. Because G  e ⪰ 0, its Schur complement C
+single-fragment value is                                            is PSD, and a zero quadratic form v = u† Cu forces the
+                                                                    whole row Cu to vanish, and (Cu)ij = ⟨a†j ai (N̂F − NF )⟩
+                     E1c = min c ⟨ĤF ⟩R .                  (12)    is, after CAR, the residual of the contraction. Conversely,
+                            R∈M
+                                                                    the contraction is the trace relation ⟨Ω̂N̂F ⟩ = NF ⟨Ω̂⟩
+The label c indicates that the covariance condition is kept         of Erdahl and Garrod29 for one-body Ω̂; together with
+while the fixed-number contraction is dropped; like E1u             ⟨N̂F2 ⟩ = NF2 it allows the identity to be replaced by
+and E1s , E1c is a minimum over the RDMs of one frag-               N̂F /NF in the entries of G.  e A constant plus a one-
+ment, and it depends on NF through Tr γ = NF . With-                body operator, c + Ô, then acts as the one-body opera-
+out the contraction, γ is not obtained from Γ as in the             tor Ô + cN̂F /NF , and the linear condition G ⪰ 0 gives
+
+=== PAGE 5 ===
+The PQG replication limit from a single-fragment SDP                                                                         5
+
+⟨(c + Ô)† (c + Ô)⟩ ≥ 0, that is, G
+                                   e ⪰ 0. Without the con-        spin orbitals with NF = 2 has exact energy 0, whereas
+traction this replacement is not available, which is why          two fragments with 0 and 4 electrons have energy −4 per
+Ge ⪰ 0 is imposed in Mc . Compactness follows from                fragment. In the singlet setting a second exact mecha-
+0 ⪯ γ ⪯ I and the PSD bounds on off-diagonal entries.             nism exists: if the exact ground state of the fragment has
+The complete proof is in Sec. S2 of the supplementary             nonzero spin, local spins can couple to a global singlet.
+material.                                               □         For ĤF = −ŜF2 on two spatial orbitals with NF = 2, the
+                                                                  exact energies E(M ) are convex at NF , yet the isolated
+                                                                  singlet has energy 0, whereas two local triplets coupled
+C.        Isolated and limiting problems compared                 to a global singlet have energy −2 per fragment. The
+                                                                  number part of the defect is attributable to PQG when
+                                                                  the exact problem is stable against charge disproportion-
+   The isolated value E1x and the limiting value E1c mini-
+                                                                  ation, that is, when E(NF ) equals the lower convex en-
+mize the same energy over the same variables, the RDMs
+                                                                  velope of the exact energies at NF ; the spin part, in ad-
+of one fragment. They differ only in the constraints (Ta-
+                                                                  dition, when the exact isolated singlet minimum equals
+ble I). The three single-fragment values and the replica
+                                                                  the exact unrestricted one.
+energies are ordered as
+                                                                     Fourth, fixing Nα and Nβ separately does not change
+                                                                                          2
+               Ekx                                                the singlet sets. If ⟨Ŝtot ⟩ = 0 and G ⪰ 0, the G quadratic
+      E1c ≤        ≤ E1x   (k ≥ 1),    E1c ≤ E1u ≤ E1s .   (15)                         z               z
+               k                                                  form vanishes on Ŝtot , hence ⟨Ẑ Ŝtot ⟩ = 0 for every one-
+                                                                  body Ẑ; together with Eq. (6) this gives the spin-resolved
+The first chain combines restriction (Proposition 2) with         contractions (Sec. S2 of the supplementary material).
+product extension [Eq. (51)]; the second holds because
+the isolated feasible sets are contained in Mc (Lemma 1)
+and F1s ⊆ F1u . By Theorem 5, Ekx /k moves from the               III.   THE REPLICATION LIMIT
+upper to the lower end of the first chain as k → ∞. Four
+consequences are used throughout.
+  First, the pair trace must not be imposed in Mc . By              The main theorem combines two inequalities. Averag-
+Eq. (2), ⟨N̂F ⟩ = NF , and by the definition (13), ⟨N̂F2 ⟩ =      ing a global feasible point over permutations of the frag-
+NF2 + v. Hence                                                    ments and restricting it to one fragment gives a point
+                                                                  of Mc , hence a lower bound (Sec. III A). Conversely, a
+  X                                                               local point is lifted to a global feasible point with the
+      Γij;ij = 12 ⟨N̂F (N̂F − 1)⟩ = 12 ⟨N̂F2 ⟩ − ⟨N̂F ⟩
+                                                        
+                                                                  same RDMs on every fragment (Secs. III B–III D). Be-
+     ij
+                                                                  cause Ĥtot has no interfragment terms, such a lift has
+             = 12 NF2 + v − NF = 12 NF (NF − 1) + v .
+                                                      
+                                                                  energy exactly k⟨ĤF ⟩; the only question is feasibility.
+                                                       (16)
+For a physical state, v ≥ 0 is obvious, because v is a vari-
+ance, and v = 0 holds exactly when the electron number            A.     Restriction: a lower bound at every replica count
+is sharp. For a trial pair neither statement is obvious,
+since the brackets are only a linear functional. Both fol-
+           e ⪰ 0: v = u† Cu is a quadratic form of the            Proposition 2 (Restriction). For x ∈ {u, s} and every
+low from G                                                        k ≥ 1, Ekx /k ≥ E1c .
+PSD matrix C, so v ≥ 0, and v = 0 holds exactly when
+Cu = 0, that is, when the local fixed-number contraction          Proof sketch. Average a global minimizer over permuta-
+holds (Lemma 1). Hence the pair trace in Mc is at least           tions of the fragments. The average is feasible, has the
+NF (NF − 1)/2, and fixing it at this value gives v = 0 and        same energy, and gives every fragment the mean electron
+restores the contraction. The minimum then becomes                number NF and the energy Ekx /k. The global contraction
+E1u , which is not a lower bound on Ekx /k in general.            and global G ⪰ 0 imply the global augmented condition
+   Second, the spin setting affects E1x but, as shown in
+                                                                  (Lemma 1 on the whole orbital space), and the local G,   e
+Sec. III, not the limit: E1c carries no spin constraint,
+                                                                  P , Q, and one-particle blocks are principal submatrices of
+whereas E1s ≥ E1u . The defect E1x − E1c can therefore
+                                                                  global ones. The restriction therefore lies in Mc . Noth-
+depend strongly on x. In the singlet setting it splits as
+                                                                  ing forces it to have a sharp local electron number or a
+E1s − E1c = (E1s − E1u ) + (E1u − E1c ), a spin part and a
+                                                                  local singlet. Details are in Sec. S2 of the supplementary
+number part.
+                                                                  material.                                                □
+   Third, part of the defect need not be an artifact of
+PQG. Fragments that do not interact may still be cor-
+related, and for a general Hamiltonian even the exact
+energy per fragment can decrease under replication: if            B.     What an extension must cancel
+the exact energies E(M ) of M electrons are not con-
+vex at NF , the replicated system lowers its energy by               With unrestricted spin, an exact ground state of non-
+distributing the electrons unevenly among the fragments           interacting fragments can be chosen as a product of frag-
+(Sec. VII B). For example, ĤF = −(N̂F − 2)2 on four              ment eigenstates, each with an integer electron number
+
+=== PAGE 6 ===
+The PQG replication limit from a single-fragment SDP                                                                                  6
+
+
+TABLE I. Constraints of the isolated fixed-number problem E1x (F1x ) and of the single-fragment problem E1c [Mc , Eq. (11)].
+Both use one fragment’s pair (γ, Γ) and the energy ⟨ĤF ⟩. “Implied” means that the condition follows from the imposed ones.
+
+Condition                                Isolated problem E1x                             Single-fragment problem E1c
+P ⪰ 0, Q ⪰ 0                             imposed                                          imposed
+Particle–hole channel                    G⪰0                                              augmented G e⪰0
+1-RDM γ                                  obtained from Γ via the trace condition          extracted from G
+                                                                                                         e (its border vec γ)
+                                         (fixed-number contraction)
+One-particle bounds                      0 ⪯ γ ⪯ I (implied)                              0 ⪯ γ ⪯ I (imposed)
+Mean electron number                     Tr γ = NF                                        Tr γ = NF
+Fixed-number contraction                 imposed                                          not imposed
+           P
+Pair trace     Γ
+             ij ij;ij
+                                         NF (NF − 1)/2 (implied)                          [NF (NF − 1) + v]/2, free through v
+Number variance v                        0 (implied)                                      v ≥ 0, free
+Local spin                               none (u) or ⟨ŜF2 ⟩ = 0 (s)                      none
+
+
+                                                                                                                    P      †
+that does not fluctuate, equal to NF when the fragment                 are affine in the 2-RDM: with N̂a =            i∈a ai ai ,
+is stable against charge disproportionation (Sec. II C). In
+the singlet setting this can fail even exactly, because local                    vN = ⟨N̂a2 ⟩ − NF2
+spins may have to couple to a global singlet (Sec. II C).                               X
+                                                                                    =2       (Γtot )ia ja ;ia ja + NF − NF2 ,
+PQG does not enforce integer local numbers. A local
+                                                                                          i,j
+point of Mc may have a nonzero electron-number vari-
+ance (and a nonzero local spin), whereas in the repli-                           cN = ⟨N̂a N̂b ⟩ − NF2
+cated system the total electron number must not fluc-                                   X
+                                                                                    =2      (Γtot )ia pb ;ia pb − NF2 .             (18)
+tuate (and, for the singlet, the total spin must vanish).
+                                                                                          i,p
+If the fragments were uncorrelated, their local fluctua-
+tions would add up instead of vanishing. They cancel                   A global fixed-number point has no total-number fluctu-
+only if correlations appear between fragments that are                 ation: tracing the contraction (6) over all spin orbitals
+physically independent, namely negative interfragment                  gives
+covariances. We now compute how large these must be.                                        X
+                                                                                          2    (Γtot )IJ;IJ = kNF (kNF − 1),
+   Let X̂ be a Hermitian one-body operator on F , let X̂ (a)                                    I,J
+                                               Pk
+be its copy on fragment a, and let X̂tot = a=1 X̂ (a) .                     2
+                                                                                                X
+Consider a global point that is symmetric under permu-                   ⟨N̂tot ⟩ = kNF + 2           (Γtot )IJ;IJ = (kNF )2 ,
+                                                                                                I,J
+tations of the fragments, as the averaged point of Propo-
+                                                                                                                             (19)
+sition 2 is. Every fragment then has the same mean ξX =
+⟨X̂ (a) ⟩ and the same local variance vX = ⟨(X̂ (a) − ξX )2 ⟩,         and ⟨(N̂tot − kNF )2 ⟩ = 0. In Eq. (17) with X̂ = N̂F the
+and every pair a ̸= b has the same interfragment covari-               left side is therefore zero, while the right side contains
+ance cX = ⟨(X̂ (a) − ξX )(X̂ (b) − ξX )⟩. Expanding the                the local variance vN and the covariance cN :
+square of X̂tot − kξX = a (X̂ (a) − ξX ) gives k diagonal
+                          P
+                                                                           0 = (N̂tot − kNF )2 = k vN + k(k − 1) cN .               (20)
+terms and k(k − 1) ordered off-diagonal terms,                                                   |{z} |     {z    }
+                                                                                                          local    interfragment
+
+                                                                       Without interfragment correlation (cN = 0) the right side
+                        X                                              would be kvN > 0 whenever vN > 0: the k local fluctu-
+    (X̂tot − kξX )2 =         (X̂ (a) − ξX )2
+                                                                       ations would add up. To make it vanish, the k(k − 1)
+                         a
+                            X                                          interfragment terms must cancel the k local ones. Divid-
+                        +          (X̂ (a) − ξX )(X̂ (b) − ξX )        ing by k(k − 1) (for k ≥ 2) gives
+                            a̸=b
+                                                                                                            vN
+                     = k vX + k(k − 1) cX .                   (17)                              cN = −         .                    (21)
+                                                                                                           k−1
+                                                                       Each pair of fragments thus carries a negative number
+                                                                       covariance, whose size decreases as 1/(k − 1) because
+                                                                       there are k − 1 partners per fragment. For example,
+  Take X̂ = N̂F and label its moments by N , so that                   in the global-singlet SDPA-GMP solution of the four-
+ξN = NF and X̂tot = N̂tot . The local variance vN is then              site Hubbard fragment at k = 2 (Sec. IX C), each frag-
+the number variance v of Sec. II B, and both moments                   ment has vN = 8.994 × 10−4 , and the two fragments
+
+=== PAGE 7 ===
+The PQG replication limit from a single-fragment SDP                                                                                                7
+
+have number covariance −8.994 × 10−4 , as Eq. (21) re-                        C.    Controlled operators and the covariance kernel
+quires. For the global singlet the same steps apply to the
+                                                   2
+three spin components. The condition ⟨Ŝtot            ⟩ = 0 with                The operators whose total fluctuation must vanish are
+                  α                      α
+G ⪰ 0 forces ⟨Ŝtot ⟩ = 0, hence ⟨ŜF ⟩ = 0 in a fragment-                    X̂N = N̂F for x = u, and X̂N together with the three spin
+symmetric point, and summing Eq. (17) over α = x, y, z                        components X̂α = ŜFα for x = s. We write Au = {N }
+                                             (a)     (b)
+              2
+gives 0 = ⟨Ŝtot ⟩ = k⟨ŜF2 ⟩ + k(k − 1)⟨ŜF · ŜF ⟩, that is,                and As = {N, x, y, z}, so that the number of controlled
+   (a) (b)
+⟨ŜF ·ŜF ⟩ = −⟨ŜF2 ⟩/(k−1). Like the number covariance,                     operators is |Au | = 1 and |As | = 4 (here | · | counts
+this spin correlation is affine in the interfragment 2-RDM.                   elements), and χα for the coefficient matrix of X̂α . For
+Write the spin orbitals as pσ (spatial orbital p, spin σ), so                 α ∈ Ax define the covariance kernel and variance
+        (a)
+that ŜF = 12 p στ a†pσ,a σστ apτ,a with the Pauli ma-
+                P P
+                         P α α                                                             (Cα )ij = ⟨a†j ai (X̂α − ξα )⟩,
+trices σ. The identity α σστ      σσ′ τ ′ = 2δστ ′ δτ σ′ −δστ δσ′ τ ′
+and normal ordering across the two fragments give, for                                         vα = ⟨(X̂α − ξα )2 ⟩ = Tr(χα Cα ),              (23)
+a ̸= b,
+                                                                              which for fixed ξα are affine in (γ, Γ) by CAR (ξα = NF
+                                                                              for the number operator, and ξα = 0 for the spin com-
+                                                                              ponents at the spin-rotation-invariant points used with
+                                   a†pσ,a apτ,a a†qτ,b aqσ,b − 14 N̂a N̂b ,
+      (a)   (b)
+                     XX
+    ŜF · ŜF = 12
+                                                                              x = s); ξα and vα are the mean ξX and the local variance
+                      p,q στ                                                                                                         †
+                                                                              vX of Sec. III B for X̂ = X̂α . Since X̂α = kl χα
+                                                                                                                           P
+    (a)   (b)
+                   XX                                                                                                            kl ak al is
+ ⟨ŜF · ŜF ⟩ =                 (Γtot )(pτ )a (qσ)b ;(pσ)a (qτ )b             a combination of the operators that label the columns of
+                    p,q στ                                                    C, the covariance of each one-body operator with X̂α is
+                                                                              the same combination of columns, Cα = Cχα . Thus Cα
+                          X
+                   − 21         (Γtot )ia jb ;ia jb .                  (22)
+                          i,j
+                                                                              is the column of the covariance table C that belongs to
+                                                                              X̂α , with its r2 entries arranged as an r×r matrix: (Cα )ij
+                                                                              is the covariance, within one fragment, of a†j ai with X̂α .
+The first term exchanges the spins of the two fragments.                      For X̂N = N̂F one has χN = I, and CN is the sum of the
+In the same Hubbard solution ⟨ŜF2 ⟩ = 2.395 × 10−2 , so                      columns of the occupation numbers a†k ak . Cα does not
+                               (a) (b)
+the two fragments must have ⟨ŜF ·ŜF ⟩ = −2.395×10−2 .                       depend on the replica count k. Define
+   Only these quantities have to cancel. The fixed-                                                        X          (Cα )ij (Cα )qp
+number condition forbids any fluctuation of the total elec-                                 Πij,pq =                                  .        (24)
+                                                                                                                            vα
+tron number, and the singlet condition makes the total                                                 α∈Ax , vα >0
+spin vanish; no other one-body operator is constrained
+in this way. The total occupation of a given orbital,                         Section III D builds replicated RDMs from a local point of
+summed over the fragments, may fluctuate freely, for ex-                      Mc ; we call this construction the lift. In the lift, two one-
+ample. The lift therefore needs to prescribe the required                     body operators on different fragments receive −1/(k − 1)
+interfragment covariances only for N̂F and, in the singlet                    times the corresponding entry of Π as their covariance.
+case, for the three spin components; these are the con-                       At a fragment-symmetric point the covariances with a
+trolled operators of the next subsection. The product of                      controlled operator are forced: the centered total X̂α,tot −
+local RDMs has cX = 0 and therefore violates the fixed-                       kξα has zero variance, so its covariance with any local
+                                                                                                                                      (b)
+number condition as soon as the fragment has a nonzero                        one-body operator Â(a) vanishes, and cov(Â(a) , X̂α ) =
+number variance, and the singlet condition as soon as                         −cov(Â, X̂α )/(k − 1) for b ̸= a, which for Â = X̂α is
+it has a nonzero local spin. A lift must create negative                      Eq. (21). The lift meets these conditions; for all other
+interfragment covariances of order 1/(k − 1) that can-                        pairs its prescription is a choice. It is not the only one,
+cel the local fluctuations; the fluctuations themselves re-                   and a numerical optimum need not have this form, but
+main. This is consistent with the observation of Nakata                       with it the number-conserving covariance blocks remain
+and Yasuda26 that the interfragment 2-RDM elements                            PSD for every k (Lemma 3 below), and the remaining
+of replicated PQG solutions do not follow the cumulant                        blocks for k above an explicit threshold (Proposition 4).
+expansion. In this sense the lowering of the energy per                         Since Ax contains at most the electron number and the
+fragment under replication is not local: it is made possi-                    three spin components, Eq. (24) can be written out. As
+ble by interfragment covariances, which let each fragment                     a matrix on index pairs, with the Hermitian Cα (shown
+carry the number and spin fluctuations that the isolated                      after Lemma 3) read as vectors,
+problem forbids, whereas every intrafragment element of
+                                                                                              †
+the lifted RDMs is that of the single-fragment problem.                                   CN CN
+                                                                                   Πu =         ,
+Whether the resulting lowering is an artifact of PQG de-                                   vN
+pends on the exact problem: it is when the exact energies                                     †
+                                                                                          CN CN    1 X
+are stable against charge disproportionation and, in the                           Πs =         +            Cα Cα† ,            vS = 31 ⟨ŜF2 ⟩,
+singlet setting, the exact isolated ground state is a singlet                              vN     vS α=x,y,z
+(Sec. II C).                                                                                                                                   (25)
+
+=== PAGE 8 ===
+The PQG replication limit from a single-fragment SDP                                                                             8
+
+where a term with zero variance is omitted. The four                 is, for the isolated fixed-number problem, CN = 0 and
+terms of Πs are independent, and the three spin compo-               Π = 0.
+nents share the variance vS , because at a spin-rotation-               For the global singlet the three spin components are
+invariant point                                                      controlled in addition to N̂F , and Π = Πs has the four
+                                                                     terms of Eq. (25). The same steps show that the lift
+    cov(N̂F , ŜFα ) = 0,      cov(ŜFα , ŜFβ ) = δαβ vS .   (26)   assigns to one-body operators Â and B̂ on different frag-
+                                                                     ments the covariance
+The first holds because ⟨ŜFα ⟩ = 0 and ⟨N̂F ŜFα ⟩ is the ex-
+pectation value of a vector operator, which vanishes at an                     1 h cov(Â, N̂F ) cov(N̂F , B̂)
+                                                                           −
+invariant point; the second because an invariant symmet-                     k−1               vN
+ric tensor of rank two is proportional to δαβ , and its trace                           X cov(Â, Ŝ α ) cov(Ŝ α , B̂) i  (30)
+                                                                                                       F       F
+is ⟨ŜF2 ⟩. The same invariance also fixes the spin structure                       +                                    .
+                                                                                                          vS
+of the kernels: CN = L ⊗ I2 and Cα = 12 K ⊗ σ α with                                   α=x,y,z
+
+spatial matrices L and K and the Pauli matrices σ α , so
+                                                                     For Â = B̂ = N̂F or Â = B̂ = ŜFβ only one term sur-
+that Πs has one spin-singlet direction tied to the number
+                                                                     vives by Eq. (26), and the covariance is −vN /(k − 1)
+fluctuation (if vN > 0) and three spin-triplet directions
+                                                                     or −vS /(k − 1), as required. In statistical terms, Π is
+tied to the spin fluctuation (if vS > 0), hence rank four
+                                                                     the part of the local covariance C explained by linear re-
+when both variances are positive (Sec. S3 of the supple-
+                                                                     gression on the controlled operators, and C − Π is the
+mentary material). Only spin-rotation invariance of the
+                                                                     residual.
+local point is used, not a local singlet. A local point with
+                                                                       For the lift to be feasible, Π must not exceed the lo-
+⟨ŜF2 ⟩ > 0, such as an equal mixture of the two compo-
+                                                                     cal covariance itself, since otherwise some combination
+nents of a doublet, has vS > 0, and the spin terms of
+                                                                     of one-body operators would get a negative variance in
+Πs are what let the local spins couple to a global singlet;
+                                                                     the replicated system. The next lemma shows that this
+for a local singlet vS = 0, the spin terms drop out, and
+                                                                     holds.
+Πs = Πu . Any point of Mc becomes spin-rotation invari-
+ant, with the same energy for a spin-rotation-invariant              Lemma 3 (Covariance kernel). Let R ∈ Mc , and for
+ĤF , when it is averaged over spin rotations (Theorem 5).           x = s let R be invariant under spin rotations. Then Π of
+   Consider first the unrestricted case, in which only the           Eq. (25) satisfies Π ⪰ 0,
+                                                        †
+electron number is controlled and Π = Πu = CN CN          /vN                          !
+has rank one (zero if vN = 0). Each factor (CN )ij in                      e−    0   0
+                                                                           G             ⪰ 0, equivalently Π ⪯ C,        (31)
+Πij,pq = (CN )ij (CN )qp /vN is a covariance with N̂F : by                       0 Π
+the definition (23) with ξN = ⟨N̂F ⟩ = NF ,
+                                                                     (C − Π)χα = 0 for every α ∈ Ax , and ∥Cα ∥2op ≤ vα /4.
+             (CN )ij = ⟨a†j ai (N̂F − NF )⟩                             Under these assumptions each Cα is Hermitian, be-
+                      = ⟨a†j ai N̂F ⟩ − ⟨a†j ai ⟩⟨N̂F ⟩       (27)   cause (Cα )ij − (Cα )ji = ⟨[a†j ai , X̂α ]⟩ vanishes: the com-
+                                                                     mutator is zero for the number operator, and its expec-
+                      = cov(a†j ai , N̂F ),                          tation value is zero for the spin components at a spin-
+                                                                     rotation-invariant point.
+and since CN is Hermitian, (CN )qp = cov(N̂F , a†p aq ).                Here ∥Cα ∥op , with Cα arranged as an r × r matrix, is
+The interfragment covariance that the lift assigns to a†j ai         the largest absolute eigenvalue of the Hermitian matrix
+on fragment a and a†p aq on fragment b ̸= a is therefore             Cα , that is, the largest covariance |cov(nb , X̂α )| of the
+                                                                     occupation nb of a normalized orbital b with X̂α ; the
+                                      †                              bound is used for the mixed blocks in Proposition 4.
+     1                 1 cov(aj ai , N̂F ) cov(N̂F , a†p aq )
+ −        Πij,pq = −                                          ,      Proof sketch. For a one-body operator Ẑ = pq zpq a†p aq
+                                                                                                                       P
+   k−1               k−1                 vN
+                                                          (28)       on the fragment, z † Cz = var(Ẑ) is the variance of Ẑ com-
+and, by linearity, any one-body operators Â on fragment             puted from (γ, Γ), and G e ⪰ 0, whose Schur complement
+a and B̂ on fragment b receive                                       is C, makes these variances nonnegative. Covariances
+                                                                     cov(Â, B̂) of one-body operators are formed in the same
+                  1 cov(Â, N̂F ) cov(N̂F , B̂)                      way, so the Cauchy–Schwarz inequality |cov(Â† , B̂)|2 ≤
+             −                                  .             (29)
+                 k−1           vN                                    var(Â) var(B̂) holds even though (γ, Γ) need not come
+                                                                     from a state. By the definition of Cα ,
+This is the required rule. For Â = B̂ = N̂F both fac-
+tors in the numerator equal cov(N̂F , N̂F ) = vN , and the                                      X |cov(Ẑ, X̂α )|2
+covariance is −vN2
+                   /[(k − 1)vN ] = −vN /(k − 1), which is                          z † Πz =                        ;          (32)
+                                                                                              α: v >0
+                                                                                                        vα
+                                                                                                 α
+Eq. (21). An operator uncorrelated with N̂F receives no
+interfragment covariance, so the lift disturbs only what             the two covariance factors are complex conjugates of each
+is tied to the number fluctuation. When vN = 0, that                 other because Cα is Hermitian, which is automatic for N̂F
+
+=== PAGE 9 ===
+The PQG replication limit from a single-fragment SDP                                                                               9
+
+(it commutes with every one-body operator) and follows            the lemma holds, are in Sec. S3 of the supplementary
+from spin-rotation invariance for the spin components.            material.                                             □
+   In the unrestricted case only N̂F is controlled, and             Both ingredients of the lift, Π ⪯ C and the bound on
+                                                                  ∥Cα ∥op , rest on the Cauchy–Schwarz inequality for the
+                                   |cov(Ẑ, N̂F )|2                                        e ⪰ 0, and hold although (γ, Γ)
+        z † Cz − z † Πz = var(Ẑ) −                               PSD form C, that is, on G
+                                          vN               (33)   need not come from a state; the same condition is what
+                       = var(Ẑ − β N̂F ) ≥ 0,                    restriction produces (Proposition 2).
+
+with β = cov(N̂F , Ẑ)/vN , by Eq. (10) with Â = Ẑ and
+                                                                  D.   The explicit lift
+B̂ = N̂F . This is linear regression: β N̂F is the part of
+Ẑ that follows the number fluctuation, Ẑ − β N̂F is the
+residual, and the explained variance cannot exceed the              The lift copies the same local RDMs R = (γ, Γ) ∈ Mc
+total variance. Hence Π ⪯ C, which is the augmented               onto every fragment and fills in only the elements be-
+form because C −Π is the Schur complement of the corner           tween fragments, so as to supply the required covariances.
+entry of Ge − (0 ⊕ Π), and Π ⪰ 0 is clear from the sum            The result is a pair Rtot = (γtot , Γtot ) for the whole sys-
+                                                                  tem of k fragments. Fix k ≥ 2, put τ = 1/(k − 1), and
+of squares. For Ẑ = N̂F (coefficient matrix χN = I),
+                                                                  write ia for spin orbital i of fragment a. As in Eq. (24),
+Eq. (10) with Â = B̂ = N̂F gives
+                                                                  every sum over α below runs over α ∈ Ax with vα > 0; a
+                                                                  term with vα = 0 is omitted, and then Cα = 0. Then
+                                      |cov(N̂F , N̂F )|2
+  (χN )† (C − Π)χN = var(N̂F ) −
+                                            vN                               (γtot )ia jb = δab γij ,
+                               2
+                                                           (34)
+                              vN                                       (Γtot )ia ja ;la ma = Γij;lm ,
+                     = vN −        =0:
+                              vN                                                                h            X (Cα )ij (Cα )pq i
+                                                                        (Γtot )ia pb ;ja qb = 12 γij γpq − τ
+                                                                                                                     vα
+the residual of N̂F has zero variance, and in the direc-                                                     α
+tion of the controlled operator itself Π removes all of the                                   (a ̸= b),                        (36)
+variance. Since C − Π ⪰ 0, a vector with zero quadratic
+form lies in its kernel, so (C − Π)χN = 0. In the singlet         together with the entries related to these by antisymme-
+case one regresses on N̂F and the three spin components           try, and all other entries, which would change some frag-
+together. Because they are mutually uncorrelated and              ment’s electron number, are zero. Every fragment thus
+the spin components share the variance vS [Eq. (26)],             carries a copy of (γ, Γ), and there are no 1-RDM elements
+the regression separates into the four terms of Eq. (25),         between fragments. If the fragments were independent,
+                                                                  the interfragment 2-RDM elements would have the prod-
+                                        X                       uct form 21 γij γpq alone, with no interfragment covariance;
+ var(Ẑ) − z † Πs z = var Ẑ − βN N̂F −      βα ŜFα ≥ 0,         the lift adds to it the correction prescribed by Π, which
+                                         α=x,y,z
+                                                                  supplies the negative covariances of Sec. III B. The global
+                                                       (35)
+                                                                  2-RDM is therefore not a product. Because Ĥtot has no
+with βN = cov(N̂F , Ẑ)/vN and βα = cov(ŜFα , Ẑ)/vS ;           interfragment terms, the energy is exactly k⟨ĤF ⟩, what-
+the cross terms between the four regressors vanish by             ever the interfragment elements are; the only question is
+Eq. (26). A regressor with zero variance is dropped (its          whether Rtot satisfies the PQG conditions and the fixed-
+β is set to zero): by Cauchy–Schwarz it is uncorrelated           number contraction.
+with every Ẑ, so Cα = 0, and it contributes neither to Πs           Example. The following case shows every step explic-
+nor to the residual. The same argument as above gives             itly. Let the fragment have r spin orbitals and 1 ≤ NF ≤
+(C −Πs )χα = 0 for each controlled operator; for one with         r − 1, and write a Slater determinant by the occupations
+zero variance this is Cχα = Cα = 0.                               of the spin orbitals 1, . . . , r. Take the two determinants
+   For the norm bound take Ẑ = nb = b† b, the occupation         of the Hartree–Fock type
+of a single normalized orbital b, with g = ⟨nb ⟩. The CAR
+give n2b = nb , so var(nb ) = g(1 − g) ≤ 1/4, and Cauchy–                         |Φ− ⟩ = | 1| ·{z
+                                                                                                 · · 1} |{z}
+                                                                                                         00 0| ·{z
+                                                                                                                 · · 0} ⟩,
+Schwarz gives |cov(nb , X̂α )|2 ≤ vα /4. The left-hand side                                   NF −1       2   r−NF −1
+is the square of a diagonal element of Cα in the orbital                          |Φ+ ⟩ = | 1| ·{z
+                                                                                                 · · 1} |{z}
+                                                                                                         11 0| ·{z
+                                                                                                                 · · 0} ⟩,     (37)
+b; since Cα is Hermitian, its largest such element bounds
+                                                                                              NF −1       2   r−NF −1
+∥Cα ∥op . In the cation–anion example of Sec. III D, each
+frontier occupation equals (N̂F −NF +1)/2 in both deter-          the cation with NF −1 electrons and the anion with NF +
+minants and follows the number fluctuation completely,            1 electrons. They differ only in the spin orbitals NF and
+so C − Π vanishes on it; an operator that moves an elec-          NF + 1. We call the first NF − 1 spin orbitals core, NF
+tron, for example from a core to a virtual orbital, is un-        and NF + 1 frontier, and the last r − NF − 1 virtual, and
+correlated with N̂F and keeps its full variance in C − Π.         write o±i ∈ {0, 1} for the occupation of spin orbital i in
+Details, including the general hypotheses under which             Φ± , the ith digit above. For example, r = 4 and NF = 2
+
+=== PAGE 10 ===
+The PQG replication limit from a single-fragment SDP                                                                                            10
+
+give |Φ− ⟩ = |1000⟩ and |Φ+ ⟩ = |1110⟩, and r = 2 and                  2Γip;jp = δij ⟨ni np ⟩ for p ̸= i and zero for p = i, and be-
+NF = 1 give |00⟩ and |11⟩.                                             tween fragments the expression above with q = p. Then
+  (i) Local RDMs. Take as local point the physical en-                        X
+semble 12 |Φ− ⟩⟨Φ− | + 12 |Φ+ ⟩⟨Φ+ |, cation and anion with                 2    (Γtot )ia P ;ja P
+equal weights; it has mean electron number NF and lies                          P
+in Mc . Both determinants are built from the same or-
+                                                                                    X                      XX
+                                                                             =2           Γip;jp + 2                  (Γtot )ia pb ;ja pb
+bitals, so the RDMs are diagonal,                                                   p∈a                    b̸=a p∈b
+                                                                                |     {z         }     |               {z              }
+                                                                                     aaaa                             abab
+        γij = 12   o−    +
+                            
+                    i + oi δij ,                                                     X
+                                                                             = δij          ⟨ni np ⟩
+     Γij;lm = 41   o−  −     + +
+                                                    
+                    i oj + o i oj   δil δjm − δim δjl ,        (38)
+                                                                                     p̸=i
+                                                                                          X X                                              
+for all spin orbitals i, j, l, m of the fragment. That is,                      + δij                  γii γpp − τ (CN )ii (CN )pp
+⟨ni ⟩ = 1, 12 , and 0 for core, frontier, and virtual spin or-                            b̸=a   p
+bitals, and ⟨ni nj ⟩ = 2Γij;ij is 1 for two core spin orbitals,                   
+                                                                             = δij ⟨ni N̂F ⟩ − γii
+                                                                                                   
+1
+2 for a core and a frontier or two frontier spin orbitals,                                                     
+and 0 if one of them is virtual. The smallest case, r = 2                      + δij (k − 1) NF γii − τ (CN )ii
+                                                                                                         
+and NF = 1, has no core or virtual orbitals: an empty                        = δij (CN )ii + NF γii − γii
+and a doubly occupied fragment, 12 |00⟩⟨00| + 21 |11⟩⟨11|.                                                  
+                                                                               + δij (k − 1)NF γii − (CN )ii
+  (ii) Variance and covariance kernel. From these RDMs
+we obtain the three quantities that the lift uses. Since                     = (kNF − 1) γii δij = (kNF − 1)(γtot )ia ja ,              (41)
+N̂F − NF = ∓1 in Φ∓ , the local number variance of                            P                P
+                                                                       where p γpp = NF , p (CN )pp = Tr CN = 1, ⟨ni N̂F ⟩ =
+Sec. II B is vN = ⟨(N̂F − NF )2 ⟩ = 1. The covariance
+kernel of Eq. (23) is diagonal, because an off-diagonal                NF γii + (CN )ii (the definition of CN ), and (k − 1)τ = 1
+                                                                       were used. The covariance (CN )ii in the aaaa block is
+operator a†j ai (i ̸= j) changes the occupation pattern
+                                                                       cancelled by the abab blocks. Third, summing the di-
+and has zero expectation in both determinants, and
+                                                                       agonal (i = j)P   over the rk spin orbitals gives the pair
+                                                                                                              1
+   (CN )ii = ⟨ni (N̂F − NF )⟩
+                                                                       normalization      I,J (Γtot )IJ;IJ = 2 (kNF − 1) Tr γtot =
+                                                                       kNF (kNF − 1)/2.
+           = 12 o−          +                −
+                                  1 +        
+                  i (−1) + oi (+1) = 2 oi − oi ,               (39)       The only nonzero interfragment elements are thus the
+                                                                       pair occupations (and those related by antisymmetry).
+which is 12 on the two frontier spin orbitals and zero                 Because orbital i of fragment a and orbital p of fragment
+on the core and virtual ones: only the frontier oc-                    b are different orbitals, ni,a np,b = a†i,a a†p,b ap,b ai,a , so that
+cupations follow the number fluctuation. Its trace is
+Tr CN = 1 = vN . Finally, the matrix of Eq. (24),                        ⟨ni,a np,b ⟩ = 2(Γtot )ia pb ;ia pb = γii γpp − τ (CN )ii (CN )pp .
+which has a single term because only N̂F is controlled,                                                                                 (42)
+is Πij,pq = (CN )ij (CN )qp /vN = 41 δij δpq for frontier i and        For two frontier spin orbitals this is 41 − τ4 = 1−τ          4 ; for
+p, and zero otherwise.                                                 every other pair it is the product γii γpp of independent
+   (iii) Lift. For k fragments the lift uses τ = 1/(k − 1),            fragments. The product term 14 is the probability that
+the factor that spreads the required covariance over the               both frontier orbitals are occupied if the fragments are
+k−1 partners of each fragment (Sec. III B). Equation (36)              independent; the correction −τ /4 reduces it, and for k =
+with these quantities gives, for fragments a ̸= b,                     2 (τ = 1) cancels it, so that ⟨ni,a np,b ⟩ = 0. Table II lists
+                                                                       these elements. Summing over i and p gives ⟨N̂a N̂b ⟩ −
+                                                                                                 2
+                                                                       NF2 = −τ
+                                                                                     P
+      (γtot )ia jb = 0,                                                                i (CN )ii    = −τ = −vN /(k − 1), as Eq. (21)
+ (Γtot )ia pb ;ja qb = 12 γii γpp − τ (CN )ii (CN )pp δij δpq , (40)
+                                                                     requires, and the total number does not fluctuate. For
+                                                                       k = 2 (τ = 1) this reads explicitly
+while every fragment keeps the local RDMs of (i). The                                   P
+                                                                              ⟨N̂a ⟩ = i γii = NF ,
+interfragment elements therefore keep their product val-
+ues 12 γii γpp , except between   two                                        ⟨N̂a2 ⟩ = NF2 + vN = NF2 + 1,
+                            1 1
+                                 τ
+                                     frontier
+                                       1−τ
+                                               spin orbitals,
+where (Γtot )ia pb ;ia pb = 2 4 − 4 = 8 .
+                                                                                                                    
+                                                                          ⟨N̂a N̂b ⟩ = i,p γii γpp − (CN )ii (CN )pp = NF2 − 1,
+                                                                                       P
+   Taking traces recovers a fixed total electron number                                                                      (43)
+kNF . First, Tr γtot = k (Tr γ) = kNF . Second, the par-
+tial trace of the 2-RDM reproduces the 1-RDM through                   so each fragment has variance 1 = vN , the two fragments
+                                                                                                                   2
+the fixed-number contraction. For spin orbitals i, j of                have covariance −1 = −vN /(k −1), and ⟨N̂tot  ⟩ = 2(NF2 +
+                                                                                2           2          2
+fragment a (fixed, not summed), split the sum over the                 1) + 2(NF − 1) = 4NF = ⟨N̂tot ⟩ : the total number 2NF
+partner spin orbital P into the aaaa block (P = p in                   does not fluctuate.
+fragment a) and the abab blocks (P = p in a frag-                         (iv) What the lift represents. For k = 2 the fron-
+ment b ̸= a), and insert the elements: inside a fragment               tier orbitals of the two fragments are never occupied
+
+=== PAGE 11 ===
+The PQG replication limit from a single-fragment SDP                                                                                 11
+
+                                                                           blocks are
+TABLE II. Cation–anion example: RDM elements of the lift
+between two frontier spin orbitals i, p ∈ {NF , NF + 1} of frag-                                          X CT ⊗ CT
+                                                                                                              α   α
+ments a ̸= b, compared with two different frontier spin or-                         Pab = γ T ⊗ γ T − τ             ,
+bitals of one fragment (i ̸= p; for i = p the 2-RDM element                                            α
+                                                                                                             v α
+vanishes by antisymmetry). All other interfragment elements                                                     X Cα ⊗ C α
+keep their product values. τ = 1/(k − 1).                                          Qab = (I − γ) ⊗ (I − γ) − τ             ,
+                                                                                                                 α
+                                                                                                                      vα
+                (γtot )ia jb (Γtot )ia pb ;ia pb ⟨ni,a np,b ⟩ covariance                                     X Cα ⊗ C T
+                                                                                                                            α
+same fragment      1
+                     δ
+                   2 ij
+                                     1
+                                     4
+                                                      1
+                                                      2
+                                                                  1
+                                                                  4
+                                                                                 Ga←b = (I − γ) ⊗ γ T + τ                       ,   (44)
+                                                                                                                       vα
+k=2                  0               0                0          − 41                                          α
+                                     1                1
+k=3                  0              16                8
+                                                                 − 81
+                                     1                1             1      which reduce to the product blocks at τ = 0. Unlike
+k=4                  0                                           − 12
+                                    12
+                                     1
+                                                      6
+                                                      1                    Gram matrices of a quantum state, these blocks are not
+k→∞                  0                                            0
+                                     8                4                    positive semidefinite automatically: the correction is sub-
+                                                                           tracted in Pab and Qab , and Proposition 4 gives the con-
+                                                                           dition under which they remain PSD.
+                                                                           Proposition 4 (Explicit lift). Let R ∈ Mc have 0 ≺
+                                                                           γ ≺ I, and put
+
+                                                                                        η = min{λmin (γ), λmin (I − γ)}.            (45)
+
+simultaneously, and the lift is the physical ensemble                      For x = s let R be invariant under spin rotations. For
+1                      1
+2 |Φ+ Φ− ⟩⟨Φ+ Φ− | + 2 |Φ− Φ+ ⟩⟨Φ− Φ+ |, in which one frag-                every k ≥ 2 with
+ment is the anion and the other the cation, with total
+number 2NF (for r = 4 and NF = 2, the configurations                                           4(k − 1) η 2 ≥ |Ax |,                (46)
+|1110, 1000⟩ and |1000, 1110⟩). For k = 3 the lift has to-
+tal number 3NF without fluctuation. In a physical state                    the lift Rtot lies in Fkx , has the local RDMs R on every
+with these moments, the occupations 1 and 0 keep the                       fragment, and has energy k⟨ĤF ⟩R .
+core spin orbitals occupied and the virtual ones empty,
+and ⟨(nNF − nNF +1 )2 ⟩ = 12 + 12 − 2 × 12 = 0 makes the                   Proof sketch. Because no element changes a local elec-
+two frontier spin orbitals of each fragment both occupied                  tron number, every global P , Q, and G matrix splits
+or both empty. Every fragment would then be a cation                       into blocks. The number-conserving block of G has as
+or an anion, N̂a − NF = ±1, and the sum of three such                      rows and columns the operators a†i,a aj,a of all fragments,
+numbers is odd and cannot vanish; no physical state has                    each acting within one fragment; its diagonal fragment
+these moments. The same parity argument applies to                         blocks carry the local covariance C and its off-diagonal
+every odd k. The lift nevertheless satisfies the PQG con-                  ones the interfragment covariance −τ Π. Because the lift
+ditions. For r = 2 and NF = 1, η = 12 and Eq. (46)                         is symmetric under permutations of the fragments, this
+holds for every k ≥ 2. With core and virtual orbitals the                  centered block has the form Ik ⊗ A + (Jk − Ik ) ⊗ B, with
+occupations 1 and 0 lie outside the hypothesis of Propo-                   Jk the k ×k all-ones matrix. Such a matrix has the eigen-
+sition 4, but these orbitals can be split off (Lemma 8 of                  block A + (k − 1)B on the fragment-symmetric direction
+Sec. IV): the lift is the product of the lift of the frontier              and A − B on the k − 1 directions orthogonal to it. With
+pair with a fixed determinant on the core, so the PQG                      A = C, B = −τ Π, and τ = 1/(k − 1) these are
+conditions hold for every k ≥ 2, as also confirmed nu-
+merically in Sec. S4 of the supplementary material. For                        C −Π     (once),      C + τΠ        (k − 1 times),   (47)
+odd k the lift is thus a PQG-feasible point that is not N -
+representable, and its interfragment correlation is exactly                for every k ≥ 2. The transverse blocks C + τ Π are PSD
+what PQG admits between fragments that are physically                      because C and Π are. The fragment-symmetric block
+independent. As k grows, the interfragment covariance                      C − Π is PSD by Lemma 3; it is the direction of the total
+−τ /4 is diluted and the elements approach the product                     number (and spin), where the negative covariances cancel
+values of independent fragments.                                           the local fluctuations, and the only place where positiv-
+                                                                           ity is not automatic. Each mixed block in Eq. (44) is a
+                                                                           product block with smallest eigenvalue at least η 2 , per-
+                                                                           turbed by a term of norm at most τ |Ax |/4; Eq. (46) keeps
+   To check the PQG conditions one needs the blocks of                     it PSD. The total-number variance vanishes by construc-
+the P , Q, and G matrices that involve two different frag-                 tion, which gives the global contraction, and in the singlet
+                                                                                   2
+ments (the mixed blocks): pairs of annihilators ap,a ar,b                  case ⟨Ŝtot ⟩ = 0. The energy involves only intrafragment
+(the P condition), pairs of creators (the Q condition),                    elements. All blocks are checked in Sec. S4 of the sup-
+and transfers a†p,a ar,b of one electron from fragment b to                plementary material, and the contraction and spin con-
+fragment a (the G condition). With Eq. (36) these mixed                    ditions in Sec. S5 of the supplementary material.         □
+
+=== PAGE 12 ===
+The PQG replication limit from a single-fragment SDP                                                                         12
+
+   Since |Ax | ≤ 4, the condition k ≥ 1 + 1/η 2 suffices in     local number or spin quantum numbers; global singlet
+both settings. Condition (46) is uniform but conserva-          feasibility means Eq. (7) within the PQG relaxation.
+tive. Since each block in Eq. (44) is affine in τ with a
+positive definite value at τ = 0, the set of admissible τ
+is an interval [0, τc (R)], where τc is the smallest of three   IV. MONOTONICITY, ADDITIVITY, AND FINITE
+generalized-eigenvalue endpoints. The lift is feasible ex-      SATURATION
+actly when k ≥ Klift = max{2, ⌈1 + 1/τc ⌉} (Sec. S4 of
+the supplementary material). This threshold concerns              The product of local RDMs on disjoint orbital spaces
+this construction only; other extensions may be feasible        (product closure: the local RDMs are kept, the interfrag-
+at smaller k, so Klift is a sufficient replica count, not the   ment 1-RDM is zero, and the mixed 2-RDM elements
+onset of saturation.                                            are Γia pb ;ja qb = 12 (γa )ij (γb )pq , completed by antisymme-
+                                                                try) preserves fixed-number PQG, and preserves a singlet
+                                                                when both factors are singlets (Sec. S6 of the supplemen-
+E.   The limit theorem                                          tary material). Hence
+                                                                            x
+Theorem 5 (The replication limit is a single-fragment                      Ek+l ≤ Ekx + Elx ,     E1c ≤ Ekx /k ≤ E1x .     (51)
+SDP minimum). For the Hamiltonian and global sets of            Subadditivity and the lower bound already give existence
+Sec. II,                                                        of limk Ekx /k by Fekete’s lemma.31 They identify neither
+                     Eku                                        the value of the limit nor monotonicity at consecutive
+                   lim   = E1c > −∞.                    (48)    replica counts; the next result supplies the latter.
+                  k→∞ k
+                                                                Proposition 6 (Covariance dilution and monotonicity).
+                                                                                                               x
+If ĤF is invariant under spin rotations and NF is even,        For k ≥ M ≥ 2 and x ∈ {u, s}, every point of FM   can
+                                                                                          x
+then also                                                       be mapped to a point of Fk with the same permutation-
+                                                                averaged single-fragment RDMs. No assumption on the
+                         Eks                                    occupations is needed. Consequently
+                         lim = E1c .                    (49)
+                      k→∞ k
+                                                                                 Ekx  Ex
+The unrestricted-spin and global-singlet limits therefore                            ≤ M,         k ≥ M ≥ 1,               (52)
+                                                                                 k     M
+coincide. Moreover, for k ≥ 1 + |Ax |/(4m2 ),
+                                                                where the case M = 1 is Eq. (51).
+                      Ex
+                  0 ≤ k − E1c                                   Proof sketch. Average the M -fragment point over frag-
+                       k         r                              ment permutations and over independent phase rotations
+                      eref − E1c   |Ax |
+                    ≤                    ,              (50)    of each fragment. Let C be the local covariance of one-
+                         2m        k−1                          body operators and D the covariance between two differ-
+where m = min{NF /r, 1 − NF /r} and eref is the energy          ent fragments. Global feasibility at M fragments means
+⟨ĤF ⟩ of the Fock-space ensemble in which every spin or-       that C − D (transverse) and C + (M − 1)D (fragment-
+bital is occupied independently with probability NF /r.         symmetric) are PSD. For k fragments keep every local
+                                                                RDM and dilute the interfragment covariance to Dk =
+Proof sketch. Take a minimizer R∗ of E1c ; for the singlet      θD with θ = (M − 1)/(k − 1). The fragment-symmetric
+case, average it over spin rotations, which keeps feasi-        block is unchanged, C + (k − 1)Dk = C + (M − 1)D, so
+bility and energy. A minimizer may have occupations             the number (and spin) null vectors that encode the global
+exactly 0 or 1, where Proposition 4 does not apply. Mix         contraction (and singlet) are kept; the transverse block
+it with the RDMs Rref of the physical Fock-space ensem-         C − Dk = (1 − θ)C + θ(C − D) is a convex combination
+ble in which every orbital is occupied independently with       of PSD matrices. The pair, hole, and transfer blocks be-
+probability NF /r: Rϵ = (1 − ϵ)R∗ + ϵRref . The mixture         tween two fragments are, likewise, convex combinations
+lies in the convex set Mc , has η ≥ ϵm, and has energy          of product blocks and of the parent blocks. The nega-
+(1−ϵ)E1c +ϵeref . Lifting it with Proposition 4 and combin-     tive covariances that were needed among M fragments
+ing with Proposition 2 gives E1c ≤ Ekx /k ≤ (1−ϵ)E1c +ϵeref     are thus spread over k fragments. The complete proof is
+whenever 4(k−1)ϵ2 m2 ≥ |Ax |. Choosing the smallest ad-         in Sec. S6 of the supplementary material.              □
+missible ϵ gives Eq. (50). Compactness of Mc makes E1c
+finite for any Hermitian two-body interaction. The com-         Corollary 7 (A local criterion for replication additivity).
+plete proof is in Sec. S5 of the supplementary material.□       In each setting of Theorem 5, Ekx = kE1x for all k if and
+                                                                only if E1c = E1x . Moreover E1c = inf k≥1 Ekx /k, and if
+   The rate in Eq. (50) comes from the regularization and         x
+                                                                Em  /m < E1x for some m, then the defect per fragment
+is not expected to be sharp; Sec. IV gives exact equality
+                                                                persists:
+at finite k in a fixed finite basis. The theorem concerns
+exact SDP values. It does not assert that a globally fea-               Ekx − kE1x              Ex
+sible pair represents a physical singlet, nor does it fix            lim           = E1c − E1x ≤ m − E1x < 0.              (53)
+                                                                    k→∞     k                    m
+
+=== PAGE 13 ===
+The PQG replication limit from a single-fragment SDP                                                                        13
+
+Proof sketch. Combine Eq. (51), monotonicity, and The-            first saturation count. Part (ii) shows that saturation,
+orem 5: a nonincreasing sequence bounded below by its             once reached, is permanent, but neither part identifies a
+limit has that limit as its infimum.                  □           saturation count from rounded numerical energies.
+   Natural orbitals of a local point with occupation ex-
+actly 0 or 1 do not obstruct the lift: they can be split
+off.                                                              A.   Relation to de Finetti theorems
+
+Lemma 8 (Frozen orbitals). Let R ∈ Mc , and let b                    Theorem 5 and Corollary 9 reduce a problem on k
+be a natural orbital of γ with occupation 0 (empty) or 1          copies that is symmetric under permutations of the copies
+(filled). Then every element of Γ that involves b is that         to a problem on one copy. This is the structure of de
+of the product of the remaining pair with a vacuum (b             Finetti theorems. The proofs above use no de Finetti
+empty) or with a single filled orbital (b filled), and the        estimate, and the comparison shows what the fixed total
+remaining pair on the other r − 1 spin orbitals lies in the       electron number changes.
+set Mc for those orbitals with mean electron number NF               Background. A sequence of random variables is ex-
+or NF − 1.                                                        changeable if its joint law is invariant under permuta-
+Proof sketch. By CAR n̂2b = n̂b , so var(n̂b ) = ⟨n̂b ⟩(1 −       tions. De Finetti’s theorem states that an infinite ex-
+⟨n̂b ⟩) = 0. The Cauchy–Schwarz inequality for the PSD            changeable sequence is a mixture of independent and
+                                                                  identically distributed (i.i.d.) sequences.32 For k ex-
+form C then gives cov(n̂b , Â) = 0 for every one-body
+                                                                  changeable variables this fails, but the joint law of n of
+Â, in particular ⟨n̂b n̂j ⟩ = ⟨n̂b ⟩⟨n̂j ⟩. If b is empty, the   them lies within 2cn/k of a mixture of i.i.d. laws in total
+diagonal entries ⟨n̂b n̂j ⟩ of P on the pairs containing b        variation when each variable takes c values, and within
+vanish, so these rows and columns of the PSD matrix P             n(n−1)/k in general.33 Quantum versions bound the dis-
+vanish, and so do all elements of Γ with index b. If b is         tance of the n-copy marginal of a permutation-invariant
+filled, the same argument with the hole occupation 1− n̂b         state on k copies from mixtures of product states,34,35 a
+and the rows of the PSD matrix G on the operators a†b aj          fermionic version exists,36 and a related argument derives
+gives the product with a filled orbital. The remaining            mean-field energies as the limit of the energy per particle
+blocks are principal blocks of those of R. The complete           of symmetric many-body systems.37 In all of these the
+proof is in Sec. S6 of the supplementary material.           □    object of interest is a marginal on n ≥ 2 copies, or a bi-
+                                                                  partite state: a state ρAB is called k-extendible if a state
+Corollary 9 (Finite saturation). (i) In each applicable
+                                                                  on A and k copies of B, symmetric under permutations
+setting there is a finite K with Ekx = kE1c for every k ≥
+                             x                                    of the copies, has ρAB as the marginal on A and each
+K. (ii) Independently, if EM     = M E1c holds exactly at
+                                                                  copy, and the k-extendible states define a hierarchy of
+one positive integer M , then it holds for every k ≥ M .
+                                                                  SDP relaxations of the separable states.38 A marginal on
+Proof sketch. For (i), take a minimizer of E1c , averaged         a single copy carries no information of this kind, because
+over spin rotations for x = s, and pass to its natural or-        every state ρ is the single-copy marginal of the symmetric
+bitals. By Lemma 8 it is the product of a closed set of           state ρ⊗k .
+empty and filled orbitals with an active part whose nat-             Correspondence. The copies are the fragments. Let
+ural occupations lie strictly between 0 and 1; the active         Mxk be the set of single-fragment pairs (γ, Γ) obtained
+mean electron number is NF minus the number of filled             from points of Fkx by averaging over fragment permu-
+orbitals, an integer. In the singlet case the natural or-         tations (and, for x = s, over global spin rotations) and
+bitals come in spin pairs, so the filled part is closed shell.    restricting to one fragment; we call these the k-extendible
+If there is no active part, the minimizer is a determi-           fragment RDMs. Unlike single-copy marginals of states,
+nant and its k-fold product already attains kE1c . Oth-           they are restricted by the global constraints: the fixed
+erwise Proposition 4 lifts the active part for k ≥ Klift ,        total electron number and, for x = s, the global singlet.
+evaluated on the active orbitals, and the product closure         Proposition 2 gives Mxk ⊆ Mc . For k ≥ M ≥ 2, Propo-
+(Sec. S6 of the supplementary material) attaches k copies         sition 6 gives MxM ⊆ Mxk , and for M = 1 the k-fold
+of the frozen part, a determinant with a fixed number             product of a point of F1x (Sec. S6 of the supplementary
+of electrons and, for x = s, zero spin. The result lies           material) gives Mx1 ⊆ Mxk . The proof of Corollary 9(i)
+in Fkx , has the local RDMs of the minimizer, and has             uses the minimizer only to evaluate the energy: every
+energy kE1c , so the restriction bound gives Ekx = kE1c           point of Mc (invariant under spin rotations for x = s) is
+for k ≥ Klift . For (ii), monotonicity and the restriction        a product of a determinant and an active pair, and lifting
+bound give E1c ≤ Ekx /k ≤ EM     x
+                                   /M = E1c for k ≥ M .           the active pair places it in Mxk for all sufficiently large k
+Details are in Sec. S6 of the supplementary material. □           (Sec. S6 of the supplementary material). Hence
+   Part (i) gives finite attainment, not merely conver-                Mx1 ⊆ Mx2 ⊆ · · · ⊆ Mc ,
+                                                                                                      [
+                                                                                                          Mxk = Mc         (54)
+gence, in a fixed finite basis and without any assumption
+                                                                                                      k≥1
+on the minimizer. It does not identify K: the bound
+Klift depends on the smallest margin η of the active oc-          for x = u, and the same with Mc replaced by its spin-
+cupations, which may be small, and Klift need not be the          rotation-invariant points for x = s. Every point of Mc
+
+=== PAGE 14 ===
+The PQG replication limit from a single-fragment SDP                                                                         14
+
+(every spin-rotation-invariant point for x = s) is thus ex-   ment is stable against charge disproportionation. Under
+actly k-extendible at a finite replica count, which depends   PQG no such stability is enforced, and when the exact
+on the point.                                                 problem is stable, the number part of the defect E1x − E1c
+   Differences. Four features distinguish Eq. (54) from       is an artifact of PQG (Sec. II C).
+the de Finetti setting.                                          (iii) The objects are moment relaxations, not states.
+   (i) The direction of the inclusions is reversed. In the    Only one- and two-body moments enter, and Mxk is not
+bipartite setting a (k+1)-extendible state is k-extendible,   the set of marginals of k-copy states. The lift at k = 3
+because one copy of B can be traced out, so the ex-           in Sec. III D is PQG feasible but not N -representable.
+tendible sets decrease with k. The separable states lie       Conversely, exact states obey conditions that PQG does
+in all of them, because in each product term of a separa-     not see: for k = 2 the fixed total number gives N̂b =
+ble decomposition the factor on B can be replaced by its      2NF − N̂a in every configuration, so the local number
+tensor power before mixing; the content of a de Finetti       distribution of a fragment-symmetric state is symmet-
+theorem is the converse, that a highly extendible state       ric about NF ; in particular its third central moment, a
+is nearly separable. Here a fragment cannot simply be         three-body quantity that PQG does not constrain, van-
+removed, since the remaining fragments would no longer        ishes. In the lift, the interfragment covariance sits in the
+have a fixed total electron number, and the sets increase     number-conserving block of G, which is PSD for every
+with k. The inclusion in Mc is the easy step (principal       k ≥ 2 by Lemma 3. The replica condition (46) comes
+submatrices), and the content is the converse, that ev-       from the other blocks, the mixed pair, hole, and trans-
+ery point of Mc is extendible. The analog of the tensor       fer blocks of Eq. (44), in which the correction must be
+power, the product of local RDMs, is not available when       absorbed by product blocks with smallest eigenvalue at
+v > 0, because the local number fluctuations would add        least η 2 . When an occupation approaches 0 or 1 this mar-
+up (Sec. III B); the lift has to be constructed.              gin vanishes and the bound on the replica count diverges;
+                                                              occupations exactly 0 or 1 are removed by Lemma 8.
+   (ii) The anticorrelation that is an error there is the
+                                                                 (iv) The finite-k error vanishes. In a fixed finite basis,
+mechanism here. In a mixture of i.i.d. laws two different
+                                                              Corollary 9(i) gives Ekx = kE1c for k ≥ K, whereas the
+variables have nonnegative covariance, the variance of
+                                                              urn example shows that a de Finetti error is generally
+the conditional mean. Drawing all k balls, one at a time
+                                                              nonzero at every finite k. The rate in Eq. (50) is an
+without replacement, from an urn of k balls labeled by
+                                                              explicit bound that does not require K, and it is not
+numbers gives an exchangeable law whose pairs have co-
+                                                              claimed to be sharp.
+variance −σ 2 /(k − 1), with σ 2 the single-draw variance,
+because the sum of the labels is fixed. For k ≥ 2 and
+σ 2 > 0 this law is therefore not a mixture of i.i.d. laws,
+                                                              V. AN EXACT FINITE-REPLICA PROBLEM OF FIXED
+and finite de Finetti theorems bound its difference from      SIZE
+sampling with replacement.33 Equation (21) is the same
+identity for the fragment electron numbers: the fixed to-
+tal number forces the covariance −vN /(k − 1) on every          Finite-k values are needed to observe monotonicity and
+pair of fragments. In the lift these covariances are not      saturation. A direct k-replica SDP has kr spin orbitals.
+a deviation to be bounded; they are what allows each          Following the standard symmetry reduction of SDPs,41
+fragment to keep its number variance, the other k − 1         the two averages used in Proposition 6 reduce it exactly
+fragments acting as a particle reservoir. The limiting set    to a problem whose size does not depend on k. Besides
+is therefore not the fixed-NF set F1x but Mc , in which       one fragment’s (γ, Γ), introduce the interfragment pair
+the local electron number may fluctuate about NF . For        matrix
+exact states the same construction relates fractional elec-
+                                                                         Ξip,jq = ⟨a†i,a a†p,b aq,b aj,a ⟩,   a ̸= b,      (55)
+tron numbers to ensembles. Perdew, Parr, Levy, and Bal-
+duz treated a subsystem that exchanges electrons with its
+                                                              which is Hermitian and, for a point symmetric under ex-
+surroundings.39 Yang, Zhang, and Ayers placed q iden-
+                                                              change of the two fragments, invariant under the simul-
+tical, infinitely separated systems with qM + p electrons
+                                                              taneous exchange (i, j) ↔ (p, q). By CAR the interfrag-
+in total (integers 0 < p < q) in a symmetrized ground                                                     †     (a) †
+state, the superposition over all assignments of M + 1        ment particle–hole matrix GX    ij;pq = ⟨(aj ai )    (ap aq )(b) ⟩
+electrons to p of the systems and M to the others. Each       equals Ξjp,iq , and the mixed blocks Pab , Qab , and Ga←b
+system then has the density and 1-RDM of the mixture          are affine in (γ, Ξ), with Pab = Ξ (explicit forms in Sec. S7
+with weights p/q and (q − p)/q of the (M + 1)- and M -        of the supplementary material).
+electron ground states, and, assuming convexity of the        Proposition 10 (Exact reduction). For k ≥ 2, Ekx /k
+exact energies, they obtained the energy at fractional
+                                                              equals the minimum of ⟨ĤF ⟩(γ,Γ) over (γ, Γ, Ξ) subject
+electron number as the straight line between the integers
+                                                              to
+without invoking ensembles.40 The electron numbers of
+the systems in this state follow the urn law above. The       (R1) local P ⪰ 0, Q ⪰ 0, and Tr γ = NF ;
+exact limit is then the lower convex envelope of E(M )
+at NF (Sec. VII B), which equals E(NF ) when the frag-        (R2) Pab ⪰ 0, Qab ⪰ 0, and Ga←b ⪰ 0;
+
+=== PAGE 15 ===
+The PQG replication limit from a single-fragment SDP                                                                       15
+
+(R3) G − GX ⪰ 0 and G + (k − 1)GX ⪰ 0;                         cut at level ℓ ∈ Z (called k in Part I23 ) is
+                                                               IΩ,ℓ = FΩ − 2ℓµΩ + ℓ(ℓ + 1) = (N̂Ω − ℓ)(N̂Ω − ℓ − 1) ≥ 0,
+      P                  P
+(R4) 2 p Γip;jp + (k − 1) p Ξjp,ip = (kNF − 1)γij ;
+                                                                                                                    (56)
+                                   (a)   (b)                   valid for every physical state because N̂Ω has integer
+(R5) for x = s, ⟨ŜF2 ⟩ + (k − 1)⟨ŜF · ŜF ⟩ = 0.
+                                                               spectrum.
+Here Ξ has the exchange symmetry stated above, so that
+                                                               Proposition 11 (Cuts on a whole fragment). For an
+the reversed transfer block Gb←a coincides with Ga←b
+                                                               integer mean NF , every point of Mc satisfies IF,ℓ =
+after relabeling and one direction suffices. The replica
+                                                               v + (NF − ℓ)(NF − ℓ − 1) ≥ v ≥ 0 for every integer
+count enters only through the second condition of (R3),
+                                                               ℓ. Since averaging a global feasible point over fragment
+through (R4), and through (R5).
+                                                               permutations keeps its energy and restricts it to Mc on
+                                                               every fragment, imposing these cuts on every fragment
+Proof sketch. The k-replica problem is invariant under         changes neither E1c nor any Ekx .
+permutations of the fragments and under a separate
+phase rotation of each fragment, because Ĥtot conserves       Proof sketch. Substitute µF = NF and FF = NF (NF −
+every local electron number. Averaging a minimizer over        1) + v into Eq. (56); the product of two consecutive in-
+these symmetries gives a minimizer with no number-             tegers is nonnegative, and v = u† Cu ≥ 0. Part II24
+changing interfragment moments, identical local RDMs,          made the same observation for the covariance (bordered
+and a single interfragment matrix Ξ. Its P , Q, and G          G) relaxation at integer mean; the proposition applies
+matrices then split into the blocks (R1)–(R3); (R3) are        it to the replica problem (Sec. S8 of the supplementary
+the fragment-symmetric and transverse eigenblocks, as          material).                                                  □
+in Proposition 4. The global contraction within one frag-         Within a molecular fragment, a real-space atomic re-
+ment is (R4), and (R5) is Eq. (7) divided by k. Details        gion Ω is describedR in the fragment basis by the over-
+are in Sec. S7 of the supplementary material.          □       lap matrix SpqΩ
+                                                                                = Ω ϕp ϕq , whose eigenvalues lie in [0, 1]
+   Nakata and Yasuda26 computed replica energies with                                                                   Ω
+                                                                                                                   P
+                                                               but which is not a projection. Then µΩ = pq Spq            γqp
+this block structure, obtained from two assumptions: all       (summed over spin) and
+molecules carry the same RDMs, and all 2-RDM elements                          Z Z
+that change a local electron number vanish. Up to index
+                                                                                          X
+                                                                        FΩ =        ρ2 =       Ω Ω
+                                                                                              Spq Srs ⟨a†p a†r as aq ⟩.  (57)
+and normalization conventions, their particle–hole blocks                       Ω Ω        pqrs
+and 1-RDM contraction coincide with (R3) and (R4).
+Proposition 10 shows that neither assumption loses gen-        Only the pair term enters, because the one-particle op-
+erality for the global PQG sets defined here.                  erator χ̂Ω , the indicator of Ω, is a projection on the
+   Setting k = 1 and omitting Ξ recovers the isolated          full one-particle space. Replacing FΩ by ⟨N̂Ω′2 ⟩ − ⟨N̂Ω′ ⟩
+                                                               for the basis operator N̂Ω′ =         Ω †
+                                                                                               P
+                                                                                                 pq Spq ap aq would add
+                                     2
+problem. In the singlet case, ⟨Ŝtot    ⟩ = 0 and G ⪰ 0
+force the three total-spin coefficient vectors into the ker-         Ω 2     Ω
+                                                               Tr [(S ) −S ]γ ≤ 0 and give an inequality that physical
+nel of the fragment-symmetric block, so that block has no      states can violate.
+strictly feasible point. We impose these kernel vectors as
+                                                               Proposition 12 (The lowest region cut). For every re-
+linear equalities and compress the block to their orthogo-
+                                                               gion, IΩ,0 = FΩ ≥ 0 is implied by P ⪰ 0.
+nal complement. This facial reduction42 is an equivalent
+reformulation (Sec. S7 of the supplementary material).         Proof sketch. Equation (57) is the trace of the pair ma-
+All singlet values in this work, including E1s , are com-      trix against S Ω ⊗ S Ω , and both are PSD (Sec. S8 of the
+puted in this form.                                            supplementary material).                                     □
+                                                                  Thus, as for whole fragments, the part of an integer cut
+                                                               that follows from PQG adds nothing. Cuts with ℓ ≥ 1 on
+VI. INTEGER CUTS AND SHARP FRAGMENT                            regions with nonintegral mean are not implied in general;
+NUMBERS
+                                                               Section IX shows that they are nevertheless inactive for
+                                                               the molecules studied here.
+   The number part E1u − E1c of the defect arises because         What does remove the defect is a sharp local electron
+the restricted fragment may have a nonzero number vari-        number. Add to the k-replica problem the linear equal-
+ance v (Lemma 1); in the singlet setting the spin part         ities (imposed on all fragments together; with the fixed
+E1s − E1u comes from local spin fluctuations (Sec. II C).      total electron number and G ⪰ 0 they fix every local
+Integer electron-count cuts, introduced in Parts I and II      mean at NF and make every local variance zero)
+of a companion study,23,24 constrain the distribution of a                        X
+region’s electron count using only its first two moments.        va = 0 ⇐⇒ 2           (Γtot )ia ja ;ia ja = NF (NF − 1),
+This section asks whether such cuts remove the defect,                             i,j                                    (58)
+and what does.                                                                   a = 1, . . . , k,
+   For a region Ω with electron-count operator N̂Ω , mean
+µΩ , and pair population FΩ = ⟨N̂Ω (N̂Ω − 1)⟩, the integer     and denote the minimum by Ekx,♯ .
+
+=== PAGE 16 ===
+The PQG replication limit from a single-fragment SDP                                                                        16
+
+Proposition 13 (Sharp fragment numbers restore addi-           under permutations of the orbitals, and their local blocks
+tivity). For every k ≥ 1,                                      are principal blocks of the global ones. Since adding con-
+                                                               ditions can only raise a minimum, Ekx,T /k ≥ E1c as well,
+             Eku,♯ = kE1u ,     kE1u ≤ Eks,♯ ≤ kE1s .   (59)   so Ekx,T /k is bounded below. For T1 the products also
+                                                               stay feasible.
+Moreover, there is a finite K with Eks,♯ = kE1u for every
+k ≥ K.                                                         Proposition 14 (Products under T1 ). Products, in the
+                                                               sense of the product closure, of points that satisfy the
+Proof sketch. Permutation averaging preserves Eq. (58),        PQG and T1 conditions with sharp electron numbers on
+so the restricted point lies in Mc with v = 0; by Lemma 1      disjoint fragments satisfy the T1 condition. Consequently,
+                                                                                      x,T
+it satisfies the local contraction and is feasible for the     with PQG and T1 , Ek+l     ≤ Ekx,T + Elx,T , Ekx,T /k ≤ E1x,T ,
+isolated problem, which gives the lower bounds. The            and the limit of Ekx,T /k exists by Fekete’s lemma.
+product of isolated minimizers satisfies Eq. (58), and the
+product of singlets is a singlet, which gives the upper        Proof sketch. A T1 operator X̂ is a combination of prod-
+bounds. For the last statement, average a minimizer of         ucts of three annihilators and lowers the electron number
+E1u over spin rotations; it has v = 0, so CN = 0 and the       by 3. In the product, moments of X̂ † X̂ ′ and X̂ ′ X̂ † vanish
+lift corrects only the spin covariances. After splitting off   unless X̂ and X̂ ′ remove the same numbers of electrons
+the frozen orbitals (Lemma 8), Proposition 4 gives, for        from the two fragments, so the T1 matrix is block diago-
+k ≥ Klift , a global singlet with the local RDMs of the        nal in the splits (3, 0), (2, 1), (1, 2), and (0, 3). The blocks
+minimizer, hence with va = 0 and energy kE1u (Sec. S8          (3, 0) and (0, 3) are local T1 matrices. In the block (2, 1),
+of the supplementary material).                           □    with X̂ = ai,a aj,a ap,b , the two terms factorize, and the
+   Equation (58) is the semidefinite form of the sharp-        block is Pa ⊗ρb +Ha ⊗(I −ρb ), where Pa is the local P ma-
+number assumption in the sufficient condition for size         trix, Ha the transpose of the local Q matrix on the same
+consistency of Nakata and Anderson,22 which in addition        pairs, and ρb = γbT . Both terms are Kronecker products
+requires unitary-invariant diagonal N -representability.       of PSD matrices. The complete proof is in Sec. S9 of the
+For disconnected identical replicas, Proposition 13 shows      supplementary material.                                       □
+that PQG with sharp fragment numbers already gives                These steps can look as if they carried over at once to
+additivity in the unrestricted setting. Propositions 11        T2 , and it is worth stating what is not obvious. Averag-
+and 13 together locate the defect: inequalities that use       ing over fragment permutations and local phase rotations
+only the mean of a fragment’s electron count do not re-        preserves T1 and T2 ; this gives the restriction bound and
+move it, whereas the equality that removes its variance        a symmetric parent point, but not more. Products of
+restores additivity in the unrestricted setting. In the sin-   feasible points are the first gap. A T2 operator lowers
+glet setting the lower end kE1u is attained for all suffi-     the electron number by one, and in the split (1, 0) lo-
+ciently large k, because local spin fluctuations can be        cal operators such as a†i,a aj,a al,a and mixed ones such as
+cancelled by interfragment spin correlation even at sharp
+                                                               a†p,b aq,b al,a remove the same numbers of electrons from
+local number; for small k Eq. (59) leaves the interval be-
+                                                               the two fragments. Their block therefore couples the lo-
+tween E1u and E1s open. For the Hubbard fragment the
+                                                               cal T2 matrix to products of a local 2-RDM and a 1-RDM,
+numerical results of Sec. IX show attainment already for
+                                                               and it is not a sum of Kronecker products of PSD ma-
+k = 2, 3, 4, which is a numerical observation.
+                                                               trices. For physical states the product is physical and
+                                                               satisfies T2 , but for trial pairs this argument is not avail-
+                                                               able. The dilution of Proposition 6 is the second gap.
+VII.    STRONGER CONDITIONS
+                                                               Its blocks are affine in the dilution parameter θ, so they
+                                                               are convex combinations of the product blocks (θ = 0)
+  The results above are proved for PQG. This section           and the parent blocks (θ = 1). The θ = 0 end needs
+collects what carries over to stronger conditions.             the product property. At the θ = 1 end, T1 blocks with
+                                                               three annihilators on three different fragments have no
+                                                               counterpart in a parent with two fragments. It is there-
+A.     Three-index conditions                                  fore not obvious whether Proposition 6 holds with T1 ,
+                                                               or with T1 and T2 ; monotonicity does not follow from
+   The conditions T1 and T2 are defined in Eq. (3).8,43        symmetry alone.
+We add either T1 alone or T1 and T2 to every problem           Conjecture 15. Products of points satisfying the PQG,
+and write Ekx,T for the replicated minima, Mc,T for Mc         T1 , and T2 conditions on disjoint fragments, with inter-
+with the same local conditions, and E1c,T for its mini-        fragment 2-RDM elements 21 γij γpq as in the product clo-
+mum. Table III lists which statements carry over. In           sure, satisfy the T2 condition. Consequently the state-
+both cases the inequalities E1c,T ≤ E1u,T ≤ E1s,T and the      ments of Proposition 14 hold with T1 and T2 .
+restriction bound E1c,T ≤ Ekx,T /k hold by the arguments          If the conjecture failed for a product with a physical
+of Lemma 1 and Proposition 2: T1 and T2 are invariant          state, the condition that such products satisfy T2 would
+
+=== PAGE 17 ===
+The PQG replication limit from a single-fragment SDP                                                                               17
+
+
+TABLE III. Results of this paper with the three-index conditions added, T1 alone and T1 with T2 . “Holds” means proved here;
+“conjectured” refers to Conjecture 15; “open” means neither proved nor refuted here.
+Result                                                       PQG+T1           PQG+T1 +T2               Reason
+Lemma 1 (local reduction)                                    holds            holds                    local statement
+v = 0 ⇔ local contraction
+E1c,T ≤ E1u,T ≤ E1s,T                                        holds            holds                    Lemma 1; added condition
+Proposition 2 (restriction bound)                            holds            holds                    principal blocks
+Ekx,T /k ≥ E1c,T
+Eq. (51) (products)                                          holds            conjectured              products (Proposition 14)
+  x,T
+Ek+l   ≤ Ekx,T + Elx,T , Ekx,T /k ≤ E1x,T
+existence of the limit                                       holds            conjectured              Fekete’s lemma
+limk→∞ Ekx,T /k = inf k Ekx,T /k
+monotonicity along multiples                                 holds            conjectured              products
+  x,T            x,T
+EqM   /(qM ) ≤ EM    /M
+Proposition 6 (monotonicity)                                 open             open                     products; T1 blocks on three
+Ekx,T /k ≤ EMx,T
+                 /M for k ≥ M                                                                          fragments
+Corollary 7, “if”                                            holds            conjectured              sandwich
+E1c,T = E1x,T ⇒ Ekx,T = kE1x,T
+Corollary 7, “only if”                                       open             open                     limit value
+Ekx,T = kE1x,T ∀k ⇒ E1c,T = E1x,T
+Proposition 4 and Theorem 5                                  open             open                     lift; mixed T blocks
+limk→∞ Ekx,T /k = E1c,T
+Corollary 9 (finite saturation)                              open             open                     lift
+Ekx,T = kE1c,T for k ≥ K
+Proposition 10 (exact reduction)                             open             open                     T blocks on three fragments
+Ekx /k = min{⟨ĤF ⟩ : (R1)–(R5)}
+Propositions 11 and 12 (implied cuts)                        holds            holds                    more conditions only
+IF,ℓ ≥ 0 for all ℓ ∈ Z if µF ∈ Z
+Proposition 13 (sharp numbers, unrestricted identity only)   holds            lower bound holds; up-   restriction; products
+Eku,♯,T = kE1u,T                                                              per bound conjectured
+
+
+
+be a new necessary condition for a single fragment, since             vanishes in general. With T1 and T2 the spin part of N2
+products of N -representable states are N -representable.             is still 9×10−4 Eh . The border of T2′ removes most of the
+For the Hubbard fragment the SDPA-GMP solutions                       spin part, which falls below 10−7 for H2 O, CH4 , and the
+agree with Proposition 14 and the conjecture (Table XI):              Hubbard fragment, but 6.1×10−6 Eh remains for N2 , and
+adding T1 reduces the defect at k = 2 by a factor of                  the local-number part of CH4 is still 6.5 × 10−5 Eh . In
+about 60, and the energy per fragment still decreases by              every system the local SDP solution returned with T2 vi-
+5.3 × 10−5 t from k = 2 to k = 3; with T1 and T2 the                  olates T2′ . For PQG the local SDP minimum is the limit
+values for k = 1 and k = 2 agree to within 1 × 10−13 t per            of the energy per fragment (Theorem 5). With T1 the
+fragment. These are numerical observations for one frag-              energy per fragment lies between E1c,T and E1x,T (Propo-
+ment. Replica calculations with three-index conditions                sition 14), and with T2 or T2′ only the lower bound is
+at large k, such as the k = 32 series for N2 with PQG,                established. With T1 the total E1s,T − E1c,T is thus the
+are not attempted: the exact reduction of Proposition 10              width of an established bracket for the singlet energy
+is not established for these conditions, whose blocks also            per fragment; with T2 or T2′ the isolated value is not
+couple three fragments, and the unreduced problems are                known to bound the replicated energy per fragment from
+too large.                                                            above, and the entries are differences between two single-
+   Table XI also contains T2′ [Eq. (3)], which borders the            fragment minima. In neither case do they demonstrate a
+                                                                      replication defect. These are numerical observations.
+T2 matrix by the entries ⟨X̂i† ap ⟩ and ⟨a†p aq ⟩, where X̂i are
+the operators of T2 ; the T2 matrix is its principal block,
+so it implies T2 . Table IV compares, for each set of condi-
+tions, the isolated singlet, the isolated unrestricted, and           B.   p-positivity
+the local SDP minima of the molecules and the Hub-
+bard fragment, split into a spin part E1s,T − E1u,T and a                The obstacle for T2 is that it combines moment matri-
+local-number part E1u,T − E1c,T . The two parts need not              ces so that the 3-RDM cancels, and local and mixed oper-
+decrease as conditions are added (for CH4 the spin part is            ators then couple in a product. Conditions that are them-
+larger with T1 and T2 than with PQG alone), and neither               selves moment matrices behave better. Let p ≥ 2 be an
+
+=== PAGE 18 ===
+The PQG replication limit from a single-fragment SDP                                                                               18
+
+
+TABLE IV. Isolated singlet, isolated unrestricted, and local SDP minima with three-index conditions: the spin part E1s,T − E1u,T
+(S−U) and the local-number part E1u,T − E1c,T (U−C) of E1s,T − E1c,T , from the midpoints of the primal-dual pairs (hartree for
+the STO-6G molecules, t for the four-site Hubbard fragment). All values were computed in this work with double-precision
+SDPA 7.4.3 and accepted with the criteria of Sec. IX, except the Hubbard E1s,T with three-index conditions, which are the
+archived SDPA-GMP values (k = 1 column of Table XI). The singlet problems use the reduced formulation of E1s with the
+three-index blocks added. Differences below 10−7 are not distinguished from zero; the primal-dual widths are not certified
+bounds. For PQG and T1 the restriction bound and the product construction bracket Eks,T /k between E1c,T and E1s,T ; for T2
+and T2′ only the lower bound is established.
+                           PQG                         PQG+T1                      PQG+T1 +T2                    PQG+T1 +T2′
+System              S−U                U−C          S−U          U−C              S−U           U−C             S−U           U−C
+Be                < 10−7         5.7 × 10−7       < 10−7   4.1 × 10−7           < 10−7    2.6 × 10−7          < 10−7    2.3 × 10−7
+H2 O          2.7 × 10−4         8.1 × 10−5   2.7 × 10−5   3.3 × 10−4       2.2 × 10−5    1.1 × 10−5          < 10−7    4.7 × 10−6
+CH4           2.7 × 10−4           4 × 10−5   1.2 × 10 −4  1.4 × 10−4       9.2 × 10 −4     7 × 10−5          < 10 −7   6.5 × 10−5
+N2            1.8 × 10−3         1.2 × 10−3   1.1 × 10 −3  1.9 × 10−4         9 × 10 −4   1.8 × 10−4      6.1 × 10 −6   8.7 × 10−6
+Hubbard       6.9 × 10−3           3 × 10−4       < 10 −7  2.2 × 10−4       3.9 × 10 −5     8 × 10−6          < 10 −7       < 10−7
+
+
+
+integer, with monomials and their degree as in Sec. II A.          odd degree it changes the electron number of A, and
+The variables are a moment family (Γ(0) , Γ(1) , . . . , Γ(p) )    its moment vanishes; otherwise it is even and commutes
+with Γ(0) = 1, Γ(1) = γ, and Γ(q) the q-body RDM; equiv-           with the operators on B, so that ⟨(x̂A ŷB )† x̂′A ŷB
+                                                                                                                        ′
+                                                                                                                          ⟩ =
+alently, a linear functional on the number-conserving op-             † ′         † ′
+                                                                   ⟨x̂A x̂A ⟩A ⟨ŷB ŷB ⟩B without a sign. Each moment matrix
+erators of degree at most 2p, normalized and Hermitian,            of the product is therefore block diagonal in the separate
+whose values are reduced by CAR. When the electron                 changes of the electron numbers of A and B, and each
+number fluctuates, the lower members are independent               block is a principal submatrix of the Kronecker product
+variables and are not fixed-number contractions of Γ(p) .          of a local moment matrix of A and one of B, both of
+The family satisfies full p-positivity if every matrix ⟨x̂† ŷ⟩,   degree at most p and PSD. The contractions follow as in
+with x̂ and ŷ running over the monomials of degree at             the product closure of Sec. S6 of the supplementary ma-
+most p that change the electron number by the same                 terial, and the lower bound E1c,p ≤ Ekx,p /k by restriction
+amount, is PSD; positivity conditions of this kind form            as in Proposition 2. The complete proof is in Sec. S9 of
+the hierarchy of Erdahl and Jin43,44 and of Mazziotti and          the supplementary material.                               □
+Erdahl,45 and Mazziotti’s number-nonconserving (2, p)-                For full p-positivity, then, subadditivity, the upper
+positivity conditions30 constrain the 2-RDM alone by               bound by the isolated value, and the existence of the
+cancelling the higher-body parts of p-positive operators,          limit hold, as for T1 alone (Table V). The sandwich
+unlike the full p-positivity used here, whose variable is          E1c,p ≤ Ekx,p /k ≤ E1x,p also gives one direction of Corol-
+the p-RDM. For p = 2 this is the set of P , Q, and aug-            lary 7: if E1c,p = E1x,p , then Ekx,p = kE1x,p for every k.
+mented G conditions together with 0 ⪯ γ ⪯ I, that is,              Monotonicity also holds along multiples: q copies of an
+Mc without its trace condition; the number-conserving              optimal M -fragment point form a feasible qM -fragment
+matrix contains the identity and is therefore bordered.            point, so that
+The conditions T1 and T2 follow from full 3-positivity. We
+write Ekx,p for the replicated minima with full p-positivity,            x,p     x,p
+                                                                                            x,p
+                                                                                           EqM          x,p
+                                                                                                       EM
+the fixed total number, and the fixed-number contrac-                   EqM  ≤ qEM   ,            ≤           (q = 1, 2, . . . ), (60)
+                                                                                            qM          M
+tions between the members of the family, and Mc,p and
+E1c,p for the single-fragment set with full p-positivity and       and the energy per fragment does not increase along
+Tr γ = NF only, without fixed-number contractions.                 M, 2M, 4M, . . . . For k that is not a multiple of M ,
+                                                                   Proposition 6 needs the dilution, which for p ≥ 3 has
+Proposition 16 (Products under p-positivity). Let RA               to rescale moments that connect up to p fragments.
+and RB satisfy full p-positivity with sharp electron num-          Lemma 1 also extends: for full p-positivity, zero local
+bers (all fixed-number contractions up to order p) on dis-         number variance implies every fixed-number contraction
+joint sets of spin orbitals, and let their product have all        of the moment family, up to the highest order, because
+moments that change the electron number of A or B                  the moment matrices are PSD separately (Sec. S9 of the
+equal to zero and all other moments factorized. Then               supplementary material); with the products this gives
+the product satisfies full p-positivity and the fixed-number
+contractions. Consequently Ek+l    x,p
+                                        ≤ Ekx,p + Elx,p and        Eku,♯,p = kE1u,p for every k. The argument uses the indi-
+  c,p      x,p       x,p                                           vidual moment matrices and does not apply to T1 or T2 .
+E1 ≤ Ek /k ≤ E1 , and by Fekete’s lemma the limit
+                                                                   What remains open is the value of the limit, which for
+of Ekx,p /k exists.
+                                                                   PQG required the lift, and with it the converse.
+Proof sketch. A monomial on A ∪ B is, up to sign, a                Conjecture 17. For every p ≥ 2 and both spin settings,
+product x̂A ŷB with deg x̂A + deg ŷB ≤ p. If x̂†A x̂′A has       limk→∞ Ekx,p /k = E1c,p : the replication limit of full p-
+
+=== PAGE 19 ===
+The PQG replication limit from a single-fragment SDP                                                                                 19
+
+                                                                        In the singlet setting the local states must also couple to
+TABLE V. Results of this paper for full p-positivity. “Holds”
+                                                                        zero total spin; pairing each local state with an identical
+means proved here (Proposition 16 and Sec. S9 of the supple-
+mentary material); “open” means neither proved nor refuted              copy, which can always be coupled to a singlet, gives the
+here.                                                                   same envelope as k → ∞, although the finite-k minima
+                                                                        can differ. Between these ends, the limit could lie above
+Result                              Full       p-   Reason              E1c,p if no construction analogous to the lift exists.
+                                    positivity
+Proposition 2 (restriction          holds           principal blocks
+bound)
+Ekx,p /k ≥ E1c,p                                                        VIII.   WEAKLY COUPLED CHAINS
+Eq. (51) (products)                 holds           Kronecker prod-
+  x,p
+Ek+l       ≤      Ekx,p + Elx,p ,                   ucts                  The replicated fragments above do not interact. The
+  x,p          x,p
+Ek /k ≤ E1                                                              same tools describe chains of identical units, such as poly-
+existence of the limit              holds           Fekete’s lemma      mers or molecular stacks, in which neighboring units are
+limk→∞ Ekx,p /k               =
+                                                                        coupled. Let
+inf k Ekx,p /k
+Corollary 7, “if”                   holds           sandwich                                   L               L−1
+E1c,p = E1x,p ⇒ Ekx,p =                                                                               (a)
+                                                                                               X               X
+                                                                                   ĤL (λ) =         ĤF + λ         Ŵ (a,a+1) ,   (61)
+kE1x,p
+                                                                                               a=1             a=1
+Corollary 7, “only if”              open            limit value
+Ekx,p = kE1x,p ∀k ⇒ E1c,p =
+E1x,p                                                                   where Ŵ (a,a+1) is a Hermitian, number-conserving oper-
+Propositions 11 and 12 (im-         holds           more conditions     ator of degree at most four on the spin orbitals of units
+plied cuts)                                         only                a and a + 1, with the same coefficients for every a, and
+IF,ℓ ≥ 0 for all ℓ ∈ Z if                                               λ ≥ 0. With LNF electrons, let ELx (λ) be the minimum
+µF ∈ Z
+                                                                        of ⟨ĤL (λ)⟩ over FLx ; for x = s, Ŵ is assumed invariant
+Proposition 13 (sharp num-          holds           products;   zero
+bers)                                               variance   gives
+                                                                        under spin rotations. At λ = 0 this is the replicated
+Eku,♯,p = kE1u,p                                    all contractions    problem, ELx (0) = ELx . Let B be the sum of the abso-
+                                                    (Sec. S9 of the     lute values of the coefficients of Ŵ (1,2) in a fixed normal-
+                                                    supplementary       ordered monomial form, including its constant term (any
+                                                    material)
+                                                                        such form gives a valid bound). Every PQG-feasible pair
+Proposition 4 and Theorem 5         open (Con-      lift
+limk Ekx,p /k = E1c,p               jecture 17)
+                                                                        has |γij | ≤ 1 and |Γij;kl | ≤ 12 , because 0 ⪯ γ ⪯ I and the
+monotonicity along multi-           holds           products
+                                                                        diagonal entries ⟨n̂i n̂j ⟩ ≤ ⟨n̂i ⟩ ≤ 1 of the PSD matrix P
+ples, Eq. (60)                                                          bound its other entries. Hence |⟨Ŵ (a,a+1) ⟩| ≤ B at every
+  x,p            x,p
+EqM   /(qM ) ≤ EM    /M                                                 feasible point.
+Proposition 6 (monotonic-           open            dilution       of
+ity)                                                multi-fragment      Theorem 18 (Energy per unit). For every λ ≥ 0 and
+Ekx,p /k ≤ EMx,p
+                 /M for k ≥ M                       moments             both spin settings the limit ex (λ) = limL→∞ ELx (λ)/L ex-
+Corollary 9 (finite satura-         open            lift                ists, and
+tion)
+Ekx,p = kE1c,p for k ≥ K
+                                                                                               ex (λ) − E1c ≤ λB.                   (62)
+Proposition 10 (exact reduc-        open            blocks on up to p
+tion)                                               fragments
+Ekx,p /k from an SDP of k-
+                                                                        In particular ex (λ) → E1c as λ → 0.
+independent size
+                                                                        Proof sketch. Placing an optimal point of a chain of L
+                                                                        units next to one of M units gives, by the product closure,
+                                                                        a feasible point of the chain of L + M units; its energy
+positivity is the minimum of the single-fragment relax-                 differs from ELx +EMx
+                                                                                              only by the one coupling term across
+ation that fixes only the mean electron number.                                            x
+                                                                        the junction, so EL+M   (λ) ≤ ELx (λ) + EMx
+                                                                                                                    (λ) + λB. The
+   The conjecture holds at both ends of the hierarchy. For              feasible sets do not depend on λ, so every feasible point
+p = 2 it is Theorem 5. At the other end, if positivity is               has energy at least its λ = 0 energy minus λ(L − 1)B,
+imposed on all operators of the fragment’s Fock space,                  and the restriction bound gives ELx (λ) ≥ LE1c − λ(L −
+the single-fragment set consists of the RDMs of Fock-                   1)B. Fekete’s lemma applied to ELx (λ) + λB gives the
+space ensembles with mean number NF , and its minimum                   limit. For the upper bound in Eq. (62), take the point
+is the lower convex envelope of the exact energies E(M )                of Corollary 9 with energy LE1c at λ = 0 for L ≥ K;
+of M electrons, evaluated at NF . With unrestricted  spin,              switching on the coupling raises its energy by at most
+the exact replicated energy is the minimum   of
+                                                P
+                                                    E(M                 λ(L − 1)B. The complete proof is in Sec. S10 of the
+                                                  a     a)
+                        P
+over distributions with a Ma = kNF , because noninter-                  supplementary material.                                  □
+acting fragments may share the electrons unevenly, and                     Theorem 18 says that the replication defect persists
+its value per fragment tends to the same convex envelope.               in weakly coupled chains. With exact N -representability
+
+=== PAGE 20 ===
+The PQG replication limit from a single-fragment SDP                                                                    20
+
+and a fragment that is stable against charge dispropor-        are nonzero, so we do not conclude from this that the Be
+tionation and has a singlet ground state, the energy per       defect is nonzero.
+unit of a weakly coupled chain tends to the exact E1 as           Finite replica counts. For H2 O (Table VII) the en-
+λ → 0. With PQG it tends to E1c , which lies below the         ergy per fragment at k = 2 is still 1.9 × 10−6 Eh (u) and
+isolated PQG value E1x by the defect E1x − E1c . The exis-     5 × 10−6 Eh (s) above E1c ; for every k ≥ 3 it agrees with
+tence of the limit uses only the product closure and the       E1c to within 1.7 × 10−7 Eh , inside the sum of the widths
+bound on the moments, so it also holds with T1 (Propo-         (at most 5.9 × 10−7 Eh ), in both spin settings. For N2
+sition 14) and with full p-positivity (Proposition 16); the    (Table VIII) the energy per fragment decreases monoton-
+lower bound e(λ) ≥ E1c,T − λB holds there as well, but         ically up to k = 32 in both settings, as Proposition 6 re-
+the upper bound uses the lift and is proved only for PQG.      quires (the smallest step between consecutive computed
+The constant B is a crude bound, and the theorem does          counts is 4.8 × 10−6 Eh for u and 7.8 × 10−6 Eh for s,
+not describe the behavior at strong coupling. The argu-        larger than the widths), and approaches E1c faster than
+ment extends to couplings of any finite range; long-range      1/k: whenever k is doubled, Ek /k−E1c decreases by more
+couplings, such as unscreened Coulomb interactions be-         than a factor of two. At k = 32 the unrestricted value
+tween distant units, are not covered.                          lies 7.4×10−7 Eh above E1c , within the sum of the widths
+                                                               (8.7 × 10−7 Eh ), and the singlet value lies 1.6 × 10−6 Eh
+                                                               above it, outside that sum; the singlet solve at k = 32 has
+IX.   NUMERICAL EXAMPLES                                       its primal value below its dual value, a sign of nonzero
+                                                               feasibility residuals, so whether either setting has reached
+                                                               E1c at k = 32 is not decided. N2 thus needs many more
+A.    Computational protocol
+                                                               replicas than H2 O (k = 3) before the energy per fragment
+                                                               reaches E1c within the resolution.
+   Every SDP was generated from the operator algebra:             Figure 1 shows how the energy per fragment ap-
+matrix entries were obtained by normal ordering with           proaches E1c . For N2 the curves are not straight lines
+CAR, linear equalities were eliminated by exact ratio-         on the logarithmic scales: the local slope steepens from
+nal Gaussian elimination (no equality was split into two       about −1.2 at small k to about −2 near k = 12–16 and
+inequalities), and the problems were written in SDPA           to about −3 or steeper beyond k = 16, so the approach
+sparse format with 40 significant digits. All problems         is close to k −2 only in an intermediate range and be-
+were solved in double precision with SDPA 7.4.3.46 The         comes faster at larger k. Such a steepening is what one
+SDPs use real, S z -conserving RDMs with zero local spin       expects when the energy per fragment reaches E1c at a
+means, which does not change any minimum (Sec. S7              finite replica count (Corollary 9), rather than approach-
+of the supplementary material), and the singlet prob-          ing it as a power of k; the data do not determine that
+lems use the facially reduced form of Sec. V. Primal           count. Corollary 9 guarantees that such a count exists,
+and dual objective values are reported as pairs; they are      but neither the data nor the construction of Proposition 4
+not certified bounds. We call the interval between them        determines it. At the numerical minimizers of E1c for all
+the bracket and its length the width. A solve was ac-          four molecules, some natural occupations, mainly those
+cepted when SDPA stopped in phase pdOPT, pdFEAS,               of core orbitals, lie within η = 8.9 × 10−7 –1.8 × 10−5 of
+or pFEAS with primal and dual feasibility errors below         0 or 1. Whether these are exactly frozen, and can be
+10−8 and 10−6 ; comparisons below are made within the          split off by Lemma 8, or are small but nonzero margins
+sum of the widths of the solves involved. One-electron         of the active part, is not decided by double-precision so-
+and two-electron integrals were computed with PySCF47          lutions; in the second case the threshold τc of the active
+in canonical RHF orbitals. Details, solver diagnostics,        part is tiny and not resolved. We therefore give no Klift
+and the comparison with SDPA-GMP solutions are given           for the molecules; for the Hubbard fragment it is given
+in Sec. S11 of the supplementary material.                     in Sec. IX C. The bound of Eq. (50), of order k −1/2 , is a
+                                                               worst-case estimate from the regularization and lies far
+                                                               above these values.
+B.    Molecular fragments                                         Comparison with earlier replica calculations. For CH4
+                                                               and N2 the present E1s reproduces the values reported by
+   Table VI gives E1u , E1s , and E1c for Be, CH4 , N2 , and   Nakata and Yasuda26 to the digits they quote: for CH4
+H2 O in the STO-6G basis.48 CH4 (Td , rCH = 1.091 Å)           the values differ by one unit in the seventh decimal, and
+and N2 (r = 1.0975 Å) use the geometries of Nakata and         for N2 , quoted to six decimals, the difference of about
+Yasuda;26 H2 O has rOH = 0.958 Å and ∠HOH = 104.5◦ .           5 × 10−7 Eh is consistent with rounding (Table IX). For
+The limiting defect E1c − E1u ranges from −8.07 × 10−5 Eh      CH4 they reported a decrease of about 3 × 10−4 Eh from
+for H2 O and −4.02×10−5 Eh for CH4 to −1.25×10−3 Eh            k = 1 to 2 followed by a plateau, in agreement with the
+for N2 . For Be it is −5.7 × 10−7 Eh , larger than the sum     present singlet defect. For N2 they described the energies
+of the widths of the two solves, 4.9×10−9 Eh . The widths      up to M = 32 replicas by the empirical fit EM /M =
+are differences of objective values and do not bound the       −108.71553 + 0.00302 M −2 (in their notation, M = k).
+error of an optimal value when the feasibility residuals       Its constant term lies 2.6 × 10−5 Eh above the present
+
+=== PAGE 21 ===
+The PQG replication limit from a single-fragment SDP                                                                                            21
+
+
+TABLE VI. PQG energies of the molecular fragments in the STO-6G basis (hartree; double-precision SDPA 7.4.3): primal
+(upper) and dual (lower) objective values, which are not certified bounds. The deficit E1c −E1u is computed from the midpoints of
+the primal-dual pairs; the Be deficit (−5.7×10−7 Eh ) exceeds the sum of the primal-dual widths of the two solves (4.9×10−9 Eh )
+but is close to the solver noise level.
+System                                   EFCI                    E1u                    E1s                  E1c                     E1c − E1u
+Be/STO-6G                                −14.5560886             −14.5560891            −14.5560890          −14.5560896             −5.7 × 10−7
+                                                                 −14.5560891            −14.5560890          −14.5560896
+CH4 /STO-6G                              −40.1909382             −40.2107929            −40.2105266          −40.2108331             −4.02 × 10−5
+                                                                 −40.2107930            −40.2105266          −40.2108332
+N2 /STO-6G                               −108.7004158            −108.7143086           −108.7124885         −108.7155558            −1.25 × 10−3
+                                                                 −108.7143086           −108.7124886         −108.7155559
+H2 O/STO-6G                              −75.7288495             −75.7310975            −75.7308271          −75.7311782             −8.07 × 10−5
+                                                                 −75.7310975            −75.7308271          −75.7311782
+
+
+
+
+                                                                                   TABLE VIII. Energy per fragment Ekx /k of the N2 fragment
+                      10−3                                                         from the reduced problem (hartree; double-precision SDPA
+                                                                                   7.4.3): primal / dual objective values, which are not certified
+  Ek /k − E1c (Eh )
+
+
+
+
+                                                                                   bounds. The k = 1 row is the isolated problem.
+                      10−4
+                                  N2 , u                                            k    x=u                           x=s
+                                  N2 , s                                            1    −108.7143086/ − 108.7143086   −108.7124885/ − 108.7124886
+                                  H2 O, u                                           2    −108.7149865/ − 108.7149869   −108.7148781/ − 108.7148785
+                      10−5
+                                  H2 O, s                                           3    −108.7152015/ − 108.7152016   −108.7151463/ − 108.7151464
+                                  ∝ k−1                                             4    −108.7153066/ − 108.7153067   −108.7152690/ − 108.7152691
+                      10−6        ∝ k−2                                             6    −108.7154096/ − 108.7154096   −108.7153862/ − 108.7153862
+                                                                                    8    −108.7154598/ − 108.7154598   −108.7154428/ − 108.7154428
+                             1       2         4          8      16      32
+                                                                                   12    −108.7155082/ − 108.7155082   −108.7154975/ − 108.7154975
+                                             replica count k
+                                                                                   16    −108.7155304/ − 108.7155306   −108.7155232/ − 108.7155233
+                                                                                   24    −108.7155500/ − 108.7155505   −108.7155463/ − 108.7155466
+FIG. 1. Approach of the energy per fragment to E1c for the re-                     32    −108.7155548/ − 108.7155555   −108.7155543/ − 108.7155541
+duced replica problems of N2 and H2 O (STO-6G; midpoints of
+the primal–dual pairs, double-precision SDPA 7.4.3). Points
+within the sum of the widths of the two solves involved are
+not shown; for H2 O this leaves only k = 1 and 2, and for N2
+with x = u it removes k = 32. The guide lines pass through
+the N2 (u) point at k = 8. The bound of Eq. (50), of order
+k−1/2 , lies far above the plotted range.
+                                                                                   observations of that work are explained by the present
+                                                                                   results: the monotone decrease by Proposition 6, and
+                                                                                   the finite limit by Theorem 5. That work also showed
+TABLE VII. Energy per fragment Ekx /k of the H2 O fragment                         that imposing the cumulant form of the interfragment
+from the reduced problem (hartree; double-precision SDPA
+                                                                                   2-RDM in the limit leads back to the isolated problem;
+7.4.3): primal / dual objective values, which are not certified
+bounds. The k = 1 row is the isolated problem.
+                                                                                   the limit theorem does not need this assumption, and the
+                                                                                   limit keeps the covariance condition while dropping the
+ k                    x=u                              x=s                         contraction.
+ 1                    −75.7310975/ − 75.7310975        −75.7308271/ − 75.7308271
+ 2                    −75.7311763/ − 75.7311763        −75.7311726/ − 75.7311737
+ 3                    −75.7311782/ − 75.7311782        −75.7311782/ − 75.7311786      Atomic-region integer cuts. Imposing the integer cut
+ 4                    −75.7311782/ − 75.7311782        −75.7311782/ − 75.7311784   Eq. (56) with ℓ = ⌊µΩ ⌋ on every atomic region simulta-
+ 8                    −75.7311782/ − 75.7311782        −75.7311782/ − 75.7311782   neously (bond-critical-point planes for N2 as in Part I,23
+32                    −75.7311782/ − 75.7311782        −75.7311781/ − 75.7311786   and Bragg-radius-weighted Voronoi cells for H2 O and
+                                                                                   CH4 as in Part II24 ) leaves both E1u and E1c unchanged
+                                                                                   within the widths (Table X). All cuts are inactive at the
+                                                                                   cutless solutions, including those on the heavy-atom re-
+E1c , and the present singlet values for k ≥ 24 already                            gions with k ≥ 1, which are not implied by Proposi-
+lie below it. Since E1c is both a lower bound at every                             tion 12. Within this basis and these partitions, inequal-
+k and the limit (Theorem 5), the fit does not give the                             ities on the first two moments of atomic electron counts
+asymptotic value for the PQG problem. The qualitative                              therefore do not reduce the replication defect.
+
+=== PAGE 22 ===
+The PQG replication limit from a single-fragment SDP                                                                         22
+
+
+TABLE IX. Comparison with Ref. 26, Sec. III and Figs. 1–2, at its geometries (STO-6G, hartree). Present values: double-
+precision SDPA 7.4.3, primal (upper) and dual (lower) objective values; defects from midpoints. The reported N2 limit is the
+constant term of the empirical fit EM /M = −108.71553 + 0.00302 M −2 given there, not a directly computed infinite-replica
+value. For CH4 no limiting value was reported; the reported decrease from M = 1 to 2 is listed as the singlet defect.
+
+                                                                            CH4                           N2
+Isolated singlet E1s                                present                 −40.2105266                   −108.7124885
+                                                                            −40.2105266                   −108.7124886
+                                                    Ref. 26                 −40.2105267                   −108.712489
+Replication limit                                   present, E1c            −40.2108331                   −108.7155558
+                                                                            −40.2108332                   −108.7155559
+                                                    Ref. 26                 —                             −108.71553 (fit)
+Singlet defect E1s − E1c                            present                 3.07 × 10−4                   3.07 × 10−3
+                                                    Ref. 26                 3 × 10−4                      3.04 × 10−3 (from fit)
+Unrestricted defect E1u − E1c                       present                 4.02 × 10−5                   1.25 × 10−3
+
+
+
+                                                                    from k = 1 to k = 2 and then stays at E1c within the
+TABLE X. Real-space atomic-region integer cuts (ℓ = ⌊µΩ ⌋ in
+                                                                    widths up to the largest k computed (Table XIII), earlier
+every region, imposed simultaneously; double-precision SDPA
+7.4.3, primal values, hartree). All imposed cuts are inactive
+                                                                    than for H2 O (k = 3) and N2 : the replication error per
+at these solutions, and the deficit E1c −E1u is unchanged within    fragment, Ek /k − E1x , is −7.24 × 10−3 t for x = s at every
+the solver spread.                                                  k ≥ 2. The SDPA-GMP solutions resolve this further.
+                                                                    Their values at k = 2 and k = 3 differ by E3 /3 − E2 /2 =
+System     E1c − E1u (cutless)   E1c − E1u (cuts)          change   −1.1 × 10−14 t, below their primal–dual gaps of at most
+N2         −1.247 × 10−3         −1.247 × 10−3        −2.7 × 10−9   2.6×10−13 t per fragment, and both lie inside the double-
+H2 O       −8.068 × 10−5         −8.065 × 10−5         3.2 × 10−8   precision bracket of E1c , whose width is 1.1 × 10−9 t; for
+CH4        −4.018 × 10−5         −4.018 × 10−5       −4.4 × 10−10   the SDPA-GMP value, E2s /2 − E1c = 2 × 10−10 t (with
+                                                                    E1c at the midpoint of its bracket). In double precision,
+                                                                    E2u /2 − E1c = −4.1 × 10−8 t, inside the widths. These
+                                                                    are numerical observations: the SDPA-GMP values at
+C.    Four-site Hubbard fragment
+                                                                    k = 2 and k = 3 agree with each other within their gaps,
+                                                                    and the computed values of E2s /2 and of E1c agree to
+     The fragment is the open four-site Hubbard chain,49            about 10−9 t. Because E1c is a double-precision value and
+             3 X                         4
+                                                                    primal–dual differences are not error bounds (Sec. S11
+                                                                    of the supplementary material), this is an agreement of
+                (a†iσ ai+1,σ + h.c.) + U
+             X                           X
+ ĤF = −t                                  ni↑ ni↓ , (63)
+                                                                    computed values, not a bound on the difference of the
+             i=1   σ                           i=1
+                                                                    optimal values, and it does not establish exact saturation
+with U/t = 4, r = 8, and NF = 4. This model frag-                   at k = 2. If exact, Corollary 9(ii) would extend it to every
+ment complements the molecules: its full replica prob-              k ≥ 2.
+lems can be solved for several k, and SDPA-GMP solu-                   Lift thresholds. Table XIV gives the thresholds, evalu-
+tions are available. The single-fragment program gives              ated numerically, of the construction of Proposition 4 at
+E1c /t = −2.00903218 with a width of 1.1 × 10−9 , com-              the numerical minimizer of E1c . With the number alone
+pared with E1u /t = −2.0087310 and E1s /t = −2.0017921              controlled, the lift is feasible from k = 2; with number
+(Table XI).                                                         and spin controlled, it is feasible from k = 3. The singlet
+   Full and reduced replica problems. We solved the full            value nonetheless agrees with E1c at k = 2 within the res-
+(unreduced) k-replica problem for k ≤ 4 and the reduced             olution; this numerical agreement does not show that an
+problem of Proposition 10 for k up to 64 (k = 1000 for              exact extension exists at k = 2. Klift is a property of the
+x = u; Tables XII and XIII). The two agree within their             construction, not the onset of saturation.
+widths at every k where both were solved, as Proposi-                  The contrast with the molecules explains why satura-
+tion 10 requires. For k = 1, 2, 3 the global-singlet val-           tion is visible here but not there. At the Hubbard mini-
+ues also agree with solutions obtained with SDPA-GMP                mizer the natural occupations stay at least η ≈ 0.10 away
+in 512-bit arithmetic50 to within 5.9 × 10−8 t per frag-            from 0 and 1, so Klift is small and the energy per fragment
+ment, which is inside the sum of the double-precision               reaches E1c within the computed range. At the molecu-
+width and the SDPA-GMP primal–dual gap (the latter                  lar minimizers some occupations lie within 8.9 × 10−7 –
+is 2.1 × 10−8 t at k = 1 and below 10−12 t at k = 2, 3).            1.8 × 10−5 of 0 or 1 (Sec. IX B). If these are small but
+   Saturation within the numerical resolution. In both              nonzero margins of the active part rather than frozen or-
+spin settings the energy per fragment drops by E1x − E1c            bitals, the uniform bound of Eq. (46) gives a Klift of order
+
+=== PAGE 23 ===
+The PQG replication limit from a single-fragment SDP                                                                           23
+
+
+TABLE XI. Dimensionless energy per four-site Hubbard fragment (t = 1, U = 4). The k columns are global-singlet values
+obtained with SDPA-GMP (512-bit working arithmetic; data described in the supplementary material). The PQG rows agree
+with the double-precision values (the same problems rebuilt with the input generators of this repository and re-solved with
+SDPA 7.4.3) within the sum of the primal-dual width of the double-precision solution and the SDPA-GMP objective gap
+(2.1 × 10−8 t at k = 1; at most 7.8 × 10−13 t at k = 2, 3; Table XIII). The last column gives local SDP values E1c /t or E1c,T /t,
+computed in this work with double-precision SDPA 7.4.3 and only the Sz = 0 spin condition. Entries are primal-dual midpoints,
+accepted with phase pdOPT, pdFEAS, or pFEAS, primal feasibility error below 10−8 , and dual feasibility error below 10−6 ,
+with primal-dual width at most 10−6 t. These are convergence diagnostics, not error guarantees. An unaccepted local solve
+is shown as —; the FCI local entry is not applicable. Equality with the replication limit is proved for PQG only, not for the
+three-index conditions. The k columns of the three-index rows are archived SDPA-GMP solutions; the k = 3 runs with T2 or
+T2′ did not finish (Sec. VII A). Rounded digits are not certified error bounds.
+
+Conditions                          k=1                         k=2                         k=3                      Local SDP
+FCI                            −1.9531453                  −1.9531453                  −1.9531453                            —
+PQG                            −2.0017922                  −2.0090322                  −2.0090322                   −2.00903218
+PQG+T1                         −1.9548934                  −1.9550140                  −1.9550667                    −1.9551123
+PQG+T1 +T2                     −1.9531707                  −1.9531707                          —                     −1.9532178
+PQG+T1 +T2′                    −1.9531707                  −1.9531707                          —                     −1.9531707
+
+
+
+                                                                   part, E1s − E1u , still occurs, here already at k = 2. The
+TABLE XII. Energy per fragment Ekx /(kt) of the four-
+site Hubbard fragment from the reduced problem (double-            corresponding solutions are not local singlets (⟨ŜF2 ⟩ =
+precision SDPA 7.4.3): primal / dual objective values, in units    2.45 × 10−2 ); the global singlet is reached through the in-
+                                                                                                     (a)    (b)
+of t. Primal and dual values are not certified bounds. The         terfragment spin correlation ⟨ŜF · ŜF ⟩ = −⟨ŜF2 ⟩/(k −1)
+local SDP gives E1c /t = −2.00903218.                              of Sec. III B. The number part, E1 − E1c , requires local
+                                                                                                          u
+
+                                                                   number fluctuations and their negative interfragment co-
+   k   x=u                          x=s
+                                                                   variance. In contrast, integer cuts on the fragment, on
+   1   −2.0087310/ − 2.0087310      −2.0017921/ − 2.0017921        single sites, and on half chains, all of which have inte-
+   2   −2.0090322/ − 2.0090322      −2.0090321/ − 2.0090326        ger means, change E1c and the k = 2 values by at most
+   3   −2.0090322/ − 2.0090322      −2.0090322/ − 2.0090322        1.3 × 10−7 t, in agreement with Proposition 11.
+   4   −2.0090322/ − 2.0090322      −2.0090322/ − 2.0090322
+   5   −2.0090322/ − 2.0090322      −2.0090322/ − 2.0090322
+   6   −2.0090322/ − 2.0090323      −2.0090322/ − 2.0090323        X.   CONCLUSIONS
+   8   −2.0090322/ − 2.0090323      −2.0090322/ − 2.0090322
+  12   −2.0090322/ − 2.0090322      −2.0090322/ − 2.0090324           For identical, strictly noninteracting fragments, the
+  16   −2.0090322/ − 2.0090322      −2.0090321/ − 2.0090326        PQG energy per fragment converges to the minimum
+  24   −2.0090322/ − 2.0090322      −2.0090322/ − 2.0090322        E1c of a single-fragment SDP that fixes only the mean
+  32   −2.0090322/ − 2.0090322      −2.0090322/ − 2.0090322        electron number and keeps the particle–hole covariance
+  64   −2.0090322/ − 2.0090323      −2.0090322/ − 2.0090327
+                                                                   condition. The limit is the same with unrestricted spin
+                                                                   and with a global singlet. Restriction gives the lower
+1000   −2.0090322/ − 2.0090322      —
+                                                                   bound at every replica count; an explicit lift with neg-
+                                                                   ative interfragment covariances of order 1/(k − 1) gives
+                                                                   the matching upper bound. The energy per fragment is
+η −2 , and over the accessible replica counts the energy per       nonincreasing in the replica count, replication additiv-
+fragment appears to approach E1c as a power of k, as for           ity holds exactly when E1c = E1x , and in a fixed finite
+N2 , although Corollary 9 guarantees saturation at some            basis the energy per fragment reaches E1c exactly at a
+finite count.                                                      finite replica count. Every finite-replica problem reduces
+   Spin and number parts of the defect. The singlet de-            exactly to an SDP whose size does not depend on the
+fect splits as E1s − E1c = (E1s − E1u ) + (E1u − E1c ) (Ta-        replica count.
+ble XV). The first (spin) part is 95.8% of the total. The             The same limit governs weakly coupled chains of iden-
+two parts behave differently at sharp local number. With           tical units: their PQG energy per unit exists and lies
+the local electron number made sharp by Eq. (58), the              within λB of E1c for coupling strength λ (Theorem 18),
+singlet replica values for k = 2, 3, 4 equal E1u to within         so the defect persists in weakly coupled polymers.
+3.9 × 10−8 t (widths up to 1.1 × 10−7 t), the value that              The limiting defect E1x − E1c is tied to the local number
+Proposition 13 gives for sufficiently large k. The low-            variance and, in the singlet setting, also to local spin
+ering by the number part, E1u − E1c , is thus blocked,             fluctuations; it is an artifact of PQG when the exact
+whereas the lowering from the isolated singlet by the spin         problem is stable against charge disproportionation and,
+
+=== PAGE 24 ===
+The PQG replication limit from a single-fragment SDP                                                                         24
+
+
+TABLE XIII. Replication error of the four-site Hubbard fragment in units of t. Upper block: midpoints of the primal-dual
+pairs of the full (unreduced) double-precision SDPA runs (k ≤ 4). Lower block: 512-bit SDPA-GMP global-singlet solutions
+(x = s). Ek − kE1x is the total nonadditivity; Ek /k − E1c uses the double-precision midpoint of E1c . All entries are numerical
+observations, not certified bounds; exact saturation at k = 2 is not concluded.
+
+x                 k               Ek /k             width/k            Ek − kE1x             Ek /k − E1x           Ek /k − E1c
+s                 1          −2.0017921          1.2 × 10−8                    0                      0           7.24 × 10−3
+s                 2          −2.0090322          4.4 × 10−8        −1.448 × 10−2
+                                                                                           −7.24 × 10−3
+                                                                                                                 −1.19 × 10−8
+s                 3          −2.0090322          1.5 × 10−7        −2.172 × 10−2           −7.24 × 10−3          −5.84 × 10−8
+s                 4          −2.0090325            8 × 10−7        −2.896 × 10−2           −7.24 × 10−3          −3.42 × 10−7
+u                 1          −2.0087310           5 × 10−10                    0                      0           3.01 × 10−4
+u                 2          −2.0090322          1.1 × 10−7        −6.025 × 10−4          −3.013 × 10−4          −4.15 × 10−8
+u                 3          −2.0090322          8.1 × 10−8        −9.038 × 10−4          −3.013 × 10−4          −3.52 × 10−8
+u                 4          −2.0090324          4.7 × 10−7        −1.206 × 10−3          −3.014 × 10−4          −2.11 × 10−7
+s (GMP)           1         −2.00179217                  —                     0                      0            7.2 × 10−3
+s (GMP)           2         −2.00903218                  —         −1.448 × 10−2           −7.24 × 10−3             2 × 10−10
+s (GMP)           3         −2.00903218                  —         −2.172 × 10−2           −7.24 × 10−3             2 × 10−10
+
+
+
+                                                                  within the resolution at k = 3 for H2 O, whereas for N2
+TABLE XIV. Numerically evaluated thresholds of the
+                                                                  the energy per fragment still approaches E1c at k = 32,
+projected-covariance lift at the numerical local PQG mini-
+mizer of the four-site Hubbard fragment. The candidate count      where the solver residuals do not decide whether it has
+is Klift = max{2, ⌈1 + 1/τc ⌉}, a sufficient condition for this   been reached; for the four-site Hubbard fragment it does
+construction, not a certified saturation onset.                   so at k = 2, where SDPA-GMP solutions agree. These
+                                                                  are numerical observations; they do not establish exact
+Controlled operators                   τc                Klift    saturation counts.
+N̂F (unrestricted spin)              8.8640               2          The analysis is restricted to PQG. With the three-
+N̂F , ŜF (singlet)                  0.5063               3       index conditions the restriction bound still holds, so that
+                                                                  Ek /k stays bounded below. With T1 alone, products
+                                                                  remain feasible, which gives the upper bound by the
+                                                                  isolated value and the existence of the limit (Proposi-
+TABLE XV. Decomposition of the isolated singlet defect
+                                                                  tion 14); with T1 and T2 these rest on Conjecture 15
+E1s − E1c of the four-site Hubbard fragment into the ordered
+contributions E1s −E1u (spin) and E1u −E1c (local electron num-   (Sec. VII A). Whether a lift with the same properties ex-
+ber), in units of t, evaluated at the midpoints of the primal-    ists is not addressed here. For full p-positivity products
+dual pairs. The shares are percentages of the total; the two      remain feasible and the limit exists (Proposition 16), and
+parts are canceled by different mechanisms (see text).            we conjecture that it is again the single-fragment relax-
+                                                                  ation (Conjecture 17), as it is for p = 2 and for exact
+Contribution                        Value           Share (%)     N -representability. The results neither restore size con-
+E1s − E1u (spin)             6.939 × 10−3                95.8     sistency nor imply N -representability of the replicated
+E1u − E1c (number)           3.012 × 10−4                  4.2    solutions.
+E1s − E1c (total)             7.24 × 10−3                 100
+
+                                                                  SUPPLEMENTARY MATERIAL
+
+in the singlet setting, has a singlet ground state. In-
+teger electron-count cuts that use only the mean of a                The supplementary material contains the complete
+fragment’s count are implied by PQG and leave it un-              proofs of the results stated in Secs. II–VI, the details
+changed; cuts on atomic regions also leave it unchanged           of the numerical protocol and solver diagnostics, and the
+in the molecules studied here. The equality that makes            comparison with SDPA-GMP solutions in 512-bit arith-
+each fragment’s count sharp restores additivity with un-          metic.
+restricted spin. In the singlet setting the replicated en-
+ergy per fragment at sharp local number reaches E1u for
+sufficiently large replica counts: the lowering by number         AUTHOR DECLARATIONS
+fluctuations is blocked, while the lowering by the spin
+part, through interfragment spin correlation, remains; in         Conflict of Interest
+the Hubbard example this happens already at k = 2.
+   Numerically, the energy per fragment reaches E1c                 The author has no conflicts to disclose.
+
+=== PAGE 25 ===
+The PQG replication limit from a single-fragment SDP                                                                                      25
+
+Use of AI Tools                                                            ditions and an accurate semidefinite programming solver,” J.
+                                                                           Chem. Phys. 128, 164113 (2008).
+                                                                        12 D. A. Mazziotti, “Realization of quantum chemistry without
+   The author used AI tools in this work: Claude Opus                      wave functions through first-order semidefinite programming,”
+5.5 (Anthropic) through Claude Code, and ChatGPT                           Phys. Rev. Lett. 93, 213001 (2004).
+                                                                        13 G. Gidofalvi and D. A. Mazziotti, “Active-space two-electron
+6.1-Sol and ChatGPT 6.2-Sol (OpenAI) and GLM-5.3-
+Flash (Z.ai) through the pi coding agent, to write and                     reduced-density-matrix method: Complete active-space calcula-
+                                                                           tions without diagonalization of the N -electron Hamiltonian,” J.
+run scripts, to review the code and the manuscript, and                    Chem. Phys. 129, 134108 (2008).
+to draft text; ChatGPT 6 Astra Max (OpenAI) was used                    14 D. A. Mazziotti, ed., Reduced-Density-Matrix Mechanics: With
+
+for an adversarial review of the manuscript. Findings                      Application to Many-Electron Atoms and Molecules, Advances
+of the reviews were checked against the code, the data,                    in Chemical Physics, Vol. 134 (Wiley, 2007).
+                                                                        15 A. E. DePrince,       III, “Variational determination of the
+and the cited sources before any change was made. All
+                                                                           two-electron reduced density matrix: A tutorial review,”
+numbers in the manuscript are generated by scripts in                      WIREs Comput. Mol. Sci. 14, e1702 (2024), arXiv:2310.10746
+the accompanying repository and are checked automat-                       [physics.chem-ph].
+                                                                        16 M. Nakata, M. Ehara, and H. Nakatsuji, “Density matrix vari-
+ically against the stored data. The author designed the
+study, checked all results and statements, and takes full                  ational theory: Application to the potential energy surfaces and
+                                                                           strongly correlated systems,” J. Chem. Phys. 116, 5432–5439
+responsibility for the content of this article.
+                                                                           (2002).
+                                                                        17 G. Gidofalvi and D. A. Mazziotti, “Application of variational
+
+                                                                           reduced-density-matrix theory to organic molecules,” J. Chem.
+DATA AVAILABILITY                                                          Phys. 122, 094107 (2005).
+                                                                        18 H. van Aggelen, P. Bultinck, B. Verstichel, D. Van Neck, and
+
+                                                                           P. W. Ayers, “Incorrect diatomic dissociation in variational re-
+   The data and scripts that support the findings of                       duced density matrix theory arises from the flawed description
+this study are openly available in Zenodo at https:                        of fractionally charged atoms,” Phys. Chem. Chem. Phys. 11,
+//doi.org/10.5281/zenodo.24293501. They include                            5558–5560 (2009).
+                                                                        19 H. van Aggelen, B. Verstichel, P. Bultinck, D. Van Neck, P. W.
+the scripts that rebuild every SDPA input file, the derived
+                                                                           Ayers, and D. L. Cooper, “Chemical verification of variational
+results from which the tables and figures are generated,                   second-order density matrix based potential energy surfaces for
+the verification programs, and the inputs, outputs, and                    the N2 isoelectronic series,” J. Chem. Phys. 132, 114112 (2010).
+RDMs of the archived SDPA-GMP calculations, with a                      20 B. Verstichel, H. van Aggelen, D. Van Neck, P. W. Ayers, and
+
+manifest of their origin and checksums. Because of their                   P. Bultinck, “Subsystem constraints in variational second order
+size, the double-precision SDPA outputs are not included;                  density matrix optimization: Curing the dissociative behavior,”
+                                                                           J. Chem. Phys. 132, 114113 (2010).
+they can be regenerated by solving the rebuilt inputs with              21 H. van Aggelen, B. Verstichel, P. Bultinck, D. Van Neck, P. W.
+SDPA 7.4.3 using the scripts provided.                                     Ayers, and D. L. Cooper, “Variational second order density ma-
+ 1 A. J. Coleman, “Structure of fermion density matrices,” Rev.
+                                                                           trix study of F−3 : Importance of subspace constraints for size-
+                                                                           consistency,” J. Chem. Phys. 134, 054115 (2011).
+  Mod. Phys. 35, 668–686 (1963).                                        22 M. Nakata and J. S. M. Anderson, “On the size-consistency of the
+ 2 C. Garrod and J. K. Percus, “Reduction of the N -particle varia-
+                                                                           reduced-density-matrix method and the unitary invariant diago-
+  tional problem,” J. Math. Phys. 5, 1756–1776 (1964).                     nal N -representability conditions,” AIP Adv. 2, 032125 (2012).
+ 3 C. Garrod, M. V. Mihailović, and M. Rosina, “The variational         23 M. Nakata, “Integer electron-count cuts in variational second-
+   approach to the two-body density matrix,” J. Math. Phys. 16,            order reduced-density-matrix theory. I. Molecular dissociation
+   868–874 (1975).                                                         with fixed real-space and orbital partitions,” arXiv:2610.36514
+ 4 M. Rosina and C. Garrod, “The variational calculation of reduced
+                                                                           (2026), submitted to J. Chem. Phys., arXiv:2610.36514
+   density matrices,” J. Comput. Phys. 18, 300–310 (1975).                 [physics.chem-ph].
+ 5 M. V. Mihailović and M. Rosina, “The variational approach to
+                                                                        24 M. Nakata, “Integer electron-count cuts in variational second-
+   the density matrix for light nuclei,” Nucl. Phys. A 237, 221–228        order reduced-density-matrix theory. II. A convergent hierar-
+   (1975).                                                                 chy of rigorous relaxations for real-space pair-density repre-
+ 6 C. Garrod and M. A. Fusco, “A density matrix variational cal-
+                                                                           sentability,” arXiv:2611.11707 (2026), code, verification pro-
+   culation for atomic Be,” Int. J. Quantum Chem. 10, 495–510              grams, and data: https://doi.org/10.5281/zenodo.24063922,
+   (1976).                                                                 arXiv:2611.11707 [physics.chem-ph].
+ 7 M. Nakata, H. Nakatsuji, M. Ehara, M. Fukuda, K. Nakata, and
+                                                                        25 J.-N. Boyn, “Mixed-valence chemistry without fractional elec-
+   K. Fujisawa, “Variational calculations of fermion second-order re-      trons in variational 2-electron reduced density matrix theory via
+   duced density matrices by semidefinite programming algorithm,”          local integer-charge constraints,” ChemRxiv preprint, version 1,
+   J. Chem. Phys. 114, 8282–8292 (2001).                                   posted 10 November 2026 (2026).
+ 8 Z. Zhao, B. J. Braams, M. Fukuda, M. L. Overton, and J. K. Per-
+                                                                        26 M. Nakata and K. Yasuda, “Size extensivity of the varia-
+   cus, “The reduced density matrix method for electronic structure        tional reduced-density-matrix method,” Phys. Rev. A 80, 042109
+   calculations and the role of three-index representability condi-        (2009).
+   tions,” J. Chem. Phys. 120, 2095–2104 (2004).                        27 B. J. Braams, J. K. Percus, and Z. Zhao, “The T and T rep-
+ 9 R. M. Erdahl, “Representability,” Int. J. Quantum Chem. 13,                                                                 1       2
+                                                                           resentability conditions,” in Reduced-Density-Matrix Mechanics:
+   697–718 (1978).                                                         With Application to Many-Electron Atoms and Molecules, Ad-
+10 M. Fukuda, B. J. Braams, M. Nakata, M. L. Overton, J. K.
+                                                                           vances in Chemical Physics, Vol. 134, edited by D. A. Mazziotti
+   Percus, M. Yamashita, and Z. Zhao, “Large-scale semidefinite            (Wiley, 2007) pp. 93–101.
+   programs in electronic structure calculation,” Math. Program.        28 D. A. Mazziotti, “Variational reduced-density-matrix method us-
+   109, 553–580 (2007).                                                    ing three-particle N -representability conditions with application
+11 M. Nakata, B. J. Braams, K. Fujisawa, M. Fukuda, J. K. Percus,
+                                                                           to many-electron molecules,” Phys. Rev. A 74, 032501 (2006).
+   M. Yamashita, and Z. Zhao, “Variational calculation of second-
+   order reduced density matrices by strong N -representability con-
+
+=== PAGE 26 ===
+The PQG replication limit from a single-fragment SDP                                                                                       26
+
+29 R. M. Erdahl and C. Garrod, “Trace relations, one-particle sym-        128 (2004).
+   metries and the convex structure of reduced density operators,”      42 F. Permenter and P. Parrilo, “Partial facial reduction: simplified,
+
+   in Reduced Density Operators with Applications to Physical and          equivalent SDPs via approximations of the PSD cone,” Math.
+   Chemical Systems—II, Queen’s Papers in Pure and Applied                 Program. 171, 1–54 (2018).
+   Mathematics No. 40, edited by R. M. Erdahl (Queen’s University,      43 R. Erdahl and B. Jin, “On calculating approximate and ex-
+
+   Kingston, Ontario, 1974) pp. 22–27.                                     act density matrices,” in Many-Electron Densities and Reduced
+30 D. A. Mazziotti, “Representability for quantum theory beyond            Density Matrices, Mathematical and Computational Chemistry
+   particle-number conservation,” Phys. Rev. Lett. 136, 120202             (Springer US, 2000) pp. 57–84.
+   (2026).                                                              44 R. M. Erdahl and B. Jin, “The lower bound method for reduced
+31 M. Fekete, “Über die Verteilung der Wurzeln bei gewissen alge-          density matrices,” J. Mol. Struct. THEOCHEM 527, 207–220
+   braischen Gleichungen mit ganzzahligen Koeffizienten,” Math. Z.         (2000).
+   17, 228–249 (1923).                                                  45 D. A. Mazziotti and R. M. Erdahl, “Uncertainty relations and re-
+32 B. de Finetti, “La prévision : ses lois logiques, ses sources sub-      duced density matrices: Mapping many-body quantum mechan-
+   jectives,” Ann. Inst. Henri Poincaré 7, 1–68 (1937).                    ics onto four particles,” Phys. Rev. A 63, 042113 (2001).
+33 P. Diaconis and D. Freedman, “Finite exchangeable sequences,”        46 M. Yamashita, K. Fujisawa, M. Fukuda, K. Kobayashi,
+
+   Ann. Probab. 8, 745–764 (1980).                                         K. Nakata, and M. Nakata, “Latest developments in the SDPA
+34 R. König and R. Renner, “A de Finetti representation for finite         family for solving large-scale SDPs,” in Handbook on Semidefi-
+   symmetric quantum states,” J. Math. Phys. 46, 122108 (2005).            nite, Conic and Polynomial Optimization, edited by M. F. Anjos
+35 M. Christandl, R. König, G. Mitchison, and R. Renner, “One-             and J. B. Lasserre (Springer, New York, 2012) pp. 687–713.
+   and-a-half quantum de Finetti theorems,” Commun. Math. Phys.         47 Q. Sun, T. C. Berkelbach, N. S. Blunt, G. H. Booth, S. Guo,
+
+   273, 473–498 (2007).                                                    Z. Li, J. Liu, J. D. McClain, E. R. Sayfutyarova, S. Sharma,
+36 C. Krumnow, Z. Zimborás, and J. Eisert, “A fermionic de Finetti         S. Wouters, and G. K.-L. Chan, “PySCF: The Python-based sim-
+   theorem,” J. Math. Phys. 58, 122204 (2017).                             ulations of chemistry framework,” WIREs Comput. Mol. Sci. 8,
+37 M. Lewin, P. T. Nam, and N. Rougerie, “Derivation of Hartree’s          e1340 (2018).
+   theory for generic mean-field Bose systems,” Adv. Math. 254,         48 W. J. Hehre, R. F. Stewart, and J. A. Pople, “Self-consistent
+
+   570–621 (2014).                                                         molecular-orbital methods. I. use of Gaussian expansions of
+38 A. C. Doherty, P. A. Parrilo, and F. M. Spedalieri, “Complete           Slater-type atomic orbitals,” J. Chem. Phys. 51, 2657–2664
+   family of separability criteria,” Phys. Rev. A 69, 022308 (2004).       (1969).
+39 J. P. Perdew, R. G. Parr, M. Levy, and J. L. Balduz,                 49 J. Hubbard, “Electron correlations in narrow energy bands,”
+
+   Jr., “Density-functional theory for fractional particle number:         Proc. R. Soc. London, Ser. A 276, 238–257 (1963).
+   Derivative discontinuities of the energy,” Phys. Rev. Lett. 49,      50 M. Nakata, “A numerical evaluation of highly accurate multiple-
+
+   1691–1694 (1982).                                                       precision arithmetic version of semidefinite programming solver:
+40 W. Yang, Y. Zhang, and P. W. Ayers, “Degenerate ground states
+                                                                           SDPA-GMP, -QD and -DD,” in 2010 IEEE International Sym-
+   and a fractional number of electrons in density and reduced den-        posium on Computer-Aided Control System Design (IEEE, 2010)
+   sity matrix functional theory,” Phys. Rev. Lett. 84, 5172–5175          pp. 29–34.
+   (2000).
+41 K. Gatermann and P. A. Parrilo, “Symmetry groups, semidefinite
+
+   programs, and sums of squares,” J. Pure Appl. Algebra 192, 95–
+
+=== PAGE 27 ===
