@@ -474,14 +474,17 @@ for (const [bc, name, prog, method, sent, pauli, ours, dmrg, gap] of [
     } });
 
 // ---------------------------------------------------------------------------------------
-// Batch G: seven exact diagonalizations submitted through QMBL's unpublished-result issue form
-// (issues #10, #11, #14-#18, 2026-12-14/15), on instances whose only exact energy was QMBL's own
-// check of batch B3. They are unpublished exact solutions (RULES.md 8.3, deterministic-solution
+// Batch G: eight exact diagonalizations submitted through QMBL's unpublished-result issue form
+// (issues #10, #11, #13-#18, 2026-12-14/15). Seven are on instances whose only exact energy was
+// QMBL's own check of batch B3. They are unpublished exact solutions (RULES.md 8.3, deterministic-solution
 // clause): code at a fixed commit and the command, no state or log required. QMBL's checks of batch
 // B3 are the independent solution of the same equations that re-evaluates them; no submitted code
 // was run. The submitted energy is the full value in the log at the commit (the issue prints it
 // rounded); the two agree to a relative 1e-12 or better. Submitted by an AI system and not checked
 // by a person, as the issues state (submitted_by).
+// Issue #13 (J1J2/square_36_P_0.35) has no QMBL check: QMBL ran the submitted code at its commit in a
+// sandbox without network (RULES.md 8.4, 2026-12-16; checks/j1j2-6x6-issue-13/), which reproduced the
+// log in all digits. Its sector is assumed to hold the ground state, as in the published 6 x 6 EDs.
 const ED_SUB = { account: "jjoshua2", system: "Grok Bot (agent)", human_checked: false };
 const ED_REPO = "https://github.com/jjoshua2/open-problems";
 const ED_ISSUE = n => `https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/issues/${n}`;
@@ -544,7 +547,24 @@ for (const [issue, h, submitted, res] of [
       reported: `${ss} (S.S total; E/N -0.44639352253854847, issue #18 and E_total in logs/heis_chain_16_P.log at the commit), residual 6.2e-15`,
       note: `Pauli total = 4 x ${ss} = ${pauli}. H = sum_i S_i.S_{i+1} on the periodic chain (16 bonds); the S^z = 0 space holds a member of every spin multiplet, so its lowest level is the ground state.` });
 }
-console.log("batch G: 7 unpublished exact rows submitted through issues #10, #11, #14-#18 (exact diagonalization), re-evaluated by QMBL's checks of batch B3");
+{
+  const ss = "-19.637451952778946", pauli = 4 * +ss;
+  const sub13 = edSub({ commit: "9c42198e", full: "9c42198ea9ab5a995a3a96f385cee3d40447c7e5", folder: "qmbl-ed-j1j2-36", issue: 13,
+    check: "j1j2-6x6-issue-13", log: "sq36_035.log", ours: pauli,
+    evaluation: "pip install numpy numba && python ed_j1j2.py --L 6 --J2 0.35 --out sq36_035",
+    sector: "the symmetry sector S^z = 0, k = (0, 0), C4v A1, even under spin inversion (15,804,956 states), assumed to hold the ground state as in the published 6 x 6 diagonalizations",
+    checkCmd: "python -I ed_j1j2.py --L 6 --J2 0.35 --threads 8 --out out/sq36_035 (the submitted code at its commit, inside checks/j1j2-6x6-issue-13/sbx.sh)", how: "" });
+  sub13.read = "submitted through QMBL issue #13 with the code at a fixed commit, the command and the log; re-evaluated by QMBL by running that code (RULES.md 8.3, 8.4)";
+  sub13.verifiedExtra.reevaluated = { energy: pauli, command: sub13.verifiedExtra.reevaluated.command,
+    code: "https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/j1j2-6x6-issue-13",
+    agreement: `QMBL ran the submitted code at its commit in a sandbox without network on an AMD EPYC 9554 (8 threads, 3173 s, 2026-12-16): E_total (S.S) ${ss}, identical in all digits to the submitted log, as is every Lanczos value the log prints` };
+  put("J1J2/square_36_P_0.35",
+    { model: "J1J2", lattice: "square", n_sites: 36, boundary: "P", params: { J2: 0.35 }, dof: 36, einf: 0 },
+    { energy: pauli, sigma: null, ...sub13,
+      reported: `-0.5454847764660818 (per site, S.S; issue #13) | E_total_pauli -78.54980781111578, residual estimate 1.4e-7 (logs/sq36_035.log at the commit)`,
+      note: `Pauli total = 4 x ${ss} = ${pauli}. H = J1 sum_<ij> S_i.S_j + J2 sum_<<ij>> S_i.S_j on the 6 x 6 torus (72 + 72 bonds), J2 = 0.35. The sector is assumed to hold the ground state, as in the published 6 x 6 exact diagonalizations; Becca, Capriotti, Parola & Sorella (arXiv:0905.4854, Table 1.1) print E0 = -0.54548 for this cluster, which agrees to its printed digits.` });
+}
+console.log("batch G: 8 unpublished exact rows submitted through issues #10, #11, #13-#18 (exact diagonalization), re-evaluated by QMBL's checks of batch B3 or, for #13, by running the submitted code");
 
 // ---------------------------------------------------------------------------------------
 // Batch E: full CI QMBL ran itself where no published exact energy is carried (2026-10-09 rule of

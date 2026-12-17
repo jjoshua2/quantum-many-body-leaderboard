@@ -346,7 +346,8 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -0.599044 &#9675; (+2.0e-6) | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
 | square 6x6, J2 = 0.3 | exact | -0.5624595 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/J1J2/square_36_P_0.3/ed_lattice_symmetries.sh) |
 |  | best variational | -0.562453 &#9675; (+6.5e-6) | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
-| square 6x6, J2 = 0.35 | best variational | -0.54134(1) | VMC (Gutzwiller) [Becca et al. (2010)](https://doi.org/10.1007/978-3-642-10589-0_15) |  |
+| square 6x6, J2 = 0.35 | exact | -0.5454848 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/9c42198e) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/9c42198e), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/j1j2-6x6-issue-13) |
+|  | best variational | -0.54134(1) (+4.1e-3) | VMC (Gutzwiller) [Becca et al. (2010)](https://doi.org/10.1007/978-3-642-10589-0_15) |  |
 | square 6x6, J2 = 0.4 | exact | -0.529745 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/J1J2/square_36_P_0.4/ed_lattice_symmetries.sh) |
 |  | best variational | -0.529744 &#9675; (+1.0e-6) | DMRG [Gong et al. (2013)](https://doi.org/10.48550/arxiv.1311.5962) |  |
 |  | best extrapolated | -0.529747(1) (−2.0e-6) | DMRG [Gong et al. (2013)](https://doi.org/10.48550/arxiv.1311.5962) |  |
