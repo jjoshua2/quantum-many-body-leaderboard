@@ -20,6 +20,8 @@ node scripts/apply_corrections.mjs
 # Verified entries of QMBL: Open Problems (RULES.md 8.3), on the final instance ids; written by
 # scripts/import_open_problems.mjs.
 node scripts/add_stored_rows.mjs passes/open-problems
+# Unpublished rows that came through an issue rather than QMBL: Open Problems (RULES.md 8.3).
+node scripts/add_stored_rows.mjs passes/unpublished
 # After every script that matches rows by their published method string.
 node scripts/apply_method_names.mjs
 # The rows are final: a sector minimum other than the ground state's leaves them for the

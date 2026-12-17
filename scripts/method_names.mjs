@@ -1207,6 +1207,8 @@ Object.assign(NAMES, {
   "|Ψel-ph⟩ (α = 0)": ["VMC", "electron-phonon entangled wave function without the RBM factor, phonon cutoff 15", { family: "classic VMC" }], // arXiv:2001.02106
   "ED, 10 phonons": ["ED", "10 phonons (5.3 × 10^6 states)"],
   "ED, 12 phonons": ["ED", "12 phonons (3.0 × 10^7 states)"],
+  // QMBL issue #19 (RULES.md 8.3): one electron at k = 0, basis grown by applying H (Bonča, Trugman & Batistić, PRB 60, 1633).
+  "ED, Bonča-Trugman-Batistić phonon basis": ["ED", "one electron at k = 0 in a phonon basis grown by applying H (Bonča, Trugman & Batistić)"],
 });
 for (const [p, d] of [[1, "0.20"], [2, "0.55"]]) {
   NAMES[`FLST, p = ${p}, Δ_BCS = ${d}`] = ["VMC", `projected BCS + Jastrow, Δ_BCS = ${d}, ${LANCZOS(p)} (statistical, FLST)`, { family: "classic VMC" }];
