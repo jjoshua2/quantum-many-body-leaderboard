@@ -178,13 +178,15 @@ for (const m of fs.readdirSync("data")) {
         const a = r.artifacts || {}, re = r.verified?.reevaluated || {};
         const url = s => typeof s === "string" && /^https:\/\/\S+$/.test(s);
         // A deterministic exact solution (RULES.md 8.3, 2026-11-09): code, commit and command only,
-        // re-evaluated by QMBL to the precision given; no checkpoint, log, seed or compute block.
-        const solution = r.bound_type === "exact" && r.sigma == null && a.checkpoint == null;
+        // re-evaluated by QMBL to the precision given; no checkpoint, log, seed or compute block. A
+        // deterministic variational calculation (2026-12-16) is the same and names its subspace.
+        const solution = r.sigma == null && a.checkpoint == null &&
+          (r.bound_type === "exact" || (r.bound_type === "variational" && typeof a.basis === "string" && a.basis.trim() !== ""));
         if (solution) {
           if (!url(a.code) || !/^[0-9a-f]{7,40}$/.test(a.commit || "") || !a.evaluation)
-            issues.push(`UNPUB ${at}: exact solution without code, commit and evaluation command`);
+            issues.push(`UNPUB ${at}: deterministic solution without code, commit and evaluation command`);
           if (typeof re.energy !== "number" || !/^\d{4}-\d{2}-\d{2}$/.test(r.verified?.checked_on || "") || !re.command || !re.agreement || !url(re.code))
-            issues.push(`UNPUB ${at}: exact solution without QMBL's re-evaluation (energy, command, agreement, code)`);
+            issues.push(`UNPUB ${at}: deterministic solution without QMBL's re-evaluation (energy, command, agreement, code)`);
           else if (Math.abs(r.energy - re.energy) > 1e-12 * Math.abs(r.energy))
             issues.push(`UNPUB ${at}: re-evaluated ${re.energy} differs from ${r.energy}`);
         } else if (!url(a.code) || !/^[0-9a-f]{7,40}$/.test(a.commit || "") || !url(a.checkpoint) || !/^[0-9a-f]{64}$/.test(a.checkpoint_sha256 || "") || !a.evaluation || !url(a.log))

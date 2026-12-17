@@ -157,6 +157,10 @@ re-evaluation. It has no checkpoint, log, seed or `compute` block, and it may ha
 without `submitted_by`. Its `reference` opens with the person who computed it. The source cell
 shows the person and the code at the commit; the code column links the code and QMBL's check.
 
+A deterministic variational calculation (RULES.md §8.3, `bound_type: "variational"` and no `sigma`)
+has the same fields and also `artifacts.basis`: the finite subspace whose lowest eigenvalue the
+energy is.
+
 ### Who submitted a row: `submitted_by`
 
 A row that came through an issue or a pull request names it (for a verified entry of

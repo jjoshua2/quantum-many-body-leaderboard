@@ -624,6 +624,13 @@ equations, and accepts it when the two agree to the precision the energy is give
 credits the person who computed the energy and the code; QMBL's re-evaluation is its
 verification, not a second row.
 
+A deterministic variational calculation is treated the same way (2026-12-16). Its energy is the
+lowest eigenvalue of H in a stated finite subspace of the instance's Hilbert space, for example
+exact diagonalization in a truncated phonon basis, so it is an upper bound with no error bar. Its
+submission also states the subspace. QMBL re-evaluates it by running that code, or an independent
+calculation in the same subspace, and accepts it when the two agree to the precision the energy is
+given to. The row is `variational`.
+
 ### 8.4 Review of an unpublished submission
 
 A maintainer reviews the submission before QMBL runs anything from it, and approves the run.
