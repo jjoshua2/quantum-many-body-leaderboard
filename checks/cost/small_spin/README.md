@@ -81,3 +81,26 @@ not be conflated with them. `pilot_results.json` records fresh results and
 coverage, including any missing runs. `ed_all.json` records the 24 independent
 reference confirmations. The full J1-J2 ladder has exact reference checks; the
 fresh neural/DMRG pilot is restricted to J2=.5.
+
+## Results of this pilot
+
+28 validated model/instance pairs: all compatible model pairs for the five
+original cases, plus RBM, symmetric RBM, GCNN and DMRG on J1-J2 at J2=.5.
+The ring ViT is incompatible and the J1-J2 ViT CPU pilot was not run (its existing
+H100 result is archived). Two extended DMRG runs at chi<=256 essentially matched
+ED on the ring and J1-J2. In addition to the 24 exact confirmations, the file
+`j1j2_existing_ladder.json` compares the archived approximate methods across
+all 19 J1-J2 values, without a fresh training run. They are distinct from the pilot.
+
+The h=1 TFI symmetric RBM runs had a tiny energy error but only 50.08% ground-state
+fidelity. `parity_probe.py` reruns the same seed/budget, then projects the trained
+amplitudes onto the even global spin-flip symmetry sector using psi(s)+psi(-s).
+This is not a fit to the ED state. Fidelity rose to 99.96%, despite a slightly
+larger energy error. It is a separate diagnostic in the collected JSON, not a
+replacement of the original result. Reproduce with:
+
+```sh
+python checks/cost/small_spin/parity_probe.py --instance TFIsing/square_16_O_1 \
+  --model rbmsymm --steps 80 --samples 128 --chains 32 --discard 8 --warmup 10 \
+  --cg-maxiter 30 --chunk 128 --out /tmp/parity-h1.json
+```
